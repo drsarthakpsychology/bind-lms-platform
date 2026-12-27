@@ -5,7 +5,9 @@
 # (docs/app/IPHONE_STEPS.md).
 #
 # Runs only by hand: Actions > App iPhone check > Run workflow.
-# Mac runners use 10x the free GitHub minutes, so it does not run on every push.
+# Which app: "next" is the new app (apps/mobile/app-next), "today" the one students have.
+# Mac time is free while this repository is public. In a private one GitHub charges it
+# at about ten times the Linux price, so it does not run on every push.
 
 name: App iPhone check
 
@@ -18,10 +20,23 @@ on:
         default: "live"
         type: choice
         options: ["live", "mock"]
+      look:
+        description: "Which app: next (the new app) or today (the app students have)"
+        required: false
+        default: "next"
+        type: choice
+        options: ["next", "today"]
+      mac:
+        description: "Which kind of Mac. If a run waits 15 minutes and stops without starting, pick another one"
+        required: false
+        default: "macos-26-intel"
+        type: choice
+        options: ["macos-26-intel", "macos-15-intel", "macos-latest", "macos-15"]
 
 concurrency:
   group: app-ios
-  cancel-in-progress: true
+  # A second press waits for the first run instead of taking its place in the queue for a Mac.
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -29,14 +44,17 @@ permissions:
 jobs:
   simulator:
     name: Build for the iPhone Simulator (unsigned)
-    runs-on: macos-latest
-    timeout-minutes: 90
+    # GitHub ran out of its newer Macs (macos-latest, arm64) on 26 December 2026: "The job was not acquired by Runner".
+    # The Intel ones are another group of machines, slower but with their own queue.
+    runs-on: ${{ inputs.mac || 'macos-26-intel' }}
+    timeout-minutes: 120
     defaults:
       run:
         working-directory: apps/mobile
     env:
       CI: "1"
       EXPO_NO_TELEMETRY: "1"
+      VIBHA_LOOK: ${{ inputs.look == 'next' && 'next' || '' }}
       EXPO_PUBLIC_API_MODE: ${{ inputs.api_mode || 'live' }}
       EXPO_PUBLIC_API_URL: ${{ vars.APP_API_URL || 'https://vibhapsychology.com/api/app/v1' }}
       APP_BUILD_NUMBER: ${{ github.run_number }}
@@ -87,10 +105,11 @@ jobs:
         run: |
           APP=$(ls -d *.app | head -1)
           P="$APP/Info.plist"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$P" | grep -qx "com.vibhapsychology.app"
+          bash "$GITHUB_WORKSPACE/apps/mobile/scripts/ios-release-check.sh" look "$APP"
           /usr/libexec/PlistBuddy -c "Print :NSMicrophoneUsageDescription" "$P"
           /usr/libexec/PlistBuddy -c "Print :NSAppTransportSecurity:NSAllowsArbitraryLoads" "$P" | grep -qx "false"
-          echo "Bundle id, microphone text and HTTPS-only setting: OK"
+          test -f "$APP/PrivacyInfo.xcprivacy"
+          echo "Bundle id, name, pages, microphone text, HTTPS-only setting and privacy file: OK"
           ditto -c -k --keepParent "$APP" "$RUNNER_TEMP/vibha-psychology-simulator.zip"
 
       - name: Keep the Simulator app as a download
@@ -100,6 +119,32 @@ jobs:
           path: ${{ runner.temp }}/vibha-psychology-simulator.zip
           retention-days: 14
           if-no-files-found: error
+
+      # Compiling is what this run proves. Opening it is extra: a fault here is a warning, not a red run.
+      - name: Open it on a simulated iPhone and take a picture
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          APP=$(ls -d "$PWD"/ios/build/Build/Products/Release-iphonesimulator/*.app | head -1)
+          ID="com.vibhapsychology.app"
+          PHONE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for r,l in sorted(json.load(sys.stdin)["devices"].items(), reverse=True) if "iOS" in r for d in l if d["name"].startswith("iPhone")))')
+          xcrun simctl boot "$PHONE" && xcrun simctl bootstatus "$PHONE" -b
+          xcrun simctl install "$PHONE" "$APP"
+          xcrun simctl launch "$PHONE" "$ID"
+          sleep 30
+          xcrun simctl io "$PHONE" screenshot "$RUNNER_TEMP/iphone.png" || true
+          if xcrun simctl spawn "$PHONE" launchctl list | grep -q "$ID"; then echo "::notice::The app opened on a simulated iPhone and stayed open."
+          else echo "::warning::The app compiled, but closed again on the simulated iPhone."; fi
+          xcrun simctl shutdown "$PHONE"
+
+      - name: Keep the picture
+        if: success()
+        uses: actions/upload-artifact@v5
+        with:
+          name: iphone-picture-${{ github.run_number }}
+          path: ${{ runner.temp }}/iphone.png
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: Keep the build log if it failed
         if: failure()

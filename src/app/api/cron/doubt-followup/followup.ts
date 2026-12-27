@@ -60,9 +60,9 @@ async function noticeFor(admin: Admin, a: AnswerRow, doubt: { user_id: string; t
   if (error || !claimed?.length) return false; // already recorded by another run
   const isConcern = doubt.kind === "complaint";
   const title = isConcern ? "The VIBHA team replied to your message" : "Your doubt has an answer";
+  // Of a private concern nothing is repeated: the notice also shows on a locked phone.
   const html =
-    `<p><strong>${esc(doubt.title)}</strong></p>` +
-    `<blockquote>${esc(answerPreview(body))}</blockquote>` +
+    (isConcern ? "" : `<p><strong>${esc(doubt.title)}</strong></p><blockquote>${esc(answerPreview(body))}</blockquote>`) +
     `<p><a href="/doubts/${a.doubt_id}">${isConcern ? "Read the reply" : "See the full answer"}</a></p>`;
   const res = await sendNotifications({ userIds: [doubt.user_id], title, html, type: "message", sentBy: a.user_id });
   if (res.error || !res.batchId || !res.created) {
@@ -136,7 +136,7 @@ async function sendDueEmails(admin: Admin, opts: { now: number; limit: number })
   const [{ data: notes }, { data: people }, { data: doubts }] = await Promise.all([
     admin.from("notifications").select("id, title, body, opened_at, read_at").in("id", rows.map((r) => r.notification_id!)),
     admin.from("profiles").select("id, email, name, status").in("id", [...new Set(rows.map((r) => r.user_id))]),
-    admin.from("doubts").select("id, title, status").in("id", [...new Set(rows.map((r) => r.doubt_id))]),
+    admin.from("doubts").select("id, title, status, kind").in("id", [...new Set(rows.map((r) => r.doubt_id))]),
   ]);
   const note = new Map((notes ?? []).map((n) => [n.id as string, n]));
   const person = new Map((people ?? []).map((p) => [p.id as string, p]));
@@ -171,11 +171,14 @@ async function sendDueEmails(admin: Admin, opts: { now: number; limit: number })
     if (!claim?.length) continue;
 
     const link = `${site}/notifications/${f.notification_id}`;
-    const subject = String(n.title ?? "Your doubt has an answer");
-    const text = `${subject}\n\n"${String(d.title ?? "")}"\n\n${String(n.body ?? "")}\n\nRead it on VIBHA: ${link}`;
+    // Of a private concern the email says only that there is a reply, never what it is about.
+    const concern = d.kind === "complaint";
+    const subject = concern ? "The VIBHA team replied to your message" : String(n.title ?? "Your doubt has an answer");
+    const title = concern ? "" : String(d.title ?? "");
+    const text = concern ? `${subject}\n\nRead it on VIBHA: ${link}` : `${subject}\n\n"${title}"\n\n${String(n.body ?? "")}\n\nRead it on VIBHA: ${link}`;
     const html = richToEmailHtml(
-      `<h2>${esc(subject)}</h2><p><strong>${esc(String(d.title ?? ""))}</strong></p><p><a href="${link}">Read it on VIBHA</a></p>`,
-      { preheader: `${subject}: ${String(d.title ?? "")}`.slice(0, 120) },
+      `<h2>${esc(subject)}</h2>${title ? `<p><strong>${esc(title)}</strong></p>` : ""}<p><a href="${link}">Read it on VIBHA</a></p>`,
+      { preheader: (title ? `${subject}: ${title}` : subject).slice(0, 120) },
     );
     // Same key for this answer: a re-try after a dead run is never delivered twice (within 24 hours).
     const res = await sendResendEmail(String(p.email), subject, text, html, undefined, { idempotencyKey: `doubt-followup/${f.reply_id}` });

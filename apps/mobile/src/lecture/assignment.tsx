@@ -22,6 +22,9 @@ import { checkPostLink } from "./post-link";
 import { indiaWhen, isClosedNow, marksText, mayChange, scoreMax, StatusPill, statusPill, taskKind, taskState, dueText } from "./task-card";
 import { countWords, wordProblem } from "./words";
 import { optionOrder } from "@/study/option-order";
+import { modesOf, PART_NAMES, sentLink, wordLine, type Mode } from "./task-rules";
+
+export { modesOf, sentLink, wordLine } from "./task-rules";
 
 /**
  * One assignment: what to do, when it is due, where your hand-in stands, and
@@ -218,45 +221,6 @@ function LegacyAssignment({ lecture, bare }: { lecture: LectureDetail; bare?: bo
 }
 
 /* ======================================================= "Your task" (r12) */
-
-type Mode = "link" | "text" | "file" | "quiz";
-const PART_NAMES: Record<TaskPartName, string> = { text: "Write", link: "Paste a link", file: "Upload a file" };
-
-/** How this task is sent: one way per kind; a custom task lets the student pick among the allowed parts. */
-export function modesOf(a: Pick<Assignment, "kind" | "allows">): Mode[] {
-  switch (a.kind) {
-    case "linkedin":
-    case "link":
-      return ["link"];
-    case "text":
-      return ["text"];
-    case "quiz":
-      return ["quiz"];
-    case "custom": {
-      const parts = (a.allows ?? []).filter((p): p is TaskPartName => p === "text" || p === "link" || p === "file");
-      return parts.length ? parts : ["text"];
-    }
-    default:
-      return ["file"];
-  }
-}
-
-/** "120 words · aim for 150 to 300": the live count under a written answer. */
-export function wordLine(n: number, min: number | null | undefined, max: number | null | undefined): string {
-  const count = `${n} ${n === 1 ? "word" : "words"}`;
-  if (min && max) return `${count} · aim for ${min} to ${max}`;
-  if (min) return `${count} · at least ${min}`;
-  if (max) return `${count} · up to ${max}`;
-  return count;
-}
-
-/** The link a hand-in carries: the checked one, or an older hand-in's text when it is only an https link. */
-export function sentLink(sub: Submission | null | undefined): string | null {
-  if (!sub) return null;
-  if (sub.linkUrl) return sub.linkUrl;
-  const t = (sub.text ?? "").trim();
-  return /^https:\/\/\S+$/i.test(t) ? t : null;
-}
 
 const shortLink = (url: string) => url.replace(/^https:\/\/(www\.)?/i, "");
 

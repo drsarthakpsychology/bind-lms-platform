@@ -18,7 +18,7 @@ import { Burst, Enter, Press, StaggerList, Swap } from "@/motion";
 import { Pill, StateMark, Tile } from "@/screens/learn/parts";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
-import { Blocks, splitTag, type BlockContext } from "@/study/blocks";
+import { Blocks, type BlockContext } from "@/study/blocks";
 import { optionsPrint } from "@/study/open-test";
 import { LinkPress, plainText, Rich, TermPress } from "@/study/rich";
 import { useDraft } from "@/lib/drafts";
@@ -26,8 +26,11 @@ import { useOnce } from "@/lib/once";
 import { ReadingSize, TextSizeSheet } from "@/lib/reading";
 import { NoteSheet, saveMark } from "@/screens/learn/saved";
 import { TermSheet } from "@/screens/reference/reference";
+import { partHeading } from "@/study/parts";
 import { saveLearn, withLastRead, withSectionDone } from "@/study/state";
 import { layout, space, useTheme } from "@/theme";
+
+export { partHeading } from "@/study/parts";
 
 /**
  * The section reader. One short part at a time on a 65 character line,
@@ -115,22 +118,6 @@ function Practice({ items, keyBase, where }: { items: Mcq[]; keyBase: string; wh
       })}
     </View>
   );
-}
-
-/**
- * The one heading of a part, and the blocks under it. A section saved on the
- * phone before the parts changed still carries the heading inside its blocks:
- * it is taken out here, so it is never printed twice.
- */
-export function partHeading(s: Pick<SectionContent, "section" | "chunks">, part: number): { heading: string | null; blocks: SectionContent["chunks"][number]["blocks"] } {
-  const chunk = s.chunks[part];
-  if (!chunk) return { heading: null, blocks: [] };
-  const first = chunk.blocks[0];
-  const same = (a: string, b: string) => plainText(splitTag(a).text).trim().toLowerCase() === plainText(b).trim().toLowerCase();
-  const blocks = first?.t === "h3" && same(first.text, chunk.title) ? chunk.blocks.slice(1) : chunk.blocks;
-  // The section title is already on the page above part one.
-  const heading = chunk.quiet || same(chunk.title, s.section.title) ? null : plainText(chunk.title);
-  return { heading, blocks };
 }
 
 export function ReaderBody({ s, part, finished }: { s: SectionContent; part: number; finished: boolean }) {

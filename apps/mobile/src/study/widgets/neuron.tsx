@@ -12,9 +12,7 @@ import { C, L, Label, P, SketchSheet } from "@/sketch/ink";
 import { space } from "@/theme";
 import { StepText } from "./engine";
 import { WidgetFrame } from "./frame";
-
-/** Spikes during one held push, for a push from 0 to 100. Nothing below 50. Same rule as the website. */
-const spikesFor = (push: number) => (push < 50 ? 0 : Math.round(1 + ((push - 50) / 50) * 7));
+import { neuronWords, spikesFor } from "@/library/drawing-words";
 
 /** The voltage during the push: the same spike each time, closer together when the push is stronger. */
 function Trace({ push, spikes }: { push: number; spikes: number }) {
@@ -64,11 +62,7 @@ export function NeuronWidget({ d }: { d: NeuronData }) {
     setHeld((h) => ({ push, spikes: spikesFor(push), shot: (h?.shot ?? 0) + 1 }));
   };
   const word = (v: number) => (v < 34 ? "weak" : v < 67 ? "medium" : "strong");
-  const text = !held
-    ? "Choose how strong the push is, then hold it."
-    : n
-      ? `**${n === 1 ? "1 spike" : `${n} spikes`}.** Every spike is the same size. A stronger push gives more spikes, not bigger ones. ${myelin ? "With myelin each spike jumps from gap to gap, many times faster." : "Without myelin each spike creeps along. This is part of what goes wrong in multiple sclerosis."}`
-      : "**No spike.** The push stayed under the firing line, so nothing travels and nothing is released.";
+  const text = neuronWords(held ? n : null, myelin);
   return (
     <WidgetFrame label="How a neuron fires" title={d.title} caption={d.caption} testID="w-neuron">
       <Model3D kind="neuron" height={220} state={{ myelin, shot: held?.shot ?? 0, weak: !n, count: Math.max(1, n), gap: 3200 / Math.max(1, n) }} label={`A neuron ${myelin ? "with" : "without"} myelin`} flat={<Still name={myelin ? "neuron-myelin" : "neuron-bare"} label="A neuron" />} />

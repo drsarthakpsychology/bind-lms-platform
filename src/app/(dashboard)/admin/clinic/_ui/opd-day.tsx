@@ -14,6 +14,7 @@ import { addMonths, keyMove, monthGrid, monthLabel, monthOf } from "@/lib/clinic
 import { allDays, dayStop, freeSeats, insteadOf, nameOfPerson, nextDayOf, pickList, placeStop, placeWarnings, sessionAt, visitsSoFar, type PlaceFilter, type SeatDay } from "@/lib/clinic/place";
 import type { FilterGroup, FilterValues } from "@/lib/filters/filters";
 import { cn } from "@/lib/utils";
+import { useFresh } from "@/components/live/use-fresh";
 import { Empty, Notice, Tag, btn, control, rowList } from "../../_v2/kit";
 
 /**
@@ -50,7 +51,7 @@ export function openingBatch(b: ClinicPlaceBoard, date: string, p: ClinicPlacePe
 export type OverDay = SeatDay & { href: string | null };
 
 export function OpdDay({ initial, actions, canWrite, student = null, date: startDate = null, batch: startBatch = null, adding = false, over = [] }: { initial: ClinicPlaceBoard; actions: OpdDayActions; canWrite: boolean; /** Opened from a student: already picked. */ student?: string | null; date?: string | null; batch?: ClinicBatch | null; /** Opened from a free place: Add student is open. */ adding?: boolean; over?: readonly OverDay[] }) {
-  const [board, setBoard] = React.useState(initial);
+  const [board, setBoard] = useFresh(initial);
   const days = React.useMemo(() => [...new Set(board.sessions.map((s) => s.date))], [board]);
   const seats = React.useMemo(() => allDays(over, board, board.from), [over, board]);
   const lone = board.people.find((p) => p.userId === student) ?? null;

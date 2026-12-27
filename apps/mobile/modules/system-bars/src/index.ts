@@ -5,7 +5,10 @@ type Native = {
   setImmersive?(on: boolean): Promise<void>;
   startTilt?(): Promise<boolean>;
   stopTilt?(): Promise<void>;
+  startNoisy?(): Promise<void>;
+  stopNoisy?(): Promise<void>;
   addListener?(name: "onTilt", fn: (e: { landscape: boolean }) => void): EventSubscription;
+  addListener?(name: "onNoisy", fn: () => void): EventSubscription;
 };
 
 /** Android has all of it; iPhone only the tilt (there are no navigation bars to hide). Missing on the web build and in tests, where it does nothing. */
@@ -33,5 +36,23 @@ export function watchTilt(fn: (landscape: boolean) => void): () => void {
   return () => {
     sub.remove();
     native.stopTilt?.().catch(() => undefined);
+  };
+}
+
+let listening = 0;
+/**
+ * Android: the sound is about to come out of the phone itself, because headphones were pulled out or switched off.
+ * The video player does not stop by itself there (an iPhone does). Returns a stop function. Does nothing where the
+ * build cannot tell.
+ */
+export function watchHeadphonesOut(fn: () => void): () => void {
+  if (!native?.startNoisy || !native.addListener) return () => undefined;
+  const sub = native.addListener("onNoisy", () => fn());
+  listening += 1;
+  if (listening === 1) native.startNoisy().catch(() => undefined);
+  return () => {
+    sub.remove();
+    listening -= 1;
+    if (listening === 0) native.stopNoisy?.().catch(() => undefined);
   };
 }

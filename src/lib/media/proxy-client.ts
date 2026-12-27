@@ -95,6 +95,8 @@ export async function resolveLessonStream(lessonId: string): Promise<ResolvedStr
   return resolveLessonStreamFromRow(lesson);
 }
 
+const COULD_NOT_CHECK = { authorized: false, resolved: null, retry: true } as const;
+
 /**
  * Authorize + resolve a lesson in ONE database query, for the stream proxy
  * hot path. Returns the enrollment verdict AND the resolved stream from a
@@ -116,9 +118,9 @@ export async function authorizeAndResolveLesson(opts: {
    * `hidden` or not-yet-live lecture is refused for students).
    */
   serviceRole?: boolean;
-}): Promise<{ authorized: boolean; resolved: ResolvedStream | null }> {
+}): Promise<{ authorized: boolean; resolved: ResolvedStream | null; /** The check could not be made (a passing database fault): refuse this request, remember nothing. */ retry?: true }> {
   const supabase = opts.serviceRole ? createAdminClient() : await createClient();
-  const { data: lesson } = await supabase
+  const { data: lesson, error: lessonErr } = await supabase
     .from("lessons")
     .select(
       "course_id, status, video_storage_path, video_provider, video_bucket, media_assets(master_playlist, key_prefix, provider, bucket), courses(is_published)",
@@ -127,7 +129,8 @@ export async function authorizeAndResolveLesson(opts: {
     .single();
 
   if (!lesson) {
-    return { authorized: false, resolved: null };
+    // PGRST116: the database answered, and there is no such lecture. Any other error: it did not answer.
+    return lessonErr && lessonErr.code !== "PGRST116" ? COULD_NOT_CHECK : { authorized: false, resolved: null };
   }
   const lessonStatus = lesson.status as string | null;
   if (opts.serviceRole && opts.role !== "admin" && opts.role !== "view_admin" && (lessonStatus === "hidden" || lessonStatus === "live")) {
@@ -146,6 +149,8 @@ export async function authorizeAndResolveLesson(opts: {
   // to them); people in no cohort keep the old rules below.
   const access = await loadStudentAccess(opts.userId);
   if (course?.is_published && access.grantedLessonIds.has(opts.lessonId)) return { authorized: true, resolved };
+  // Their batches could not be read: neither "no batch" (the older, wider rules) nor "not yours".
+  if (access.status === "unavailable") return COULD_NOT_CHECK;
   if (usesCohorts(access)) {
     return { authorized: Boolean(course?.is_published) && canWatch(access, opts.lessonId, false), resolved };
   }
@@ -159,13 +164,14 @@ export async function authorizeAndResolveLesson(opts: {
     return { authorized: false, resolved };
   }
 
-  const { data: enrollment } = await supabase
+  const { data: enrollment, error: enrollmentErr } = await supabase
     .from("course_enrollments")
     .select("course_id")
     .eq("user_id", opts.userId)
     .eq("course_id", lesson.course_id)
     .maybeSingle();
 
+  if (enrollmentErr) return COULD_NOT_CHECK;
   return { authorized: Boolean(enrollment), resolved };
 }
 

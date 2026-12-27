@@ -2,8 +2,9 @@
 # (Apple's test app). From there the same build can go to the App Store.
 #
 # Runs only by hand: Actions > App iPhone TestFlight > Run workflow.
-# Mac time costs 10 times the normal GitHub minutes, so everything that can be
-# checked is checked on a cheap machine first, and says plainly what is missing.
+# Mac time is slow (and costs money if this repository is ever made private), so
+# everything that can be checked is checked on a small machine first, and says
+# plainly what is missing.
 #
 # Needs these repository secrets (Settings > Secrets and variables > Actions > Secrets):
 #   APPLE_API_ISSUER_ID  the Issuer ID in App Store Connect > Users and Access > Integrations
@@ -31,6 +32,18 @@ on:
         required: false
         default: true
         type: boolean
+      look:
+        description: "Which app: next (the new app) or today (the app students have on Android)"
+        required: false
+        default: "next"
+        type: choice
+        options: ["next", "today"]
+      mac:
+        description: "Which kind of Mac. If a run waits 15 minutes and stops without starting, pick another one"
+        required: false
+        default: "macos-latest"
+        type: choice
+        options: ["macos-26-intel", "macos-15-intel", "macos-latest", "macos-15"]
 
 concurrency:
   group: app-ios-testflight
@@ -42,6 +55,8 @@ permissions:
 env:
   # Signing help for App Store builds (open source, MIT). An exact version on purpose: it handles the keys.
   SIGNING_TOOL: codemagic-cli-tools==0.73.1
+  # iPhone has no live app yet, so the new app takes the real name and id straight away.
+  VIBHA_LOOK: ${{ inputs.look == 'next' && 'next' || '' }}
 
 jobs:
   ready:
@@ -93,7 +108,7 @@ jobs:
   build:
     name: Build, sign and send
     needs: ready
-    runs-on: macos-latest
+    runs-on: ${{ inputs.mac || 'macos-latest' }}
     timeout-minutes: 120
     defaults:
       run:
@@ -172,7 +187,9 @@ jobs:
       - name: Check the signed app
         run: |
           mkdir -p "$RUNNER_TEMP/look" && ditto -x -k "$(ls "$RUNNER_TEMP"/out/*.ipa | head -1)" "$RUNNER_TEMP/look"
-          bash scripts/ios-release-check.sh app "$(ls -d "$RUNNER_TEMP"/look/Payload/*.app | head -1)"
+          APP="$(ls -d "$RUNNER_TEMP"/look/Payload/*.app | head -1)"
+          bash scripts/ios-release-check.sh look "$APP"
+          bash scripts/ios-release-check.sh app "$APP"
 
       - name: Send it to TestFlight
         if: inputs.send

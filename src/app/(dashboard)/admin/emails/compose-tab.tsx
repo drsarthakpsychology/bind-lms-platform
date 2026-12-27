@@ -17,6 +17,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import { cn } from "@/lib/utils";
 import { campaignSummary } from "@/lib/email/campaign-summary";
+import { toast } from "sonner";
+
+const LOST = "Could not reach the server. Check your internet, then try again.";
 
 export type ComposeTemplate = {
   id: string;
@@ -129,6 +132,27 @@ export function ComposeTab({
   );
 
   async function applyTemplate(id: string) {
+    // A template takes the place of what is written: Undo brings every word back.
+    const old = { templateId, subject, rawHtml, rich, text, kind };
+    const wrote = Boolean(subject.trim() || text.trim() || htmlToPlain(rich).trim() || (designed && rawHtml !== BLANK_HTML));
+    const replaced = () => {
+      if (!wrote) return;
+      toast("The template replaced what you wrote.", {
+        duration: 10_000,
+        action: {
+          label: "Undo",
+          onClick: () => {
+            setTemplateId(old.templateId);
+            setSubject(old.subject);
+            setRawHtml(old.rawHtml);
+            setRich(old.rich);
+            setText(old.text);
+            setKind(old.kind);
+            setEditorKey((k) => k + 1);
+          },
+        },
+      });
+    };
     setTemplateId(id);
     setSendResult(null);
     if (!id) {
@@ -137,7 +161,7 @@ export function ComposeTab({
       setRich("");
       setText("");
       setEditorKey((k) => k + 1);
-      return;
+      return replaced();
     }
     const res = await fetch("/api/emails/seed", {
       method: "POST",
@@ -150,6 +174,10 @@ export function ComposeTab({
       setSubject(data.subject ?? "");
       setRawHtml(data.html);
       setKind("designed");
+      replaced();
+    } else {
+      setTemplateId(old.templateId);
+      toast.error("That template did not load. Try again.");
     }
   }
 
@@ -159,7 +187,7 @@ export function ComposeTab({
     setTestResult(null);
     const res = await sendTestCampaignEmail(
       designed ? { subject, html: "", designed: designPayload(), sampleEmail: firstPicked } : { subject, html, text: mode === "text" ? text : undefined },
-    );
+    ).catch(() => ({ ok: false, error: LOST, detail: "" }));
     setTestBusy(false);
     setTestResult({ ok: res.ok, detail: res.error ?? res.detail });
   }
@@ -175,7 +203,8 @@ export function ComposeTab({
       recipientEmails: Array.from(selected),
       templateId: templateId || null,
       ...(designed ? { designed: designPayload() } : {}),
-    });
+      // The connection dropped after the press: some may have gone, so never "send again" without a look.
+    }).catch(() => ({ error: "The connection dropped. Some emails may have gone. Look in Sent before you send again.", sent: 0, failed: 0, results: [] }));
     setSendBusy(false);
     setConfirmOpen(false);
     setSendResult(

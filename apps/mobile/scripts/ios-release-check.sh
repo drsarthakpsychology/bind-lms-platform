@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Used by .github/workflows/app-ios-testflight.yml. Says in plain words what is
+# Used by .github/workflows/app-ios-testflight.yml (and app-ios.yml for "look"). Says in plain words what is
 # missing before any (slow, costly) Mac time is used. Never prints a value.
 #
 #   ios-release-check.sh secrets        the four GitHub secrets are there and look right
 #   ios-release-check.sh files <dir>    writes the two key files into <dir>, readable only by this user
 #   ios-release-check.sh apple          asks Apple: does the key work, are the app id and the app page there
+#   ios-release-check.sh look <x.app>   the app has the real id and name, and the pages asked for (VIBHA_LOOK)
 #   ios-release-check.sh app <x.app>    the signed app has the right id, texts, links and push setting
 set -uo pipefail
 BUNDLE="com.vibhapsychology.app"
@@ -61,6 +62,17 @@ except ValueError: print(0)')" = 0 ]; then say "App Store Connect has no app pag
     finish
     echo "Apple knows the key, the App ID and the app page."
     ;;
+  look)
+    P="$2/Info.plist"; PB=/usr/libexec/PlistBuddy
+    [ "$($PB -c 'Print :CFBundleIdentifier' "$P")" = "$BUNDLE" ] || say "The app has the wrong id."
+    [ "$($PB -c 'Print :CFBundleDisplayName' "$P")" = "Vibha Psychology" ] || say "The app has the wrong name."
+    settings="$(find "$2" -name app.config -type f | head -1)"
+    root="$([ -n "$settings" ] && python3 -c 'import json,sys; print(((json.load(open(sys.argv[1])).get("extra") or {}).get("router") or {}).get("root") or "app")' "$settings")"
+    want="app"; [ "${VIBHA_LOOK:-}" = "next" ] && want="app-next"
+    [ "$root" = "$want" ] || say "The app was built with the pages of '$root', not '$want'."
+    finish
+    echo "The right app: $BUNDLE with the pages of $want."
+    ;;
   app)
     P="$2/Info.plist"; PB=/usr/libexec/PlistBuddy; E="$(mktemp)"
     [ "$($PB -c 'Print :CFBundleIdentifier' "$P")" = "$BUNDLE" ] || say "The app has the wrong id."
@@ -79,5 +91,5 @@ except ValueError: print(0)')" = 0 ]; then say "App Store Connect has no app pag
     echo "Signed app: id, texts, privacy file, notifications and links are all there."
     if [ -n "$team" ]; then echo "::notice::Your Apple Team ID is $team. Put it on Vercel as APPLE_TEAM_ID so website links open the app ($GUIDE, part 8)."; fi
     ;;
-  *) echo "usage: ios-release-check.sh secrets | files <dir> | apple | app <path.app>" >&2; exit 2 ;;
+  *) echo "usage: ios-release-check.sh secrets | files <dir> | apple | look <path.app> | app <path.app>" >&2; exit 2 ;;
 esac

@@ -9,8 +9,17 @@ import { AndroidConfig, withAndroidManifest, type ConfigPlugin } from "expo/conf
  * One place for the app's identity. Store name: "Vibha Psychology".
  * The package id never changes once the app is on Google Play.
  */
-const APP_NAME = "Vibha Psychology";
+const STORE_NAME = "Vibha Psychology";
 const PACKAGE = "com.vibhapsychology.app";
+/**
+ * While the new app is being built (VIBHA_LOOK=next) its Android build is an app of its own beside today's: another
+ * name, id and link word, and it leaves the website's links to today's app. So both can be on one phone and it can
+ * never install over the live one. iPhone has no live app, so the new app keeps the real name and id there.
+ * When the new app becomes the only one, everything that asks for BESIDE goes.
+ */
+const BESIDE = process.env.VIBHA_LOOK === "next";
+const APP_NAME = STORE_NAME;
+const ANDROID_PACKAGE = BESIDE ? `${PACKAGE}.next` : PACKAGE;
 const SITE = "vibhapsychology.com";
 const BLUE = "#2a37e8";
 const CAMERA_WHY = "Vibha Psychology uses the camera to scan the attendance code at your session, and to take your profile photo and photos of your written answers.";
@@ -20,9 +29,13 @@ const CAMERA_WHY = "Vibha Psychology uses the camera to scan the attendance code
  * build; or a path in GOOGLE_SERVICES_FILE, as expo.dev file variables give it).
  */
 function googleServices(): string | undefined {
+  // A Firebase file that does not name this app's id stops the Android build. The new app beside today's then
+  // builds without it (no push) until Firebase knows its id too.
+  const forThisApp = (file: string) => !BESIDE || fs.readFileSync(file, "utf8").includes(`"${ANDROID_PACKAGE}"`);
   const given = process.env.GOOGLE_SERVICES_FILE;
-  if (given && fs.existsSync(given)) return given;
-  return fs.existsSync(path.join(__dirname, "google-services.json")) ? "./google-services.json" : undefined;
+  if (given && fs.existsSync(given)) return forThisApp(given) ? given : undefined;
+  const own = path.join(__dirname, "google-services.json");
+  return fs.existsSync(own) && forThisApp(own) ? "./google-services.json" : undefined;
 }
 const GOOGLE_SERVICES = googleServices();
 /** The Expo project id push tokens need (GitHub variable EAS_PROJECT_ID). A made-up value is ignored. */
@@ -66,13 +79,20 @@ export const withHandledConfigChanges: ConfigPlugin = (cfg) =>
 
 export default (ctx: ConfigContext): ExpoConfig => withHandledConfigChanges(base(ctx));
 
+/**
+ * The new app stands beside today's: VIBHA_LOOK=next builds the pages of app-next/ instead of app/ and adds the
+ * new look's fonts. Without it everything below is exactly as it was.
+ */
+const NEXT = process.env.VIBHA_LOOK === "next";
+const NEXT_FONTS = ["Text", "Medium", "Bold", "Narrow", "NarrowBold", "Number", "Stamp"].map((n) => `VArchivo-${n}`).concat("VBricolage-Title", "VBricolage-Display", "VLiterata-Text", "VLiterata-Bold", "VLiterata-Italic").map((n) => `./assets/fonts/next/${n}.ttf`);
+
 const base = ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: APP_NAME,
   slug: "vibha-psychology",
   owner: undefined,
   version: VERSION,
-  scheme: "vibha",
+  scheme: BESIDE ? "vibhanew" : "vibha",
   // Portrait and landscape are both allowed by the system; the app holds
   // portrait everywhere except the lecture player (src/lib/orientation.ts).
   orientation: "default",
@@ -80,6 +100,7 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
   icon: "./assets/images/icon.png",
   ios: {
     bundleIdentifier: PACKAGE,
+    ...(BESIDE ? { scheme: "vibha" } : null),
     buildNumber: String(BUILD_NUMBER),
     // iPhone only for now: an iPad listing would need its own screenshots and layouts.
     // iPads can still run the iPhone app.
@@ -90,6 +111,7 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
     config: { usesNonExemptEncryption: false },
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false,
+      ...(BESIDE ? { CFBundleDisplayName: STORE_NAME } : null),
       // Every connection is HTTPS to vibhapsychology.com and the video host: no plain-HTTP exceptions.
       NSAppTransportSecurity: { NSAllowsArbitraryLoads: false },
       // The microphone string comes from the expo-audio plugin below. No background modes:
@@ -129,7 +151,7 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
     },
   },
   android: {
-    package: PACKAGE,
+    package: ANDROID_PACKAGE,
     versionCode: BUILD_NUMBER,
     // No cloud or cable backup of the app's data (sign-in details, the PIN, saved answers).
     allowBackup: false,
@@ -211,10 +233,12 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
         category: ["BROWSABLE", "DEFAULT"],
       },
     ],
+    // Website links stay with today's app.
+    ...(BESIDE ? { intentFilters: [] } : null),
   },
   web: { bundler: "metro", output: "single", favicon: "./assets/images/favicon.png" },
   plugins: [
-    "expo-router",
+    NEXT ? ["expo-router", { root: "app-next" }] : "expo-router",
     [
       "expo-font",
       {
@@ -231,6 +255,7 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
           "./assets/fonts/PixDigits.ttf",
           "./assets/fonts/Kalam-Regular.ttf",
           "./assets/fonts/Kalam-Bold.ttf",
+          ...(NEXT ? NEXT_FONTS : []),
         ],
       },
     ],

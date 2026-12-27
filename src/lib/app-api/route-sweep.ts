@@ -65,9 +65,34 @@ function dyn(method: Method, p: string, where: string): AppCall {
  * building them. Allowed to be missing; once a file exists it is checked like
  * every other route. Keep this short: an entry is a screen that fails live.
  */
-export const PENDING: { method: Method; path: string; why: string }[] = [];
+export const PENDING: { method: Method; path: string; why: string }[] = [
+  { method: "DELETE", path: "/journal/:p", why: "new app: hidden until the server has it" },
+  { method: "DELETE", path: "/me/deletion-request", why: "new app: hidden until the server has it" },
+  { method: "GET", path: "/me/deletion-request", why: "new app: hidden until the server has it" },
+  { method: "GET", path: "/admin/emails/design", why: "new app: hidden until the server has it" },
+  { method: "GET", path: "/admin/lessons/:p/line", why: "new app: hidden until the server has it" },
+  { method: "PUT", path: "/admin/lessons/:p/line", why: "new app: hidden until the server has it" },
+  { method: "GET", path: "/admin/lessons/watched", why: "new app: hidden until the server has it" },
+  { method: "GET", path: "/clinic/admin/calendar-link", why: "new app: hidden until the server has it" },
+  { method: "GET", path: "/clinic/admin/mistakes", why: "new app: hidden until the server has it" },
+  { method: "GET", path: "/clinic/opd/day/read", why: "new app: asked quietly, hidden while the answer is not_found" },
+  { method: "POST", path: "/clinic/opd/day/read", why: "new app: asked quietly, hidden while the answer is not_found" },
+  { method: "GET", path: "/config/closed", why: "new app: only in the preview, the real app reads it from /config" },
+  { method: "GET", path: "/lectures/:p/subject", why: "new app: hidden until the server has it" },
+  { method: "GET", path: "/study/lines", why: "new app: hidden until the server has it" },
+  { method: "GET", path: "/me/character", why: "new app: hidden until the server has it" },
+  { method: "PUT", path: "/me/character", why: "new app: hidden until the server has it" },
+  { method: "GET", path: "/me/finish", why: "new app: hidden until the server has it" },
+  { method: "POST", path: "/me/finish", why: "new app: hidden until the server has it" },
+  { method: "GET", path: "/me/stamps", why: "new app: hidden until the server has it" },
+  { method: "GET", path: "/me/sunday", why: "new app: hidden until the server has it" },
+  { method: "POST", path: "/me/problems", why: "new app: hidden until the server has it" },
+  { method: "GET", path: "/admin/:p/:p/delete", why: "the second part is lessons or courses, and both have the route" },
+  { method: "POST", path: "/admin/:p/:p/delete", why: "the second part is lessons or courses, and both have the route" },
+  { method: "POST", path: "/doubts/:p", why: "the last part is a known word (solve, votes and so on), each with its route" },
+];
 /** Query keys the app sends that the server does not read yet. */
-export const PENDING_QUERY: { path: string; key: string; why: string }[] = [];
+export const PENDING_QUERY: { path: string; key: string; why: string }[] = [{ path: "/clinic/admin/overview", key: "teaching", why: "new app: only a sign for the preview" }];
 
 /* ------------------------------------------------------------ app source */
 

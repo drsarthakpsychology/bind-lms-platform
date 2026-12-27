@@ -2,23 +2,18 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { ExternalLink } from "lucide-react-native";
 import * as React from "react";
-import { openLink } from "@/lib/open";
+import { openWebsite } from "@/lib/open";
 import { View } from "react-native";
 
 import { ApiFailure, isClosed } from "@/api/errors";
 import { tryNow, useOffline, waitsForInternet } from "@/api/online";
-import { config } from "@/lib/config";
 import { dur, LoadSwap, OFFLINE_LINE, STILL_TRYING } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { Button } from "./button";
 import { EmptyState, LoadError, RowsSkeleton } from "./parts";
 import { T } from "./text";
 
-/** Open a website page (a path such as "/study/notes", or a full address). */
-export function openWebsite(path = "/dashboard"): void {
-  const url = /^https?:\/\//.test(path) ? path : `${config.site}${path.startsWith("/") ? path : `/${path}`}`;
-  void openLink(url);
-}
+export { openWebsite } from "@/lib/open";
 
 function goBack(home: string): void {
   try {

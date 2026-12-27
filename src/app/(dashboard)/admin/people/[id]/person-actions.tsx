@@ -32,7 +32,7 @@ export function PersonActions({ email, name, stage, followUp, isStudent, v2 = fa
   const run = async (fn: () => Promise<{ error: string | null }>, done: string) => {
     setBusy(true);
     setMsg(null);
-    const res = await fn();
+    const res = await fn().catch(() => ({ error: "Could not reach the server. Nothing was saved. Try again." }));
     setBusy(false);
     setMsg(res.error ?? done);
     if (!res.error) router.refresh();

@@ -9,6 +9,7 @@ import type { ClinicOpdListBody, ClinicOpdListResult, ClinicOpdPrefsClearBody, C
 import { cn } from "@/lib/utils";
 import { Block, Field, btn, control } from "../../_v2/kit";
 import { failText, type ActionRes } from "./board-actions";
+import { calm, useCalm } from "./use-calm";
 import { CLEAR_WORDS, DATES_WORDS, datesLine, datesMissing, listResultLine, lockLine, nameMatches, parseEmails, prefsSummaryLine } from "./opd-list-logic";
 
 /**
@@ -32,7 +33,8 @@ export type ListActions = {
 
 type Summary = Pick<ClinicOpdPrefsSummary, "onList" | "filled" | "waiting" | "students"> & Partial<Pick<ClinicOpdPrefsSummary, "startDate" | "endDate" | "lockOn" | "lockAt">>;
 
-export function OpdListPanel({ cohortId, cohortName, summary, actions }: { cohortId: string; cohortName: string; summary: Summary | null; actions: ListActions }) {
+export function OpdListPanel({ cohortId, cohortName, summary, actions: given }: { cohortId: string; cohortName: string; summary: Summary | null; actions: ListActions }) {
+  const actions = useCalm(given);
   return (
     <>
     {actions.saveDates && summary && "startDate" in summary ? <OpdDates cohortId={cohortId} summary={summary} save={actions.saveDates} /> : null}
@@ -231,7 +233,7 @@ export function FilledNotListed({ cohortId, rows, setList }: { cohortId: string;
   if (!list.length) return null;
   async function tick(userId: string, name: string, undo = false) {
     setBusy(userId);
-    const r = await setList({ cohortId, onList: !undo, userIds: [userId] });
+    const r = await calm(setList)({ cohortId, onList: !undo, userIds: [userId] });
     setBusy(null);
     if (!r.ok) return void toast.error(failText(r));
     if (undo) toast(`${name} is off the OPD list again.`);

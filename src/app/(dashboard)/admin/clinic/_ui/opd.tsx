@@ -20,6 +20,7 @@ import type {
   ClinicQuotas,
 } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
+import { useFresh } from "@/components/live/use-fresh";
 import { holidaysFrom, planRows, seatsFrom } from "./opd-logic";
 import { Empty, Field, More, Notice, Tag, btn, control, table } from "../../_v2/kit";
 
@@ -357,7 +358,7 @@ export function OpdPlan(props: { plan: ClinicPlan; actions: Pick<OpdAdminActions
 
 function OpdPlanBody({ plan, actions, canWrite }: { plan: ClinicPlan; actions: Pick<OpdAdminActions, "generate" | "move" | "publish" | "discard">; canWrite: boolean }) {
   const router = useRouter();
-  const [p, setP] = React.useState(plan);
+  const [p, setP] = useFresh(plan);
   const [picked, setPicked] = React.useState<Picked>(null);
   const [busy, setBusy] = React.useState(false);
   const [notify, setNotify] = React.useState(true);

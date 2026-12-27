@@ -1,4 +1,4 @@
-import type { Step } from "@/lab/run";
+import type { Step } from "@/lab/step";
 import { seeded, shuffle } from "@/lab/scoring";
 import type { Case } from "@/lab/data";
 import { URGENCY_LABEL, type Urgency } from "./types";

@@ -36,4 +36,14 @@ describe("my month", () => {
     fireEvent.click(screen.getByRole("button", { name: "Month after" }));
     expect(load).toHaveBeenCalledTimes(3);
   });
+  it("loaded afresh, a cancelled class goes from the month that was already read", async () => {
+    let now = [day("2026-12-29", s("class"))];
+    const load = vi.fn(async () => ({ ok: true as const, data: now }));
+    const { rerender } = render(<MonthView first={now} opd={[]} today="2026-12-28" load={load} />);
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(1));
+    now = [day("2026-12-29", s("class", { status: "cancelled" }))];
+    rerender(<MonthView first={now} opd={[]} today="2026-12-28" load={load} />);
+    expect(screen.queryByRole("button", { name: /29 Dec.*1 class/ })).toBeNull();
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+  });
 });

@@ -13,6 +13,9 @@ import { sandboxRecipients } from "@/lib/test-mode/server";
  * Each opens at /notifications/<id> (which marks it read) with a link to the
  * thread. Never blocks the post: any failure is swallowed.
  */
+/** What a student sees when their private concern is answered: nothing of what it is about. */
+export const CONCERN_ANSWERED = "The VIBHA team replied to your message";
+
 type Row = { id: string; user_id: string; type: "message"; credential_id: null; title: string; body: string; body_html: string; href: string; sent_by: string | null };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
@@ -80,8 +83,10 @@ export async function notifyAdminsOfDoubt(input: { doubtId: string; title: strin
 /** Someone answered a doubt: tell the person who asked (not when they answer themselves). */
 export async function notifyAskerOfReply(input: { doubtId: string; replierId: string; body: string }) {
   try {
-    const { data } = await createAdminClient().from("doubts").select("user_id, title").eq("id", input.doubtId).maybeSingle();
+    const { data } = await createAdminClient().from("doubts").select("user_id, title, kind").eq("id", input.doubtId).maybeSingle();
     if (!data || data.user_id === input.replierId) return;
+    // A private concern: the student's phone may lie open too, so neither its title nor the answer is in the notice.
+    if (data.kind === "complaint") return await insert([row(String(data.user_id), CONCERN_ANSWERED, "", `/doubts/${input.doubtId}`, "Read the reply", input.replierId)], "doubtReplies");
     const who = (await nameOf(input.replierId)) ?? "Someone";
     const title = String(data.title ?? "your doubt");
     await insert([row(String(data.user_id), `New answer: ${title}`, `${who} answered your doubt "${title}": ${input.body}`, `/doubts/${input.doubtId}`, "Read the answer", input.replierId)], "doubtReplies");

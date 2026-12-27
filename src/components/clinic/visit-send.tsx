@@ -38,25 +38,27 @@ const STATE = { to_send: { text: "To send", tone: "ink" }, waiting: { text: "Wai
 export function VisitSend({ data, actions, put = xhrPutWithHeaders, day }: { data: ClinicMyVisitCases; actions: VisitSendActions; put?: PutFn; /** The OPD day this was opened for: its form is the open one. */ day?: string }) {
   const todo = data.visits.filter((v) => v.state === "sent_back" || (v.state === "to_send" && v.canSend));
   // One day at a time: the day it was opened for, else the newest one owed. The others wait as one line each.
-  const [picked, setPicked] = React.useState(day);
-  const open = todo.find((v) => v.assignmentId === picked) ?? todo[0];
+  // It stays the open one when the page loads afresh: picked PDFs live only here, and a newer day must not push them out.
+  const [picked, setPicked] = React.useState(() => (todo.find((v) => v.assignmentId === day) ?? todo[0])?.assignmentId);
+  const [sent, setSent] = React.useState<{ v: ClinicVisitCase; n: number } | null>(null);
+  const open = sent ? undefined : (todo.find((v) => v.assignmentId === picked) ?? todo[0]);
+  const others = todo.filter((v) => v !== open && v.assignmentId !== sent?.v.assignmentId);
   const rest = data.visits.filter((v) => !todo.includes(v) && v.state !== "to_send");
-  if (!todo.length && !rest.length) return <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">On your OPD day you send your cases here and ask for attendance.</p>;
+  if (!sent && !todo.length && !rest.length) return <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">On your OPD day you send your cases here and ask for attendance.</p>;
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
-      {open ? <SendForm key={`${open.assignmentId}-${open.paperId ?? ""}`} v={open} maxBytes={data.maxBytes} actions={actions} put={put} /> : null}
-      {todo.length > 1 ? (
+      {sent ? <SentDay v={sent.v} n={sent.n} /> : null}
+      {open ? <SendForm key={`${open.assignmentId}-${open.paperId ?? ""}`} v={open} maxBytes={data.maxBytes} actions={actions} put={put} onSent={(n) => setSent({ v: open, n })} /> : null}
+      {others.length ? (
         <section aria-labelledby="visits-owed" className="flex min-w-0 flex-col gap-2">
           <h2 id="visits-owed" className="type-h3">
             Other days to send
           </h2>
           <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
-            {todo
-              .filter((v) => v !== open)
-              .map((v) => (
+            {others.map((v) => (
                 <li key={v.assignmentId} className="flex min-h-14 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
                   <span className="type-body font-semibold">{dayLine(v)}</span>
-                  <button type="button" className={quietButton} aria-label={`Send cases for ${dayLine(v)}`} onClick={() => setPicked(v.assignmentId)}>
+                  <button type="button" className={quietButton} aria-label={`Send cases for ${dayLine(v)}`} onClick={() => { setSent(null); setPicked(v.assignmentId); }}>
                     Send
                   </button>
                 </li>
@@ -133,6 +135,14 @@ function SentRow({ v, maxBytes, actions, put }: { v: ClinicVisitCase; maxBytes: 
   );
 }
 
+function SentDay({ v, n }: { v: ClinicVisitCase; n: number }) {
+  return (
+    <SentScreen title="Sent">
+      {cases(n)} for {dayLong(v.date)}. {SENT_WORDS}
+    </SentScreen>
+  );
+}
+
 /** The PDFs of a day, case 1 first. */
 const pdfs = (v: ClinicVisitCase) => (v.files?.length ? v.files : v.paperId ? [{ paperId: v.paperId, name: v.fileName, caseNo: 1 }] : []);
 
@@ -149,7 +159,7 @@ const countOf = (x: unknown) => Math.max(1, Math.min(MOST_CASES, Math.floor(Numb
 const caseNos = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
 /** The count, a PDF for each case and the tick, on one screen. Nothing leaves the phone before the tick. */
-function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; maxBytes: number; actions: VisitSendActions; put: PutFn; onClose?: () => void }) {
+function SendForm({ v, maxBytes, actions, put, onClose, onSent }: { v: ClinicVisitCase; maxBytes: number; actions: VisitSendActions; put: PutFn; onClose?: () => void; /** The page says it was sent: this form is gone once the day no longer waits for its cases. */ onSent?: (n: number) => void }) {
   const router = useRouter();
   // By case number: one id per picked file, and the finished upload, so Send again never uploads twice.
   const [jobs, setJobs] = React.useState<Readonly<Record<number, Job>>>({});
@@ -263,17 +273,12 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
       return no(done.error);
     }
     setSent(n);
+    onSent?.(n);
     router.refresh();
     return { ok: true };
   }
 
-  if (sent !== null) {
-    return (
-      <SentScreen title="Sent">
-        {cases(sent)} for {dayLong(v.date)}. {SENT_WORDS}
-      </SentScreen>
-    );
-  }
+  if (sent !== null) return <SentDay v={v} n={sent} />;
   return (
     <section aria-label={`Cases for ${dayLong(v.date)}`} className="flex w-full max-w-xl min-w-0 flex-col gap-5">
       <div className="flex min-w-0 flex-col gap-1">

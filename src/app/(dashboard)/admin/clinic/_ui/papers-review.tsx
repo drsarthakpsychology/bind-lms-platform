@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { Block, Empty, Facts, Notice, Status, btn, control } from "../../_v2/kit";
 import { failText, type PapersActions } from "./board-actions";
 import { whenText } from "./board-logic";
+import { useCalm } from "./use-calm";
 import { OfflineCases } from "./board-student";
 import { KIND_LABEL, PAPER_FILTERS, SOURCE_LABEL, decidable, missingState, noteNeeded, paperStatus, papersHref, sizeText } from "./papers-logic";
 
@@ -123,7 +124,8 @@ function MissingRow({ m }: { m: ClinicOpdMissingPaper }) {
 
 /* ---------------------------------------------------------------- review */
 
-export function PaperReview({ paper, list, filters, query, write, actions, today }: { paper: ClinicOpdAdminPaper; list: ClinicOpdAdminPaper[]; filters: Filters; query: string | null; write: boolean; actions: PapersActions; today: string }) {
+export function PaperReview({ paper, list, filters, query, write, actions: given, today }: { paper: ClinicOpdAdminPaper; list: ClinicOpdAdminPaper[]; filters: Filters; query: string | null; write: boolean; actions: PapersActions; today: string }) {
+  const actions = useCalm(given);
   const router = useRouter();
   const i = list.findIndex((p) => p.id === paper.id);
   const href = (id: string | null) => papersHref({ ...filters, paper: id, q: query });
@@ -318,7 +320,8 @@ function Relink({ paper, cohortId, actions }: { paper: ClinicOpdAdminPaper; coho
 
 /* ------------------------------------------------------- remove old papers */
 
-export function RemoveOldPapers({ cohortId, actions }: { cohortId: string; actions: Pick<PapersActions, "oldPapers" | "removeOld"> }) {
+export function RemoveOldPapers({ cohortId, actions: given }: { cohortId: string; actions: Pick<PapersActions, "oldPapers" | "removeOld"> }) {
+  const actions = useCalm(given);
   const router = useRouter();
   const [info, setInfo] = React.useState<ClinicOpdOldPapers | null>(null);
   const [err, setErr] = React.useState<string | null>(null);

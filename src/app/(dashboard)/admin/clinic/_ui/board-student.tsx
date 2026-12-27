@@ -234,7 +234,7 @@ function Panel({ row, cohortId, write, change, actions, rows, splits }: { row: C
         </Fold>
       ) : null}
 
-      {write && d ? <StaffFields key={JSON.stringify(d)} d={d} cohortId={cohortId} actions={actions} after={after} /> : null}
+      {write && d ? <StaffFields key={staffKey(d)} d={d} cohortId={cohortId} actions={actions} after={after} /> : null}
       {write ? <OfflineCases userId={row.userId} cohortId={cohortId} actions={actions} after={after} /> : null}
       <History userId={row.userId} cohortId={cohortId} actions={actions} />
     </div>
@@ -360,6 +360,9 @@ function PrefsControls({ row, cohortId, actions, after }: { row: ClinicOpdBoardR
 }
 
 /* --------------------------------------------- staff-only fields */
+
+/** Only what this form shows: fixing a day or adding a case elsewhere in the panel must not empty what he is writing here. */
+const staffKey = (d: OpdStudentDetail) => JSON.stringify([d.userId, d.priority, d.status, d.durationKey, d.durationWeeks, d.shift, d.startOverride, d.endOverride, d.casesPerVisit, d.away, d.blocked, d.note]);
 
 function StaffFields({ d, cohortId, actions, after }: { d: OpdStudentDetail; cohortId: string; actions: BoardActions; after: () => void }) {
   const [priority, setPriority] = React.useState<ClinicOpdPriority>(d.priority);

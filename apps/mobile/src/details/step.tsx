@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { usePathname } from "expo-router";
 import { MessageCircle, QrCode } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -15,22 +14,10 @@ import { BRAND } from "@/lib/brand";
 import { openLink } from "@/lib/open";
 import { FirstSteps } from "@/screens/auth/first-steps";
 import { Gate } from "@/screens/auth/gates";
-import { photoWaits } from "@/screens/photo/step";
 import { space, useTheme } from "@/theme";
 import { DETAIL_FIELDS, DETAILS_HOW, DETAILS_WORDS, detailsOf, detailsStart } from "./form";
 
-/** Are the first details still to be given? Like the photo step, never over a scan, an exam or work already open. */
-export function useDetailsStep(active: boolean, me: Me | null): boolean {
-  const path = usePathname();
-  const ask = active && me?.detailsAsk === true;
-  const [had, setHad] = React.useState(ask);
-  const [askedOn, setAskedOn] = React.useState<string | null>(null);
-  if (ask !== had) {
-    setHad(ask);
-    setAskedOn(ask ? path : null);
-  }
-  return ask && !photoWaits(path, askedOn);
-}
+export { useDetailsStep } from "@/lib/first-steps";
 
 /** The first details after joining: the website's form (same questions, same checks), over the app until sent. */
 export function DetailsStep({ me }: { me: Me }) {

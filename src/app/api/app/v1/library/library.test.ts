@@ -22,6 +22,7 @@ import { slugOf } from "@/lib/app-api/library";
 import { GET as meds } from "./medicines/route";
 import { GET as cls } from "./medicines/classes/[classId]/route";
 import { GET as med } from "./medicines/[medId]/route";
+import { GET as many } from "./medicines/pages/route";
 import { GET as refHome } from "./reference/route";
 import { GET as refSearch } from "./reference/search/route";
 import { GET as refCompare } from "./reference/compare/route";
@@ -70,6 +71,16 @@ describe("medicines", () => {
       expect(p.data).toMatchObject({ v: 1, med: { id }, family: { id: expect.any(String), name: expect.any(String) } });
       expect(p.data.study === null || p.data.study.target.screen === "studyModule").toBe(true);
     }
+  });
+
+  it("many pages at once are the same pages as one by one; unknown ids are left out, never more than twenty", async () => {
+    const ids = ["sertraline", "lithium"];
+    const r = await read(await many(appReq(`/library/medicines/pages?ids=${ids.join(",")},nothing-such,lithium`), noParams));
+    const one = await Promise.all(ids.map(async (id) => (await read(await med(appReq(`/library/medicines/${id}`), params({ medId: id })))).data));
+    expect(r.data).toEqual({ v: 1, pages: one });
+    const all = await read(await many(appReq(`/library/medicines/pages?ids=${MEDS.map((m) => m.id).join(",")}`), noParams));
+    expect(all.data.pages).toHaveLength(20);
+    expect((await read(await many(appReq("/library/medicines/pages"), noParams))).data.pages).toEqual([]);
   });
 
   it("an old name opens the same medicine; a family page is sent whole", async () => {

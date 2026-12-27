@@ -72,6 +72,18 @@ Fast apps do not load faster; they load earlier and wait less often:
   Keep large data (word lists, tool tables) behind a `require` inside the
   screen that uses it, never in a module the root layout imports.
 
+## The new app (27 Dec 2026)
+
+- **What loads by itself at the start** is `src/next/frame/ahead.ts`. Kavya: his Today, students, inbox (not the old
+  Home and Activity, which no new page shows). Students: a tab whose saved copy is under six hours old is not loaded
+  ahead; it opens on the copy and refreshes itself.
+- **"At once"** is the small number of `src/lib/live.ts` (`useLive`), asked every 10 seconds only by the page in front.
+  A page that uses it keeps only a slow look for what moves by the clock: `liveWorks()` says if the server has the
+  number. A heavy answer passes `gapMs`. Never put a short `refetchInterval` on a page without `useIsFocused()`.
+- **Medicines without internet** come 15 to a question (`GET /library/medicines/pages`): 5 questions, not 67.
+- **The APK for people** has no computer processor types and packed processor code
+  (`scripts/apk-for-phones.sh`): 134 MB became about 42 MB. The emulator test runs on the full copy of the same build.
+
 ## ETag and 304
 
 `src/api/client.ts` keeps the last answer of each GET address with its

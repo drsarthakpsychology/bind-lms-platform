@@ -1,11 +1,9 @@
-import { File, Paths } from "expo-file-system";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
 import * as React from "react";
 import { Image, PixelRatio, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 
-import { pdfPages, type RenderedPage } from "../../../modules/pdf-pages/src";
-import { reasonOf } from "@/api/errors";
+import { watchHeadphonesOut } from "../../../modules/system-bars/src";
 import type { Material } from "@/api/contract";
 import { useMaterial } from "@/api/queries";
 import { session } from "@/auth";
@@ -15,7 +13,11 @@ import { config } from "@/lib/config";
 import { OnceHint } from "@/lib/once";
 import { openLink } from "@/lib/open";
 import { keepVideoOnPhone, useScreenCaptured, useVideoCaptureBlock } from "@/lib/screenshots";
+import { absoluteUrl, materialWebUrl, viewFor } from "@/lecture/material-rules";
+import { usePdf, usePicture } from "@/lecture/use-pdf";
 import { fixed, layout, space, useTheme } from "@/theme";
+
+export { absoluteUrl, materialWebUrl, viewFor, type MaterialView } from "@/lecture/material-rules";
 
 /**
  * A lecture material, opened inside the app. PDFs are drawn page by page by
@@ -26,99 +28,17 @@ import { fixed, layout, space, useTheme } from "@/theme";
  * offline copies, as agreed).
  */
 
-export type MaterialView = "pdf" | "image" | "media" | "link" | "other";
-
-export function viewFor(m: Pick<Material, "kind" | "format" | "url" | "filePath">): MaterialView {
-  if (m.kind === "link" || (!m.filePath && m.url)) return "link";
-  const f = (m.format ?? "").toLowerCase();
-  if (m.kind === "pdf" || f === "pdf") return "pdf";
-  if (m.kind === "image" || ["png", "jpg", "jpeg", "webp", "gif"].includes(f)) return "image";
-  if (m.kind === "audio" || m.kind === "video" || ["mp3", "m4a", "aac", "wav", "mp4", "mov", "m4v"].includes(f)) return "media";
-  return "other";
-}
-
-/** The server gives file paths from the site root ("/api/app/v1/materials/1/file"); an older form was relative to the API. */
-export function absoluteUrl(path: string, apiUrl = config.apiUrl): string {
-  if (/^https?:\/\//.test(path)) return path;
-  // From the site root: keep only the server part of the API address. (Not `new URL(path, base)`:
-  // React Native's URL glues the two together, so on a phone it doubled /api/app/v1 and every file was missing.)
-  if (path.startsWith("/api/")) return (/^https?:\/\/[^/]+/.exec(apiUrl)?.[0] ?? "") + path;
-  return apiUrl.replace(/\/$/, "") + path;
-}
-
-/** The material's own page on the website (/courses/<course>/materials/<id>); the course list when the course is not known. */
-export function materialWebUrl(materialId: string, courseId: string | null | undefined, site = config.site): string {
-  const base = site.replace(/\/$/, "");
-  return courseId ? `${base}/courses/${encodeURIComponent(courseId)}/materials/${encodeURIComponent(materialId)}` : `${base}/courses`;
-}
-
 function fileUrl(m: Material): string {
   return absoluteUrl(m.filePath ?? "");
 }
 
 /* --------------------------------------------------------------------- pdf */
 
-type Doc = { phase: "loading" } | { phase: "ready"; path: string; pages: number } | { phase: "error"; message: string };
-
 function PdfReader({ m }: { m: Material }) {
   const c = useTheme();
   const { width } = useWindowDimensions();
-  const [doc, setDoc] = React.useState<Doc>({ phase: "loading" });
-  const [rendered, setRendered] = React.useState<Record<number, RenderedPage>>({});
   const [zoom, setZoom] = React.useState(false);
-  const made = React.useRef<string[]>([]);
-  const mock = config.apiMode === "mock" || !pdfPages.available();
-
-  React.useEffect(() => {
-    if (mock) return;
-    let live = true;
-    const created = made.current;
-    const target = new File(Paths.cache, `material-${m.id}.pdf`);
-    void (async () => {
-      try {
-        if (target.exists) target.delete();
-        const file = await File.downloadFileAsync(fileUrl(m), target, { headers: await session.authHeaders() });
-        created.push(file.uri);
-        const pages = await pdfPages.pageCount(file.uri);
-        if (live) setDoc({ phase: "ready", path: file.uri, pages });
-      } catch (e) {
-        if (live) setDoc({ phase: "error", message: reasonOf(e) });
-      }
-    })();
-    return () => {
-      live = false;
-      // Nothing stays on the phone after reading.
-      for (const uri of created) {
-        try {
-          const f = new File(uri);
-          if (f.exists) f.delete();
-        } catch {
-          /* already gone */
-        }
-      }
-    };
-  }, [m, mock]);
-
-  const pageWidth = Math.round((zoom ? width * 2 : width - layout.gutter * 2) * PixelRatio.get());
-  // Draw the pages one after another in the background; each shows as soon as it is ready.
-  React.useEffect(() => {
-    if (doc.phase !== "ready") return;
-    let live = true;
-    void (async () => {
-      for (let i = 0; i < doc.pages && live; i++) {
-        try {
-          const p = await pdfPages.renderPage(doc.path, i, pageWidth);
-          made.current.push(p.uri);
-          if (live) setRendered((r) => ({ ...r, [i]: p }));
-        } catch {
-          /* leave the placeholder */
-        }
-      }
-    })();
-    return () => {
-      live = false;
-    };
-  }, [doc, pageWidth]);
+  const { sample: mock, doc, pages: rendered } = usePdf(m, Math.round((zoom ? width * 2 : width - layout.gutter * 2) * PixelRatio.get()), 0);
 
   if (mock) return <MockPages title={m.title} />;
   if (doc.phase === "error") return <QuietEmpty testID="material-error" title="Could not open this file" body={doc.message} />;
@@ -185,12 +105,10 @@ function MockPages({ title }: { title: string }) {
 /* ------------------------------------------------------------ image, media */
 
 function ImageView({ m }: { m: Material }) {
-  const [headers, setHeaders] = React.useState<Record<string, string> | null>(null);
-  React.useEffect(() => {
-    void session.authHeaders().then(setHeaders);
-  }, []);
-  if (!headers) return <Skeleton h={300} r={8} />;
-  return <Image accessibilityLabel={m.title} source={{ uri: fileUrl(m), headers }} style={{ width: "100%", aspectRatio: 1 }} resizeMode="contain" />;
+  const file = usePicture(m, 0);
+  if (file.phase === "loading") return <Skeleton h={300} r={8} />;
+  if (file.phase === "error") return <QuietEmpty testID="material-error" title="Could not open this file" body={file.message} />;
+  return <Image accessibilityLabel={m.title} source={{ uri: file.uri }} style={{ width: "100%", aspectRatio: 1 }} resizeMode="contain" />;
 }
 
 function MediaPlayer({ m, headers }: { m: Material; headers: Record<string, string> }) {
@@ -204,6 +122,7 @@ function MediaPlayer({ m, headers }: { m: Material; headers: Record<string, stri
   React.useEffect(() => {
     if (captured) player.pause();
   }, [captured, player]);
+  React.useEffect(() => watchHeadphonesOut(() => player.pause()), [player]);
   if (captured) {
     return (
       <View testID="material-captured" style={{ width: "100%", minHeight: 120, backgroundColor: fixed.black, borderRadius: 8, alignItems: "center", justifyContent: "center", padding: space[5] }}>
@@ -213,7 +132,8 @@ function MediaPlayer({ m, headers }: { m: Material; headers: Record<string, stri
       </View>
     );
   }
-  return <VideoView player={player} nativeControls contentFit="contain" allowsPictureInPicture={false} style={{ width: "100%", aspectRatio: m.kind === "audio" ? 3 : 16 / 9, backgroundColor: fixed.black, borderRadius: 8 }} />;
+  // No full screen of Android's own: that is a second window, which the screenshot block does not reach.
+  return <VideoView player={player} nativeControls fullscreenOptions={{ enable: false }} contentFit="contain" allowsPictureInPicture={false} style={{ width: "100%", aspectRatio: m.kind === "audio" ? 3 : 16 / 9, backgroundColor: fixed.black, borderRadius: 8 }} />;
 }
 
 function MediaView({ m }: { m: Material }) {

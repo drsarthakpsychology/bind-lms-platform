@@ -74,6 +74,12 @@ describe("free times", () => {
 });
 
 describe("booking", () => {
+  it("the notice of a personal call does not repeat the words", async () => {
+    const w = world();
+    await bookCall(w.db, A, { startsAt: SAT, topic: "personal", reason: "My father is in hospital", phone: "9825012345", clientId: "form-personal" }, NOW, w.notify);
+    expect(w.told[0]!.text).toContain("Something personal");
+    expect(JSON.stringify(w.told)).not.toContain("hospital");
+  });
   it("one student holds a time; the next one is told, and no longer sees it", async () => {
     const w = world();
     expect((await myCalls(w.db, A, NOW)).phone).toBe("+91 98250 12345");

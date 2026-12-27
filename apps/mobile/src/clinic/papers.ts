@@ -1,7 +1,7 @@
 import type * as W from "@/api/contract";
+import * as Crypto from "expo-crypto";
 import { File } from "expo-file-system";
 
-import { newWriteKey } from "@/api/client";
 import { ApiFailure } from "@/api/errors";
 import { api } from "@/auth";
 import { arr, bool, num, obj, str, strOr } from "@/admin/safe";
@@ -252,7 +252,12 @@ export function checkPdf(f: PickedPdf, maxBytes: number): string | null {
  * only asks the server to check it. Picking another file starts a new job.
  */
 export type PaperJob = { clientId: string; file: string | null; paperId: string | null; sent: boolean };
-export const newPaperJob = (): PaperJob => ({ clientId: newWriteKey(), file: null, paperId: null, sent: false });
+/** The server keeps `clientId` as a uuid: any other name was refused, and no PDF could be sent. */
+export const newPaperJob = (): PaperJob => ({ clientId: Crypto.randomUUID(), file: null, paperId: null, sent: false });
+/** The name as the server takes it: at most 200 letters and ending in .pdf, also when the phone gave a PDF without it. */
+export const pdfName = (name: string): string => `${name.trim().replace(/\.pdf$/i, "").slice(0, 190) || "Case papers"}.pdf`;
+/** "This paper is already uploaded": an earlier try arrived and only its answer was lost. The paper it became, else null. */
+export const arrivedAs = (e: unknown): string | null => (e instanceof ApiFailure && e.code === "conflict" && typeof e.details.paperId === "string" ? e.details.paperId : null);
 const fileKey = (caseId: string, kind: string, f: Picked) => `${caseId}|${kind}|${f.uri}|${f.name}|${f.size ?? ""}`;
 
 /**
@@ -273,7 +278,7 @@ export async function uploadPaper(caseId: string, kind: W.ClinicOpdPaperKind, f:
   if (!job.sent) {
     tell(0);
     await withTries(async () => {
-      const prep = readUpload(await api.post<unknown>(`/clinic/opd/cases/${encodeURIComponent(caseId)}/papers/upload`, { kind, clientId: job.clientId, bytes, name: f.name.slice(0, 200) } satisfies W.ClinicOpdPaperUploadBody));
+      const prep = readUpload(await api.post<unknown>(`/clinic/opd/cases/${encodeURIComponent(caseId)}/papers/upload`, { kind, clientId: job.clientId, bytes, name: pdfName(f.name) } satisfies W.ClinicOpdPaperUploadBody));
       job.paperId = prep.paperId;
       await putPaper(f.uri, prep, (s) => tell(s * 0.95));
     });

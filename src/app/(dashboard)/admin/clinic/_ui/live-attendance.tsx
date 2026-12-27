@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { Empty, Notice, Status, btn, control, table } from "../../_v2/kit";
 import { BulkBar, SessionTools, TrackingBar, clinicMoment, sessionPhase, useNowMinute, usePress, type ToolsApi } from "./attendance-tools";
 import { PersonPhoto } from "@/components/person/person-photo";
+import { useFresh } from "@/components/live/use-fresh";
 
 /**
  * One session's attendance as it happens. The tracking bar, then one pinned
@@ -93,9 +94,9 @@ export function LiveAttendance({
   /** The existing notification sender; with it, "Message the missing" is offered. */
   notify?: RemindNotify;
 }) {
-  const [res, setRes] = React.useState(first);
+  const [res, setRes] = useFresh(first);
   const [picked, setPicked] = React.useState<Set<string>>(new Set());
-  const setLive = React.useCallback((l: ClinicLiveAttendance) => setRes({ ok: true, data: l }), []);
+  const setLive = React.useCallback((l: ClinicLiveAttendance) => setRes({ ok: true, data: l }), [setRes]);
   const pickable = Boolean(canWrite && tools);
   const [marking, setMarking] = React.useState<{ id: string; byKey: boolean } | null>(null);
   const [messaging, setMessaging] = React.useState(false);
@@ -115,7 +116,7 @@ export function LiveAttendance({
       alive = false;
       window.clearInterval(t);
     };
-  }, [open, sessionId, load]);
+  }, [open, sessionId, load, setRes]);
 
   const all = res.ok ? res.data.rows : NO_ROWS;
   const sorted = React.useMemo(() => sortRows(all), [all]);

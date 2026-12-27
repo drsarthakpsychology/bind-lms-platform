@@ -31,7 +31,10 @@ const HANDLERS: Record<string, Record<string, (...args: never[]) => unknown>> = 
 };
 
 /** The website's own medicine pages, for the sample medicines (refreshed by the repo's scripts/mock-medicines.ts). */
-const MEDICINES = CONTENT.MEDICINES as { rows: MedicineList["rows"]; pages: MedicinePage[]; families: NonNullable<MedicineList["families"]>; familyPages: MedicineClassPage[]; byMechanism: ReferenceHome["byMechanism"] };
+export type MockMedicines = { rows: MedicineList["rows"]; pages: MedicinePage[]; families: NonNullable<MedicineList["families"]>; familyPages: MedicineClassPage[]; byMechanism: ReferenceHome["byMechanism"] };
+let MEDICINES = CONTENT.MEDICINES as MockMedicines;
+/** The new app's preview shows every medicine (src/next/mock/library.ts). */
+export const setMockMedicines = (m: MockMedicines): void => void (MEDICINES = m);
 const GROUPS = ["Antidepressants", "Antipsychotics", "Mood stabilisers", "Anxiety and sleep", "ADHD, dementia and addiction", "Side-effect medicines"];
 
 export function medicineList(): MedicineList {

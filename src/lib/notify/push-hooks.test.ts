@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /** Every bell insert also queues the phone push (and a failed push never breaks the bell). */
-const h = vi.hoisted(() => ({ push: vi.fn(), adminPush: vi.fn(async (..._a: unknown[]) => undefined), inserted: [] as unknown[] }));
+const h = vi.hoisted(() => ({ push: vi.fn(), adminPush: vi.fn(async (..._a: unknown[]) => undefined), inserted: [] as unknown[], kind: "doubt" }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/app-api/push", () => ({ queuePush: h.push }));
@@ -11,7 +11,7 @@ vi.mock("@/lib/supabase/server", () => ({
     from: (t: string) => ({
       insert: async (rows: unknown) => (h.inserted.push({ t, rows }), { error: null }),
       select: () => ({
-        eq: () => ({ maybeSingle: async () => ({ data: t === "doubts" ? { user_id: "asker", title: "Why?" } : { name: "Ravi" } }), neq: async () => ({ data: [{ id: "admin-1" }] }) }),
+        eq: () => ({ maybeSingle: async () => ({ data: t === "doubts" ? { user_id: "asker", title: "Why?", kind: h.kind } : { name: "Ravi" } }), neq: async () => ({ data: [{ id: "admin-1" }] }) }),
       }),
     }),
   }),
@@ -23,6 +23,7 @@ beforeEach(() => {
   h.push.mockReset();
   h.adminPush.mockClear();
   h.inserted = [];
+  h.kind = "doubt";
 });
 
 describe("bell notifications push to the phone", () => {
@@ -52,6 +53,13 @@ describe("bell notifications push to the phone", () => {
   it("an ordinary doubt still says who asked and what", async () => {
     await notifyAdminsOfDoubt({ doubtId: "d1", title: "Why?", body: "x", kind: "doubt", askerId: "asker" });
     expect((h.adminPush.mock.calls[0][0] as unknown[])[0]).toMatchObject({ title: "New doubt: Why?", body: "Ravi posted a doubt: Why?. x" });
+  });
+
+  it("an answer to a private concern repeats neither its title nor the answer", async () => {
+    h.kind = "complaint";
+    await notifyAskerOfReply({ doubtId: "d2", replierId: "ravi", body: "Your partner will change." });
+    expect(h.push.mock.calls[0][0][0]).toMatchObject({ user_id: "asker", title: "The VIBHA team replied to your message", body: "" });
+    expect(JSON.stringify([h.push.mock.calls, h.inserted])).not.toMatch(/Why|partner|Ravi/);
   });
 
   it("a push that throws does not break the post", async () => {

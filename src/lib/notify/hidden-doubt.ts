@@ -8,16 +8,18 @@ import { batchIdFor, sendNotifications } from "./send";
 export async function tellHidden(doubtId: string, reason: string, by: string): Promise<boolean> {
   try {
     const db = createAdminClient();
-    const { data } = await db.from("doubts").select("user_id, title").eq("id", doubtId).maybeSingle();
+    const { data } = await db.from("doubts").select("user_id, title, kind").eq("id", doubtId).maybeSingle();
     const why = stripMarkup(reason).trim();
     if (!data || !why) return false;
     // Reports of an answer under it stay: they are about somebody else's words. No such column yet: nothing to close.
     await db.from("wall_reports").update({ status: "resolved" }).eq("doubt_id", doubtId).is("doubt_reply_id", null).eq("status", "open");
     if (data.user_id === by) return false;
+    // Never the words of a private concern in a notice.
+    const concern = data.kind === "complaint";
     const r = await sendNotifications({
       userIds: [String(data.user_id)],
-      title: "Your doubt is hidden for now",
-      html: textToHtml(`We took "${String(data.title ?? "your doubt")}" off the board.\n\n${why}\n\nNothing else changes for you. You can ask it again in other words.`),
+      title: concern ? "Your message is closed for now" : "Your doubt is hidden for now",
+      html: textToHtml(concern ? `${why}\n\nNothing else changes for you. You can write to us again.` : `We took "${String(data.title ?? "your doubt")}" off the board.\n\n${why}\n\nNothing else changes for you. You can ask it again in other words.`),
       sentBy: by,
       batchId: batchIdFor(`doubt-hidden:${doubtId}:${why}`),
     });

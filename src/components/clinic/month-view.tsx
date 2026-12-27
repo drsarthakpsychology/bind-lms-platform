@@ -46,26 +46,31 @@ const title = (month: string) => new Date(`${month}-15T12:00:00Z`).toLocaleDateS
 export function MonthView({ first, opd, today, day: asked, load }: { first: ClinicDay[]; opd: MonthOpd[]; today: string; /** Open on this day (an old schedule link). */ day?: string; load: Load }) {
   const [day, setDay] = React.useState(asked ?? today);
   const [month, setMonth] = React.useState((asked ?? today).slice(0, 7));
-  const [months, setMonths] = React.useState<Record<string, ClinicDay[]>>({});
+  const [months, setMonths] = React.useState<Record<string, { from: ClinicDay[]; days: ClinicDay[] }>>({});
   const [err, setErr] = React.useState<string | null>(null);
   const [again, setAgain] = React.useState(0);
   const has = Boolean(months[month]);
+  // The page loaded afresh (something changed): this month is asked for again, and the old one stays in view until it comes.
+  const current = months[month]?.from === first;
   React.useEffect(() => {
-    if (has) return;
+    if (current) return;
     let live = true;
     void load(month)
       .catch(() => ({ ok: false as const, error: "Could not reach the server." }))
       .then((r) => {
         if (!live) return;
         setErr(r.ok ? null : r.error);
-        if (r.ok) setMonths((m) => ({ ...m, [month]: r.data }));
+        if (r.ok) setMonths((m) => ({ ...m, [month]: { from: first, days: r.data } }));
       });
     return () => {
       live = false;
     };
-  }, [month, has, again, load]);
+  }, [month, current, first, again, load]);
 
-  const byDate = new Map([...first, ...Object.values(months).flat()].map((d) => [d.date, d]));
+  const all = Object.values(months);
+  const fresh = all.filter((m) => m.from === first);
+  const stale = all.filter((m) => m.from !== first);
+  const byDate = new Map([...stale.flatMap((m) => m.days), ...first, ...fresh.flatMap((m) => m.days)].map((d) => [d.date, d]));
   const myOpd = new Map(opd.map((o) => [o.date, o]));
   const turn = (n: 1 | -1) => {
     const to = monthPlus(month, n);

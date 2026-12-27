@@ -14,6 +14,7 @@ import { Block, Empty, Notice, Status, Tag, btn } from "../../_v2/kit";
 import { failText, type BoardActions } from "./board-actions";
 import { BOARD_CHIPS, PRIORITY_LABEL, casesLine, countsLine, papersText, plannerLine, rowState, runLine, seatText } from "./board-logic";
 import { StudentSheet, useDayChange } from "./board-student";
+import { useCalm } from "./use-calm";
 
 /**
  * The OPD planner board: one cohort. The planner line with Plan now, a
@@ -22,8 +23,9 @@ import { StudentSheet, useDayChange } from "./board-student";
  * a finder and quick filters. A row opens the student panel (their days,
  * why each date, history, staff fields). Secondary actions sit in menus.
  */
-export function BoardView({ board, today, canWrite, actions, initial }: { board: ClinicOpdBoard; today: string; canWrite: boolean; actions: BoardActions; initial?: { query?: string | null; chip?: string | null } }) {
+export function BoardView({ board, today, canWrite, actions: given, initial }: { board: ClinicOpdBoard; today: string; canWrite: boolean; actions: BoardActions; initial?: { query?: string | null; chip?: string | null } }) {
   const router = useRouter();
+  const actions = useCalm(given);
   const [version, setVersion] = React.useState(board.rules.version);
   const [seen, setSeen] = React.useState(board.rules.version);
   if (seen !== board.rules.version) {

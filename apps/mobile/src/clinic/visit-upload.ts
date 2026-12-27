@@ -3,12 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import type * as W from "@/api/contract";
 import { ApiFailure } from "@/api/errors";
 import { api } from "@/auth";
-import { patientOf } from "@/forms/details-found";
+import { patientOf } from "@/lib/patient-of";
 import { withTries, type Picked } from "@/lecture/handin";
 import { clinicKeys } from "./api";
-import { notSetUp } from "./loaded";
+import { notSetUp } from "./not-set-up";
 import { putPaper } from "./paper-road";
-import { newPaperJob, readUpload, UNREADABLE, type PaperJob } from "./papers";
+import { arrivedAs, newPaperJob, pdfName, readUpload, UNREADABLE, type PaperJob } from "./papers";
 import { NO_VISITS, readMyVisits, readVisitCase } from "./requests";
 
 /**
@@ -39,7 +39,7 @@ export const useMyVisits = () => useQuery(visitQo.mine());
 export type CasePdf = { file: Picked; job: PaperJob } | { paperId: string };
 
 /** Only called once the student ticked that the patient's details are removed (the server refuses it otherwise). `pdfs`: case 1 first. */
-export async function sendVisit(assignmentId: string, pdfs: readonly CasePdf[], onShare: (share: number) => void, falseAlarm = false): Promise<W.ClinicVisitCase> {
+export async function sendVisit(assignmentId: string, pdfs: readonly CasePdf[], onShare: (share: number) => void, falseAlarm = false, again = true): Promise<W.ClinicVisitCase> {
   const base = `/clinic/opd/visits/${enc(assignmentId)}`;
   const total = pdfs.reduce((n, p) => n + ("file" in p ? (p.file.size ?? 0) : 0), 0) || 1;
   let top = 0;
@@ -60,12 +60,27 @@ export async function sendVisit(assignmentId: string, pdfs: readonly CasePdf[], 
     if (!job.sent) {
       const start = before;
       tell((start / total) * 0.95);
-      await withTries(async () => {
-        const prep = readUpload(await api.post<unknown>(`${base}/upload`, { clientId: job.clientId, bytes, name: f.name.slice(0, 200), caseNo: i + 1 } satisfies W.ClinicVisitUploadBody));
+      const place = () => withTries(async () => {
+        const prep = readUpload(await api.post<unknown>(`${base}/upload`, { clientId: job.clientId, bytes, name: pdfName(f.name), caseNo: i + 1 } satisfies W.ClinicVisitUploadBody));
         job.paperId = prep.paperId;
         await putPaper(f.uri, prep, (s) => tell(((start + s * bytes) / total) * 0.95));
       });
+      // The phone was closed after it arrived: it is there already, and is not sent a second time.
+      const there = (e: unknown) => {
+        const id = arrivedAs(e);
+        if (!id) throw e;
+        job.paperId = id;
+      };
+      await place().catch(async (e: unknown) => {
+        if (arrivedAs(e) || !(e instanceof ApiFailure) || (e.code !== "conflict" && e.code !== "bad_request")) return there(e);
+        // This upload is closed (it began a day ago, or belongs to another case). Under its old name it could never go again.
+        Object.assign(job, newPaperJob());
+        if (e.code !== "conflict") throw e;
+        await place().catch(there);
+      });
       job.sent = true;
+      // Told once more, so whoever keeps the job on the phone writes down that this file is there.
+      onShare(top);
     }
     before += bytes;
     paperIds.push(job.paperId!);
@@ -78,9 +93,11 @@ export async function sendVisit(assignmentId: string, pdfs: readonly CasePdf[], 
     // Patient details in it: the files stay, for "false alarm".
     if (patientOf(e)) throw e;
     // The server read a file and said no (not a PDF, too big): that one is sent again next time.
-    if (e instanceof ApiFailure && e.code !== "network" && e.status < 500) {
+    if (e instanceof ApiFailure && (e.code === "bad_request" || e.code === "not_found" || e.code === "conflict" || e.code === "too_large")) {
       const bad = caseNoOf(e);
       for (const [i, p] of pdfs.entries()) if ("file" in p && (bad === null || bad === i + 1)) Object.assign(p.job, newPaperJob());
+      // It lay here for more than a day and the server had cleaned it up: it goes once more by itself.
+      if (again && e.details?.expired === true) return sendVisit(assignmentId, pdfs, onShare, falseAlarm, false);
     }
     throw e;
   }

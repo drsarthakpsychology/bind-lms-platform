@@ -3,13 +3,12 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { Loaded as AdminLoaded } from "@/admin/kit";
-import { ApiFailure } from "@/api/errors";
 import { EmptyState, Loaded } from "@/ds";
 import { space } from "@/theme";
+import { notSetUp } from "./not-set-up";
 import { Updated } from "./updated";
 
-/** The server has the clinic routes but not its tables yet (503 `unavailable` until the setup runs). */
-export const notSetUp = (e: unknown) => e instanceof ApiFailure && e.code === "unavailable";
+export { notSetUp };
 
 /**
  * Loading to content for every clinic screen, with one more calm state: the

@@ -55,6 +55,23 @@ Things to check on the phone, because a computer cannot:
 
 On GitHub: **Actions** > **App Android build** > the **Run workflow** button (right side) > choose `mock` > **Run workflow**. (This button appears once the workflow file is on your main branch.)
 
+### The new app, beside today's app
+
+The new app gets the same name, **Vibha Psychology**, but its own id. It installs next to today's app and never changes it. It is never put on the website.
+
+1. GitHub > **Actions** > **App Android build** > **Run workflow** (right side).
+2. **Use workflow from**: pick the branch Claude tells you.
+3. api_mode: `live` for your real account, or `mock` for invented people.
+4. look: `next`.
+5. Press the green **Run workflow** button. Wait about 40 minutes for the green tick.
+6. Open the run, scroll down to **Artifacts**, click **vibha-new-android-** (and a number). Then do steps 7 to 11 above.
+
+Good to know:
+- With `live` it is the real school. What you change there is changed for everybody.
+- Try it as admin. A student account is allowed on one phone at a time, and the two apps count as two phones: signing in to one signs the student out of the other.
+- Links from emails and WhatsApp still open today's app.
+- It gets no notifications until Firebase knows it: console.firebase.google.com > your project > gear > **Project settings** > **Add app** > Android > package name `com.vibhapsychology.app.next` > download `google-services.json` > put the whole text into the GitHub secret `GOOGLE_SERVICES_JSON` (the new file holds both apps). The Firebase key on expo.dev must be added for this name too. This can wait.
+
 ---
 
 ## 2. What you need to do next, in order

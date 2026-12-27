@@ -13,7 +13,7 @@ import { loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
 import { readFlags } from "@/lib/flags";
 import { gatesNeedFlags } from "@/lib/auth/api-gate";
 import { accountProblem, authFailureCode, bearerToken, jwtExpired, jwtSubject } from "./guard-rules";
-import { userFromClaims, verifyClaims } from "@/lib/auth/claims";
+import { userFromClaims, verifyClaims, withLoginEmail } from "@/lib/auth/claims";
 import { APP_CAN_HEADER, appCanPhoto, freeAppRequest } from "@/lib/profile-photo/rules";
 import { photoAskFor } from "@/lib/profile-photo/store";
 
@@ -155,7 +155,8 @@ export async function requireAppUser(req: Request, gates: ApiGate | readonly Api
     const loaded = await (sameId && profileP ? profileP : loadProfileRow(user.id));
     // Auth user without a profile row: fail closed, as the website does.
     if (!loaded) throw new ApiFail("unauthenticated");
-    const { profile, name } = loaded;
+    const { name } = loaded;
+    const profile = withLoginEmail(loaded.profile, user.email);
     const problem = accountProblem(profile, Date.now());
     if (problem) throw new ApiFail(problem);
 

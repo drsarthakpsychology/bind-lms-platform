@@ -239,7 +239,9 @@ const NO_REACHED: Patch = { reached_at: null, reached_got: null };
 
 /** Checks shared by every tap. Answers the day and the moment of the tap (a phone clock that runs ahead counts as now). */
 async function own(db: Db, userId: string, b: { date: string; tappedAt?: string }, now: number): Promise<{ p: Place; tap: number }> {
-  const tap = Math.min(b.tappedAt ? Date.parse(b.tappedAt) : now, now);
+  const said = Math.min(b.tappedAt ? Date.parse(b.tappedAt) : now, now);
+  // It arrived on the day itself with the time of another day: the phone's clock is wrong, not the tap.
+  const tap = localDate(said) !== b.date && localDate(now) === b.date ? now : said;
   const p = await placeOf(db, userId, b.date);
   if (!p) throw new ApiFail("conflict", "You have no OPD on this day. Reload and look again.");
   if ((await tapsOf(db, [p.a.cohort_id], b.date, [userId])) === null) throw new ApiFail("unavailable", DAY_NOT_READY, { reason: "not_ready" });

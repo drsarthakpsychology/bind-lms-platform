@@ -113,7 +113,7 @@ export function InlineReply({
               const before = text;
               const wasAi = fromAi;
               startDraft(async () => {
-                const r = await draftDoubtAnswer(id);
+                const r = await draftDoubtAnswer(id).catch(() => ({ error: "Could not reach the server. Your words are still here.", text: undefined }));
                 if (r.error || !r.text) return void toast.error(r.error ?? "No draft came back. Write the reply yourself, or press Draft with AI again.");
                 setText(r.text);
                 setFromAi(true);

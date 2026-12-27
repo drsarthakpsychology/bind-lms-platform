@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Block, Field, Notice, btn, control } from "../../_v2/kit";
 import { failText, type SettingsActions } from "./board-actions";
 import { DURATION_OPTIONS, MODE_HINT, MODE_LABEL, WEEKDAY_NAMES } from "./board-logic";
+import { useCalm } from "./use-calm";
 
 /**
  * Planner settings of one cohort: how it runs (off, show me first,
@@ -32,7 +33,8 @@ const NUMBERS: { key: Num; label: string; hint: string; min: number; max: number
   { key: "paperMaxMb", label: "Largest paper", hint: "MB, one PDF.", min: 1, max: 20, group: "papers" },
 ];
 
-export function BoardSettings({ cohortId, rules, write, actions }: { cohortId: string; rules: ClinicOpdRules; write: boolean; actions: SettingsActions }) {
+export function BoardSettings({ cohortId, rules, write, actions: given }: { cohortId: string; rules: ClinicOpdRules; write: boolean; actions: SettingsActions }) {
+  const actions = useCalm(given);
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
       {!write ? <Notice>You can see these settings. Only the Super Admin, or staff given the settings permission, can change them.</Notice> : null}

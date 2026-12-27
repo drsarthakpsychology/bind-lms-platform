@@ -105,9 +105,7 @@ export function VisitCases({ data, actions, write }: { data: ClinicAdminVisitCas
               <RowItem key={v.assignmentId}>
                 <Who v={v} />
                 <span className="flex flex-wrap gap-2">
-                  <button type="button" className={btn.ghost} onClick={() => void open(v)}>
-                    Open PDF
-                  </button>
+                  <Pdfs v={v} open={open} />
                   {write ? <TakeBack busy={busy === v.paperId} locked={busy !== null} onClick={() => void run(v, { decision: "take_back" })} /> : null}
                 </span>
               </RowItem>

@@ -31,7 +31,7 @@ export function ManagementClient({ admins, me }: { admins: AdminRow[]; me: { id:
     setAsk(null);
     setMessage(null);
     setSetupUrl(null);
-    const res = await addAdmin(email, role, yes?.userId);
+    const res = await addAdmin(email, role, yes?.userId).catch(() => ({ error: "Could not reach the server. Check your internet, then try again.", confirm: undefined, setupUrl: undefined }));
     setBusy(false);
     if (res.confirm && !yes) setAsk(res.confirm);
     else if (res.error) setMessage(res.error);

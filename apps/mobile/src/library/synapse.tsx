@@ -11,45 +11,9 @@ import { Chips, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { Arrow, C, Callout, E, Label, P, R, SketchSheet } from "@/sketch/ink";
 import { WidgetFrame } from "@/study/widgets/frame";
+import { SAY, SAY_TWO, type SynapseAction, type SynapseSide } from "./drawing-words";
 
-/** What the medicine does at the synapse. */
-type SynapseAction = "reuptake" | "gaba" | "calcium" | "enzyme" | "nmda" | "glutamate";
-
-type State = "without" | "with";
-
-/** Plain words for each picture, without and with the medicine. */
-const SAY: Record<SynapseAction, Record<State, string>> = {
-  reuptake: {
-    without: "The nerve ending releases its messenger into the gap. Some reaches the receptors on the next cell; the pump soon pulls the rest back in to be reused.",
-    with: "The medicine blocks the pump, so the messenger stays in the gap longer and keeps reaching the receptors on the next cell.",
-  },
-  gaba: {
-    without: "GABA is released and opens the GABA-A receptor, a channel that lets chloride into the next cell. Chloride makes that cell less likely to fire.",
-    with: "The medicine sits at the benzodiazepine site, a separate spot on the same receptor. Each GABA signal now opens the channel more, so more chloride flows in and the cell is calmer.",
-  },
-  calcium: {
-    without: "When a signal arrives, calcium channels open and calcium rushes into the nerve ending. Calcium makes the vesicles release their glutamate.",
-    with: "The medicine binds the alpha-2-delta part of the calcium channel. Less calcium enters an over-active ending, so less glutamate is released.",
-  },
-  enzyme: {
-    without: "Acetylcholine is released into the gap. An enzyme, acetylcholinesterase, quickly splits it, so each message is short.",
-    with: "The medicine slows the enzyme, so acetylcholine lasts longer in the gap and a weak signal gets through better.",
-  },
-  nmda: {
-    without: "Too much glutamate holds the NMDA channel open for too long, and calcium floods the next cell. Over time this harms nerve cells.",
-    with: "The medicine slips into the NMDA channel only while it is held open too long, and leaves quickly. Normal signals still pass; the flood is cut.",
-  },
-  glutamate: {
-    without: "After long heavy drinking stops, the glutamate system is turned up: too much excitement, with discomfort and craving.",
-    with: "The medicine is thought to calm this over-excited glutamate system. Exactly how is unclear.",
-  },
-};
-
-/** Two pumps blocked at once (serotonin and noradrenaline, or dopamine and noradrenaline). */
-const SAY_TWO: Record<State, string> = {
-  without: "Two messengers are shown together here; in the brain each has its own nerve endings. Each has its own pump, which soon pulls it back in to be reused.",
-  with: "The medicine blocks both pumps, so both messengers stay in the gap longer and keep reaching their receptors.",
-};
+type State = SynapseSide;
 
 const VESICLES: [number, number][] = [
   [138, 66], [172, 56], [206, 66], [154, 92], [190, 90],

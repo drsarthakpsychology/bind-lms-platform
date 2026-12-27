@@ -26,6 +26,8 @@ export type QueuedWrite = {
   scope?: string;
   /** Made once per write and kept with it (also across a restart): the server stores a record named by it only once. */
   key?: string;
+  /** Longer time limit for a write the server needs minutes for (a message to everybody, with emails). */
+  timeoutMs?: number;
 };
 
 export const WRITE_KEY = ["write"] as const;
@@ -41,7 +43,7 @@ export function bodyOf(w: QueuedWrite): unknown {
 
 /** Each try of a queued write carries the write's own key, so the server does it once however often it is sent. */
 function send(w: QueuedWrite): Promise<unknown> {
-  const named = w.key ? { key: w.key } : undefined;
+  const named = w.key || w.timeoutMs ? { ...(w.key ? { key: w.key } : {}), ...(w.timeoutMs ? { timeoutMs: w.timeoutMs } : {}) } : undefined;
   if (w.method === "PUT") return api.put(w.path, w.body, named);
   if (w.method === "DELETE") return api.del(w.path);
   return api.post(w.path, bodyOf(w), named);

@@ -35,7 +35,13 @@ function One({ u, canWrite, actions }: { u: ClinicTeamUpdate; canWrite: boolean;
   const [to, setTo] = React.useState<{ memberId?: string; name: string } | null>(null);
   const [ask, setAsk] = React.useState<string | null>(null);
   const [text, setText] = React.useState("");
+  const boxId = React.useId();
   const people = [...new Map(u.replies.filter((r) => r.memberId).map((r) => [r.memberId!, r.memberName ?? "Student"]))];
+  /** Words written for one student never stay in the box for another one or the team. */
+  const writeTo = (next: { memberId?: string; name: string }) => {
+    if (to?.memberId !== next.memberId) setText("");
+    setTo(next);
+  };
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!to || !text.trim()) return;
@@ -93,7 +99,7 @@ function One({ u, canWrite, actions }: { u: ClinicTeamUpdate; canWrite: boolean;
         <div key={id} className="flex min-w-0 flex-col gap-2 rounded-[var(--ds-radius)] bg-[var(--ds-tint)] p-3">
           {replies(id)}
           {canWrite && !u.removed ? (
-            <button type="button" className={cn(btn.quiet, "self-start")} onClick={() => setTo({ memberId: id, name })}>
+            <button type="button" className={cn(btn.quiet, "self-start")} onClick={() => writeTo({ memberId: id, name })}>
               Reply to {name}
             </button>
           ) : null}
@@ -101,7 +107,7 @@ function One({ u, canWrite, actions }: { u: ClinicTeamUpdate; canWrite: boolean;
       ))}
       {canWrite && !u.removed ? (
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className={btn.quiet} onClick={() => setTo({ name: "the whole team" })}>
+          <button type="button" className={btn.quiet} onClick={() => writeTo({ name: "the whole team" })}>
             Reply to team
           </button>
           {remove("update", u.id)}
@@ -109,12 +115,15 @@ function One({ u, canWrite, actions }: { u: ClinicTeamUpdate; canWrite: boolean;
       ) : null}
       {to ? (
         <form className="flex min-w-0 flex-col gap-2" onSubmit={send}>
-          <textarea autoFocus aria-label={`Message to ${to.name}`} placeholder={`Message to ${to.name}`} value={text} onChange={(e) => setText(e.target.value)} maxLength={500} rows={3} className={fieldClass} />
+          <label htmlFor={`${boxId}-t`} className="type-small font-semibold">
+            Message to {to.name}
+          </label>
+          <textarea key={to.memberId ?? "team"} id={`${boxId}-t`} autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={500} rows={3} className={fieldClass} />
           <div className="flex gap-2">
             <button type="submit" disabled={busy || !text.trim()} className={btn.primary}>
               {busy ? "Sending" : "Send"}
             </button>
-            <button type="button" className={btn.quiet} onClick={() => setTo(null)}>
+            <button type="button" className={btn.quiet} onClick={() => { setTo(null); setText(""); }}>
               Cancel
             </button>
           </div>

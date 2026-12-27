@@ -1,4 +1,3 @@
-import { usePathname } from "expo-router";
 import { MessageCircle, QrCode } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -6,60 +5,16 @@ import { View } from "react-native";
 import type { Me } from "@/api/contract";
 import { pushOnce } from "@/api/prefetch";
 import { queryClient } from "@/api/queries";
-import { api, session } from "@/auth";
+import { session } from "@/auth";
 import { Button, T } from "@/ds";
 import { BRAND } from "@/lib/brand";
 import { openLink } from "@/lib/open";
-import { prefs } from "@/lib/storage";
 import { FirstSteps } from "@/screens/auth/first-steps";
 import { Gate } from "@/screens/auth/gates";
 import { space, useTheme } from "@/theme";
 import { PhotoEditor } from "./editor";
 
-const LATER_KEY = "vibha.photo.later.v1";
-/** Today's date in India. */
-export const indiaDay = (now = Date.now()) => new Date(now + 5.5 * 3600_000).toISOString().slice(0, 10);
-
-/** Marking attendance and a timed exam: the photo always waits. */
-const FREE = [/^\/clinic\/scan$/, /^\/prep\/mock\/(?!result(\/|$))[^/]+$/];
-/** Work already on screen when the ask arrives: it waits until the student leaves. */
-const WORK = [/^\/lecture\//, /^\/assignment\//, /^\/clinic\//, /^\/prep\//, /^\/study\//, /^\/interview/, /^\/lab\//, /^\/testing\//, /^\/casebook\//, /^\/case\//, /^\/game\//, /^\/doubts\/ask/];
-export function photoWaits(path: string, askedOn: string | null): boolean {
-  return FREE.some((r) => r.test(path)) || (path === askedOn && WORK.some((r) => r.test(path)));
-}
-
-/** Is the photo step on screen? (Nothing else is asked over it.) */
-export function usePhotoStep(active: boolean, me: Me | null): { show: boolean; later: () => Promise<void> } {
-  const path = usePathname();
-  const ask = active ? (me?.photoAsk ?? null) : null;
-  const [askedOn, setAskedOn] = React.useState<string | null>(null);
-  const [had, setHad] = React.useState(ask);
-  // `null` until this phone has been read: the step never flashes up for someone who carried on today.
-  const [day, setDay] = React.useState<string | null>(null);
-  if (ask !== had) {
-    setHad(ask);
-    setAskedOn(ask ? path : null);
-  }
-  React.useEffect(() => {
-    void prefs.get(LATER_KEY).then((d) => setDay((now) => now ?? d ?? ""), () => setDay(""));
-  }, []);
-  const mine = me ? `${me.id}:${indiaDay()}` : "";
-  const carriedOn = day === mine;
-  // Carried on without internet: tell the server as soon as it answers, or it keeps asking.
-  const tell = React.useCallback(async () => {
-    await api.post("/me/photo/later", {});
-    await session.refreshMe();
-    void queryClient.invalidateQueries();
-  }, []);
-  React.useEffect(() => {
-    if (ask && carriedOn) void tell().catch(() => undefined);
-  }, [ask, carriedOn, tell]);
-  const later = React.useCallback(async () => {
-    setDay(mine);
-    await prefs.set(LATER_KEY, mine).catch(() => undefined);
-  }, [mine]);
-  return { show: !!ask && day !== null && !carriedOn && !photoWaits(path, askedOn), later };
-}
+export { indiaDay, photoWaits, usePhotoStep } from "@/lib/first-steps";
 
 /** The photo step: over the app until the photo is in. Sign out, help and scanning in always work. */
 export function PhotoStep({ me, onLater }: { me: Me; onLater: () => Promise<void> }) {

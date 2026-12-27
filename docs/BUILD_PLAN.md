@@ -44,3 +44,47 @@ One place for what is built, by whom, and what is left. The design is in `VIBHA_
 
 | Screen | Part | Contract file |
 | --- | --- | --- |
+| Medicines | All 67 pages in one answer, so a phone keeps them at once. Until then the app fetches them one after another, slowly | none needed, `src/next/medicines/data.ts` |
+| Lab: reflection | The words stay on the phone, as on the website. The server only stores that one was written | `src/next/lab/data.ts` |
+| Messages, designed email | Pictures from the phone (they need a public place on the server), a line between two parts, and the list of designed emails sent before. The rest is live: POST /admin/emails/designed | `src/next/api/messages.ts` |
+| Messages, inbox | `lastReplyAt` on a doubt row, so a student who wrote again waits from that moment, not from the first question | same |
+| Messages, sending | Reminders (nudge), email replies and team replies need protection against a double send, then they can wait without internet too | same |
+| Student, OPD day and Today | "I have read it" on a cancelled OPD (GET, POST `/clinic/opd/day/read`) | `src/next/api/day.ts` |
+| Section, note, Saved | Lines kept with the highlighter: `GET` and `PUT /study/lines` | `src/next/api/learn.ts` |
+| Lecture | The one subject Kavya chose for a lecture: `GET /lectures/:id/subject` | `src/next/api/learn.ts` |
+| Me, My journey, My record | The day of each stamp, hours by kind, reflections still to write (GET /me/stamps) | src/next/api/me.ts |
+| The last day | Line from Kavya and three questions (GET, POST /me/finish) | src/next/api/me.ts |
+| The Sunday note | GET /me/sunday | src/next/api/me.ts |
+| My character, leaderboard | GET, PUT /me/character | src/next/api/me.ts |
+| Delete my account | See that it is asked, take it back (GET, DELETE /me/deletion-request) | src/next/api/me.ts |
+| Report a problem | The picture of the page (POST /me/problems). The phone also needs a part that takes the picture | src/next/api/me.ts |
+| Journal | Remove an entry (DELETE /journal/:id) | src/next/api/me.ts |
+| Admins | Who was added and has not come in yet (`waiting` in GET /admin/admins). Without it the link can not be sent again from the phone | `src/next/api/settings.ts` |
+| Storage and keys | How full videos and papers are, computer helpers, where visitors stop, the Monday line | `src/next/api/settings.ts` |
+| See it as a student | Reset the test login, delete the test account | `src/next/api/settings.ts` |
+| Students, one student | Next OPD, cases and sessions of everybody in one answer, "can miss 2 more" (sessions only), late today, the leave asked, often late | `Student`, `StudentPage` (today put together from four routes) |
+| Details and login | Change the first day; ask to fill the details again; move to another batch and keep the first day | `save({ firstDay })`, `askDetails`, `move` |
+| One student | A note only Kavya sees | `setNote` |
+| Days and sessions | Why it is this day, and keeping one day fixed in a published schedule | `dayFixed`, `DayRow.why` |
+| Add students | Names and mobiles from a spreadsheet (the server takes emails only) | `AddBody.people` |
+| Letter | Hours by kind, corrected and approved, the hours of one OPD day | `Letter.hours`, `saveLetter` |
+| Kinds and signatures | Make a new kind with a rule in plain words | `makeKind` |
+| Students | The email to a quiet student by itself, and "Email sent Thursday" | `Student.already` |
+| Today, Good to know | Quiet lines: tomorrow 6 come and all have read it, the line every Monday (`lines`) | `src/next/api/today.ts` |
+| Find | Next OPD and cases in a student row of the list | `/admin/students` |
+| OPD | Everything from `api-server-day.md` (what to bring, steps, reflections, more days, new days after a cancel, seats of one day) is wired and shows by itself when the server has it | `src/next/api/opd-live.ts` |
+| OPD | "Came" before the papers are there: kept only on his phone | `opd.ts` markDay |
+| OPD | How many have read a cancel; often late; public holidays | `opd.ts` told, oftenLate, holidays |
+| OPD | All running batches in one view | `opd.ts` can.allBatches |
+| OPD | Open an extra day and ask those who are behind (the server has offers, but not for chosen students) | `opd.ts` openDay |
+| Requests | What a yes does, before he says yes | `opd.ts` Ask.then, can.askDetails |
+| Schedule, Check | One more visit inside a plan that is not published | `opd.ts` editPlan "add" |
+| Teams | Make an empty team by hand | `opd.ts` makeTeam |
+| OPD settings | The messages by themselves, one switch and own words for each (only the weekly email has it); hours for one OPD day | `opd.ts` auto, opdHours |
+| Teaching, One session, The class | The mistake many share, for one batch. `GET /clinic/admin/mistakes?cohort=`. Until then the whole school is shown | `src/next/api/teaching.ts`, `has.mistakes` |
+| Sessions | A calendar link that updates itself. `GET /clinic/admin/calendar-link` | `src/next/api/teaching.ts`, `has.calendar` |
+| One lecture | One line to a subject. `GET, PUT /admin/lessons/:id/line` | `src/next/api/teaching.ts`, `has.line` |
+| Lectures | How many watched each lecture. `GET /admin/lessons/watched` | `src/next/api/teaching.ts`, `has.watched` |
+| Student, leaderboard | The new weekly 100 (50 right answers, 25 mistakes fixed, 25 helping), old weeks counted again, the all time board, a place with neighbours (GET /leaderboards/week). Until then the live app shows the present board with the server's own words for its parts, and no All time | `src/next/api/practise.ts` (`Board`) |
+| One session, One lecture, One course | Leaving, the question, what students heard, undo of Start, deleting: finished on agent/day-life, agent/server-day and agent/server-live. The screens use those routes and hide the part on an older server | `src/next/api/teaching.ts` |
+| Details and login | The login link itself, to copy for WhatsApp: POST /admin/students/:id/login-link only emails it | `loginLinks` |

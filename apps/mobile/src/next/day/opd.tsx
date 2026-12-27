@@ -1,0 +1,361 @@
+import { useLocalSearchParams } from "expo-router";
+import * as React from "react";
+import { View } from "react-native";
+
+import { openLink } from "@/lib/open";
+import { dayCalls } from "@/next/api/day";
+import { changed } from "@/next/connections";
+import { Avatar, Badge, Beside, BlueCard, Button, Card, Empty, Facts, goBack, Huge, Link, Lines, Load, open, openTab, PathSteps, Quiet, Row, say, Screen, Skeleton, Stack, T, Tick, type Fact, type PathStep } from "@/next/kit";
+import { useActs, useRead } from "./acts";
+import { back, cantComeHref, caseWords, clock, clockAt, dayLine, dueWord, first, onWord, opdFace, opdOf, reflectionHref, seen, short, type OpdThing } from "./logic";
+import { pack, setOnWay } from "./local";
+import { Arrived, ChangeFile, PapersBox, PapersButton, usePapers } from "./papers-box";
+import { useDay, type Day } from "./use-day";
+
+/** The way of one OPD day: get ready, on the way, at the OPD, send papers, reflection. One step is open, the blue one. */
+export function OpdDay() {
+  const { day, first: again } = useLocalSearchParams<{ day?: string; first?: string }>();
+  const d = useDay();
+  const t = opdOf(d.list, day);
+  const p = usePapers(d, t);
+  const acts = useActs(d, () => openTab("/home"));
+  const read = useRead(t);
+  const [closed, setClosed] = React.useState(false);
+  const info = d.info?.ready ? d.info : null;
+  const hello = info?.first && !closed && (again === "1" || (info.first.show && t?.step === "ready"));
+  if (d.missing)
+    return (
+      <Screen title="OPD day" back="/clinic" testID="opd-day">
+        <Load q={d.missing as never} what="your OPD day" skeleton={<Stack><Skeleton kind="blue" n={1} /><Skeleton kind="rows" n={3} /></Stack>}>
+          {() => null}
+        </Load>
+      </Screen>
+    );
+  if (hello)
+    return (
+      <First
+        text={info!.first!.text}
+        room={t?.place ?? null}
+        steps={!!info!.steps.length}
+        onDone={() => {
+          setClosed(true);
+          if (info!.first!.show) void dayCalls.firstSeen().then(() => changed("opd.pack"), () => undefined);
+          if (again === "1" && !t) goBack("/clinic");
+        }}
+      />
+    );
+  if (!t)
+    return (
+      <Screen title="No OPD day yet" back="/clinic" onRefresh={d.refetch} testID="opd-day">
+        <Empty title="Your day comes here" button="See my month" onPress={() => open("/clinic/schedule")}>
+          When Kavya has given you an OPD day, you find the way of the day here: what to bring, the room, and your papers.
+        </Empty>
+      </Screen>
+    );
+  const over = t.step === "cancelled" || t.step === "leave" || t.step === "notgone";
+  const face = over ? opdFace(t, d.now, { way: d.local.way, packed: false, list: false, ...read }) : null;
+  return (
+    <Screen title={titleOf(t, d)} back="/home" onRefresh={d.refetch} dock={<Dock d={d} t={t} p={p} acts={acts} read={read} />} aside={over ? undefined : <Mates t={t} today={d.now.today} />} testID="opd-day">
+      {face ? <BlueCard icon={t.step === "cancelled" ? "cross" : "clinic"} kind="OPD" lead={face.lead} big={face.big} tone={face.tone} facts={face.facts.map((f) => acts.fact(t, f))} /> : <Way d={d} t={t} p={p} acts={acts} />}
+      {t.step === "cancelled" ? <Row icon="calendar" title="See my month" sub="Your other OPD days and sessions" to="/clinic/schedule" /> : null}
+      {acts.panels}
+      <Arrived d={d} />
+    </Screen>
+  );
+}
+
+function titleOf(t: OpdThing, d: Day): string {
+  const { now } = d;
+  switch (t.step) {
+    case "cancelled":
+      return "Your OPD is cancelled";
+    case "leave":
+      return "You have leave";
+    case "ready":
+      return t.date === now.today ? `OPD today at ${short(t.start)}` : `OPD ${onWord(t.date, now.today)} at ${short(t.start)}`;
+    case "way":
+      return `Your OPD starts at ${short(t.start)}`;
+    case "there":
+      return "You are at OPD";
+    case "left?":
+      return "When did you leave?";
+    case "papers":
+      return "Send your papers";
+    case "going":
+      return t.pack?.state === "sending" ? "Sending your papers" : "Your papers wait";
+    case "back":
+      return "Send a new PDF";
+    case "notgone":
+      return "You did not go";
+    default:
+      return t.pack ? "Change the file" : t.step === "write" ? "Now the reflection" : "OPD is finished";
+  }
+}
+
+type Acts = ReturnType<typeof useActs>;
+type P = ReturnType<typeof usePapers>;
+const AT: Partial<Record<OpdThing["step"], number>> = { ready: 0, way: 1, there: 2, "left?": 2, papers: 3, going: 3, back: 3, write: 4, done: 4 };
+
+function Way({ d, t, p, acts }: { d: Day; t: OpdThing; p: P; acts: Acts }) {
+  const { now, bring, local, info } = d;
+  const [list, setList] = React.useState(false);
+  const changing = !!t.pack && (t.step === "write" || t.step === "done");
+  const at = changing ? 3 : (AT[t.step] ?? 0);
+  const packed = bring.filter((b) => local.packed[t.date]?.includes(b));
+  const today = t.date === now.today;
+  const late = t.life?.late;
+  const lateFact: Fact | null = late ? acts.fact(t, { icon: "late", text: `Kavya knows, you come at ${clock(late.newTime)}`, undo: late.undoUntil && Date.parse(late.undoUntil) > now.ms ? "late" : undefined }) : null;
+  const leaveFact: Fact | null = t.leave?.status === "pending" ? acts.fact(t, { icon: "leave", text: "Leave asked, no answer yet", undo: "leave" }) : t.leave?.status === "rejected" ? { icon: "cross", text: `Kavya said no to leave${t.leave.adminNote ? `. ${t.leave.adminNote}` : ""}` } : null;
+  const facts = [lateFact, leaveFact].filter((x): x is Fact => !!x);
+  const cant = t.leave?.status === "pending" ? null : (
+    <Quiet key="cant" tall icon="leave" onPress={() => open(cantComeHref(t.date))} testID="cant-come">
+      I can’t come
+    </Quiet>
+  );
+  const steps = info?.steps.length ? (
+    <Quiet key="steps" tall icon="door" onPress={() => open("/clinic/steps")} testID="to-room">
+      Steps to the room
+    </Quiet>
+  ) : null;
+  const ticks = (
+    <View style={{ gap: 6 }}>
+      {bring.map((b) => (
+        <Tick key={b} on={packed.includes(b)} title={b} sub={info?.onlyThisDay.includes(b) ? "Only for this day" : undefined} onPress={() => pack(t.date, b, !packed.includes(b))} testID={`pack-${b}`} />
+      ))}
+    </View>
+  );
+  const n = t.sent?.cases ?? 1;
+  const cases = caseWords(t.from, n);
+  const due = t.write[0]?.dueAt ?? null;
+
+  const way: PathStep[] = [
+    {
+      id: "ready",
+      icon: "bag",
+      title: "Get ready",
+      sub: at > 0 ? (bring.length ? (packed.length === bring.length ? "Everything is packed" : packed.length ? `${packed.length} of ${bring.length} things packed. Tap to see` : "Tap to see what to bring") : "Done") : undefined,
+      lead: bring.length ? `${packed.length} of ${bring.length} things packed` : today ? undefined : `${dayLine(t.date)}, ${clock(t.start)} to ${clock(t.end)}`,
+      body: (
+        <View style={{ gap: 10 }}>
+          {bring.length ? ticks : null}
+          <Facts items={[t.place ? { icon: "door", text: t.place } : null, ...facts]} />
+          <Beside>
+            {[cant, steps].filter(Boolean)}
+          </Beside>
+        </View>
+      ),
+    },
+    {
+      id: "way",
+      icon: "map",
+      title: "On the way",
+      sub: at > 1 ? (t.life?.reached ? `You reached at ${clockAt(t.life.reached.at)}` : "Finished") : `Leave by ${clock(back(t.start, local.way))}`,
+      lead: now.minute < minutes(t.start) ? "Leave by" : "It started at",
+      big: now.minute < minutes(t.start) ? clock(back(t.start, local.way)) : clock(t.start),
+      body: (
+        <View style={{ gap: 10 }}>
+          {now.minute < minutes(t.start) ? <Link onPress={() => acts.askWay(t)} testID="way-long">{`${local.way} minutes from home. Change`}</Link> : null}
+          <Facts items={[t.place ? { icon: "door", text: t.place } : null, ...facts]} />
+          <Beside min={5.4}>
+            {[
+              t.taps && !late ? (
+                <Quiet key="late" tall icon="late" onPress={() => acts.askLate(t)} testID="running-late">
+                  I am running late
+                </Quiet>
+              ) : null,
+              cant,
+              steps,
+            ].filter(Boolean)}
+          </Beside>
+        </View>
+      ),
+    },
+    {
+      id: "opd",
+      icon: "clinic",
+      title: "At the OPD",
+      sub: at > 2 ? (t.life?.left ? `You left at ${clockAt(t.life.left.at)}` : "Finished") : [t.place, t.partners[0] ? `with ${first(t.partners[0])}` : null].filter(Boolean).join(", ") || undefined,
+      lead: t.step === "left?" ? (t.life?.reached ? `You reached at ${clockAt(t.life.reached.at)}` : `It was at ${clock(t.start)}`) : "You reached at",
+      big: t.step === "left?" ? "Left?" : t.life?.reached ? clockAt(t.life.reached.at) : undefined,
+      body: (
+        <View style={{ gap: 10 }}>
+          {t.step === "left?" ? (
+            <T v="lead">When did you leave the OPD?</T>
+          ) : (
+            <Facts items={[{ icon: "clock", text: `Until ${clock(t.end)}` }, t.life?.reached ? acts.fact(t, seen(t.life.reached, "reached", now, t.partners[0] ? `Kavya and ${first(t.partners[0])} see it` : "Kavya sees it")) : null, { icon: "paper", text: "The day counts when Kavya accepts your papers" }]} />
+          )}
+          {steps && t.step !== "left?" ? <Beside>{steps}</Beside> : null}
+        </View>
+      ),
+    },
+    {
+      id: "papers",
+      icon: "send",
+      title: "Send papers",
+      sub: at > 3 ? (t.sent?.state === "accepted" ? `${cases}, accepted` : `${cases}, Kavya reads ${n > 1 ? "them" : "it"}`) : "One PDF for each case",
+      lead: t.step === "back" ? `Kavya sent it back: ${t.sent?.note || "look at it again"}` : "One PDF for each case",
+      body: (
+        <View style={{ gap: 10, marginTop: 4 }}>
+          <PapersBox t={t} p={p} />
+          {t.life?.left && t.step === "papers" ? <Facts items={[acts.fact(t, { icon: "leave", text: `You left at ${clockAt(t.life.left.at)}`, undo: t.life.left.undoUntil && Date.parse(t.life.left.undoUntil) > now.ms ? "left" : undefined })]} /> : null}
+        </View>
+      ),
+    },
+    {
+      id: "done",
+      icon: "pen",
+      title: t.step === "done" ? "All done" : "Reflection",
+      sub: "Three short answers, in the two days after",
+      lead: t.step === "done" ? undefined : t.write[0]?.state === "late" ? "It was due" : "Due",
+      big: t.step === "done" ? "Done" : t.write[0]?.state === "late" || !due ? "Late" : up(dueWord(due, now.today)),
+      body: (
+        <View style={{ gap: 10 }}>
+          <Facts items={[t.sent?.state === "accepted" ? { icon: "check", text: `${cases} ${n > 1 ? "are" : "is"} accepted` } : { icon: "send", text: `${cases} ${n > 1 ? "are" : "is"} sent, waiting for Kavya` }, t.write.length > 1 ? { icon: "pen", text: `${t.write.length} reflections to write` } : null]} />
+          <ChangeFile t={t} />
+        </View>
+      ),
+    },
+  ];
+  return (
+    <Stack gap={8}>
+      <PathSteps steps={way} now={at} onOpen={(id) => (id === "ready" && bring.length ? setList(!list) : undefined)} testID="way-of-day" />
+      {list && at > 0 ? (
+        <Card gap={10} testID="packed-list">
+          <T v="h3">What to bring</T>
+          {ticks}
+        </Card>
+      ) : null}
+    </Stack>
+  );
+}
+const minutes = (t: string): number => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const up = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** The one button of the step. */
+function Dock({ d, t, p, acts, read }: { d: Day; t: OpdThing; p: P; acts: Acts; read: { read: string | null; canRead: boolean } }) {
+  const home = (
+    <Button onPress={() => openTab("/home")} testID="opd-main">
+      Back to Today
+    </Button>
+  );
+  if (t.pack && t.step !== "going" && (t.step === "write" || t.step === "done")) return <PapersButton t={t} p={p} />;
+  switch (t.step) {
+    case "ready": {
+      const all = d.bring.length > 0 && d.bring.every((b) => d.local.packed[t.date]?.includes(b));
+      return t.date === d.now.today ? (
+        <Button icon="map" onPress={() => setOnWay(t.date, true)} testID="opd-main">
+          I am on the way
+        </Button>
+      ) : (
+        <Button icon={all ? "check" : undefined} onPress={() => openTab("/home")} testID="opd-main">
+          {all ? "All packed" : "Back to Today"}
+        </Button>
+      );
+    }
+    case "way":
+      return t.taps ? (
+        <Button icon="pin" onPress={() => acts.run(t, { run: "reached" })} testID="opd-main">
+          I have reached
+        </Button>
+      ) : (
+        home
+      );
+    case "there":
+      return (
+        <Button icon="leave" onPress={() => acts.run(t, { run: "left" })} testID="opd-main">
+          I have left
+        </Button>
+      );
+    case "left?":
+      return (
+        <Button icon="clock" onPress={() => acts.run(t, { run: "whenLeft" })} testID="opd-main">
+          Choose the time
+        </Button>
+      );
+    case "notgone":
+      return (
+        <Button icon="undo" onPress={() => acts.run(t, { run: "whenLeft" })} testID="opd-main">
+          Change the answer
+        </Button>
+      );
+    case "papers":
+    case "back":
+    case "going":
+      return <PapersButton t={t} p={p} />;
+    case "write":
+      return (
+        <Button icon="pen" onPress={() => open(reflectionHref(t.write[0]!.caseId))} testID="opd-main">
+          Write reflection
+        </Button>
+      );
+    case "cancelled":
+      return read.canRead && !read.read ? (
+        <Button icon="check" done="Thank you" onPress={() => acts.run(t, { run: "readCancel" })} testID="opd-main">
+          I have read it
+        </Button>
+      ) : (
+        home
+      );
+    default:
+      return home;
+  }
+}
+
+/** Who comes with me: there already, late, and how to reach them. */
+function Mates({ t, today }: { t: OpdThing; today: string }) {
+  const live = t.life?.partners ?? [];
+  const list = live.length ? live : t.partners.map((name) => ({ name, reachedAt: null, late: null, phone: null }));
+  if (!list.length) return null;
+  return (
+    <Stack>
+      {list.map((p) => {
+        const name = first(p.name);
+        const state = p.reachedAt ? `Reached at ${clockAt(p.reachedAt)}` : p.late ? `Late, comes at ${clock(p.late.newTime)}` : live.length && (t.step === "ready" || t.step === "way" || t.step === "there") && t.date === today ? "Not there yet" : t.date < today || t.step === "papers" || t.step === "write" || t.step === "done" ? "Your partner" : "Comes with you";
+        const digits = p.phone?.replace(/\D/g, "") ?? "";
+        const full = digits.length === 10 ? `91${digits}` : digits;
+        return (
+          <Card key={p.name} pad={false} testID="mate">
+            <Row flat lead={<Avatar name={p.name} size={44} />} title={p.name} sub={p.late ? undefined : state} more={p.late ? <Badge tone="careful">{state}</Badge> : undefined} to="/clinic/partner" />
+            {digits ? (
+              <View style={{ paddingHorizontal: 12, paddingBottom: 12 }}>
+                <Beside min={6.6}>
+                  <Quiet icon="phone" onPress={() => void openLink(`tel:+${full}`)} label={`Call ${name}`}>
+                    Call
+                  </Quiet>
+                  <Quiet icon="message" onPress={() => void openLink(`https://wa.me/${full}`)} label={`Write to ${name} on WhatsApp`}>
+                    WhatsApp
+                  </Quiet>
+                </Beside>
+              </View>
+            ) : null}
+          </Card>
+        );
+      })}
+    </Stack>
+  );
+}
+
+/** Before the very first OPD, once. Later it is found by search (the same page with `?first=1`). */
+function First({ text, room, steps, onDone }: { text: string; room: string | null; steps: boolean; onDone: () => void }) {
+  const lines = text.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+  return (
+    <Screen
+      title="Your first OPD"
+      back="/home"
+      dock={
+        <Button onPress={() => { onDone(); say("You find this again with Search"); }} testID="first-done">
+          I have read it
+        </Button>
+      }
+      testID="opd-first"
+    >
+      <BlueCard icon="clinic" kind="Good to know" lead={room ?? undefined}>
+        <Huge>{lines.length > 9 ? "Read" : `${lines.length} things`}</Huge>
+      </BlueCard>
+      <Card>
+        <Lines items={lines} icon="check" />
+      </Card>
+      {steps ? <Row icon="door" title="Steps to the room" sub="With photos, from the gate" to="/clinic/steps" /> : null}
+    </Screen>
+  );
+}

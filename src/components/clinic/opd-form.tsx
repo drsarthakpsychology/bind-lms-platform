@@ -14,7 +14,7 @@ import { startDraft } from "./availability-form";
 import { AwayCalendar } from "./away-calendar";
 import { awayItems, marksIn, startAllDays, type AwayDraft } from "./away-cal";
 import { WEEKDAYS } from "./format";
-import { formView, fromTimePref, moreAsk, OPD_FORM, opdFields, opdHow, opdStart, opdState, readDates, roundAway, submitAll, toTimePref, writeDates } from "./opd-form-logic";
+import { formView, fromTimePref, moreAsk, OPD_FORM, opdFields, opdHow, onceStretches, opdStart, opdState, readDates, roundAway, submitAll, toTimePref, writeDates } from "./opd-form-logic";
 import type { Res } from "./result";
 import { timeChoice } from "./round-format";
 import { TellAdmin, type TellAdminSend } from "./tell-admin";
@@ -136,6 +136,7 @@ function Steps({ a, round, team, actions, timeLabel, onCancel, onDone, draftKey 
   const router = useRouter();
   const more = React.useMemo(() => moreAsk(round, team), [round, team]);
   const [base] = React.useState<AwayDraft>(() => startDraft(a));
+  const [once] = React.useState(onceStretches);
   const [first] = React.useState(() =>
     opdStart({
       shift: a.shift ?? fromTimePref(round?.pref?.timePref),
@@ -185,9 +186,11 @@ function Steps({ a, round, team, actions, timeLabel, onCancel, onDone, draftKey 
         }}
         onClose={onCancel}
         onSend={async (v) => {
-          const r = await submitAll({ a, base, s: opdState(v), more, round }, { save: actions.save, stretch: actions.stretch, savePref: actions.savePref, askFixedDay: actions.askFixedDay });
-          router.refresh();
+          const s = opdState(v);
+          const stretch = actions.stretch ? await once(actions.stretch, s.draft.spans.filter((x) => !x.id)) : undefined;
+          const r = await submitAll({ a, base, s, more, round }, { save: actions.save, stretch, savePref: actions.savePref, askFixedDay: actions.askFixedDay });
           if (!r.ok) return r;
+          router.refresh();
           onDone(r.waits ? OPD_FORM.savedWait(a.maxRangeDays ?? 31) : OPD_FORM.saved);
           return { ok: true };
         }}

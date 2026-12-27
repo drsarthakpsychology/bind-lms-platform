@@ -2,7 +2,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ del: vi.fn(), preview: vi.fn(), keep: vi.fn(async () => ({ error: null })) }));
+const h = vi.hoisted(() => ({ say: vi.fn(), del: vi.fn(), preview: vi.fn(), keep: vi.fn(async () => ({ error: null })) }));
+vi.mock("sonner", () => ({ toast: { success: h.say, error: h.say } }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/app/(dashboard)/admin/remove/actions", () => ({ deleteBatchForGood: h.del, previewDelete: h.preview, endBatchKeep: h.keep, reopenBatch: vi.fn(), deletePersonAccount: vi.fn(), removePersonAccess: vi.fn(), restorePersonAccess: vi.fn() }));
 
@@ -52,5 +53,21 @@ describe("deleting a batch", () => {
     await waitFor(() => expect(confirm().disabled).toBe(false));
     fireEvent.click(confirm());
     expect(await screen.findByText("Done")).toBeTruthy();
+  });
+});
+
+describe("the page the sheet stands in is gone", () => {
+  it("the last words are said as a notice", async () => {
+    h.preview.mockResolvedValue({ word: "Cohort 1", students: 0, stay: 0, counts: [], staying: [] });
+    let answer: (v: unknown) => void = () => undefined;
+    h.del.mockReturnValue(new Promise((r) => (answer = r)));
+    const { unmount } = open();
+    await screen.findByTestId("delete-counts");
+    type();
+    await waitFor(() => expect(confirm().disabled).toBe(false));
+    fireEvent.click(confirm());
+    unmount();
+    answer({ error: null, left: 0, done: true });
+    await waitFor(() => expect(h.say).toHaveBeenCalledWith("Cohort 1 and everything of the batch is deleted.", expect.anything()));
   });
 });

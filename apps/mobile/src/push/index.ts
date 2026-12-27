@@ -208,9 +208,14 @@ export function hrefFromPush(data: unknown): string {
 const handledTaps = new Set<string>();
 
 /** Mounted once: opens the right screen when a notification is tapped, also when the tap started the app. */
-export function usePushRouting(): void {
+export function usePushRouting(map: (href: string) => string = (h) => h): void {
   const phase = session.store.use((s) => s.phase);
   const pending = React.useRef<string | null>(null);
+  /** The new app gives its own addresses for the admin pages (src/next/nav/links.ts). */
+  const mapped = React.useRef(map);
+  React.useEffect(() => {
+    mapped.current = map;
+  });
 
   React.useEffect(() => {
     if (Platform.OS === "web") return;
@@ -226,7 +231,7 @@ export function usePushRouting(): void {
         } catch {
           /* older native part */
         }
-        const href = hrefFromPush(r.notification?.request?.content?.data);
+        const href = mapped.current(hrefFromPush(r.notification?.request?.content?.data));
         if (session.store.get().phase === "ready") router.push(href);
         else pending.current = href;
       } catch {

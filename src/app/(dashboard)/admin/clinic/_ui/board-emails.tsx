@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { Block, Field, Notice, btn, control } from "../../_v2/kit";
 import { failText, type EmailActions } from "./board-actions";
 import { whenText } from "./board-logic";
+import { useCalm } from "./use-calm";
 
 /**
  * "Check your OPD schedule" emails for one cohort: on or off (saves on the
@@ -46,8 +47,9 @@ const AUDIENCE: { id: ClinicOpdEmailReminders["audience"]; label: string }[] = [
 
 type Person = { userId: string; name: string | null; roll: string | null };
 
-export function BoardEmails({ data, write, actions, link, students = [] }: { data: ClinicOpdEmailReminders; write: boolean; actions: EmailActions; link: string; students?: readonly Person[] }) {
+export function BoardEmails({ data, write, actions: given, link, students = [] }: { data: ClinicOpdEmailReminders; write: boolean; actions: EmailActions; link: string; students?: readonly Person[] }) {
   const router = useRouter();
+  const actions = useCalm(given);
   const [on, setOn] = React.useState(data.enabled);
   const [changeOn, setChangeOn] = React.useState(Boolean(data.changeEmails));
   const [testKind, setTestKind] = React.useState<"schedule" | "change">("schedule");

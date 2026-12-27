@@ -9,7 +9,10 @@ import { haptic } from "@/lib/haptics";
 import { presets } from "@/motion";
 import { layout, space, useTheme, fonts } from "@/theme";
 import { plainText, Rich } from "./rich";
+import { splitTag } from "./parts";
 import { WidgetView, type WidgetContext } from "./widgets";
+
+export { splitTag } from "./parts";
 
 /**
  * Study content, drawn natively from the contract's blocks (never HTML).
@@ -28,12 +31,6 @@ export const BOX: Record<BoxKind, { label: string; look: "rule" | "brand" | "tin
   analogy: { label: "Picture it", look: "rule" },
   note: { label: "Note", look: "rule" },
 };
-
-/** "The two core symptoms [core]" -> title and tag. */
-export function splitTag(text: string): { text: string; tag: "core" | "extra" | null } {
-  const m = /\s*\[(core|extra)\]\s*$/.exec(text);
-  return m ? { text: text.slice(0, m.index), tag: m[1] as "core" | "extra" } : { text, tag: null };
-}
 
 function Items({ items, ordered, depth = 0 }: { items: ListItem[]; ordered: boolean; depth?: number }) {
   return (

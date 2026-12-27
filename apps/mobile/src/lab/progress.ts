@@ -4,8 +4,7 @@ import { onRealSignOut } from "@/lib/real-sign-out";
 import { prefs } from "@/lib/storage";
 import { createStore } from "@/lib/store";
 import { runNumbers, saveCheck, saveRun, useLabHome } from "./data";
-import type { LabResult } from "./runners-a";
-import type { LabRecord } from "./types";
+import type { LabRecord, LabResult } from "./types";
 
 /**
  * What a student has run in the Lab. The record (runs, check score, when the

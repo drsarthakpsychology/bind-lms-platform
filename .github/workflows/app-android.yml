@@ -27,6 +27,11 @@
 # it at /app. Push builds and mock builds publish nothing.
 # How it works: docs/app/ANDROID_DOWNLOAD.md
 #
+# The new app (look = next): only by hand. It becomes an app of its own
+# (com.vibhapsychology.app.next), that stands beside today's on the same phone. It is
+# only ever a download on the run's page: the publish job below never runs for it, so
+# it can not reach the website or replace the live app.
+#
 # For Google Play use "App Android release" (app-android-release.yml): it makes
 # the signed .aab bundle Play needs, with the real server by default.
 #
@@ -43,18 +48,30 @@ on:
         default: ""
         type: choice
         options: ["", "mock", "live"]
+      look:
+        description: "Which app: today (the app students have) or next (the new app, installs beside it, same name)"
+        required: false
+        default: "today"
+        type: choice
+        options: ["today", "next"]
   push:
     paths:
       - "apps/mobile/**"
       - ".github/workflows/app-android.yml"
 
 concurrency:
-  group: app-android-${{ github.ref }}
+  group: app-android-${{ inputs.look == 'next' && 'next-' || '' }}${{ github.ref }}
   # A newer push waits for the running build instead of stopping it, so every build finishes.
   cancel-in-progress: false
 
 permissions:
   contents: read
+
+env:
+  # Empty for every push and for today's app: only a run by hand can choose the new one.
+  VIBHA_LOOK: ${{ github.event_name == 'workflow_dispatch' && inputs.look == 'next' && 'next' || '' }}
+  # The download's name. The publish job looks for vibha-psychology, so it could not even find the new app.
+  FILE_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.look == 'next' && 'vibha-new' || 'vibha-psychology' }}
 
 jobs:
   build:
@@ -107,6 +124,7 @@ jobs:
         run: |
           # Pasted as it is (starts with "{"), or base64 encoded.
           if printf '%s' "$GOOGLE_SERVICES_JSON" | head -c 200 | grep -q '{'; then printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json; else echo "$GOOGLE_SERVICES_JSON" | base64 -d > google-services.json; fi
+          if [ "$VIBHA_LOOK" = "next" ] && ! grep -q '"com.vibhapsychology.app.next"' google-services.json; then echo "::warning::Firebase does not know com.vibhapsychology.app.next: the new app is built without push notifications."; fi
           grep -q '"com.vibhapsychology.app"' google-services.json || echo "::warning::google-services.json is not for com.vibhapsychology.app: push will not work."
 
       - name: Say if push can work in this build
@@ -116,10 +134,10 @@ jobs:
           [ "$HAS_FIREBASE" = "true" ] || echo "::warning::No GOOGLE_SERVICES_JSON secret: this APK cannot get push notifications."
           [ -n "$EAS_PROJECT_ID" ] || echo "::warning::No EAS_PROJECT_ID variable: this APK cannot get push notifications."
 
-      - name: Work out the build number (live builds run by hand only)
+      - name: Work out the build number (live builds run by hand, and the new app)
         # Each website version gets a higher Android version code, so phones
         # accept it as an update over the one before.
-        if: github.event_name == 'workflow_dispatch' && inputs.api_mode == 'live'
+        if: github.event_name == 'workflow_dispatch' && inputs.api_mode == 'live' || env.VIBHA_LOOK == 'next'
         run: echo "APP_BUILD_NUMBER=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
 
       - name: Note the version
@@ -153,8 +171,16 @@ jobs:
           # it with apksigner. apksigner signs with the v2 scheme (and v1 where
           # the APK content allows it); v2 alone installs on Android 7.0+,
           # which is this app's minSdk.
-          ./gradlew assembleRelease --no-daemon
+          # useLegacyPackaging: the processor code is packed, so the download is far smaller. The phone unpacks only
+          # its own kind when it installs, so it takes no more room there.
+          ./gradlew assembleRelease --no-daemon -Pexpo.useLegacyPackaging=true
           APK=app/build/outputs/apk/release/app-release.apk
+          # Two files from this one build: everything, for the emulator test below, and the one for people, without
+          # the processor types only computers have (scripts/apk-for-phones.sh).
+          TEST=app/build/outputs/apk/release/app-emulator.apk
+          cp "$APK" "$TEST"
+          bash "$GITHUB_WORKSPACE/apps/mobile/scripts/apk-for-phones.sh" "$APK" "$BT/zipalign"
+          "$BT/apksigner" sign --ks app/debug.keystore --ks-pass "pass:android" --ks-key-alias androiddebugkey --key-pass "pass:android" "$TEST"
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.keystore"
             "$BT/apksigner" sign --ks "$RUNNER_TEMP/upload.keystore" \
@@ -174,32 +200,45 @@ jobs:
           fi
           "$BT/apksigner" verify --verbose "$APK" | grep -E "v1 scheme|v2 scheme"
 
+      - name: Check it is the app that was asked for
+        run: bash scripts/android-look-check.sh android/app/build/outputs/apk/release/app-release.apk
+
       - name: Name the file
         run: |
           mkdir -p ../../out
-          cp android/app/build/outputs/apk/release/app-release.apk "../../out/vibha-psychology-${EXPO_PUBLIC_API_MODE}-${GITHUB_RUN_NUMBER}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "../../out/${FILE_NAME}-${EXPO_PUBLIC_API_MODE}-${GITHUB_RUN_NUMBER}.apk"
 
       - name: Keep the APK as a download
         uses: actions/upload-artifact@v5
         with:
-          name: vibha-psychology-android-${{ github.run_number }}
+          name: ${{ env.FILE_NAME }}-android-${{ github.run_number }}
           path: out/*.apk
           retention-days: 30
           if-no-files-found: error
 
-  # Only a live build run by hand goes to the website. This job alone may
-  # write to the repository (to make the release); the build job may not.
+      # The same build with the emulator's processor type. Only the test below uses it.
+      - name: Keep the emulator's copy for the test
+        if: github.event_name == 'workflow_dispatch' && (inputs.api_mode == 'live' || inputs.look == 'next')
+        uses: actions/upload-artifact@v5
+        with:
+          name: only-for-the-test-${{ github.run_number }}
+          path: apps/mobile/android/app/build/outputs/apk/release/app-emulator.apk
+          retention-days: 1
+          if-no-files-found: error
+
+  # Only a live build of today's app run by hand goes to the website. The publish job
+  # alone may write to the repository (to make the release); the others may not.
   opens:
     name: Open the app on Android 14
     needs: build
-    if: github.event_name == 'workflow_dispatch' && inputs.api_mode == 'live'
+    if: github.event_name == 'workflow_dispatch' && (inputs.api_mode == 'live' || inputs.look == 'next')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
         with:
-          name: vibha-psychology-android-${{ github.run_number }}
+          name: only-for-the-test-${{ github.run_number }}
           path: out
       - name: Let the emulator use the hardware
         run: |
@@ -216,7 +255,7 @@ jobs:
   publish:
     name: Publish the APK for the website
     needs: [build, opens]
-    if: github.event_name == 'workflow_dispatch' && inputs.api_mode == 'live'
+    if: github.event_name == 'workflow_dispatch' && inputs.api_mode == 'live' && inputs.look != 'next'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

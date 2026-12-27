@@ -1,0 +1,505 @@
+import { router, useLocalSearchParams } from "expo-router";
+import * as React from "react";
+import { View } from "react-native";
+
+import type { ClinicTeamReply, DoubtPlace, DoubtReply } from "@/api/contract";
+import { messageOf } from "@/api/errors";
+import { openLink } from "@/lib/open";
+import { adminDetailsLine, findPatientDetailsBy } from "@/lib/patient-details";
+import { pathFromLink } from "@/nav/targets";
+import { TOPICS } from "@/calls/words";
+import { talkCalls, useAudience, useInbox, useStudentMail, useThread } from "@/next/api/messages";
+import { Avatar, BlueCard, Button, Beside, Card, Empty, Field, Group, Icon, KeyValue, Load, Notice, open, Options, Panel, Quiet, Round, Row, say, Screen, Segmented, Stack, T, Ticks, useLook } from "@/next/kit";
+import { gutter, radius } from "@/next/kit/tokens";
+import { goBack } from "@/next/nav/open";
+import { answer, archive, callCancel, callDone, callMissed, isAway, leaveReport, removeUpdate, showTalk, typedKey, useReopen, wayStore, withoutGone } from "./act";
+import { HidePanel } from "./hide-panel";
+import { TalkRow } from "./talk-row";
+import { count, KIND_ICON, Reason, Small, studentPage, useCanSend, ViewOnly } from "./parts";
+import { ago, first, kindWord, names, refOf, since, talkAt, waiting, type Talk } from "./talks";
+import { clockOf, dayIn, dayWords, midDay, phoneWords } from "./when";
+
+/** Read it, answer it, the next one comes. */
+export function ConversationPage() {
+  const p = useLocalSearchParams<{ id: string }>();
+  const [at, setAt] = React.useState(String(p.id ?? ""));
+  const q = useInbox();
+  // A student's page opens this one with the number of the student: then it is everything with that person.
+  const audience = useAudience();
+  const gone = wayStore.use((s) => s.gone);
+  useReopen(setAt);
+  const all = q.data?.talks ?? [];
+  const t = talkAt(all, at);
+  const left = waiting(withoutGone(q.data, gone)).filter((x) => x.key !== t?.key);
+  const next = () => {
+    const n = left[0];
+    if (!n) return goBack("/admin/messages");
+    router.setParams({ id: n.key });
+    setAt(n.key);
+  };
+  const who = t || !at ? undefined : audience.data?.people.find((x) => x.id === at);
+  if (who) return <WithStudent id={who.id} name={who.name} batch={who.batch} talks={withoutGone(q.data, gone).filter((x) => x.whoId === who.id || x.same.some((s) => s.who === who.name))} />;
+  if (!t || isAway(gone, t)) {
+    const known = refOf(at);
+    // A notice can open a doubt that is not in the list yet: ask for it by itself.
+    if (q.data && !t && !audience.isLoading && (known.kind === null || known.kind === "doubt" || known.kind === "concern")) return <Alone key={at} refId={known.ref} />;
+    return (
+      <Screen title="Conversation" back="/admin/messages" testID="conversation">
+        <Load q={q} skeleton="card" what="this conversation">
+          {() => (
+            <Empty title="This is answered already" button={left.length ? "Read the next one" : "Back to Messages"} onPress={next}>
+              Or it was deleted. Nothing is left to do here.
+            </Empty>
+          )}
+        </Load>
+      </Screen>
+    );
+  }
+  return t.kind === "call" ? <CallPage key={t.key} t={t} left={left.length} next={next} /> : <Reading key={t.key} t={t} left={left.length} next={next} />;
+}
+
+/** Everything with one student: what waits, what was asked before, what was sent. */
+function WithStudent({ id, name, batch, talks }: { id: string; name: string; batch: string | null; talks: Talk[] }) {
+  const mail = useStudentMail(id);
+  const write = useCanSend();
+  const now = talks.filter((t) => t.state === "waiting" || t.state === "coming");
+  const old = talks.filter((t) => !now.includes(t));
+  return (
+    <Screen
+      title={now.length ? `${first(name)} waits for you` : `Messages with ${first(name)}`}
+      back={studentPage(id)}
+      under={batch ? `${name}, ${batch}` : name}
+      onRefresh={mail.refetch}
+      dock={
+        write ? (
+          <Button icon="pen" onPress={() => open(`/admin/message/new?to=${encodeURIComponent(id)}`)} testID="write-one">
+            {`Write to ${first(name)}`}
+          </Button>
+        ) : undefined
+      }
+      testID="with-student"
+    >
+      {now.length ? (
+        <Group title="Waits for an answer">
+          {now.map((t) => (
+            <TalkRow key={t.key} t={t} />
+          ))}
+        </Group>
+      ) : null}
+      <Group title="Sent and answered">
+        <Load q={mail} skeleton="rows" what="the messages" empty={old.length ? null : <Empty title="Nothing yet" pose={null}>What you write to each other comes here.</Empty>}>
+          {(list) => (
+            <Stack gap={8}>
+              {list.map((m) => (
+                <Row
+                  key={m.id}
+                  icon={m.from === "reply" ? "message" : m.from === "email" ? "mail" : "bell"}
+                  title={m.title}
+                  sub={`${m.from === "reply" ? `${first(name)} wrote` : "You wrote"}, ${ago(m.at)}`}
+                  more={m.failed ? <Small icon="warn" tone="problem">Did not arrive</Small> : m.from === "reply" ? undefined : <Small icon={m.opened ? "check" : "eye"} tone={m.opened ? "good" : "soft"}>{m.opened ? "Opened" : "Not opened yet"}</Small>}
+                />
+              ))}
+            </Stack>
+          )}
+        </Load>
+        {old.map((t) => (
+          <TalkRow key={t.key} t={t} />
+        ))}
+      </Group>
+    </Screen>
+  );
+}
+
+/** A doubt that only its number is known of. */
+function Alone({ refId }: { refId: string }) {
+  const q = useThread(refId);
+  const d = q.data;
+  const t: Talk | null = d
+    ? { key: `doubt.${d.id}`, ref: d.id, kind: d.kind === "complaint" ? "concern" : "doubt", who: d.author, whoId: null, batch: null, title: d.kind === "complaint" ? "Private concern" : d.title, line: "", at: d.createdAt, state: d.status === "hidden" ? "hidden" : "waiting", wrong: !!d.place?.wrong, again: false, place: d.place ?? null, same: [] }
+    : null;
+  if (t) return <Reading t={t} left={0} next={() => goBack("/admin/messages")} />;
+  return (
+    <Screen title="Conversation" back="/admin/messages" testID="conversation">
+      <Load q={q} skeleton="card" what="this conversation">
+        {() => null}
+      </Load>
+    </Screen>
+  );
+}
+
+const titleOf = (t: Talk) => (t.kind === "concern" ? `Private concern from ${first(t.who)}` : t.kind === "report" ? "Someone reported this" : t.kind === "team" ? `${t.title} writes` : t.title);
+
+function Reading({ t, left, next }: { t: Talk; left: number; next: () => void }) {
+  const write = useCanSend();
+  const isDoubt = t.kind === "doubt" || t.kind === "concern";
+  const thread = useThread(isDoubt ? t.ref : null);
+  const [text, setText] = React.useState("");
+  const [to, setTo] = React.useState(() => t.same.map((s) => s.ref));
+  const [one, setOne] = React.useState(0);
+  const [more, setMore] = React.useState(false);
+  const [hiding, setHiding] = React.useState(false);
+  const [helping, setHelping] = React.useState(false);
+  const [helped, setHelped] = React.useState(false);
+
+  const lastStudent = t.update ? [...t.update.replies].reverse().find((r) => r.from !== "admin" && !r.removed) : undefined;
+  const reported = t.report;
+  const canAnswer = write && !reported && t.state !== "hidden";
+  const refs = [t.ref, ...to];
+  const send = () => {
+    answer(t, refs, text, t.kind === "team" && one === 1 ? (lastStudent?.memberId ?? undefined) : undefined);
+    next();
+  };
+  const help = async () => {
+    setHelping(true);
+    try {
+      const d = await talkCalls.draft(t.ref);
+      if (d) {
+        setText(d);
+        setHelped(true);
+      }
+    } catch (e) {
+      say(messageOf(e));
+    }
+    setHelping(false);
+  };
+  const after = (fn: () => void) => () => {
+    setMore(false);
+    fn();
+    next();
+  };
+  const menu = [
+    ...(t.whoId ? [{ icon: "people" as const, title: `Open ${first(t.who)}’s page`, onPress: () => (setMore(false), open(studentPage(t.whoId!))) }] : []),
+    ...(t.kind === "email" && !t.whoId && t.email ? [{ icon: "people" as const, title: "Open their enquiry", onPress: () => (setMore(false), open(`/admin/enquiry/${personKey(t.email!.email)}`)) }] : []),
+    ...(write && t.kind === "doubt" && t.state !== "hidden" ? [{ icon: "eye" as const, title: "Hide it from students", sub: "You choose a reason", onPress: () => (setMore(false), setHiding(true)) }] : []),
+    ...(write && t.state === "hidden" ? [{ icon: "eye" as const, title: "Show it to students again", onPress: after(() => showTalk(t)) }] : []),
+    ...(write && t.kind === "email" ? [{ icon: "check" as const, title: "Put away without an answer", onPress: after(() => archive(t)) }] : []),
+    ...(write && t.kind === "team" ? [{ icon: "trash" as const, title: "Remove it for the team", onPress: after(() => removeUpdate(t)) }] : []),
+  ];
+
+  const dock = !canAnswer ? undefined : (
+    <Button icon="send" onPress={send} off={!text.trim() ? "Write an answer first" : false} needsNet={!isDoubt} testID="send-answer">
+      {refs.length > 1 ? `Send to ${refs.length} people` : "Send answer"}
+    </Button>
+  );
+  const strip = left ? <T v="small" center>{`${count(left, "more", "more")} after this`}</T> : undefined;
+
+  return (
+    <Screen
+      title={titleOf(t)}
+      back="/admin/messages"
+      side={menu.length ? <Round icon="more" label="More" onPress={() => setMore(true)} testID="more-menu" /> : undefined}
+      dock={dock}
+      strip={dock ? strip : undefined}
+      onRefresh={isDoubt ? thread.refetch : undefined}
+      testID="conversation"
+    >
+      <Card pad={false}>
+        <Row
+          flat
+          lead={<Avatar name={t.who} size={44} />}
+          title={t.who}
+          sub={[t.batch ?? (t.email && !t.whoId ? t.email.email : null), ago(t.at)].filter(Boolean).join(", ")}
+          more={<Small icon={KIND_ICON[t.kind]} tone={t.kind === "concern" || t.kind === "report" ? "problem" : t.wrong ? "careful" : "soft"}>{t.kind === "concern" ? "Only the VIBHA team can read it" : t.state === "hidden" ? "Hidden from students" : kindWord(t)}</Small>}
+          to={t.whoId ? studentPage(t.whoId) : undefined}
+          testID="who"
+        />
+      </Card>
+
+      {reported ? <Reported t={t} write={write} onHide={() => setHiding(true)} next={next} /> : null}
+
+      {t.email ? <Written author={t.who} text={t.email.body} note={t.email.about ? `Answers your email “${t.email.about}”` : undefined} /> : null}
+
+      {t.update ? <TeamTalk t={t} /> : null}
+
+      {isDoubt ? (
+        <Load q={thread} skeleton="card" what="their words">
+          {(d) => (
+            <>
+              {d.body.trim() ? <Written author={t.who} text={d.body} big /> : null}
+              {t.same.length ? (
+                <Group title={`${names(t.same.map((s) => s.who))} asked the same`}>
+                  <Ticks items={t.same.map((s) => ({ id: s.ref, title: s.who, sub: s.title }))} on={to} onChange={setTo} testID="same" />
+                  <T v="small">One answer goes to everybody who is ticked. The others stay in the list.</T>
+                </Group>
+              ) : null}
+              {d.place ? <Place p={d.place} who={t.who} /> : null}
+              <Answers list={d.replies} />
+            </>
+          )}
+        </Load>
+      ) : null}
+
+      {canAnswer ? (
+        <View style={{ gap: 8 }}>
+          {t.kind === "team" && lastStudent?.memberId ? <Segmented items={["The whole team", `Only ${first(lastStudent.memberName ?? lastStudent.authorName ?? "them")}`]} on={one} onChange={setOne} label="Who gets your answer" /> : null}
+          <Field label={t.kind === "concern" ? `Your answer, only ${first(t.who)} sees it` : "Your answer"} value={text} onChange={setText} lines={5} keep={typedKey(t)} max={4000} testID="answer" />
+          {isDoubt ? (
+            <>
+              <Quiet icon="star" onPress={() => void help()} off={helping} needsNet testID="help-me">
+                {helping ? "Writing a first try" : text.trim() ? "Write a first try instead" : "Help me answer"}
+              </Quiet>
+              {helped ? <Notice>Check it before you send. AI wrote it.</Notice> : null}
+            </>
+          ) : null}
+        </View>
+      ) : write ? null : (
+        <ViewOnly />
+      )}
+
+      <Panel open={more} onClose={() => setMore(false)} title={first(t.who)}>
+        <Options items={menu} />
+      </Panel>
+      <HidePanel
+        t={hiding ? t : null}
+        refId={reported?.doubtId ?? undefined}
+        onClose={() => {
+          setHiding(false);
+          // Hidden: it is on its way out, the next one comes.
+          if (isAway(wayStore.get().gone, t)) next();
+        }}
+      />
+    </Screen>
+  );
+}
+
+/** The address of a person who is no student (src/lib/people on the website makes the same one from the email). */
+function personKey(email: string): string {
+  return btoa(email.trim().toLowerCase()).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/** What they wrote, in their own words. */
+function Written({ author, text, note, big }: { author: string; text: string; note?: string; big?: boolean }) {
+  const look = adminDetailsLine(findPatientDetailsBy(author, text));
+  return (
+    <Stack>
+      {look ? <Notice tone="careful">{look}</Notice> : null}
+      <Card gap={6}>
+        {note ? <T v="small">{note}</T> : null}
+        <T v={big ? "read" : "body"} selectable testID="their-words">
+          {text.trim()}
+        </T>
+      </Card>
+    </Stack>
+  );
+}
+
+const PLACE: Record<DoubtPlace["at"], string> = { notes: "Notes", quiz: "Question in", lecture: "Lecture", case: "Case", medicine: "Medicine" };
+function Place({ p, who }: { p: DoubtPlace; who: string }) {
+  return (
+    <Group title={`Where ${first(who)} was`}>
+      <Card>
+        <KeyValue
+          items={[
+            [PLACE[p.at], [p.page, p.part].filter(Boolean).join(", ")],
+            ...(p.q ? ([["The question", p.q.text]] as [string, string][]) : []),
+            ...(p.q?.right ? ([["Right answer", <Small key="r" icon="check" tone="good">{p.q.right}</Small>]] as [string, React.ReactNode][]) : []),
+            ...(p.q?.pick ? ([[`${first(who)} picked`, p.q.pick === p.q.right ? p.q.pick : <Small key="p" icon="cross" tone="problem">{p.q.pick}</Small>]] as [string, React.ReactNode][]) : []),
+          ]}
+        />
+        <Quiet icon="next" onPress={() => open(pathFromLink(p.path))}>
+          Open the page
+        </Quiet>
+      </Card>
+    </Group>
+  );
+}
+
+const NEW = 3;
+/** Earlier answers, the newest at the bottom. */
+function Answers({ list }: { list: DoubtReply[] }) {
+  const [all, setAll] = React.useState(false);
+  if (!list.length) return null;
+  const shown = all ? list : list.slice(-NEW);
+  return (
+    <Group title="Earlier">
+      {shown.length < list.length ? <Quiet icon="up" onPress={() => setAll(true)}>{`Show ${list.length - shown.length} earlier`}</Quiet> : null}
+      {shown.map((r) => (
+        <Said key={r.id} who={r.author} mine={r.mine} text={r.body} at={r.createdAt} />
+      ))}
+    </Group>
+  );
+}
+
+/** One thing somebody said. His own stands a little to the right on pale blue, with his name: never colour alone. */
+function Said({ who, mine, text, at }: { who: string; mine: boolean; text: string; at: string }) {
+  const { c } = useLook();
+  const words = (
+    <>
+      <T v="small">{`${mine ? "You" : who}, ${ago(at)}`}</T>
+      <T selectable>{text}</T>
+    </>
+  );
+  return mine ? (
+    <View style={{ marginLeft: 24, padding: gutter, gap: 3, borderRadius: radius, backgroundColor: c.tint }}>{words}</View>
+  ) : (
+    <View style={{ marginRight: 24 }}>
+      <Card gap={3}>{words}</Card>
+    </View>
+  );
+}
+
+function TeamTalk({ t }: { t: Talk }) {
+  const u = t.update!;
+  const list = u.replies.filter((r) => !r.removed);
+  const who = (r: ClinicTeamReply) => (r.from === "admin" && r.memberName ? `You to ${first(r.memberName)}` : (r.authorName ?? "A student"));
+  return (
+    <Stack>
+      <Written author={u.authorName ?? ""} text={u.text} note={u.authorName ? `${u.authorName}, ${ago(u.at)}` : undefined} />
+      {list.length ? (
+        <Group title="Answers">
+          {list.map((r) => (
+            <Said key={r.id} who={who(r)} mine={r.from === "admin"} text={r.text} at={r.at} />
+          ))}
+        </Group>
+      ) : null}
+    </Stack>
+  );
+}
+
+function Reported({ t, write, onHide, next }: { t: Talk; write: boolean; onHide: () => void; next: () => void }) {
+  const r = t.report!;
+  const hide = r.canHide;
+  return (
+    <Stack>
+      <Card tone="problem">
+        <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
+          <Icon name="warn" tone="problem" />
+          <T v="bold" flex>{`A student says: ${r.reason}`}</T>
+        </View>
+        {r.where ? <T v="small">{`Written under “${r.where}”`}</T> : null}
+      </Card>
+      <Written author={t.who} text={r.text} big />
+      {write ? (
+        <Beside min={9}>
+          <Quiet icon="check" onPress={() => (leaveReport(t), next())} testID="leave-it">
+            Leave it
+          </Quiet>
+          {hide ? (
+            <Quiet icon="eye" onPress={onHide} testID="hide-it">
+              Hide it
+            </Quiet>
+          ) : null}
+        </Beside>
+      ) : (
+        <ViewOnly />
+      )}
+      <T v="small">{hide ? `Leave it: it stays and the report is closed. Hide it: ${first(t.who)} is told kindly why.` : "Leave it: it stays and the report is closed."}</T>
+    </Stack>
+  );
+}
+
+/* ---------------------------------------------------------------- calls */
+
+const REASONS = ["I am in the OPD at that time", "I am not well today", "Please write to me instead"];
+function CallPage({ t, left, next }: { t: Talk; left: number; next: () => void }) {
+  const c = t.call!;
+  const write = useCanSend();
+  const [now] = React.useState(() => Date.now());
+  const over = c.over || Date.parse(c.startsAt) + c.minutes * 60_000 < now;
+  const started = over || Date.parse(c.startsAt) <= now;
+  const [called, setCalled] = React.useState(false);
+  const [note, setNote] = React.useState(c.note ?? "");
+  const [saved, setSaved] = React.useState(c.note ?? "");
+  const [cancel, setCancel] = React.useState(false);
+  const [why, setWhy] = React.useState("");
+  const settled = t.state === "answered";
+  const name = first(t.who);
+  const asks = started || called;
+  const ring = () => {
+    setCalled(true);
+    void openLink(`tel:${c.phone.replace(/[^+\d]/g, "")}`);
+  };
+  const go = (fn: () => void) => () => {
+    fn();
+    next();
+  };
+  const day = dayWords(dayIn(c.startsAt));
+  return (
+    <Screen title={settled ? `Your call with ${name}` : over ? `How was the call with ${name}?` : `Call ${name} ${/^To/.test(day) ? midDay(day) : `on ${day}`}`} back="/admin/messages" testID="conversation">
+      <BlueCard
+        tone={settled ? "past" : undefined}
+        icon="phone"
+        kind={TOPICS[c.topic]}
+        lead={over && !settled ? `${since(c.startsAt)} ago` : `${day}, ${count(c.minutes, "minute")}`}
+        big={clockOf(c.startsAt)}
+        facts={[{ icon: "phone", text: phoneWords(c.phone) }, settled ? { icon: c.status === "done" ? "check" : "info", text: c.status === "done" ? "You spoke" : c.status === "missed" ? `${name} did not pick up` : `Cancelled${c.cancelReason ? `: ${c.cancelReason}` : ""}` } : null]}
+      >
+        {settled || !write ? null : asks ? (
+          <>
+            <Button icon="check" onPress={go(() => callDone(t))} testID="call-done">
+              We spoke
+            </Button>
+            <Beside min={8}>
+              <Quiet onPress={go(() => callMissed(t))} testID="call-missed">
+                Did not pick up
+              </Quiet>
+              <Quiet icon="phone" onPress={ring}>
+                Call again
+              </Quiet>
+            </Beside>
+          </>
+        ) : (
+          <Button icon="phone" onPress={ring} testID="call-now">
+            {`Call ${name}`}
+          </Button>
+        )}
+      </BlueCard>
+      <Group title={`What ${name} wants to talk about`}>
+        <Card>
+          <T v="read">{c.reason}</T>
+        </Card>
+      </Group>
+      <Row lead={<Avatar name={t.who} size={44} />} title={t.who} sub={c.roll ?? "Open their page"} to={t.whoId ? studentPage(t.whoId) : undefined} />
+      {write ? (
+        <Group title="For yourself">
+          <Field label="Private note" help="Only admins see it" value={note} onChange={setNote} lines={3} keep={`call-note:${c.id}`} max={1000} testID="call-note" />
+          {note.trim() !== saved.trim() ? (
+            <Quiet
+              icon="check"
+              needsNet
+              onPress={() =>
+                void talkCalls.call({ id: c.id, action: "note", text: note.trim() }).then(
+                  () => (setSaved(note), say("Note saved")),
+                  (e: unknown) => say(messageOf(e)),
+                )
+              }
+              testID="save-note"
+            >
+              Save the note
+            </Quiet>
+          ) : null}
+        </Group>
+      ) : (
+        <ViewOnly />
+      )}
+      {write && !settled && !over ? (
+        <Quiet icon="cross" tone="problem" onPress={() => setCancel(true)} testID="call-cancel">
+          Cancel this call
+        </Quiet>
+      ) : null}
+      {left ? <T v="small">{`${left} more wait after this`}</T> : null}
+      <Panel
+        open={cancel}
+        onClose={() => setCancel(false)}
+        title="Why can you not call?"
+        foot={
+          <Button
+            tone="problem"
+            off={!why.trim() ? "Choose or write a reason" : false}
+            onPress={() => {
+              setCancel(false);
+              callCancel(t, why.trim());
+              next();
+            }}
+            testID="call-cancel-yes"
+          >
+            Cancel the call
+          </Button>
+        }
+      >
+        <T tone="soft">{`${name} reads this, and the time is free again.`}</T>
+        <Reason items={REASONS} value={why} onChange={setWhy} label="The reason" />
+      </Panel>
+    </Screen>
+  );
+}

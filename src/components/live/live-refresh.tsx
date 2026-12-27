@@ -16,12 +16,23 @@ const busy = () => {
  * Asks "has anything changed?" every 10 seconds while a live page is in front
  * (/api/live, one number) and loads the page afresh only when it moved, so the
  * website and the phone show the same. Shows nothing itself.
+ *
+ * `closed`: what the page in front was made with. Walking from page to page
+ * does not make the frame again, so without this a student who walked into a
+ * closed app never saw the closed page, and one on it never saw it open again
+ * or reached their own settings.
  */
-export function LiveRefresh() {
+export function LiveRefresh({ closed = false }: { closed?: boolean }) {
   const router = useRouter();
   const path = usePathname();
+  const at = React.useRef(path);
   React.useEffect(() => {
-    if (!LIVE.test(path)) return;
+    if (at.current === path) return;
+    at.current = path;
+    if (closed) router.refresh();
+  }, [path, closed, router]);
+  React.useEffect(() => {
+    if (!closed && !LIVE.test(path)) return;
     let stop = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let last: string | null = null;
@@ -43,7 +54,7 @@ export function LiveRefresh() {
           const { data } = (await res.json()) as { data: LiveNumber };
           every = Math.max(5, data.every);
           const now = `${data.n}${data.closed}`;
-          if (last !== null && now !== last) due = true;
+          if ((last !== null && now !== last) || data.closed !== closed) due = true;
           last = now;
         } else if (res.status !== 304) return next(60);
         if (due && !busy() && !stop) {
@@ -66,6 +77,6 @@ export function LiveRefresh() {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", shown);
     };
-  }, [path, router]);
+  }, [path, router, closed]);
   return null;
 }

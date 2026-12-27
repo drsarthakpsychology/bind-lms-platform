@@ -51,6 +51,9 @@ const CASES: Case[] = [
   // 4 since lecture tasks (13 Dec): each course's tasks are read after its lectures, because only open lectures may carry a task.
   { name: "courses", path: "/courses", mod: () => import("./courses/route"), budget: { cold: 4, warm: 4 } },
   { name: "library/medicines", path: "/library/medicines", mod: () => import("./library/medicines/route"), budget: { cold: 2, warm: 1 } },
+  // Fifteen whole pages for the price of one question.
+  { name: "library/medicines/pages", path: "/library/medicines/pages?ids=sertraline,fluoxetine,escitalopram,paroxetine,venlafaxine,duloxetine,mirtazapine,bupropion,lithium,lamotrigine,haloperidol,risperidone,olanzapine,quetiapine,clozapine", mod: () => import("./library/medicines/pages/route"), budget: { cold: 3, warm: 2 } },
+  { name: "library/medicines/one", path: "/library/medicines/sertraline", mod: () => import("./library/medicines/[medId]/route"), params: { medId: "sertraline" }, budget: { cold: 3, warm: 2 } },
   { name: "me", path: "/me", mod: () => import("./me/route"), budget: { cold: 2, warm: 2 } },
   { name: "notifications", path: "/notifications", mod: () => import("./notifications/route"), budget: { cold: 2, warm: 2 } },
   // Installed apps only: the same people as the week's board (names, batches, then who has started).

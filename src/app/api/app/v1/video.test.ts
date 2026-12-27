@@ -155,6 +155,16 @@ describe("the stream proxy with an app token", () => {
     expect(res.status).toBe(200);
   });
 
+  it("a check that could not be made serves nothing and is not remembered", async () => {
+    const chunk = () => proxy(proxyReq(`/api/media/stream/${L}/hls_720/seg_0001.ts?st=${encodeURIComponent(appToken())}`, { "x-app-device-id": DEVICE }), rest("hls_720", "seg_0001.ts"));
+    const { forgetStreamVerdicts } = await import("@/lib/media/stream-cache");
+    forgetStreamVerdicts([L]);
+    h.buffer.mockResolvedValue(Buffer.from("x"));
+    h.authorize.mockResolvedValueOnce({ authorized: false, resolved: null, retry: true });
+    expect((await chunk()).status).toBe(503);
+    expect((await chunk()).status).toBe(200);
+  });
+
   it("stops a paused account", async () => {
     G.db.tables.profiles[0].status = "blocked";
     const res = await proxy(proxyReq(`/api/media/stream/${L}?st=${encodeURIComponent(appToken())}`, { "x-app-device-id": DEVICE }), rest());

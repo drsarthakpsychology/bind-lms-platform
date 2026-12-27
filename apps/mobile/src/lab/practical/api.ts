@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ApiFailure } from "@/api/errors";
 import { queryClient } from "@/api/queries";
 import { api } from "@/auth";
-import { toast } from "@/ds/toast";
+import { toast } from "@/lib/toast";
 import { LAB_PRACTICAL_PREFIX } from "@/lib/sign-out-clean";
 import { prefs } from "@/lib/storage";
 import { labKeys } from "../data";
