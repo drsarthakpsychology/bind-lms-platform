@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicPageMeta } from "@/lib/seo/page-meta";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -6,13 +7,12 @@ import { LEGAL } from "@/lib/legal-constants";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMeta({
   title: "Delete your account",
   description:
     "How to ask VIBHA School of Psychology to delete your account and data, in the Vibha Psychology app or by email.",
-  robots: { index: true, follow: true },
-  alternates: { canonical: "/delete-account" },
-};
+  path: "/delete-account",
+});
 
 const SUBJECT = "Delete my account";
 

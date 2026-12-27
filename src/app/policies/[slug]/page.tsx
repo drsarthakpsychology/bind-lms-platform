@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { CANONICAL_ORIGIN } from "@/lib/seo/canonical-host";
+import { JsonLd } from "@/components/seo/json-ld";
+import { publicPageMeta } from "@/lib/seo/page-meta";
+import { breadcrumbNode, webPageNode } from "@/lib/seo/structured-data";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
@@ -26,12 +28,7 @@ export async function generateMetadata({
   if (!policy) {
     return { title: "Policy not found", robots: { index: false, follow: false } };
   }
-  return {
-    title: policy.meta.title,
-    description: policy.meta.summary,
-    robots: { index: true, follow: true },
-    alternates: { canonical: `/policies/${policy.meta.slug}` },
-  };
+  return publicPageMeta({ title: policy.meta.title, description: policy.meta.summary, path: `/policies/${policy.meta.slug}` });
 }
 
 export default async function PolicyPage({
@@ -44,21 +41,21 @@ export default async function PolicyPage({
   const policy = getPolicy(slug);
   if (!policy) notFound();
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: `${policy.meta.title}: ${LEGAL.operatingName}`,
-    description: policy.meta.summary,
-    url: `${CANONICAL_ORIGIN}/policies/${policy.meta.slug}`,
-    dateModified: policy.meta.lastUpdated,
-    isPartOf: { "@type": "WebSite", "@id": `${CANONICAL_ORIGIN}/#website`, name: LEGAL.operatingName, url: `${CANONICAL_ORIGIN}/` },
-  };
-
   return (
     <div className="flex min-h-dvh flex-col bg-surface-1">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      <JsonLd
+        nodes={[
+          webPageNode({
+            path: `/policies/${policy.meta.slug}`,
+            name: `${policy.meta.title}: ${LEGAL.operatingName}`,
+            description: policy.meta.summary,
+            dateModified: policy.meta.lastUpdated,
+          }),
+          breadcrumbNode([
+            { name: "Policies", path: "/policies" },
+            { name: policy.meta.title, path: `/policies/${policy.meta.slug}` },
+          ]),
+        ]}
       />
       <PolicyLayout policies={policies} current={policy} headings={policy.headings}>
         <MDXRemote

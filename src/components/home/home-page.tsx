@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LEGAL } from "@/lib/legal-constants";
+import { startFacts } from "@/lib/seo/next-start";
 import { CAST, asteriskSvg, characterSvg, iconSvg, sparkleSvg, starSvg, type CastName } from "./art";
 import {
   ASSESSMENT,
@@ -80,6 +81,7 @@ function Marked({ text, mark }: { text: string; mark?: string }) {
 
 /* ================================================================ HERO */
 function Hero() {
+  const start = startFacts();
   return (
     <section className={`${s.section} ${s.blue} ${s.dots} ${s.hero}`} aria-labelledby="hero-title">
       <div className={s.wrap}>
@@ -89,16 +91,16 @@ function Hero() {
               <p className={s.eyebrowPill}>
                 <span className={s.liveDot} aria-hidden />
                 <span className={s.pillLong}>
-                  {COHORT.label}&nbsp;· by invitation&nbsp;· starts {COHORT.starts.toLowerCase()}
+                  {start.statusLong}
                 </span>
                 <span className={s.pillShort}>
-                  {COHORT.label}&nbsp;· starts {COHORT.startsShort}
+                  {start.statusShort}
                 </span>
               </p>
             </Reveal>
             <h1 id="hero-title" className={s.h1}>
-              <span className={s.h1a}>Don&apos;t just study</span>
-              <span className={s.h1b}>Psychology.</span>
+              <span className={s.h1a}>Don&apos;t just study</span>{" "}
+              <span className={s.h1b}>Psychology.</span>{" "}
               <span className={s.h1c}>Practise it.</span>
             </h1>
             <Reveal delay={0.12} y={12}>
@@ -152,7 +154,7 @@ function Hero() {
         <dl className={s.facts}>
           <div>
             <dt>Starts</dt>
-            <dd>{COHORT.starts}</dd>
+            <dd>{start.starts}</dd>
           </div>
           <div>
             <dt>Length</dt>
@@ -961,7 +963,7 @@ function Closing() {
             <Person who="psych" className={s.castItem} />
             <Person who="cap" className={`${s.castItem} ${s.hideSm}`} />
           </div>
-          <span className={s.stageBubble}>See you in December!</span>
+          <span className={s.stageBubble}>{startFacts().goodbye}</span>
         </div>
         <div className={s.contactCard}>
           <div>
