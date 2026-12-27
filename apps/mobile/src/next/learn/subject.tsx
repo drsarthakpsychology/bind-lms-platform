@@ -8,7 +8,7 @@ import type { ModuleDetail, SectionToc } from "@/api/contract";
 import { learnQo } from "@/api/learn";
 import { useDoubts, useLibraryMedicines, useModule } from "@/api/queries";
 import { quickForModule, useQuickLibrary } from "@/library/quick-notes";
-import { openTarget } from "@/nav/targets";
+import { openTarget } from "@/next/nav/target";
 import { Badge, BlueCard, Button, Card, Empty, Group, Icon, Lines, Load, open, Quiet, Row, Screen, Stack, T, Tabs } from "@/next/kit";
 import { plainText } from "@/study/inline";
 import { saveLearn, withActivity, withWritten } from "@/study/state";

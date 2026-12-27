@@ -47,8 +47,19 @@ export const SLOW_JOB_TIMEOUT_MS = 290_000;
 
 const SLOW_LINE = "The connection is too slow right now. Check your internet and try again.";
 
+/** The phone's own words for "I found no way to the server": the request never left. Any other failure may have come after it. */
+const NO_WAY = /unable to resolve host|no address associated|failed to connect to|network is unreachable|connection refused|internet connection appears to be offline|hostname could not be found|could not connect to the server/i;
+/** The network layer keeps an open connection for five minutes and may use it, lose it and look for a new one in one call. */
+const OPEN_FOR_MS = 6 * 60_000;
+
+/** A failure carries `sent: false` in its details only when the request surely never reached anybody. */
 export function makeFetchTransport(f: typeof fetch = (...a) => fetch(...a), timeoutMs = CALL_TIMEOUT_MS, bodyMs = BODY_TIMEOUT_MS): Transport {
+  let going = 0;
+  let connectedAt = -Infinity;
   return async (req) => {
+    const alone = going === 0;
+    going += 1;
+    let surelyNot = false;
     const ctrl = typeof AbortController === "function" ? new AbortController() : null;
     const own = typeof req.timeoutMs === "number" && req.timeoutMs > 0 ? req.timeoutMs : null;
     let timer = ctrl ? setTimeout(() => ctrl.abort(), own ?? timeoutMs) : null;
@@ -56,9 +67,10 @@ export function makeFetchTransport(f: typeof fetch = (...a) => fetch(...a), time
       let res: Response;
       try {
         res = await f(config.apiUrl + req.path, { method: req.method, headers: req.headers, body: req.body === undefined ? undefined : JSON.stringify(req.body), signal: ctrl?.signal });
-      } catch {
+      } catch (e) {
+        surelyNot = !ctrl?.signal.aborted && alone && Date.now() - connectedAt > OPEN_FOR_MS && NO_WAY.test(e instanceof Error ? e.message : "");
         // `timeout` lets the online check tell "too slow" from "no internet".
-        throw ctrl?.signal.aborted ? new ApiFailure("network", SLOW_LINE, 0, { timeout: true }) : new ApiFailure("network", "No internet. Check your connection and try again.");
+        throw ctrl?.signal.aborted ? new ApiFailure("network", SLOW_LINE, 0, { timeout: true }) : new ApiFailure("network", "No internet. Check your connection and try again.", 0, surelyNot ? { sent: false } : {});
       }
       // The server has answered: the body gets its own, longer, time.
       if (timer) clearTimeout(timer);
@@ -80,6 +92,8 @@ export function makeFetchTransport(f: typeof fetch = (...a) => fetch(...a), time
       }
       return { status: res.status, json, etag, date };
     } finally {
+      going -= 1;
+      if (!surelyNot) connectedAt = Date.now();
       if (timer) clearTimeout(timer);
     }
   };
@@ -342,6 +356,8 @@ export function createClient(deps: { transport: Transport; tokens: TokenSource; 
         try {
           tokens = await refresh();
         } catch (e) {
+          // Only the renewal went out, not this call.
+          if (e instanceof ApiFailure) e.details.sent = false;
           const stillGood = Date.parse(tokens.expiresAt) - serverNow() > 0;
           if (!(stillGood && e instanceof ApiFailure && (e.code === "network" || e.code === "server_error" || e.code === "rate_limited"))) throw e;
         }
@@ -350,7 +366,10 @@ export function createClient(deps: { transport: Transport; tokens: TokenSource; 
         return await send<T>(method, path, opts, tokens?.accessToken ?? null);
       } catch (e) {
         if (auth && e instanceof ApiFailure && e.code === "token_expired") {
-          const next = await refresh();
+          const next = await refresh().catch((x: unknown) => {
+            if (x instanceof ApiFailure) x.details.sent = false;
+            throw x;
+          });
           return await send<T>(method, path, opts, next.accessToken);
         }
         throw e;

@@ -2,7 +2,7 @@ import * as React from "react";
 import { AccessibilityInfo, Platform, View } from "react-native";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { takeBack, undoStore, UNDO_MS } from "@/next/undo";
+import { takeBack, undoStore } from "@/next/undo";
 import { useLook } from "./look";
 import { Arrive } from "./motion";
 import { T } from "./text";
@@ -40,20 +40,20 @@ export function UndoBar() {
             Undo
           </T>
         </Press>}
-        <Clock until={it.until} colour={c.onStrip} />
+        <Clock until={it.until} ms={it.ms} colour={c.onStrip} />
       </View>
     </Arrive>
   );
 }
-/** The ten seconds as a thin line that runs out. */
-function Clock({ until, colour }: { until: number; colour: string }) {
+/** The seconds as a thin line that runs out. */
+function Clock({ until, ms, colour }: { until: number; ms: number; colour: string }) {
   const v = useSharedValue(1);
   React.useEffect(() => {
     const left = Math.max(0, until - Date.now());
-    v.set(left / UNDO_MS);
+    v.set(left / ms);
     v.set(withTiming(0, { duration: left, easing: Easing.linear }));
     return () => cancelAnimation(v);
-  }, [until, v]);
+  }, [until, ms, v]);
   const s = useAnimatedStyle(() => ({ transform: [{ scaleX: v.value }] }));
   return <Animated.View style={[{ position: "absolute", left: 0, right: 0, bottom: 0, height: 3, backgroundColor: colour, transformOrigin: "left" }, s]} />;
 }

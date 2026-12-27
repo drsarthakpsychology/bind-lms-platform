@@ -1,3 +1,4 @@
+import { hoursWords, momentWords, rangeWords, timeWords } from "@/lib/times";
 import type { DayState, DayView, Half, OpdPerson, Seats, Session, Slot, Visit } from "@/next/api/opd";
 import type { BadgeTone, DayMark, IconName } from "@/next/kit";
 
@@ -17,18 +18,14 @@ export const short = (d: string): string => `${weekday(d).slice(0, 3)} ${at(d).g
 export const plus = (d: string, n: number): string => new Date(at(d).getTime() + n * 86_400_000).toISOString().slice(0, 10);
 export const apart = (a: string, b: string): number => Math.round((at(b).getTime() - at(a).getTime()) / 86_400_000);
 export const slotWords = (s: Slot): string => `${short(s.date)}, ${s.half}`;
-/** India's clock, "10:52". */
-export const clock = (iso: string): string => {
-  const t = new Date(new Date(iso).getTime() + 330 * 60_000);
-  return `${t.getUTCHours() % 12 || 12}:${String(t.getUTCMinutes()).padStart(2, "0")}`;
-};
+/** India's clock, "10:52 am". */
+export const clock = (iso: string): string => momentWords(iso);
 export const dayOf = (iso: string): string => new Date(new Date(iso).getTime() + 330 * 60_000).toISOString().slice(0, 10);
-/** "17:40" as "5:40", "17:00" as "5". */
-export const hour = (t: string): string => {
-  const [h = 0, m = 0] = t.split(":").map(Number);
-  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}`;
-};
-export const span = (s: { start: string; end: string }): string => `${hour(s.start)} to ${hour(s.end)}`;
+/** "17:40" as "5:40 pm", "17:00" as "5 pm". */
+export const hour = timeWords;
+export const span = (s: { start: string; end: string }): string => rangeWords(s.start, s.end);
+/** The hours of a batch: "11 am to 2 pm", a long one "from 8 am". */
+export const batchSpan = (s: { start: string; end: string }): string => hoursWords(s.start, s.end);
 /** "Today", "Yesterday", "Tomorrow", else "Thursday"; further away "Thu 7 Jan". */
 export function near(d: string, today: string): string {
   const n = apart(today, d);

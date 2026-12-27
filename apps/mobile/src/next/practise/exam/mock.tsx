@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { AppState, View } from "react-native";
 
@@ -15,7 +15,7 @@ import { say } from "@/practise/say";
 import { type Ticker, useTick, useTicker } from "@/practise/ticker";
 import type { MockMeta, MockPaper, MockResult, MockReviewRow, MockSpec } from "@/practise/types";
 import { optionOrder } from "@/study/option-order";
-import { Beside, Blocks, BlueCard, Burst, Button, Card, Choices, Confirm, Empty, Facts, font, goBack, Group, Huge, Icon, KeyValue, Link, Load, Notice, open, Panel, Press, Quiet, radius, Row, Screen, Soch, Stack, T, Tabs, useBack, useLook, type Fact } from "../kit";
+import { Beside, Blocks, BlueCard, Burst, Button, Card, Choices, Confirm, Empty, type Fact, Facts, font, goBack, Group, Huge, Icon, KeyValue, leaveTo, Link, Load, Notice, open, Panel, Press, Quiet, radius, Row, Screen, Soch, Stack, T, Tabs, useBack, useLook } from "../kit";
 import { mmss } from "../clock";
 import { hasBody, QuestionBody } from "../quiz";
 import { Rich } from "../rich";
@@ -79,6 +79,13 @@ export function Mocks() {
 type Kept = { paper: MockPaper; skew: number; answers: Record<string, number | null>; flags: Record<string, boolean>; seen: Record<string, boolean>; times: Record<string, number>; at: number };
 const whole = (k: Partial<Kept> | null): k is Kept => !!k?.paper && Array.isArray(k.paper.sections) && typeof k.paper.deadline === "number" && !!k.answers && typeof k.at === "number";
 
+/**
+ * How long a paper that was never handed in waits on the phone. It opens, and goes in by itself, marked late. It was
+ * thrown away ten minutes after its time: a student without internet lost the whole test.
+ */
+const LATE_KEPT_MS = 7 * 24 * 3_600_000;
+export const stillHere = (k: { paper: { deadline: number }; skew?: number }, now: number): boolean => k.paper.deadline - (now + (k.skew ?? 0)) > -LATE_KEPT_MS;
+
 export function MockTest() {
   const { spec: id = "" } = useLocalSearchParams<{ spec: string }>();
   const list = useRead<PrepMocks>("/prep/mock");
@@ -88,17 +95,17 @@ export function MockTest() {
   const [kept, setKept] = React.useState<Kept | null | undefined>(undefined);
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<MockResult | null>(null);
-  // A paper that was left (a call, a closed app) goes on, as long as its time is not long over.
+  // A paper that was left (a call, a closed app) goes on. One whose time ran out without internet is still handed in.
   React.useEffect(() => {
     let live = true;
-    void loadDraft<Kept>(name).then((k) => live && setKept(whole(k) && k.paper.deadline - (Date.now() + (k.skew ?? 0)) > -10 * 60_000 ? k : null));
+    void loadDraft<Kept>(name).then((k) => live && setKept(whole(k) && stillHere(k, Date.now()) ? k : null));
     return () => {
       live = false;
     };
   }, [name]);
-  if (result) return <ResultPage r={result} fresh onDone={() => router.replace("/prep/mock")} />;
+  if (result) return <ResultPage r={result} fresh onDone={() => leaveTo("/prep/mock")} />;
   if (!list.data || kept === undefined) return <Coming title="Mock test" error={list.isError ? list.error : undefined} onRetry={() => void list.refetch()} onBack={() => goBack("/prep/mock")} />;
-  if (!spec) return <Screen title="Mock test" back="/prep/mock"><Empty title="This test is not there any more" button="All mock tests" onPress={() => router.replace("/prep/mock")} /></Screen>;
+  if (!spec) return <Screen title="Mock test" back="/prep/mock"><Empty title="This test is not there any more" button="All mock tests" onPress={() => leaveTo("/prep/mock")} /></Screen>;
   if (kept)
     return (
       <Paper
@@ -493,6 +500,6 @@ export function MockPast() {
   const { id = "" } = useLocalSearchParams<{ id: string }>();
   const q = useRead<PrepMockResult>(`/prep/mock/result/${enc(id)}`);
   if (!q.data) return <Coming title="Your result" error={q.isError ? q.error : undefined} onRetry={() => void q.refetch()} onBack={() => goBack("/prep/mock")} />;
-  if (!q.data.result) return <Screen title={q.data.title} back="/prep/mock"><Empty title="This one was not handed in" button="All mock tests" onPress={() => router.replace("/prep/mock")}>Start a new paper when you have the time.</Empty></Screen>;
+  if (!q.data.result) return <Screen title={q.data.title} back="/prep/mock"><Empty title="This one was not handed in" button="All mock tests" onPress={() => leaveTo("/prep/mock")}>Start a new paper when you have the time.</Empty></Screen>;
   return <ResultPage r={q.data.result as unknown as MockResult} onDone={() => goBack("/prep/mock")} />;
 }

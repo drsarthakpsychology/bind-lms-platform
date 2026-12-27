@@ -5,7 +5,7 @@ import { Platform, View } from "react-native";
 import { messageOf } from "@/api/errors";
 import type * as S from "../api/students";
 import { has, studentsApi, useBatchList, useCanWrite, useEnquiry } from "../api/students";
-import { addDays, Badge, Beside, Button, changed, DateField, dayWords, Empty, Field, forgetField, Group, Load, Notice, open, Quiet, Row, say, Screen, StepLine, T, Tabs, todayIn, Toggle, type IconName } from "../kit";
+import { addDays, AskLeave, Badge, Beside, Button, changed, DateField, dayWords, Empty, Field, forgetField, goBack, Group, type IconName, Load, Notice, open, openTab, Quiet, Row, say, Screen, StepLine, T, Tabs, todayIn, Toggle } from "../kit";
 import { csvRows, many, MOST, readPaste, readTable, checkEmail, type Pasted } from "./logic";
 import { ChoiceWrap } from "./list";
 import { BatchField, LookOnly, Some, useParam } from "./parts";
@@ -108,7 +108,7 @@ export default function AddPage() {
         {`Add ${many(going.length, "student")}`}
       </Button>
     ) : (
-      <Button icon="check" onPress={() => open(`/admin/students?batch=${batch ?? ""}`)} testID="add-done">
+      <Button icon="check" onPress={() => (key || (wishBatch && wishBatch === batch) ? goBack("/admin/students") : openTab(`/admin/students?batch=${batch ?? ""}`))} testID="add-done">
         Done
       </Button>
     );
@@ -169,6 +169,7 @@ export default function AddPage() {
       ) : result ? (
         <Finished r={result} onAgain={() => add(result.failed.map((f) => f.email))} opd={opd && !lecturesOnly} mail={mail} first={first} today={today} onNext={key ? undefined : another} />
       ) : null}
+      <AskLeave on={step < 2 && (people.length > 0 || !!one.name.trim() || !!one.mobile.trim()) && !(key && way === "one" && step === 0)} home="/admin/students">Nobody is added yet.</AskLeave>
     </Screen>
   );
 }

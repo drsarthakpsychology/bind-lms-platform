@@ -1,5 +1,6 @@
 "use client";
 
+import { timeWords } from "@/lib/times";
 import * as React from "react";
 import { AlarmClock } from "lucide-react";
 import { fieldClass, labelClass } from "@/components/ds";
@@ -9,10 +10,7 @@ import { STUDY_TIMES } from "@/lib/reminders/study";
 import { cn } from "@/lib/utils";
 
 /** "19:30" to "7:30 pm". */
-export const timeWords = (t: string): string => {
-  const [h, m] = t.split(":").map(Number);
-  return `${h % 12 === 0 ? 12 : h % 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
-};
+export { timeWords };
 
 /**
  * One study reminder a day at the time the student picks, on their phone.

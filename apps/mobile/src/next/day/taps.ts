@@ -40,12 +40,21 @@ const day = (date: string, body: Record<string, unknown>, action: Action) => {
   send("/clinic/opd/day", { ...body, date, clientId: tapId(), tappedAt: tapTime() }, action, "opd-day", tookLife);
 };
 
+/**
+ * "I have left" comes up in the place of "I have reached", under the same finger. Somebody who presses many times
+ * because nothing seems to happen must not leave in the moment they came: it counts only after a short rest.
+ */
+const REST_MS = 1500;
+let pressedAt = 0;
 export function reached(date: string): void {
+  pressedAt = Date.now();
   haptic.success();
   day(date, { action: "reached" }, "opd.reached");
   setLife((d) => ({ ...d, reached: mine(), late: null, notThere: false }));
 }
 export function left(date: string): void {
+  const now = Date.now();
+  if (now - pressedAt >= 0 && now - pressedAt < REST_MS) return void (pressedAt = now);
   haptic.success();
   day(date, { action: "left" }, "opd.left");
   setLife((d) => ({ ...d, left: { ...mine(), later: false } }));

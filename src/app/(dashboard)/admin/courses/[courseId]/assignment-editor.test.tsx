@@ -42,7 +42,7 @@ describe("lecture page task card", () => {
     h.load.mockResolvedValue({ error: null, exists: true, live: true, hasHandIns: true, needsDbStep: false, setup: { ...fresh(), kind: "text", dueMoved: true, dueAt: "2026-12-17T04:30:00.000Z" } });
     render(<AssignmentEditor courseId="c1" lessonId="l1" assignment={row} />);
     expect(await screen.findByText("Task live: Written reflection")).toBeInTheDocument();
-    expect(screen.getByText("Due Thu 17 Dec, 10:00 am India time")).toBeInTheDocument();
+    expect(screen.getByText("Due Thu 17 Dec, 10 am India time")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit task" }));
     expect(screen.getByText(KIND_LOCKED)).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: /^Quiz/ })).toBeDisabled();

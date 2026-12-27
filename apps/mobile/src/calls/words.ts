@@ -1,3 +1,4 @@
+import { momentWords, timeWords } from "@/lib/times";
 import type { CallStatus, CallTopic, MyCall } from "@/api/contract";
 import type { FormField } from "@/forms/fields";
 
@@ -29,11 +30,8 @@ export const HELP_WORDS = {
 const DAY = 86_400_000;
 const india = (iso: string) => new Date(Date.parse(iso) + 330 * 60_000);
 /** "16:15" to "4:15 pm". */
-export function clockWords(t: string): string {
-  const [h = 0, m = 0] = t.split(":").map(Number);
-  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
-}
-export const timeOf = (iso: string): string => clockWords(india(iso).toISOString().slice(11, 16));
+export const clockWords = timeWords;
+export const timeOf = (iso: string): string => momentWords(iso);
 export const dateOf = (iso: string): string => india(iso).toISOString().slice(0, 10);
 /** "Today", "Tomorrow", "Sat 26 Dec". */
 export function dayWords(date: string, today: string): string {

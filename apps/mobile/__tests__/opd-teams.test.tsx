@@ -30,12 +30,12 @@ describe("OPD teams: reading the server", () => {
   });
   it("words", () => {
     expect(clock12("14:00")).toBe("2 pm");
-    expect(timesLine(TIMES, "evening")).toBe("5 pm to 8 pm");
+    expect(timesLine(TIMES, "evening")).toBe("5 to 8 pm");
     expect(dayKeyLabel("2026-12-08|morning")).toBe("Tue 8 Dec, morning");
     expect(syncLine({ added: 3, removed: 1, moved: 0, notified: 2, newTeams: [] })).toBe("3 OPD days added, 1 removed. 2 told");
   });
   it("says what a move and a take out do", () => {
-    expect(moveLine("Asha", { name: "Team Amygdala", batch: "evening" }, "morning", TIMES, "2026-12-14")).toBe("Asha's time of day changes to evening (5 pm to 8 pm). Their OPD days change to Team Amygdala's days from Mon 14 Dec on. Days before that stay. They get a notice.");
+    expect(moveLine("Asha", { name: "Team Amygdala", batch: "evening" }, "morning", TIMES, "2026-12-14")).toBe("Asha's time of day changes to evening (5 to 8 pm). Their OPD days change to Team Amygdala's days from Mon 14 Dec on. Days before that stay. They get a notice.");
     expect(moveLine("Asha", { name: "Team Amygdala", batch: "morning" }, "morning", TIMES, null)).toBe("Their OPD days change to Team Amygdala's days. Days before that stay. They get a notice.");
     expect(removeLine("Asha", "Team Cortex")).toContain("Their OPD days stay as they are until they join a team.");
   });
@@ -144,7 +144,7 @@ describe("OPD teams: admin", () => {
   it("teams: the times, a team with no lead, and picking leads (too few blocked, one send)", async () => {
     const post = jest.spyOn(api, "post").mockImplementation((async () => ({ view: VIEW, sync: { added: 10, removed: 0, moved: 0, notified: 12, newTeams: [] } })) as never);
     await render(<AdminTeamsScreen />);
-    await wf(() => expect(screen.getByText("Evening, 5 pm to 8 pm")).toBeTruthy());
+    await wf(() => expect(screen.getByText("Evening, 5 to 8 pm")).toBeTruthy());
     expect(screen.getByText("Pick a lead")).toBeTruthy();
     expect(screen.getByText("Comes on Tue")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("make-morning"));

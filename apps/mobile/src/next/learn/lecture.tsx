@@ -17,6 +17,7 @@ import { dueText, statusPill, taskState } from "@/lecture/task-rules";
 import { countWatched } from "@/lecture/watched";
 import { useLectureSubject } from "@/next/api/learn";
 import { changed } from "@/next/connections";
+import { useCovered } from "@/next/frame/covered";
 import { Badge, Button, Group, goBack, Load, Mark, OnGround, Round, Row, say, Screen, T, useLook } from "@/next/kit";
 import { AskHere } from "./ask-here";
 import { SKIN } from "./player";
@@ -142,6 +143,12 @@ export function Lecture() {
   );
   // Another page on top (the task, a file): the lecture waits.
   useFocusEffect(React.useCallback(() => () => control.current?.pause(), []));
+  // Closed for repairs, or another page over the whole app: the place is saved first, then it stops and leaves full screen.
+  useCovered(() => {
+    save(last.current.t, last.current.d);
+    control.current?.pause();
+    if (fs.full) fs.toggle();
+  });
   React.useEffect(
     () => () => {
       save(last.current.t, last.current.d);

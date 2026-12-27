@@ -41,7 +41,7 @@ function Words() {
       <T v="h1">OPD tomorrow at 11</T>
       <T v="h2">What is it?</T>
       <T v="h3">50 mg a day</T>
-      <Huge>11:00</Huge>
+      <Huge>11 am</Huge>
       <Huge>Cancelled</Huge>
       <T v="display">Sertraline</T>
       <T v="lead">Leave by</T>
@@ -69,9 +69,9 @@ function Words() {
 function Cards() {
   const [undone, setUndone] = React.useState(false);
   const deck = [
-    { id: "a", kind: "Session", icon: "people" as const, lead: "Today until 12:30", big: "11:00", facts: [{ icon: "book" as const, text: "Anxiety disorders" }, { icon: "door" as const, text: "Room 2, ground floor" }], word: "See details" },
-    { id: "b", kind: "OPD", icon: "clinic" as const, lead: "Today until 7:00", big: "5:00", facts: [{ icon: "door" as const, text: "Room 4" }, { icon: "people" as const, text: "With Kabir and Dr Mehta" }], word: "Get ready" },
-    { id: "c", kind: "Online session", icon: "play" as const, lead: "Tue 5 Jan", big: "5:00", facts: [{ icon: "book" as const, text: "Mood disorders" }], word: "See details" },
+    { id: "a", kind: "Session", icon: "people" as const, lead: "Today until 12:30 pm", big: "11 am", facts: [{ icon: "book" as const, text: "Anxiety disorders" }, { icon: "door" as const, text: "Room 2, ground floor" }], word: "See details" },
+    { id: "b", kind: "OPD", icon: "clinic" as const, lead: "Today until 7 pm", big: "5 pm", facts: [{ icon: "door" as const, text: "Room 4" }, { icon: "people" as const, text: "With Kabir and Dr Mehta" }], word: "Get ready" },
+    { id: "c", kind: "Online session", icon: "play" as const, lead: "Tue 5 Jan", big: "5 pm", facts: [{ icon: "book" as const, text: "Mood disorders" }], word: "See details" },
   ];
   return (
     <Stack gap={14}>
@@ -100,13 +100,13 @@ function Cards() {
           <Quiet onPress={() => say("Later")}>Later</Quiet>
         </Beside>
       </BlueCard>
-      <BlueCard tone="off" icon="cross" kind="OPD" lead="Today, 11:00" big="Cancelled" facts={[{ icon: "leave", text: "You do not need to come today" }]} />
+      <BlueCard tone="off" icon="cross" kind="OPD" lead="Today, 11 am" big="Cancelled" facts={[{ icon: "leave", text: "You do not need to come today" }]} />
       <Card to="/clinic/cases">
         <T v="bold">3 of 8 cases done</T>
         <Blocks of={8} done={3} now={4} />
       </Card>
       <Row icon="leave" title="Next: Kabir Mehta" sub="OPD leave, Wednesday 6 January" to="/admin/opd/requests" />
-      <Row lead={<T v="num" tone="word">11:00</T>} title="Session" sub="Not started" end={<Quiet onPress={() => say("Started")}>Start</Quiet>} />
+      <Row lead={<T v="num" tone="word">11 am</T>} title="Session" sub="Not started" end={<Quiet onPress={() => say("Started")}>Start</Quiet>} />
       <Row lead={<Avatar name="Riya Shah" />} title="Riya Shah" sub="5 of 8 cases" more={<Badge tone="careful">Not opened for 9 days</Badge>} to="/admin/student/sample" />
       <Row lead={<Avatar name="Venkatasubramanian Raghunathan Chattopadhyay" />} title="Venkatasubramanian Raghunathan Chattopadhyay" sub="A very long name goes on the next line and is never cut" />
       <Row picked lead={<Avatar name="Kabir Mehta" />} title="Kabir Mehta" sub="Picked" onPress={() => undefined} />
@@ -120,7 +120,7 @@ function Cards() {
         <Lines items={["White words on brick, only for what can harm"]} />
       </Card>
       <Group title="Facts, lines and tables">
-        <Facts items={[{ icon: "clock", text: "Leave by 10:15" }, { icon: "late", text: "Late by 10 minutes", undo: () => say("On time") }]} />
+        <Facts items={[{ icon: "clock", text: "Leave by 10:15 am" }, { icon: "late", text: "Late by 10 minutes", undo: () => say("On time") }]} />
         <Card>
           <Lines icon="star" items={["First line of a list", "A second one that is long enough to go over two lines on a small phone"]} />
         </Card>

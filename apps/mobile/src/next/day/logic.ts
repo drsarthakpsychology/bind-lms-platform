@@ -1,3 +1,4 @@
+import { rangeWords, timeWords } from "@/lib/times";
 import type { AssignmentRow, ClinicDayTap, ClinicMyVisitCases, ClinicOpdDayAnswer, ClinicOpdDayLife, ClinicVisitCase } from "@/api/contract";
 import type { MyReflections, OpenSessionQuestion, ReflectionCase } from "@/api/contract-day";
 import type { ClinicSession, ClinicToday, ClinicWeek, LeaveRequest, OpdPage } from "@/clinic/contract";
@@ -23,14 +24,10 @@ export const weekday = (date: string): string => DAYS[new Date(`${date}T00:00:00
 export const dayMonth = (date: string): string => `${Number(date.slice(8))} ${MONTHS[Number(date.slice(5, 7)) - 1] ?? ""}`;
 /** "Monday 28 Dec" */
 export const dayLine = (date: string): string => `${weekday(date)} ${dayMonth(date)}`;
-/** "11:00", "5:30": the clock on a card. */
-export function clock(t: string): string {
-  const [h = 0, m = 0] = t.split(":").map(Number);
-  return `${h % 12 || 12}:${String(m).padStart(2, "0")}`;
-}
+/** "11 am", "5:30 pm". */
+export const clock = timeWords;
+export const span = rangeWords;
 export const clockAt = (iso: string): string => clock(istParts(Date.parse(iso)).time);
-/** "11" or "5:30": in a sentence. */
-export const short = (t: string): string => clock(t).replace(":00", "");
 export const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 export const nameList = (n: readonly string[]): string => (n.length < 2 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`);
 export const first = (name: string): string => name.trim().split(/\s+/)[0] ?? name;
@@ -372,7 +369,7 @@ export function todayTitle(front: Thing | null, all: readonly Thing[], now: Now)
   const n = all.filter((t) => t.date === now.today && !isDone(t)).length;
   if (n > 1 && front.date === now.today) return n === 2 ? "Two things today" : `${n} things today`;
   if (front.date !== now.today && all.some((t) => t.date === now.today)) return quiet;
-  return `${front.kind === "opd" ? "OPD" : "Session"} ${onWord(front.date, now.today)} at ${short(front.start)}`;
+  return `${front.kind === "opd" ? "OPD" : "Session"} ${onWord(front.date, now.today)} at ${clock(front.start)}`;
 }
 /** The small line above the cards. */
 export function placeWord(t: Thing, list: readonly Thing[], now: Now): string {

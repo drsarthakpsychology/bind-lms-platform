@@ -65,8 +65,28 @@ export function createSession(deps: SessionDeps) {
   /** Test mode: the admin's tokens are kept on the phone (the phone is the test student now). */
   let adminReturn: AdminReturn | null = null;
 
+  /** The tokens in memory are newer than the ones on the phone: a full phone could not write them down. */
+  let unsaved = false;
+  /**
+   * The renewal itself worked, so a phone that can not write it down stays signed in. It is tried again whenever the
+   * app leaves or comes to the front, because the old ones on the phone are used up.
+   */
+  async function saveTokens(): Promise<void> {
+    if (!tokens) return;
+    const mine = tokens;
+    try {
+      await deps.secure.set(K.tokens, JSON.stringify(mine));
+      if (tokens === mine) unsaved = false;
+      // Signed out while it was being written: nothing stays behind.
+      if (!tokens) await deps.secure.remove(K.tokens);
+    } catch {
+      unsaved = true;
+    }
+  }
+
   async function clearLocal(): Promise<void> {
     tokens = null;
+    unsaved = false;
     adminReturn = null;
     await Promise.all([deps.secure.remove(K.tokens), deps.secure.remove(K.adminReturn), deps.prefs.remove(K.me), pin.clear()]).catch(() => undefined);
     deps.onSignedOut?.();
@@ -135,7 +155,7 @@ export function createSession(deps: SessionDeps) {
       get: () => tokens,
       set: async (t) => {
         tokens = t;
-        await deps.secure.set(K.tokens, JSON.stringify(t));
+        await saveTokens();
       },
       deviceId: () => deviceId,
     },
@@ -375,10 +395,12 @@ export function createSession(deps: SessionDeps) {
 
     /** The app went to the background. */
     onBackground() {
+      if (unsaved) void saveTokens();
       if (backgroundedAt === null) backgroundedAt = now();
     },
     /** The app came back. Locks if it was away for 5 minutes or more. */
     onForeground() {
+      if (unsaved) void saveTokens();
       const away = backgroundedAt;
       backgroundedAt = null;
       if (store.get().phase === "ready" && shouldLock(away, now(), lockAfterMs)) {

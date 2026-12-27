@@ -62,6 +62,7 @@ export async function requireStudentApi(gates: ApiGate | readonly ApiGate[] = []
     // No request scope (tests, scripts): nothing to check.
   }
   const session = await getSession();
+  if (session.status === "unavailable") return { ok: false, response: NextResponse.json({ error: "Try again in a moment." }, { status: 503 }) };
   if (session.status !== "ok") {
     const d = decideApiAccess({
       session: session.status,

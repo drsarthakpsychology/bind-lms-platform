@@ -10,7 +10,7 @@ import { createStore } from "@/lib/store";
 import { messagesQo, sendMessage, talkCalls, type Inbox, type NewMessage, type SendReport } from "@/next/api/messages";
 import { goneToo } from "@/next/api/today";
 import type { Action } from "@/next/connections";
-import { forgetField, later, say } from "@/next/kit";
+import { forgetField, later, open, say } from "@/next/kit";
 import type { Talk } from "./talks";
 
 /** Each with since when it waited. The same talk with something newer in it is never hidden: they wrote again. */
@@ -56,8 +56,8 @@ export function settle(t: Talk, word: string, run: () => Promise<unknown>, o: { 
     back: () => {
       keys.forEach(show);
       if (card) goneToo.back(card);
-      reopen?.(t.key);
     },
+    reopen: (failed) => (failed ? open(`/admin/conversation/${encodeURIComponent(t.key)}`) : reopen?.(t.key)),
     run: async () => {
       await run();
       const sentAt = Date.now();
@@ -95,13 +95,35 @@ export const callCancel = (t: Talk, text: string): void => settle(t, "Call cance
 
 /** The words of a message that is being written, kept on the phone until it is sent. */
 const DRAFT = "vibha.next.message";
+/** Messages that may not have gone out, beside the one he is writing: neither takes the place of the other. */
+const TOO = "vibha.next.message.too";
+const readToo = async (): Promise<Partial<NewMessage>[]> => {
+  try {
+    const v: unknown = JSON.parse((await prefs.get(TOO)) ?? "[]");
+    return Array.isArray(v) ? (v as Partial<NewMessage>[]) : [];
+  } catch {
+    return [];
+  }
+};
+const sameWords = (a: Partial<NewMessage>, b: Partial<NewMessage>) => a.title === b.title && a.text === b.text;
 export const draftKept = {
+  /** The message he began, else one that may not have gone out. */
   read: async (): Promise<Partial<NewMessage> | null> => {
     try {
-      return JSON.parse((await prefs.get(DRAFT)) ?? "null") as Partial<NewMessage> | null;
+      const own = JSON.parse((await prefs.get(DRAFT)) ?? "null") as Partial<NewMessage> | null;
+      return own?.text || own?.title ? own : ((await readToo())[0] ?? null);
     } catch {
       return null;
     }
+  },
+  keepToo: async (m: Partial<NewMessage>): Promise<void> => {
+    const list = await readToo();
+    if (!list.some((x) => sameWords(x, m))) await prefs.set(TOO, JSON.stringify([...list, m])).catch(() => undefined);
+  },
+  /** He took it up again: from now on it is the one he is writing. */
+  took: async (m: Partial<NewMessage>): Promise<void> => {
+    const list = await readToo();
+    await prefs.set(TOO, JSON.stringify(list.filter((x) => !sameWords(x, m)))).catch(() => undefined);
   },
   write: (m: Partial<NewMessage>) => void prefs.set(DRAFT, JSON.stringify(m)).catch(() => undefined),
   clear: () => void prefs.remove(DRAFT).catch(() => undefined),
@@ -120,8 +142,8 @@ export function send(m: NewMessage, back: () => void): void {
     back: () => {
       out();
       draftKept.write(m);
-      back();
     },
+    reopen: back,
     run: () => sendMessage(m),
     changes: ["message.send", "email.fix", ...(m.to.kind === "form" ? (["form.change"] as const) : [])],
     then: (r) => {

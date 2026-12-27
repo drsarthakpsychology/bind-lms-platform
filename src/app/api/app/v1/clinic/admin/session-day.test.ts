@@ -14,6 +14,7 @@ vi.mock("@/lib/rate-limit-fast", async () => (await import("@/lib/app-api/test-g
 vi.mock("@/lib/app-api/push", () => ({ queuePush: () => undefined }));
 
 import { clearDeviceCache } from "@/lib/app-api/devices";
+import { changeSeries } from "@/lib/clinic/admin";
 import { GET as overviewRoute } from "./overview/route";
 import { POST as createRoute, GET as listRoute } from "./sessions/route";
 import { DELETE as removeRoute, PATCH as patchRoute } from "./sessions/[id]/route";
@@ -122,7 +123,7 @@ describe("New session is for one day", () => {
     const r = await call(createRoute, "/clinic/admin/sessions", T.admin, "POST", { ...NEW, checkOverlap: true });
     expect(r.status).toBe(409);
     expect(r.error!.details!.reason).toBe("overlap");
-    expect(r.error!.message).toBe("DAY 1, 9:00 am to 11:00 am, is already on this day. Add anyway?");
+    expect(r.error!.message).toBe("DAY 1, 9 to 11 am, is already on this day. Add anyway?");
     expect(sessions().filter((s) => s.title === "DAY 3")).toHaveLength(0);
     // Not overlapping in time: no warning.
     expect((await call(createRoute, "/clinic/admin/sessions", T.admin, "POST", { ...NEW, start: "11:00", end: "12:00", checkOverlap: true })).status).toBe(200);
@@ -418,5 +419,83 @@ describe("Follow ups: removed and moved days never come back", () => {
     G.db.tables.clinic_sessions!.find((x) => x.id === DAY1_B)!.tracking_started_at = "2026-12-13T01:00:00.000Z";
     const open = await call(removeRoute, `/clinic/admin/sessions/${DAY1_B}`, T.admin, "DELETE", undefined, DAY1_B);
     expect(open.data).toMatchObject({ removed: false, keptBecause: "open" });
+  });
+});
+
+describe("this and all coming ones", () => {
+  beforeEach(seed);
+  it("moves the plan and every coming session, and tells students once", async () => {
+    G.db.tables.notifications = [];
+    const r = await changeSeries(G.db as never, DAY1_C, { date: "2026-12-22", start: "17:00", end: "19:00", place: "Room 2" }, ADMIN_ID, NOW);
+    expect(r.changed).toBe(3);
+    const at = (id: string) => G.db.tables.clinic_sessions!.find((s) => s.id === id)!;
+    expect([DAY1_B, DAY1_C, DAY1_D, DAY1_E].map((id) => at(id).date)).toEqual(["2026-12-13", "2026-12-22", "2026-12-29", "2027-01-05"]);
+    expect(at(DAY1_D)).toMatchObject({ start_time: "17:00", end_time: "19:00", place: "Room 2" });
+    expect(G.db.tables.clinic_timetable_slots![0]).toMatchObject({ weekday: 2, start_time: "17:00", place: "Room 2" });
+    const told = G.db.tables.notifications!;
+    expect(told.map((n) => n.user_id).sort()).toEqual([STUDENT_ID, PEER].sort());
+    expect(told[0]!.body ?? told[0]!.message ?? told[0]!.text).toBe("DAY 1 is every Tuesday from now on, 5 to 7 pm, Room 2. It starts on Tue, 22 Dec.");
+  });
+
+  const rowOf = (id: string) => G.db.tables.clinic_sessions!.find((s) => s.id === id)!;
+  const told = () => G.db.tables.notifications!.map((n) => [n.user_id, n.title, n.body ?? n.message ?? n.text]);
+
+  it("opened from one that is over, or cancelled: that one stays, the next one starts it, and students are told once", async () => {
+    const r = await changeSeries(G.db as never, DAY1_A, { start: "17:00", end: "19:00" }, ADMIN_ID, NOW);
+    expect(rowOf(DAY1_A)).toMatchObject({ date: "2026-12-06", start_time: "09:00:00" });
+    expect(r).toMatchObject({ from: "2026-12-13", told: 2, changed: 4 });
+    expect(told()).toHaveLength(2);
+    expect(told()[0]![2]).toContain("It starts on Sun, 13 Dec");
+
+    seed();
+    rowOf(DAY1_C).status = "cancelled";
+    const c = await changeSeries(G.db as never, DAY1_C, { date: "2026-12-22" }, ADMIN_ID, NOW);
+    expect(rowOf(DAY1_C)).toMatchObject({ date: "2026-12-20", status: "cancelled" });
+    expect(rowOf(DAY1_B).date).toBe("2026-12-13");
+    expect(c).toMatchObject({ from: "2026-12-29", told: 2, changed: 2 });
+    expect(told()).toHaveLength(2);
+  });
+
+  it("says that nobody was told when nothing they see changed", async () => {
+    expect(await changeSeries(G.db as never, DAY1_C, { compulsory: false }, ADMIN_ID, NOW)).toMatchObject({ told: 0, changed: 3 });
+  });
+
+  it("nothing is still to come: refused, and nothing changes", async () => {
+    await expect(changeSeries(G.db as never, DAY1_A, { start: "17:00", end: "19:00" }, ADMIN_ID, Date.parse("2027-06-01T00:00:00Z"))).rejects.toMatchObject({ code: "conflict" });
+    expect(G.db.tables.clinic_timetable_slots![0]!.start_time).toBe("09:00:00");
+  });
+
+  it("a second try after a fault finishes the later weeks, with one notice in all", async () => {
+    const from = G.db.from.bind(G.db);
+    let left = 1;
+    G.db.from = ((t: string) => {
+      const q = from(t) as unknown as { update: (v: Record<string, unknown>) => unknown };
+      if (t === "clinic_sessions") {
+        const update = q.update.bind(q);
+        q.update = (v) => {
+          if (v.date === "2027-01-05" && left-- > 0) throw new Error("fetch failed");
+          return update(v);
+        };
+      }
+      return q;
+    }) as never;
+    const patch = { date: "2026-12-22", start: "17:00", end: "19:00" };
+    await expect(changeSeries(G.db as never, DAY1_C, patch, ADMIN_ID, NOW)).rejects.toThrow();
+    expect(told()).toHaveLength(0);
+    await changeSeries(G.db as never, DAY1_C, patch, ADMIN_ID, NOW);
+    G.db.from = from as never;
+    expect([DAY1_C, DAY1_D, DAY1_E].map((id) => rowOf(id).date)).toEqual(["2026-12-22", "2026-12-29", "2027-01-05"]);
+    expect(told()).toHaveLength(2);
+  });
+
+  it("a batch taken out hears once that all its dates are gone", async () => {
+    const OTHER = "c0c0c0c0-0000-4000-8000-000000000002";
+    G.db.tables.cohorts!.push({ id: OTHER, name: "Cohort 3", created_at: "2026-10-01T00:00:00Z" });
+    G.db.tables.cohort_members = [{ cohort_id: COHORT, user_id: STUDENT_ID, added_at: "2026-11-01T00:00:00Z" }, { cohort_id: OTHER, user_id: PEER, added_at: "2026-11-01T00:00:00Z" }];
+    for (const s of G.db.tables.clinic_sessions!) s.cohort_ids = [COHORT, OTHER];
+    await changeSeries(G.db as never, DAY1_C, { cohortIds: [COHORT] }, ADMIN_ID, NOW);
+    expect(told()).toEqual([[PEER, "Cancelled: DAY 1", "DAY 1 is not for you any more from Sun, 20 Dec. Every Sunday after that is cancelled for you too."]]);
+    expect(rowOf(DAY1_B).cohort_ids).toEqual([COHORT, OTHER]);
+    expect(rowOf(DAY1_E).cohort_ids).toEqual([COHORT]);
   });
 });

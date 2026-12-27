@@ -315,14 +315,14 @@ export async function loadAttempt(userId: string, id: string): Promise<StoredAtt
 export async function standingFor(userId: string, specId: string, score: number): Promise<Standing> {
   const db = admin();
   if (!db) return standing(score, []);
-  const list = await allRows((a, b) => db.from("prep_mock_attempts").select("user_id, score").eq("spec_id", specId).not("submitted_at", "is", null).not("score", "is", null).order("id").range(a, b), 20_000);
+  const list = await allRows((a, b) => db.from("prep_mock_attempts").select("user_id, score").eq("spec_id", specId).not("submitted_at", "is", null).not("score", "is", null).not("late", "is", true).order("id").range(a, b), 20_000);
   return standing(score, bestPerUser(list.map((r) => ({ user: String(r.user_id), score: num(r.score) })), userId));
 }
 
 export async function finishAttempt(
   userId: string,
   id: string,
-  data: { answers: Record<string, number | null>; marked: string[]; times: Record<string, number>; score: MockScore; standing: Standing; late: boolean },
+  data: { answers: Record<string, number | null>; marked: string[]; times: Record<string, number>; score: MockScore; standing: Standing | null; late: boolean },
   now = new Date(),
 ): Promise<boolean | "already"> {
   const db = admin();

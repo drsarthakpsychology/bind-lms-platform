@@ -41,6 +41,8 @@ export async function POST(req: Request) {
   const session = await getSession();
   // A paused account can never save: the browser drops what it holds.
   if (session.status === "blocked") return NextResponse.json({ error: "paused" }, { status: 403 });
+  // Not checked just now: the browser keeps what it holds and sends it again.
+  if (session.status === "unavailable") return NextResponse.json({ error: "try again" }, { status: 503 });
   if (session.status !== "ok") return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const profile = session.profile;
   if (ownerTag(profile.id) !== body.data.owner) return NextResponse.json({ error: "other account" }, { status: 409 });

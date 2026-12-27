@@ -40,6 +40,7 @@ const ACCESS_ENDED = "Your access is paused or has ended.";
 /** Why there is no session, in words the student can act on. `keep`: they were handing in work. */
 async function noSessionMessage(keep: boolean): Promise<string> {
   const s = await getSession();
+  if (s.status === "unavailable") return keep ? "This did not go through. Your answer is still here: try again." : "This did not go through. Try again.";
   const ended = s.status === "blocked" || s.status === "expired";
   if (ended) return keep ? ACCESS_ENDED_KEEP_ANSWER : ACCESS_ENDED;
   return keep ? SIGNED_OUT_KEEP_ANSWER : SIGNED_OUT;

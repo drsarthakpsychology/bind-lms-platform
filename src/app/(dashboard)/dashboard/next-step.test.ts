@@ -84,7 +84,7 @@ describe("Tasks row (Home)", () => {
   it("else the soonest due time in India time, with no counts", () => {
     const t = taskCounts([{ state: "not_done", dueAt: "2026-12-20T12:30:00Z" }, { state: "not_done", dueAt: "2026-12-16T12:30:00Z" }, { state: "not_done", dueAt: null }]);
     const row = pickTasksRow(t)!;
-    expect(row.meta).toBe("Next due 16 Dec, 6:00 pm");
+    expect(row.meta).toBe("Next due 16 Dec, 6 pm");
     expect(`${row.title} ${row.meta}`).not.toMatch(/\b\d+ tasks?\b/);
     expect(pickTasksRow(taskCounts([{ state: "not_done", dueAt: null }]))!.meta).toBe("To do");
   });

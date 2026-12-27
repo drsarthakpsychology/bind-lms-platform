@@ -1,3 +1,4 @@
+import { timeWords } from "@/lib/times";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -32,11 +33,8 @@ export function dayWords(d: string, short = false, today = todayIn()): string {
   const year = d.slice(0, 4) === today.slice(0, 4) || Math.abs(t.getTime() - at(today).getTime()) < 120 * 86_400_000 ? "" : ` ${d.slice(0, 4)}`;
   return `${short ? w.slice(0, 3) : w} ${t.getUTCDate()} ${short ? m.slice(0, 3) : m}${year}`;
 }
-/** "5:00 pm", or "5 pm" for a full hour. */
-export function timeWords(t: string): string {
-  const [h = 0, m = 0] = t.split(":").map(Number);
-  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
-}
+/** "5 pm", "5:30 pm". */
+export { timeWords };
 
 export type DayMark = { word?: string; /** A filled mark: something is planned. An empty one: a place is free. */ full?: boolean; tone?: "word" | "good" | "careful" | "problem"; /** A very short thing on the day itself: how many places are free. */ small?: string };
 type DayProps = { why?: boolean; d: string; on: boolean; today: boolean; can: boolean; mark?: DayMark; onPress: () => void; name?: boolean; faint?: boolean };

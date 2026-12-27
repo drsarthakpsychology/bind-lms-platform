@@ -1,5 +1,6 @@
 "use server";
 
+import { BYE_COOKIE } from "@/lib/drafts/bye";
 import { returnPath } from "@/lib/auth/return-path";
 import { openSession, serverWriter } from "@/lib/auth/open-session";
 import { cookies, headers } from "next/headers";
@@ -137,5 +138,7 @@ export async function logout(): Promise<void> {
   cookieStore.delete(SESSION_COOKIE);
   cookieStore.delete(MASTER_COOKIE);
 
+  // The browser forgets what was kept for this person (components/live/kept-words.tsx). Not a secret: it only says "just logged out".
+  cookieStore.set(BYE_COOKIE, "1", { path: "/", maxAge: 600, sameSite: "lax" });
   redirect("/login");
 }

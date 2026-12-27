@@ -2,12 +2,12 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { useAdminRole } from "@/admin/role";
-import { openAsTestStudent, setTestMode, testModeCalls, useTestMode } from "@/admin/test-side";
-import { startViewAs } from "@/admin/viewing";
+import { setTestMode, testModeCalls, useTestMode } from "@/admin/test-side";
 import { messageOf } from "@/api/errors";
 import { session } from "@/auth";
 import { deleteTestAccount, has, resetTestLogin } from "@/next/api/settings";
 import { BlueCard, Button, Card, Confirm, Group, Notice, Quiet, Row, say, Screen, Soch, T, useLook } from "@/next/kit";
+import { lookAround, tryAsStudent } from "@/next/nav/side";
 import { NeedsNet } from "./parts";
 
 type Ask = "data" | "login" | "account";
@@ -32,7 +32,7 @@ export function AsStudent() {
         await testModeCalls.set(true);
         await session.refreshMe();
       }
-      await openAsTestStudent();
+      await tryAsStudent("/admin/as-student");
       if (!session.isTestStudent()) throw new Error("not opened");
       return true;
     } catch {
@@ -71,7 +71,7 @@ export function AsStudent() {
       <Card gap={4}>
         <T v="h2">Look around</T>
         <T tone="soft">See what students see. Nothing can be sent.</T>
-        <Quiet icon="eye" onPress={startViewAs} testID="look-around">
+        <Quiet icon="eye" onPress={lookAround} testID="look-around">
           Look around
         </Quiet>
       </Card>

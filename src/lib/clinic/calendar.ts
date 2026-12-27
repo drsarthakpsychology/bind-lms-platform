@@ -8,6 +8,7 @@
  * The phone app keeps the same rules in apps/mobile/src/clinic/calendar.ts
  * (keep the two the same).
  */
+import { rangeWords } from "@/lib/times";
 
 const DAY_MS = 86_400_000;
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] as const;
@@ -195,7 +196,7 @@ export function undoPatch(before: Editable, done: EditPatch): EditPatch {
 
 /** "Moved to Tue 22 Dec, 10:00 to 12:00" or "Saved": the line after an edit. */
 export function editedLine(p: EditPatch, after: { date: string; start: string; end: string }): string {
-  if (p.date || p.start || p.end) return `Moved to ${dayLabel(after.date)}, ${hm(after.start)} to ${hm(after.end)}.`;
+  if (p.date || p.start || p.end) return `Moved to ${dayLabel(after.date)}, ${rangeWords(after.start, after.end)}.`;
   return "Saved.";
 }
 

@@ -1,5 +1,5 @@
+import { rangeWords } from "@/lib/times";
 import type { CallSetup } from "@/api/contract";
-import { timeWords } from "@/next/kit";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 /** The week starts on Monday. */
@@ -21,11 +21,7 @@ export function daysLine(days: number[]): string {
 }
 
 /** "4 to 5 pm", "11 am to 1 pm". */
-export function spanWords(from: string, to: string): string {
-  const a = timeWords(from);
-  const b = timeWords(to);
-  return `${a.slice(-2) === b.slice(-2) ? a.slice(0, -3) : a} to ${b}`;
-}
+export const spanWords = rangeWords;
 
 export type Span = { start: string; end: string; days: number[] };
 /** The same times on several days become one row. */

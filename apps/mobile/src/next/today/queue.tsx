@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-na
 
 import type { TodayKind } from "@/api/contract-today";
 import { isGone, useTodayNow, wayOf, type Card, type TodayData } from "@/next/api/today";
-import { Blocks, BlueCard, Burst, Button, Card as White, Empty, Facts, goBack, Load, Notice, openTab, Quiet, Round, Screen, Showing, Skeleton, Stack, Soch, SwipeRow, T, useLook } from "@/next/kit";
+import { Blocks, BlueCard, Burst, Button, Card as White, Empty, Facts, goBack, Load, Notice, Quiet, Round, Screen, Showing, Skeleton, Soch, Stack, SwipeRow, T, useLook } from "@/next/kit";
 import { GLIDE } from "@/next/kit/tokens";
 import { Acts, useDecide, type Way } from "./decide";
 import { Extra, FrontCard } from "./face";
@@ -155,7 +155,7 @@ function Line({ d, kind, setKind, start, refetch, top }: { d: TodayData; kind: T
     const was = d.done.items.find((x) => x.key === start);
     return (
       <Screen title="Already answered" back={HOME} still>
-        <Empty title={was ? `Done at ${timeWords(clockOf(was.at))}` : "This one is not waiting any more"} pose="win" button={cards.length ? "See what waits" : "Back to Today"} onPress={() => (cards.length ? (setMissed(false), setFront(cards[0]!)) : goBack(HOME))}>
+        <Empty title={was ? `Done at ${timeWords(clockOf(was.at))}` : "This one is not waiting any more"} pose="win" button={cards.length ? "See what waits" : "Back"} onPress={() => (cards.length ? (setMissed(false), setFront(cards[0]!)) : goBack(HOME))}>
           {was ? "You answered it already. It is under Done today." : "Somebody answered it, or the student took it back."}
         </Empty>
       </Screen>
@@ -290,7 +290,7 @@ function Leaving({ g, d, onEnd }: { g: Ghost; d: TodayData; onEnd: () => void })
 /** The closing line. With things of another kind still waiting it says so instead. */
 function TheEnd({ d, kind, done, left, onMore }: { d: TodayData; kind: TodayKind | null; done: number; left: number; onMore: () => void }) {
   const away = d.counts.laterTomorrow;
-  const back = () => openTab(HOME);
+  const back = () => goBack(HOME);
   React.useEffect(() => placeStore.set({ kind: null, key: null, inside: false }), []);
   if (kind && left > 0)
     return (
@@ -312,7 +312,7 @@ function TheEnd({ d, kind, done, left, onMore }: { d: TodayData; kind: TodayKind
   if (!done)
     return (
       <Screen title="Nothing waits for you" back={HOME} still>
-        <Empty title="All quiet" button="Back to Today" onPress={back}>
+        <Empty title="All quiet" button="Back" onPress={back}>
           Papers, leaves and calls come here by themselves.
         </Empty>
       </Screen>
@@ -334,7 +334,7 @@ function AllDone({ d, away, back }: { d: TodayData; away: number; back: () => vo
       testID="all-done"
       dock={
         <Button onPress={back} testID="back-today">
-          Back to Today
+          Done
         </Button>
       }
     >

@@ -58,7 +58,7 @@ export function Notices() {
   const readAll = () => {
     const at = new Date().toISOString();
     queryClient.setQueryData<NotificationList>(keys.notifications, (l) => (l ? { ...l, unread: 0, items: l.items.map((n) => (n.readAt ? n : { ...n, readAt: at })) } : l));
-    void queueWrite({ method: "POST", path: "/notifications/read-all", scope: "read-all" }).then(
+    void queueWrite({ method: "POST", path: "/notifications/read-all", body: { until: new Date(api.serverNow()).toISOString() }, scope: "read-all" }).then(
       () => changed("notice.read"),
       () => {
         say("That did not go through. Try again");

@@ -1,3 +1,4 @@
+import { hoursWords } from "@/lib/times";
 import * as React from "react";
 
 import type * as W from "@/api/contract";
@@ -14,6 +15,7 @@ import { Beside, Button, Calendar, Card, changed, Chips, DateField, Empty, goBac
 import { mustStore } from "@/next/frame/must";
 import { useToday } from "./data";
 import { andList } from "./logic";
+import { WhatIsOpd } from "./what-is-opd";
 
 const DEPS: SubmitDeps = { save: (b) => planCalls.saveAvailability(b), addRange: (b) => planCalls.addRange(b), removeRange: (id) => planCalls.removeRange(id), savePref: (b) => roundCalls.savePref(b), askFixedDay: (b) => teamCalls.ask(b) };
 const TIME: Record<W.ClinicOpdShift, string> = { morning: "Morning", evening: "Evening", both: "Both are fine" };
@@ -114,13 +116,13 @@ function Answers({ shift, draft, weekdays, times }: { shift: W.ClinicOpdShift | 
     </Card>
   );
 }
-const timeWord = (s: W.ClinicOpdShift, times: W.ClinicBatchTimes): string => (s === "both" ? TIME.both : `${TIME[s]}, ${rangeLabel(times[s].start, times[s].end)}`);
+const timeWord = (s: W.ClinicOpdShift, times: W.ClinicBatchTimes): string => (s === "both" ? TIME.both : `${TIME[s]}, ${hoursWords(times[s].start, times[s].end)}`);
 
 function TimeRows({ value, times, onChange, both = true }: { value: W.ClinicOpdShift | null; times: W.ClinicBatchTimes; onChange: (s: W.ClinicOpdShift) => void; both?: boolean }) {
   return (
     <Stack gap={8}>
       {(["morning", "evening", ...(both ? ["both" as const] : [])] as const).map((s) => (
-        <Row key={s} icon={s === "morning" ? "sun" : s === "evening" ? "night" : "check"} title={TIME[s]} sub={s === "both" ? "You get a day sooner" : rangeLabel(times[s].start, times[s].end)} picked={value === s} onPress={() => onChange(s)} testID={`time-${s}`} />
+        <Row key={s} icon={s === "morning" ? "sun" : s === "evening" ? "night" : "check"} title={TIME[s]} sub={s === "both" ? "You get a day sooner" : hoursWords(times[s].start, times[s].end)} picked={value === s} onPress={() => onChange(s)} testID={`time-${s}`} />
       ))}
     </Stack>
   );
@@ -194,6 +196,7 @@ function Steps({ a, round, team, onPlan, onClose, onDone }: { a: W.ClinicOpdAvai
         </Beside>
       }
     >
+      <WhatIsOpd />
       <StepLine words={steps.map((x) => WORD[x])} on={at} onPress={setAt} />
       {step === "time" ? <TimeRows value={s.shift} times={times} onChange={(shift) => put({ shift })} /> : null}
       {step === "away" ? (
@@ -303,6 +306,7 @@ function OnlyTime({ times }: { times: W.ClinicBatchTimes }) {
         </Button>
       }
     >
+      <WhatIsOpd />
       <TimeRows value={on} times={times} onChange={setOn} both={false} />
       <T tone="soft">You choose once. After that only Kavya can change it.</T>
       {fault ? <T tone="problem">{fault}</T> : null}

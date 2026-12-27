@@ -1,3 +1,4 @@
+import { hoursWords, timeWords } from "@/lib/times";
 import type { ClinicBatch, ClinicLeaveBalance, ClinicMySession, ClinicVisit, ReminderPrefs } from "@/lib/app-api/contract";
 import { instant, localDate } from "@/lib/clinic/time";
 
@@ -63,18 +64,8 @@ export const SCHEDULE_LINK = "/clinic";
 export const OPD_LINK = "/opd";
 export const LEAVE_LINK = "/leave";
 
-/** "17:00" to "5", "17:30" to "5:30", "08:00" to "8". */
-export function clock(t: string): string {
-  const [h, m] = t.slice(0, 5).split(":").map(Number);
-  const h12 = (h ?? 0) % 12 === 0 ? 12 : (h ?? 0) % 12;
-  return m ? `${h12}:${String(m).padStart(2, "0")}` : String(h12);
-}
-
 /** "8 am", "5:30 pm". */
-export function clockAmPm(t: string): string {
-  const h = Number(t.slice(0, 2));
-  return `${clock(t)} ${h < 12 ? "am" : "pm"}`;
-}
+export const clockAmPm = timeWords;
 
 const batchWord = (b: ClinicBatch) => (b === "morning" ? "morning" : "evening");
 
@@ -97,7 +88,7 @@ export function dueFor(f: StudentFacts, now: number): Reminder[] {
     // Without a session there is no 30 minute reminder, so this one stays until the start.
     const until = start === null ? instant(today, "12:00") : s ? start - SOON_MIN * MIN : start;
     if (within(now, at, until)) {
-      const times = v.start && v.end ? ` ${clock(v.start)} to ${clock(v.end)}` : "";
+      const times = v.start && v.end ? ` ${hoursWords(v.start, v.end)}` : "";
       out.push({
         userId: f.userId,
         kind: "opdDay",

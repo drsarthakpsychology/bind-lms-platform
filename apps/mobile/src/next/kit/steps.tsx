@@ -12,7 +12,7 @@ import { Press } from "./touch";
 
 export type BlockTone = "full" | "empty" | "next" | "sent";
 /** One numbered block: blue is done, grey is still to come, an outline is the next one, pale waits for a yes. */
-export function Block({ children, tone = "empty", size, testID }: { children?: string | number; tone?: BlockTone; size?: number; testID?: string }) {
+export function Block({ children, tone = "empty", size, high, testID }: { children?: string | number; tone?: BlockTone; size?: number; /** Fills its row, this high. */ high?: number; testID?: string }) {
   const l = useLook();
   const { c } = l;
   const ground = useGround();
@@ -21,15 +21,18 @@ export function Block({ children, tone = "empty", size, testID }: { children?: s
   const word = blue ? (tone === "full" ? "#1f35e0" : "#ffffff") : { full: "#ffffff", empty: c.soft, next: c.word, sent: c.word }[tone];
   const line = tone === "next" || tone === "sent";
   return (
-    <View testID={testID} style={{ minWidth: size, minHeight: size ?? 40, flex: size ? undefined : 1, borderRadius: size && size > 50 ? radius : 5, alignItems: "center", justifyContent: "center", backgroundColor: back, borderWidth: line ? 2.5 : 0, borderColor: blue ? "#ffffff" : c.word }}>
+    <View testID={testID} style={{ minWidth: size, minHeight: size ?? high ?? 40, flex: size ? undefined : 1, borderRadius: size && size > 50 ? radius : 5, alignItems: "center", justifyContent: "center", backgroundColor: back, borderWidth: line ? 2.5 : 0, borderColor: blue ? "#ffffff" : c.word }}>
       {children === undefined ? null : (
-        <T v="bold" center style={{ color: word, fontSize: size && size > 50 ? 26 : l.grow(9, 0.45), lineHeight: size && size > 50 ? 30 : l.grow(9, 0.45) * 1.2 }}>
+        <T v="bold" center style={{ color: word, fontSize: size && size > 50 ? 26 : l.grow(high ? 13 : 9, 0.45), lineHeight: size && size > 50 ? 30 : l.grow(high ? 13 : 9, 0.45) * 1.2 }}>
           {String(children)}
         </T>
       )}
     </View>
   );
 }
+
+/** Narrower than this it is a phone. */
+const PHONE = 560;
 
 export type BlocksProps = { of: number; done: number; now?: number; sent?: number | number[]; kind?: "cases" | "pages" | "points"; onPress?: (n: number) => void; label?: string; /** Four in a row, large: the page after a big step. */ tall?: boolean; testID?: string };
 /** Cases, pages or points as blocks. The words beside them say the same, so a screen reader reads those. */
@@ -60,7 +63,9 @@ export function Blocks({ of, done, now, sent, kind = "cases", onPress, label, ta
   // Blocks that can be pressed need room for a finger: on a narrow phone they stand in two rows.
   const small = pages ? (onPress ? 44 : 30) : onPress ? Math.max(32, l.grow(16, 0.5)) : l.grow(16, 0.5);
   const fits = Math.floor((room + gap) / (small + gap));
-  const cols = tall ? 4 : pages ? Math.max(1, fits) : fits >= of ? of : Math.max(1, Math.min(fits, Math.ceil(of / Math.ceil(of / Math.max(1, fits)))));
+  // Cases on a phone: two rows of large blocks instead of one thin line. A tablet keeps one row.
+  const two = kind === "cases" && !tall && room < PHONE && of > 4;
+  const cols = tall ? 4 : two ? Math.max(1, Math.min(fits, Math.ceil(of / 2))) : pages ? Math.max(1, fits) : fits >= of ? of : Math.max(1, Math.min(fits, Math.ceil(of / Math.ceil(of / Math.max(1, fits)))));
   const rows: number[][] = [];
   for (let i = 0; i < of; i += cols) rows.push(Array.from({ length: Math.min(cols, of - i) }, (_, k) => i + k + 1));
   const size = tall ? Math.min(74, (Math.min(room, 420) - 24) / 4) : undefined;
@@ -72,7 +77,7 @@ export function Blocks({ of, done, now, sent, kind = "cases", onPress, label, ta
             const tone: BlockTone = n <= done ? "full" : (Array.isArray(sent) ? sent.includes(n) : n === sent) ? "sent" : n === now ? "next" : "empty";
             const block = (
               <FillOnce on={tone === "full"}>
-                <Block tone={tone} size={pages ? small : size}>
+                <Block tone={tone} size={pages ? small : size} high={two ? 54 : undefined}>
                   {n}
                 </Block>
               </FillOnce>

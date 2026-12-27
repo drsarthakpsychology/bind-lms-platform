@@ -77,7 +77,7 @@ describe("Task for students block", () => {
     vi.setSystemTime(Date.parse("2026-12-14T04:30:00.000Z"));
     let last = fresh();
     render(<Harness start={fresh()} onValue={(v) => (last = v)} lectureOpen />);
-    expect(screen.getByText("Due Thu 17 Dec, 10:00 am India time.")).toBeInTheDocument();
+    expect(screen.getByText("Due Thu 17 Dec, 10 am India time.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Move the date" }));
     expect(last).toMatchObject({ dueMoved: true, dueAt: "2026-12-17T04:30:00.000Z" });
     expect(screen.getByLabelText("Due (India time)")).toHaveValue("2026-12-17T10:00");

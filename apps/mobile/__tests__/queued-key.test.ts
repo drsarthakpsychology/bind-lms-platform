@@ -4,6 +4,7 @@ const mockPost = jest.fn();
 jest.mock("@/auth", () => ({
   api: { post: (...a: unknown[]) => mockPost(...a), put: jest.fn(), del: jest.fn() },
   beforeSignOut: () => undefined,
+  onSignedOut: () => () => undefined,
   session: { hasTokens: () => true },
 }));
 jest.mock("@/api/queries", () => ({

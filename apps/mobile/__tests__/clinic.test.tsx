@@ -80,7 +80,7 @@ describe("clinic words and numbers", () => {
   it("says times the way people do", () => {
     expect(L.timeLabel("17:00")).toBe("5 pm");
     expect(L.timeLabel("08:30")).toBe("8:30 am");
-    expect(L.timeLabel("12:00")).toBe("12 noon");
+    expect(L.timeLabel("12:00")).toBe("12 pm");
     expect(L.rangeLabel("17:00", "20:00")).toBe("5 to 8 pm");
     expect(L.rangeLabel("10:00", "13:00")).toBe("10 am to 1 pm");
     expect(L.opdLine({ batch: "evening", start: "17:00", end: "20:00" })).toBe("Today is your OPD day, evening 5 to 8");
@@ -159,7 +159,7 @@ describe("clinic words and numbers", () => {
     expect(why("cancelled").title).toBe("Session cancelled");
     expect(why("ticket_expired").title).toBe("That took too long");
     expect(why("out_before_in").title).toBe("Mark IN first");
-    expect(why("closed", "Marking for Class closed at 2:00 pm. Ask the admin to mark you.").body).toBe("Marking for Class closed at 2:00 pm. Ask the admin to mark you.");
+    expect(why("closed", "Marking for Class closed at 2 pm. Ask the admin to mark you.").body).toBe("Marking for Class closed at 2 pm. Ask the admin to mark you.");
     expect(L.scanError(new ApiFailure("forbidden", "x", 403)).title).toBe("Not your session");
     expect(L.scanError(new ApiFailure("rate_limited", "x", 429)).title).toBe("Too many tries");
     expect(L.scanError(new ApiFailure("network", "")).title).toBe("No internet");
@@ -386,7 +386,7 @@ describe("student clinic screens", () => {
   });
 
   it("check-in stopped or the session ended: the plain line shows; an unknown or older answer shows nothing (round 15)", async () => {
-    const line = "Check-in closed at 9:00 am. If you are here, tell the admin.";
+    const line = "Check-in closed at 9 am. If you are here, tell the admin.";
     const one = (checkIn: unknown) => S.session({ id: "s1", date: today, start: "10:00", end: "13:00", kind: "class", title: "Case formulation", my: { status: "upcoming" }, open: false, checkIn });
     expect(one({ state: "stopped", at: "x", line }).checkIn).toBe(line);
     expect(one({ state: "weird", line }).checkIn).toBeUndefined();

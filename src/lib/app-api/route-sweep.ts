@@ -1,7 +1,7 @@
 /**
  * The app route sweep: every request the phone app (apps/mobile) makes in
  * live mode, checked against the real route files under
- * src/app/api/app/v1. Used by src/app/api/app/v1/route-sweep.test.ts (CI) and
+ * src/app/api/app/v1. Used by src/app/api/app/v1/route-sweep.app.test.ts (CI) and
  * scripts/app-route-probe.ts (read-only check of the live server).
  *
  * Calls written with a literal path (api.get("/me"), api.post(`/doubts/${id}/replies`, { body }))
@@ -272,6 +272,30 @@ export function appCalls(): AppCall[] {
   const files = [...walk(path.join(APP_DIR, "src")), ...(existsSync(path.join(APP_DIR, "app")) ? walk(path.join(APP_DIR, "app")) : [])];
   const found = files.flatMap((f) => scanSource(readFileSync(f, "utf8"), path.relative(APP_DIR, f)));
   return [...found, ...DYNAMIC];
+}
+
+/** Writes that wait on the phone and whose path is built in a variable: each file with every path it can send. */
+export const QUEUED_DYNAMIC: Record<string, string[]> = {
+  "src/next/day/taps.ts": ["/clinic/opd/day", "/clinic/opd/day/left-when", "/clinic/sessions/:p/leave", "/clinic/sessions/:p/question"],
+  "src/next/lab/data.ts": ["/lab/:p/run", "/lab/:p/check", "/lab/:p/reflect", "/casebook/:p/done"],
+};
+/** The ways a finished practice is stored: POST /practise/records/:kind. */
+export const recordKinds = (): string[] => [...readFileSync(path.join(ROUTES_DIR, "practise/records/[kind]/route.ts"), "utf8").matchAll(/^ {2}([a-z]+): \{ path: "/gm)].map((m) => m[1]!);
+
+/** Every write the app can keep on the phone and send later (queueWrite). `path` null: built in a variable. */
+export function appQueued(): { method: Method; path: string | null; file: string; where: string }[] {
+  const files = ["src", "app", "app-next"].map((d) => path.join(APP_DIR, d)).filter((d) => existsSync(d)).flatMap((d) => walk(d));
+  return files.flatMap((f) => {
+    const src = readFileSync(f, "utf8");
+    const file = path.relative(APP_DIR, f);
+    return [...src.matchAll(/\bqueueWrite\(\{/g)].map((m) => {
+      const at = m.index! + m[0].length - 1;
+      const call = src.slice(at, skipGroup(src, at));
+      const p = /[{,]\s*path\s*:\s*(?=["'`])/.exec(call);
+      const from = p ? p.index + p[0].length : -1;
+      return { method: (/\bmethod\s*:\s*"([A-Z]+)"/.exec(call)?.[1] ?? "POST") as Method, path: p ? literalPath(call.slice(from, skipGroup(call, from))) : null, file, where: `${file}:${src.slice(0, m.index!).split("\n").length}` };
+    });
+  });
 }
 
 /** Every POST /play/:game/:action the app makes with literal names. */

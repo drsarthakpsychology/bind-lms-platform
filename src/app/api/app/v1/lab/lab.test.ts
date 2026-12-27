@@ -112,3 +112,26 @@ describe("Casebook", () => {
     expect((await read(await caseDone(appReq("/casebook/nope/done", { body: { right: 0, total: 1 } }), params({ id: "nope" })))).error?.code).toBe("not_found");
   });
 });
+
+describe("the same write sent again", () => {
+  const again = (path: string, body: unknown) => new Request(appReq(path, { body }), { headers: { ...Object.fromEntries(appReq(path, { body }).headers), "idempotency-key": "w-same-0001" } });
+  beforeEach(() => {
+    G.db.tables.idempotency_keys = [];
+    G.db.unique.idempotency_keys = [["user_id", "scope", "key"]];
+  });
+  it("counts a lab run once and gives the first answer", async () => {
+    const send = () => run(again(`/lab/${e.id}/run`, { numbers: { span: 7 } }), params({ id: e.id })).then(read);
+    const a = await send();
+    const b = await send();
+    expect(b.data).toEqual(a.data);
+    expect(state().lab[e.id].runs).toBe(1);
+  });
+  it("counts a case once, so its level moves on once", async () => {
+    const c = CASEBOOK[0];
+    const send = () => caseDone(again(`/casebook/${c.id}/done`, { right: 1, total: 1 }), params({ id: c.id })).then(read);
+    await send();
+    const one = structuredClone(state().lab[caseKey(c.id)]);
+    await send();
+    expect(state().lab[caseKey(c.id)]).toEqual(one);
+  });
+});

@@ -148,7 +148,7 @@ export function putAside(list: Talk[], mine: Aside, card: (t: Talk) => string | 
   return list.map((t) => {
     if (t.state !== "waiting") return t;
     const own = mine[t.key];
-    const until = own && own.at === t.at && Date.parse(own.until) > now ? own.until : card(t);
+    const until = own && Date.parse(t.at) - Date.parse(own.at) < 1000 && Date.parse(own.until) > now ? own.until : card(t);
     return until === undefined ? t : { ...t, state: "later" as const, until: until ?? undefined };
   });
 }

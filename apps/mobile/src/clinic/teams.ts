@@ -1,3 +1,4 @@
+import { hoursWords, timeWords } from "@/lib/times";
 import { useQuery } from "@tanstack/react-query";
 
 import type * as W from "@/api/contract";
@@ -160,11 +161,8 @@ export function readSchedule(v: unknown): W.ClinicTeamSchedule {
 /* -------------------------------------------------------------- words */
 
 /** "11:00" as "11 am", "14:00" as "2 pm", "17:30" as "5:30 pm". */
-export function clock12(t: string): string {
-  const [h = 0, m = 0] = t.split(":").map(Number);
-  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
-}
-export const timesLine = (times: W.ClinicBatchTimes, b: W.ClinicBatch) => `${clock12(times[b].start)} to ${clock12(times[b].end)}`;
+export const clock12 = timeWords;
+export const timesLine = (times: W.ClinicBatchTimes, b: W.ClinicBatch) => hoursWords(times[b].start, times[b].end);
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** "2026-12-08|morning" as "Tue 8 Dec, morning". */

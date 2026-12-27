@@ -3,6 +3,8 @@ import type { NotificationDetail } from "@/api/contract";
 import { mockNow, setMockClock } from "./now";
 import { mockPapers } from "./opd";
 import { addMoment } from "@/next/preview-moments";
+// First: a session that starts here starts in Teaching too, and that one answers before this one (hook.ts goes by who came first).
+import "./teaching";
 import { addMock, matcher, mockFail, mockOk, type MockAsk } from "./hook";
 import { at, BATCHES, opdDate, PEOPLE, personNamed, TODAY, workday, type MockPerson } from "./people";
 import type { Card, CardAction, CardOf, Live, TodayData } from "@/next/api/today";
@@ -190,6 +192,8 @@ function liveNow(): Live[] {
 const started = new Map<string, string>();
 const ended = new Set<string>();
 let waiting: Card[] = [];
+/** Later of Messages, as the server keeps it. */
+const talksAway = new Map<string, { until: string; at: string }>();
 const away = new Map<string, string>();
 type Did = { key: string; kind: TodayKind; who: TodayPerson | null; at: string; yes: boolean; card: Card; index: number; undo: string | null };
 const done: Did[] = [];
@@ -329,7 +333,14 @@ addMock("today", (ask: MockAsk) => {
     const items = PEOPLE.map((x) => ({ id: x.id, name: x.name, email: x.email, rollNumber: x.roll, mobileNumber: x.mobile, scope: x.lecturesOnly ? "lectures_only" : "full", blocked: x.state === "paused", expiresAt: null, account: x.state === "ended" ? "ended" : "active", presence: x.quietDays === null ? "never" : x.quietDays < 1 ? "today" : x.quietDays < 7 ? "week" : "quiet", lastSeen: x.quietDays === null ? null : at(-x.quietDays, "19:00"), joinsOn: null, cohorts: BATCHES.filter((b) => b.id === x.batchId).map((b) => ({ id: b.id, name: b.name })), minutes7: 60, activeDays30: 12, lecturesDone: x.lecturesDone, lecturesAvailable: x.lecturesOpen, xp: 0, flags: [], status: x.state, progressPct: 0, lecturesOnly: x.lecturesOnly, cohort: x.batchId }));
     return mockOk({ items, nextCursor: null, total: items.length });
   }
+  if (is("GET", "/admin/messages/later")) return mockOk({ v: 1, ready: true, items: [...talksAway].map(([key, v]) => ({ key, ...v })) });
   if (ask.method !== "POST" && ask.method !== "PATCH") return null;
+  if (is("POST", "/admin/messages/later")) {
+    const x = ask.body as { key: string; until: string | null; at: string };
+    if (x.until) talksAway.set(x.key, { until: x.until, at: x.at });
+    else talksAway.delete(x.key);
+    return mockOk({ saved: true });
+  }
   const b = ask.body;
   if (is("POST", "/admin/today/later")) {
     const was = b.choice === null ? done.find((x) => x.key === b.key) : undefined;

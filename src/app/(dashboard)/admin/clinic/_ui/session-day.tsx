@@ -1,5 +1,6 @@
 "use client";
 
+import type { ClinicSeriesResult } from "@/lib/app-api/contract";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -24,6 +25,8 @@ export type SessionDayActions = {
   addSession: (body: ClinicSessionBody) => Promise<Res<ClinicSession>>;
   removeSession: (id: string) => Promise<Res<ClinicRemoveSessionResult>>;
   patchSession: (id: string, patch: ClinicSessionPatch) => Promise<Res<ClinicSession>>;
+  /** "This and all coming ones" of a weekly session: one notice to students. */
+  changeSeries?: (id: string, patch: ClinicSessionPatch) => Promise<Res<ClinicSeriesResult>>;
   stopRepeating: (slotId: string, body: ClinicStopRepeatBody) => Promise<Res<ClinicStopRepeatResult>>;
 };
 

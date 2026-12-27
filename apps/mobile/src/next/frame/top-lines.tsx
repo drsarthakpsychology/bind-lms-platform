@@ -2,10 +2,10 @@ import * as React from "react";
 import { View } from "react-native";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { backToAdmin, openAsTestStudent, type TestModeSide } from "@/admin/test-side";
-import { stopViewAs } from "@/admin/viewing";
+import type { TestModeSide } from "@/admin/test-side";
 import { useOffline } from "@/api/online";
 import { Icon, Press, T, useLook, type IconName } from "@/next/kit";
+import { endTry, lookBack, tryAsStudent, useHere } from "@/next/nav/side";
 
 /**
  * The thin lines at the very top that are true for the whole app: no internet, seeing it as a student, test mode.
@@ -15,9 +15,10 @@ export function TopLines({ viewing, test, children }: { viewing: boolean; test: 
   const offline = useOffline();
   const insets = useSafeAreaInsets();
   const { c } = useLook();
+  const here = useHere();
   const lines: { key: string; icon: IconName; text: string; word?: string; press?: () => void }[] = [];
-  if (viewing) lines.push({ key: "view", icon: "eye", text: "You see it as a student", word: "Back", press: stopViewAs });
-  else if (test) lines.push({ key: "test", icon: "me", text: "Test mode", word: test === "student" ? "Back" : "Open as test student", press: () => void (test === "student" ? backToAdmin() : openAsTestStudent()) });
+  if (viewing) lines.push({ key: "view", icon: "eye", text: "You see it as a student", word: "Back", press: lookBack });
+  else if (test) lines.push({ key: "test", icon: "me", text: "Test mode", word: test === "student" ? "Back" : "Open as test student", press: () => void (test === "student" ? endTry() : tryAsStudent(here)) });
   if (offline) lines.push({ key: "net", icon: "offline", text: "No internet. What you see is saved." });
   return (
     <>

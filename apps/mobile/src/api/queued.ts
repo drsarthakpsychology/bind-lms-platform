@@ -1,6 +1,8 @@
-import { api, beforeSignOut, session } from "@/auth";
+import { api, beforeSignOut, onSignedOut, session } from "@/auth";
 import { newWriteKey } from "./client";
+import { ApiFailure } from "./errors";
 import { queryClient, retryDelay, shouldRetryWrite } from "./queries";
+import { isSorted } from "./resend";
 
 /**
  * Writes that must arrive even on a weak or missing connection: a finished
@@ -26,6 +28,8 @@ export type QueuedWrite = {
   scope?: string;
   /** Made once per write and kept with it (also across a restart): the server stores a record named by it only once. */
   key?: string;
+  /** Kept with it: it may have reached the server (false: surely not). Absent before the first try. */
+  maybe?: boolean;
   /** Longer time limit for a write the server needs minutes for (a message to everybody, with emails). */
   timeoutMs?: number;
 };
@@ -41,12 +45,47 @@ export function bodyOf(w: QueuedWrite): unknown {
   return { ...(w.body as Record<string, unknown>), clientId: w.key };
 }
 
+/** Writes of this run without an answer yet, and those that belonged to somebody who has signed out since. */
+const open = new Set<string>();
+/** The same for writes that came back after a restart: nobody in this run made them. */
+const resumed = new Set<string>();
+const gone = new Set<string>();
+onSignedOut(() => {
+  for (const s of [open, resumed]) {
+    s.forEach((k) => gone.add(k));
+    s.clear();
+  }
+});
+
+type Refused = (w: QueuedWrite, e: unknown) => void;
+let refusedLater: Refused | null = null;
+/** The server said no to a write from before a restart: no screen waits for it any more, so the app itself has to say it. */
+export function onRefusedLater(fn: Refused): void {
+  refusedLater = fn;
+}
+queryClient.getMutationCache().subscribe((e) => {
+  if (e.type !== "updated" || e.mutation.options.mutationKey?.[0] !== WRITE_KEY[0]) return;
+  const w = e.mutation.state.variables as QueuedWrite | undefined;
+  const failed = e.action.type === "success" ? (e.action.data as { failed?: { id?: string }[] } | null | undefined)?.failed : undefined;
+  // Several answers in one: some went, the others did not.
+  if (w?.key && resumed.has(w.key) && Array.isArray(failed) && failed.length) refusedLater?.({ ...w, body: { ...(w.body as object), ids: failed.flatMap((x) => x.id ?? []) } }, new ApiFailure("server_error", `${failed.length} did not get it.`));
+  if (w?.key && (e.action.type === "error" || e.action.type === "success")) resumed.delete(w.key);
+  if (e.action.type === "error" && w && !(w.key && open.has(w.key))) refusedLater?.(w, e.action.error);
+});
+
 /** Each try of a queued write carries the write's own key, so the server does it once however often it is sent. */
 function send(w: QueuedWrite): Promise<unknown> {
+  // Signed out while this one waited for its next try: it must not go out under the next person's name.
+  if (w.key && gone.has(w.key)) return new Promise(() => undefined);
+  if (w.key && !open.has(w.key)) resumed.add(w.key);
   const named = w.key || w.timeoutMs ? { ...(w.key ? { key: w.key } : {}), ...(w.timeoutMs ? { timeoutMs: w.timeoutMs } : {}) } : undefined;
-  if (w.method === "PUT") return api.put(w.path, w.body, named);
-  if (w.method === "DELETE") return api.del(w.path);
-  return api.post(w.path, bodyOf(w), named);
+  const before = w.maybe === true;
+  w.maybe = true;
+  const call = w.method === "PUT" ? api.put(w.path, w.body, named) : w.method === "DELETE" ? api.del(w.path) : api.post(w.path, bodyOf(w), named);
+  return call.catch((e: unknown) => {
+    if (!before && e instanceof ApiFailure && e.details.sent === false) w.maybe = false;
+    throw e;
+  });
 }
 
 export { newWriteKey };
@@ -66,9 +105,13 @@ queryClient.setMutationDefaults(WRITE_KEY, {
  * a screen can undo what it showed). Most callers do not wait for it.
  */
 export function queueWrite(w: QueuedWrite): Promise<unknown> {
+  // Every write that can wait on the phone must be sorted in ./resend.ts, or a restart could drop it without a word.
+  if (__DEV__ && !isSorted(w)) throw new Error(`${w.method} ${w.path} is not sorted in src/api/resend.ts`);
   const m = queryClient.getMutationCache().build(queryClient, { mutationKey: WRITE_KEY, scope: w.scope ? { id: w.scope } : undefined });
   // The key is part of the write's saved variables, so a retry (or a resume after a restart) sends the same one.
-  return m.execute({ ...w, key: w.key ?? newWriteKey() });
+  const key = w.key ?? newWriteKey();
+  open.add(key);
+  return m.execute({ ...w, key }).finally(() => open.delete(key));
 }
 
 /** How many queued writes are still waiting. */

@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { placeView } from "@/api/adapt-learn";
 import type { DoubtPlace } from "@/api/contract";
 import { useDoubts, useMe, useStudyHome } from "@/api/queries";
-import { Button, Field, forgetField, goBack, Panel, Picker, say, Screen, Segmented, T, Tick, type Option } from "@/next/kit";
+import { Button, Field, forgetField, goBack, leaveTo, type Option, Panel, Picker, say, Screen, Segmented, T, Tick } from "@/next/kit";
 import { placeLine, WRONG_TEXT } from "@/screens/doubts/place";
 import { FALLBACK_CONDUCT } from "@/screens/wall/conduct-words";
 import { PatientFound, Rules } from "./ask-here";
@@ -35,7 +35,7 @@ export function AskPage() {
   const [topic, setTopic] = React.useState<string | null>(null);
   const [kind, setKind] = React.useState<number>(first);
   const [rules, setRules] = React.useState(false);
-  const ask = useAsk();
+  const ask = useAsk(KEEP);
   // The rules on the phone when the server's could not be read: the step is never skipped.
   const conduct = list.data ? (list.data.conduct && !list.data.conduct.accepted ? list.data.conduct : null) : FALLBACK_CONDUCT;
   const subjects: Option[] = [{ id: "", title: "No subject" }, ...shelves(study.data?.modules ?? []).flatMap((f) => f.subjects.map((m) => ({ id: m.title, title: m.title, sub: f.title })))];
@@ -47,7 +47,7 @@ export function AskPage() {
     say(r.how === "sent" ? "Sent. Kavya replies between 11 and 5, sometimes later." : "Saved. It goes by itself when the internet is back.");
     if (r.how === "sent" && r.id) router.replace(`/doubt/${enc(r.id)}`);
     else if (place) goBack("/doubts");
-    else router.replace("/doubts");
+    else leaveTo("/doubts");
     return true;
   };
   // Something is wrong goes only to Kavya: no rules for the batch.

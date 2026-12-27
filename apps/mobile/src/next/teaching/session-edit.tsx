@@ -2,12 +2,11 @@ import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
 import { editPatch } from "@/clinic/calendar";
-import type { AdminSession, SlotDraft } from "@/clinic/contract";
-import { weekdayOf } from "@/clinic/logic";
+import type { AdminSession } from "@/clinic/contract";
 import { changeSeries, clashOf, sessionCalls, useSession, useSessions, useTeachingBatches } from "@/next/api/teaching";
-import { addDays, Beside, Button, Card, changed, DateField, dayWords, Field, forgetField, goBack, Group, Load, Panel, Quiet, Row, say, Screen, Segmented, Skeleton, T, Tick, TimeField, Toggle, timeWords, todayIn } from "@/next/kit";
+import { addDays, AskLeave, Beside, Button, Card, changed, DateField, dayWords, Field, forgetField, goBack, Group, Load, Panel, Quiet, Row, say, Screen, Segmented, Skeleton, T, Tick, TimeField, timeWords, todayIn, Toggle } from "@/next/kit";
 import { attempt, useBatchTop, useMay } from "./shared";
-import { bodyOf, draftFrom, draftProblem, kindFor, sessionName, sortOf, spanWords, titleFor, whatOf, WHATS, type Draft } from "./words";
+import { bodyOf, draftFrom, draftProblem, sessionName, sortOf, spanWords, whatOf, WHATS, type Draft } from "./words";
 
 /** T3. One form for a new session, a weekly one, and every change. */
 export function SessionEdit() {
@@ -35,7 +34,8 @@ export function SessionEdit() {
 function Form({ was, cohort, day }: { was: AdminSession | null; cohort: string; day: string | null }) {
   const { may, line } = useMay();
   const today = todayIn();
-  const [d, setD] = React.useState<Draft>(() => ({ ...draftFrom(was, cohort), ...(day && !was ? { date: day } : {}) }));
+  const [first] = React.useState<Draft>(() => ({ ...draftFrom(was, cohort), ...(day && !was ? { date: day } : {}) }));
+  const [d, setD] = React.useState(first);
   const [more, setMore] = React.useState(false);
   const [tried, setTried] = React.useState(false);
   const [clash, setClash] = React.useState<string | null>(null);
@@ -64,23 +64,24 @@ function Form({ was, cohort, day }: { was: AdminSession | null; cohort: string; 
     }
     done(d.weekly ? "Added for every week" : `Added for ${dayWords(d.date)}`);
   };
-  /** Only this day: the one session. All coming: the weekly pattern, and its sessions are made again. */
+  /** Only this day: the one session. All coming: the server changes the plan and every session still to come. */
   const change = async (all: boolean) => {
     setWhich(false);
+    let words = "Saved";
     await attempt(async () => {
       const b = bodyOf(d);
       const patch = editPatch({ title: was!.title, date: was!.date, start: was!.start, end: was!.end, kind: was!.kind, place: was!.place, onlineLink: was!.link, cohortIds: was!.cohortIds, compulsory: was!.compulsory } as never, { title: b.title, date: b.date, start: b.start, end: b.end, kind: b.kind, place: b.place ?? "", onlineLink: b.link ?? "", cohortIds: b.cohortIds, compulsory: b.compulsory });
       const sort = sortOf(d.what);
       if (all) {
-        const slot: Omit<SlotDraft, "validFrom" | "validTo"> = { cohortIds: d.cohortIds, weekday: weekdayOf(d.date), start: d.start, end: d.end, kind: kindFor(d.what, d.online), title: titleFor(d.what, d.topic), place: d.online ? null : d.place.trim() || null, link: d.online ? d.link.trim() : null, compulsory: d.counts };
-        // The note is for one day, so it stays with this one.
-        await changeSeries(was!, { date: d.date, slot, change: { ...patch, sort }, tell: d.tell });
-        if ((was!.note ?? "") !== d.note.trim()) await sessionCalls.editWith(was!.id, { note: d.note.trim() || null }, false);
+        const r = await changeSeries(was!.id, { ...patch, sort }, d.tell);
+        // The note is for one day, so it stays with this one. One that is over is left alone.
+        if (was!.date >= today && was!.status !== "cancelled" && (was!.note ?? "") !== d.note.trim()) await sessionCalls.editWith(was!.id, { note: d.note.trim() || null }, false);
+        words = r.from ? `Changed from ${dayWords(r.from, true)} on. ${r.told ? `${r.told} ${r.told === 1 ? "student is" : "students are"} told once` : "Nobody was told"}` : words;
         return;
       }
       await sessionCalls.editWith(was!.id, { ...patch, sort, ...((was!.note ?? "") !== d.note.trim() ? { note: d.note.trim() || null } : {}) }, d.tell);
     });
-    done("Saved");
+    done(words);
   };
   const save = async () => {
     setTried(true);
@@ -168,6 +169,7 @@ function Form({ was, cohort, day }: { was: AdminSession | null; cohort: string; 
         <Row icon="today" title="Only this day" sub={dayWords(d.date)} onPress={() => void change(false).catch(() => undefined)} testID="change-one" />
         <Row icon="calendar" title="This and all coming ones" sub={`Every ${dayWords(d.date).split(" ")[0]} from now on. Past ones stay${d.tell ? ". One notice goes out" : ""}`} onPress={() => void change(true).catch(() => undefined)} testID="change-all" />
       </Panel>
+      <AskLeave on={JSON.stringify(was ? d : { ...d, topic: first.topic }) !== JSON.stringify(first)} home="/admin/sessions" />
     </Screen>
   );
 }

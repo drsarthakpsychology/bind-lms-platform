@@ -3,7 +3,7 @@ import * as React from "react";
 import { CAN, opd, useRules, type AutoMessage, type OpdRules } from "@/next/api/opd";
 import { Beside, Button, Card, Counter, DateField, Field, Group, Load, Panel, Picker, Quiet, Row, Screen, T, TimeField, Toggle } from "@/next/kit";
 import { act, lookOnly, send, useBatchTop } from "./parts";
-import { count, dayOf, hour, short } from "./words";
+import { count, dayOf, hour, short, batchSpan, span } from "./words";
 
 type Num = { key: "seats" | "cases" | "casesPerVisit" | "remindAfterDays" | "queueAfterDays" | "reflectionDays" | "outsideDays" | "paperMb" | "opdHours"; title: string; sub: string; unit: string; min: number; max: number };
 const CASES: Num[] = [
@@ -51,7 +51,7 @@ export function SettingsPage() {
             <>
               <Group title="Cases and seats">{CASES.map(numRow)}</Group>
               <Group title="Times">
-                {(["morning", "evening"] as const).map((h) => <Row key={h} icon={h === "morning" ? "sun" : "night"} title={h === "morning" ? "Morning" : "Evening"} end={<T v="bold" tone="word">{`${hour(d.times[h].start)} to ${hour(d.times[h].end)}`}</T>} onPress={can ? () => setTime({ half: h, a: d.times[h].start, b: d.times[h].end }) : undefined} testID={`time-${h}`} />)}
+                {(["morning", "evening"] as const).map((h) => <Row key={h} icon={h === "morning" ? "sun" : "night"} title={h === "morning" ? "Morning" : "Evening"} end={<T v="bold" tone="word">{batchSpan(d.times[h])}</T>} onPress={can ? () => setTime({ half: h, a: d.times[h].start, b: d.times[h].end }) : undefined} testID={`time-${h}`} />)}
               </Group>
               <Group title="Papers and reflections">
                 {PAPERS.filter((n) => (CAN.paperDays || !["queueAfterDays"].includes(n.key)) && (CAN.reflections || n.key !== "reflectionDays")).map(numRow)}
@@ -59,7 +59,7 @@ export function SettingsPage() {
                 {CAN.opdHours ? numRow(HOURS) : null}
               </Group>
               <Group title="Choosing days">
-                <Row icon="lock" title="They can change their answer until" sub={d.changeUntil ? `${short(dayOf(d.changeUntil))}, ${hour(new Date(new Date(d.changeUntil).getTime() + 330 * 60_000).toISOString().slice(11, 16))} o’clock` : "No last day"} onPress={can ? () => setLock({ d: d.changeUntil ? dayOf(d.changeUntil) : null, t: d.changeUntil ? new Date(new Date(d.changeUntil).getTime() + 330 * 60_000).toISOString().slice(11, 16) : "21:00" }) : undefined} testID="rule-lock" />
+                <Row icon="lock" title="They can change their answer until" sub={d.changeUntil ? `${short(dayOf(d.changeUntil))}, ${hour(new Date(new Date(d.changeUntil).getTime() + 330 * 60_000).toISOString().slice(11, 16))}` : "No last day"} onPress={can ? () => setLock({ d: d.changeUntil ? dayOf(d.changeUntil) : null, t: d.changeUntil ? new Date(new Date(d.changeUntil).getTime() + 330 * 60_000).toISOString().slice(11, 16) : "21:00" }) : undefined} testID="rule-lock" />
                 <Row icon="calendar" title="First OPD day, by length of internship" sub={d.startBy.filter((s) => s.date).map((s) => `${s.title}: ${short(s.date!)}`).join(". ") || "The first day of the schedule"} onPress={can ? () => setStart(d.startBy) : undefined} />
               </Group>
               {d.switches ? (
@@ -68,7 +68,7 @@ export function SettingsPage() {
                 </Group>
               ) : null}
               <Group title="Sent by itself">
-                {d.auto.map((m) => <Row key={m.id} icon={m.email ? "mail" : "bell"} title={m.title} sub={`${m.when}${m.time ? `, ${hour(m.time)} ${+m.time.slice(0, 2) < 12 ? "am" : "pm"}` : ""}${m.on ? "" : ". Off"}`} end={<Toggle on={m.on} off={!can} onChange={(on) => act({ word: `${m.title}: ${on ? "on" : "off"}`, run: () => opd.saveAuto({ ...m, on }, false), changes: "opd.rules" })} label={m.title} />} onPress={() => setMsg(m)} testID={`auto-${m.id}`} />)}
+                {d.auto.map((m) => <Row key={m.id} icon={m.email ? "mail" : "bell"} title={m.title} sub={`${m.when}${m.time ? `, ${hour(m.time)}` : ""}${m.on ? "" : ". Off"}`} end={<Toggle on={m.on} off={!can} onChange={(on) => act({ word: `${m.title}: ${on ? "on" : "off"}`, run: () => opd.saveAuto({ ...m, on }, false), changes: "opd.rules" })} label={m.title} />} onPress={() => setMsg(m)} testID={`auto-${m.id}`} />)}
                 {!d.auto.length ? <T tone="soft">These messages are fixed for now.</T> : null}
               </Group>
               {can ? (
@@ -85,7 +85,7 @@ export function SettingsPage() {
         {num ? <Counter label={num.n.unit === "MB" ? "MB" : `${num.n.unit.charAt(0).toUpperCase()}${num.n.unit.slice(1)}s`} sub={num.n.sub} value={num.v} min={num.n.min} max={num.n.max} onChange={(v) => setNum({ ...num, v })} testID="number" /> : null}
         {num?.n.key === "seats" ? <T v="small">Days that are planned already keep their seats.</T> : null}
       </Panel>
-      <Panel open={!!time} onClose={() => setTime(null)} title={time?.half === "evening" ? "Evening OPD" : "Morning OPD"} foot={<Button off={time && time.b <= time.a ? "The end is before the start" : false} onPress={() => { if (!time || !r) return; const { half, a, b } = time; setTime(null); save(`${half === "morning" ? "Morning" : "Evening"}: ${hour(a)} to ${hour(b)}`, { times: { ...r.times, [half]: { start: a, end: b } } }); }}>Save</Button>}>
+      <Panel open={!!time} onClose={() => setTime(null)} title={time?.half === "evening" ? "Evening OPD" : "Morning OPD"} foot={<Button off={time && time.b <= time.a ? "The end is before the start" : false} onPress={() => { if (!time || !r) return; const { half, a, b } = time; setTime(null); save(`${half === "morning" ? "Morning" : "Evening"}: ${span({ start: a, end: b })}`, { times: { ...r.times, [half]: { start: a, end: b } } }); }}>Save</Button>}>
         {time ? <><TimeField label="Starts at" value={time.a} onChange={(a) => setTime({ ...time, a })} /><TimeField label="Ends at" value={time.b} onChange={(b) => setTime({ ...time, b })} /></> : null}
       </Panel>
       <Panel open={!!lock} onClose={() => setLock(null)} title="Until when can they change it?" foot={<Button onPress={() => { if (!lock) return; const { d, t } = lock; setLock(null); save(d ? `They can change it until ${short(d)}` : "No last day", { changeUntil: d ? new Date(`${d}T${t}:00+05:30`).toISOString() : null }); }}>Save</Button>}>

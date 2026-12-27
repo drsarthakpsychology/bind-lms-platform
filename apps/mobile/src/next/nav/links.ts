@@ -47,9 +47,22 @@ const SAME: Record<string, string> = {
   "/admin/devices": "/settings",
   "/admin/alerts": "/notification-settings",
   "/admin/search": "/search",
-  "/study": "/study",
+  "/clinic/availability": "/clinic/choose",
+  "/admin/clinic/leaves": "/admin/opd/requests",
+  "/admin/clinic/allowances": "/admin/opd/requests",
+  "/admin/clinic/opd": "/admin/opd",
+  "/admin/clinic/opd-day": "/admin/opd",
+  "/admin/clinic/opd-hub": "/admin/opd",
+  "/admin/clinic/rules": "/admin/opd/settings",
+  "/admin/certificates/new": "/admin/certificates/give",
+  "/admin/certificates/anyone": "/admin/certificates/give",
+  "/admin/students/new": "/admin/students/add",
+  "/admin/lab/experiments": "/admin/work",
 };
 const PARTS: [RegExp, string][] = [
+  [/^\/admin\/clinic\/board\/([^/]+)$/, "/admin/opd/check"],
+  [/^\/admin\/clinic\/cases\/([^/]+)$/, "/admin/student/$1/cases"],
+  [/^\/admin\/lab\/([^/]+)\/([^/]+)$/, "/admin/work"],
   [/^\/admin\/clinic\/session\/([^/]+)$/, "/admin/session/$1"],
   [/^\/admin\/clinic\/code\/([^/]+)$/, "/admin/session/$1/code"],
   [/^\/admin\/clinic\/team\/([^/]+)$/, "/admin/opd/team/$1"],
@@ -61,11 +74,19 @@ const PARTS: [RegExp, string][] = [
   [/^\/admin\/learning\/([^/]+)$/, "/admin/student/$1/learning"],
 ];
 
+/** A thing that waits for an answer, opened from a notice of the phone: after the answer he goes to the list of what waits, never on to the next one. */
+export function noticeHref(href: string): string {
+  const to = nextHref(href);
+  return /^\/admin\/(conversation|paper|work)\/[^/?]+/.test(to) ? `${to}${to.includes("?") ? "&" : "?"}from=notice` : to;
+}
+
 /** The page of the new app for an address of today's app. An address both know stays as it is. */
 export function nextHref(href: string): string {
   const [path = "/", query] = href.split("?") as [string, string?];
   const q = query ? `?${query}` : "";
   const clean = path.replace(/\/+$/, "") || "/";
+  // Modules and notes were one page with two sides (src/nav/study.ts): two pages here.
+  if (clean === "/library") return /(^|&)side=notes(&|$)/.test(query ?? "") ? "/notes" : "/study";
   if (SAME[clean]) return SAME[clean] + q;
   for (const [from, to] of PARTS) if (from.test(clean)) return clean.replace(from, to) + q;
   if (routeAt(clean) || !clean.startsWith("/admin/")) return href;

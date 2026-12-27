@@ -22,7 +22,7 @@ import { clock } from "@/lecture/stream";
 import { dueText, marksText, mayChange, modesOf, sentLink, statusPill, taskState, wordLine, type Mode } from "@/lecture/task-rules";
 import { countWords, wordProblem } from "@/lecture/words";
 import { changed } from "@/next/connections";
-import { Badge, Button, Card, Choices, Empty, Field, forgetField, Group, Huge, Icon, Lines, Link, Load, Mark, PhotoPicker, Quiet, Row, say, Screen, Segmented, Stamp, T, useLook } from "@/next/kit";
+import { AskLeave, Badge, Button, Card, Choices, Empty, Field, forgetField, Group, Huge, Icon, Lines, Link, Load, Mark, PhotoPicker, Quiet, Row, say, Screen, Segmented, Stamp, T, useLook } from "@/next/kit";
 import { optionOrder } from "@/study/option-order";
 import { Question } from "./answers";
 import { PatientFound } from "./ask-here";
@@ -90,6 +90,13 @@ function Answer({ l, a }: { l: LectureDetail; a: Assignment }) {
     setError(null);
     setPatient(null);
   };
+  const here = React.useRef(true);
+  React.useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
   const run = async (call: () => Promise<unknown>): Promise<boolean> => {
     clean();
     try {
@@ -97,7 +104,9 @@ function Answer({ l, a }: { l: LectureDetail; a: Assignment }) {
     } catch (e) {
       haptic.warn();
       const p = patientOf(e);
-      if (p) setPatient(p);
+      // He went on to another page while it was sending: the no has to find him there.
+      if (!here.current) say(`${a.title} was not sent. ${p ? "Open it and look again." : reasonOf(e)}`, 7000);
+      else if (p) setPatient(p);
       else setError(reasonOf(e));
       return false;
     } finally {
@@ -123,7 +132,7 @@ function Answer({ l, a }: { l: LectureDetail; a: Assignment }) {
   const sendLink = () => {
     const r = checkPostLink(link, a.kind === "linkedin" ? "linkedin" : "link");
     if (!r.ok) return stop(r.message);
-    return run(async () => {
+    const went = run(async () => {
       try {
         return (await api.post<{ submission?: unknown }>(`/assignments/${id}/link`, { link: r.url }))?.submission;
       } catch (e) {
@@ -131,6 +140,10 @@ function Answer({ l, a }: { l: LectureDetail; a: Assignment }) {
         if (e instanceof ApiFailure && (e.status === 404 || e.status === 405)) return (await api.post<{ submission?: unknown }>(`/assignments/${id}/text`, { text: r.url }))?.submission;
         throw e;
       }
+    });
+    return went.then((ok) => {
+      if (ok) forgetField(`${keep}:link`);
+      return ok;
     });
   };
   const sendFiles = () => {
@@ -147,6 +160,7 @@ function Answer({ l, a }: { l: LectureDetail; a: Assignment }) {
     return run(async () => {
       const r = await handInRecording(a.id, voice, (s) => setPct(Math.round(s * 100)), job.current);
       job.current = newHandIn();
+      setVoice(null);
       return r.submission;
     });
   };
@@ -204,7 +218,7 @@ function Answer({ l, a }: { l: LectureDetail; a: Assignment }) {
           ) : null}
           {way === "link" ? (
             <>
-              <Field label={a.kind === "linkedin" ? "Link to your LinkedIn post" : "Link"} hint="https://" value={link} onChange={(v) => { clean(); setLink(v); }} error={error} max={2000} testID="task-link" />
+              <Field label={a.kind === "linkedin" ? "Link to your LinkedIn post" : "Link"} hint="https://" value={link} keep={`${keep}:link`} onChange={(v) => { clean(); setLink(v); }} error={error} max={2000} testID="task-link" />
               {clipboard() ? (
                 <Quiet icon="copy" onPress={() => void readClipboard().then((v) => (v.trim() ? setLink(v.trim()) : say("Nothing to paste. Copy the link first.")))}>
                   Paste
@@ -244,6 +258,10 @@ function Answer({ l, a }: { l: LectureDetail; a: Assignment }) {
           {a.kind === "quiz" ? "Try again" : "Send something else"}
         </Quiet>
       ) : null}
+      {/* Words and links are kept while they are typed; these are not. */}
+      <AskLeave on={writing && (files.length > 0 || !!voice || picks.some((x) => x !== null))} home={back}>
+        {pct !== null ? "It is still being sent. Stay until it says Sent." : "It is not sent yet, and what you chose here is not kept."}
+      </AskLeave>
     </Screen>
   );
 }

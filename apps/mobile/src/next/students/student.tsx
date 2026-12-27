@@ -5,7 +5,7 @@ import { ApiFailure } from "@/api/errors";
 import { focusBatch } from "../api/focus";
 import type * as S from "../api/students";
 import { has, patchStudents, studentsApi, useBatchList, useCanWrite, useStudent, useStudentMessages } from "../api/students";
-import { Avatar, Badge, Beside, BlueCard, Blocks, Button, Card, dayWords, Empty, Field, Group, later, Load, Notice, open, Panel, Quiet, Round, Row, Screen, T, timeWords } from "../kit";
+import { Avatar, Badge, Beside, Blocks, BlueCard, Button, Card, dayWords, Empty, Field, Group, later, Load, Notice, open, openTab, Panel, Quiet, Round, Row, Screen, T, timeWords } from "../kit";
 import { firstOf, many, matters, type Matter } from "./logic";
 import { MovePanel } from "./list";
 import { call, write } from "./open";
@@ -24,7 +24,7 @@ export default function StudentPage() {
   if (q.error instanceof ApiFailure && q.error.code === "not_found" && !p)
     return (
       <Screen title="Not here any more" back="/admin/students">
-        <Empty title="This account was deleted." button="Back to students" onPress={() => open("/admin/students")}>
+        <Empty title="This account was deleted." button="Back to students" onPress={() => openTab("/admin/students")}>
           Nothing of it is left to see.
         </Empty>
       </Screen>

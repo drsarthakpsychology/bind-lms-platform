@@ -1,10 +1,11 @@
+import { hoursWords } from "@/lib/times";
 import "server-only";
 import type { NotifyInput, NotifyReport } from "@/lib/notify/send";
 import { batchIdFor } from "@/lib/notify/send";
 import type { ClinicBatchTimes } from "@/lib/app-api/contract";
 import { chunk, type Db } from "../data";
 import { CLINIC_OFFSET_MIN, localDate } from "../time";
-import { clockWords, timesOf } from "../teams";
+import { timesOf } from "../teams";
 import { fmtDay, fmtSeat } from "./explain";
 import { opdStepMissing, softOpd } from "./guard";
 
@@ -51,7 +52,7 @@ export function studentNotice(events: readonly EventRow[], times: ClinicBatchTim
   const list = events.filter((e) => TOLD.has(e.action));
   if (!list.length) return null;
   const tentative = "Your OPD schedule is tentative and can change.";
-  const clock = (b: "morning" | "evening") => `${clockWords(times[b].start)} to ${clockWords(times[b].end)}`;
+  const clock = (b: "morning" | "evening") => `${hoursWords(times[b].start, times[b].end)}`;
   const full = (s: { date: string; batch: "morning" | "evening" }) => `${fmtSeat(s)}, ${clock(s.batch)}`;
   if (list.length === 1) {
     const e = list[0]!;

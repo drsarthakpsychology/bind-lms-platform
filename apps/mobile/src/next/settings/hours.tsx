@@ -6,6 +6,7 @@ import type { AdminCall, CallSetup } from "@/api/contract";
 import { messageOf } from "@/api/errors";
 import { queryClient } from "@/api/queries";
 import { callCalls, callKeys, useAdminCalls } from "@/calls/api";
+import { timeWords } from "@/lib/times";
 import { dateOf, timeOf as callTime } from "@/calls/words";
 import { saveReplyHours, useReplyHours } from "@/next/api/settings";
 import { BlueCard, Beside, Button, Calendar, Card, Confirm, Empty, Group, Load, Notice, Panel, Press, Quiet, Row, say, Screen, Stack, T, TimeField, Toggle, addDays, changed, dayWords, todayIn, useLook } from "@/next/kit";
@@ -296,10 +297,7 @@ function Reply({ write }: { write: boolean }) {
   const [fault, setFault] = React.useState<string | null>(null);
   const h = q.data;
   if (!h) return null;
-  const short = (t: string) => {
-    const [a = 0, b = 0] = t.split(":").map(Number);
-    return `${a % 12 || 12}${b ? `:${String(b).padStart(2, "0")}` : ""}`;
-  };
+  const short = timeWords;
   const line = `Sent. Kavya replies between ${short(from ?? h.from)} and ${short(to ?? h.to)}, sometimes later.`;
   return (
     <Group title="When a student writes to you">

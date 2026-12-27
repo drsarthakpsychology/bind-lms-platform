@@ -20,6 +20,8 @@ import { BlocksProvider, UiV2Provider } from "@/components/ds/v2";
 import { FreshDay } from "@/components/navigation/fresh-day";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { SaveStatus } from "@/components/save/save-status";
+import { KeptWordsCard } from "@/components/live/kept-words";
+import { NOT_CHECKED } from "@/lib/auth/session-redirect";
 import { ownerTag } from "@/lib/save/owner";
 import { blockedBy, FEATURES } from "@/lib/access/features";
 import { myBatchEnded } from "@/lib/cohorts/ended-server";
@@ -53,6 +55,8 @@ export default async function DashboardLayout({
   if (session.status === "expired") {
     redirect("/expired");
   }
+
+  if (session.status === "unavailable") throw new Error(NOT_CHECKED);
 
   if (session.status === "unauthenticated") {
     const h = await headers();
@@ -200,7 +204,8 @@ export default async function DashboardLayout({
         {role === "student" ? <VisitTracker /> : null}
         <FreshDay at={nowMs()} />
         {/* Loads a live page afresh when something changed elsewhere. */}
-        <LiveRefresh closed={Boolean(closed)} />
+        <LiveRefresh closed={Boolean(closed)} owner={isStaff(role) ? null : session.profile.id} />
+        {isStaff(role) ? null : <KeptWordsCard owner={session.profile.id} />}
         {/* Sends queued work to the server and says so when a save keeps failing. */}
         <SaveStatus owner={ownerTag(session.profile.id)} />
         {photo?.wait ? <PhotoAfterThis /> : null}

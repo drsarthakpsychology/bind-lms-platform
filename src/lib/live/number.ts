@@ -9,6 +9,12 @@ import { createAdminClient } from "@/lib/supabase/server";
  * the database raises the numbers itself, so the website, the app and the jobs
  * all count, whoever makes the change). One small read; nothing else.
  */
+/** A page that shows nothing of others only asks whether the app is closed. No read of its own: the setting is kept for some seconds. */
+export async function closedOnly(role: string): Promise<LiveNumber> {
+  const closed = !isStaff(role) && Boolean(await closedNow());
+  return { v: 1, ready: true, n: "0", every: 60, closed };
+}
+
 /** Seconds until the next question. */
 export const LIVE_EVERY = 10;
 const CLOSED_EVERY = 60;

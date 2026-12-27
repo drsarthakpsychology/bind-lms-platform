@@ -1,3 +1,4 @@
+import { rangeWords } from "@/lib/times";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -72,7 +73,7 @@ export function ClosedPage({ closed, sample, onLeave, onAgain }: { closed: Close
             </T>
           </View>
           <T v="h2">{dayWords(next.date)}</T>
-          <T tone="soft">{[`${timeWords(next.start)} to ${timeWords(next.end)}`, next.place].filter(Boolean).join(", ")}</T>
+          <T tone="soft">{[rangeWords(next.start, next.end), next.place].filter(Boolean).join(", ")}</T>
         </White>
       ) : null}
     </Moment>

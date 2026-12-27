@@ -39,6 +39,14 @@ const KEEP = "vibha.next.typed.";
 export function forgetField(keep: string): void {
   void prefs.remove(KEEP + keep).catch(() => undefined);
 }
+/** The words did not arrive after all: they stand in the field again when it opens. Newer words there are never replaced. */
+export async function keepField(keep: string, text: string): Promise<void> {
+  try {
+    if (!(await prefs.get(KEEP + keep))) await prefs.set(KEEP + keep, text);
+  } catch {
+    /* a full phone: the notice still tells it */
+  }
+}
 const TYPES: Record<NonNullable<FieldProps["type"]>, Partial<TextInputProps>> = {
   text: {},
   email: { keyboardType: "email-address", autoCapitalize: "none", autoComplete: "email", autoCorrect: false },

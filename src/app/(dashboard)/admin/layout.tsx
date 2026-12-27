@@ -1,3 +1,4 @@
+import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { opportunisticDoubtFollowups } from "@/app/api/cron/doubt-followup/followup";
@@ -20,9 +21,7 @@ export default async function AdminLayout({
   // defensively rather than assuming.
   const session = await getSession();
 
-  if (session.status !== "ok") {
-    redirect("/login");
-  }
+  if (session.status !== "ok") return leaveWithoutSession(session);
 
   if (session.profile.role !== "admin" && session.profile.role !== "view_admin") {
     redirect("/dashboard");

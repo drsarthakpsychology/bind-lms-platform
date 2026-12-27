@@ -217,3 +217,10 @@ export type TodayDecideResult = {
 /** POST /admin/today/undo. 409 `conflict` with details.told: the ten seconds are over. */
 export type TodayUndoBody = { id: string };
 export type TodayUndoResult = { key: string; message: string };
+
+/** What he put off in Messages. `key`: doubt:<id>, email:<id>, team:<id>. `at`: the newest word he had seen; anything newer brings it back at once. */
+export type TalkLater = { key: string; until: string; at: string };
+/** GET /admin/messages/later. ready false: the database step is not in, the phone keeps it alone. */
+export type TalkLaterList = { v: 1; ready: boolean; items: TalkLater[] };
+/** POST /admin/messages/later. until null: it is back now. */
+export type TalkLaterBody = { key: string; until: string | null; at: string };

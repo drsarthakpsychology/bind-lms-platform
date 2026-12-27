@@ -39,9 +39,9 @@ beforeEach(() => {
 const sent = (method: string, path: string) => mockCalls.filter((c) => c.method === method && c.path === path);
 
 test("closing the app sends the server's own words and reads its answer", async () => {
-  mockAnswers["PUT /admin/closed"] = { v: 1, closed: true, message: "Back soon", backAt: null, since: "2026-12-27T03:00:00Z", students: 90, usingNow: 4, warnings: ["OPD starts at 5:00 pm."] };
+  mockAnswers["PUT /admin/closed"] = { v: 1, closed: true, message: "Back soon", backAt: null, since: "2026-12-27T03:00:00Z", students: 90, usingNow: 4, warnings: ["OPD starts at 5 pm."] };
   const r = await setClosed({ closed: true, message: "Back soon", backAt: null, anyway: true });
-  expect(r).toEqual({ closed: { since: "2026-12-27T03:00:00Z", message: "Back soon", backAt: null }, message: "Back soon", students: 90, online: 4, running: ["OPD starts at 5:00 pm"] });
+  expect(r).toEqual({ closed: { since: "2026-12-27T03:00:00Z", message: "Back soon", backAt: null }, message: "Back soon", students: 90, online: 4, running: ["OPD starts at 5 pm"] });
   expect(closedFrom({ v: 1, closed: false, message: "x", backAt: null, since: null, students: 1, usingNow: 0, warnings: [] }).closed).toBeNull();
 });
 
@@ -165,21 +165,10 @@ test("a message to an OPD day goes to everybody of that day, also who comes earl
   expect(days.map((d) => [d.date, [...d.ids].sort()])).toEqual([["2026-12-28", ["a"]], ["2026-12-31", ["a", "b"]]]);
 });
 
-test("all coming ones of a weekly session change, the end of the series stays, and one notice goes out", async () => {
-  const one = (id: string, date: string, o: object = {}) => ({ id, cohortIds: ["b1"], date, start: "11:00", end: "13:00", kind: "class", title: "Class", status: "scheduled", slotId: "w1", origin: "timetable", ...o });
-  mockAnswers["GET /clinic/admin/timetable"] = { slots: [{ id: "w1", cohortIds: ["b1"], weekday: 1, start: "11:00", end: "13:00", kind: "class", title: "Class", compulsory: true, validFrom: "2026-11-02", validTo: "2027-02-01", active: true }] };
-  mockAnswers["PUT /clinic/admin/timetable/w1"] = {};
-  mockAnswers["GET /clinic/admin/sessions"] = { sessions: [one("s1", "2027-01-04"), one("s2", "2027-01-11"), one("s3", "2027-01-18", { status: "cancelled" }), one("x", "2027-01-11", { slotId: "w2" })], notes: [] };
-  for (const id of ["s1", "s2"]) mockAnswers[`PATCH /clinic/admin/sessions/${id}`] = one(id, "2027-01-05");
-  mockAnswers["POST /clinic/admin/timetable/apply"] = { created: 0, skipped: 0 };
-  const was = { id: "s1", cohortIds: ["b1"], date: "2027-01-04", slotId: "w1" } as AdminSession;
-  const slot = { cohortIds: ["b1"], weekday: "tue" as const, start: "12:00", end: "14:00", kind: "class" as const, title: "Class", place: null, link: null, compulsory: true };
-  expect(await changeSeries(was, { date: "2027-01-05", slot, change: { date: "2027-01-05", start: "12:00", end: "14:00" }, tell: true })).toBe(2);
-  expect(sent("PUT", "/clinic/admin/timetable/w1")[0]!.body).toMatchObject({ weekday: 2, start: "12:00", validFrom: "2026-11-02", validTo: "2027-02-01" });
-  expect(mockCalls.filter((c) => c.method === "PATCH")).toEqual([
-    { method: "PATCH", path: "/clinic/admin/sessions/s1", body: { start: "12:00", end: "14:00", date: "2027-01-05", notify: true } },
-    { method: "PATCH", path: "/clinic/admin/sessions/s2", body: { start: "12:00", end: "14:00", date: "2027-01-12", notify: false } },
-  ]);
+test("this and all coming ones is one call; the server says from when, and who was told", async () => {
+  mockAnswers["POST /clinic/admin/sessions/s1/series"] = { session: {}, from: "2027-01-05", changed: 3, told: 40 };
+  expect(await changeSeries("s1", { date: "2027-01-05", start: "12:00" }, true)).toEqual({ from: "2027-01-05", changed: 3, told: 40 });
+  expect(sent("POST", "/clinic/admin/sessions/s1/series")[0]!.body).toEqual({ date: "2027-01-05", start: "12:00", notify: true });
 });
 
 it("lists what a student asked with its true state, and tells nothing of a private concern", async () => {

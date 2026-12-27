@@ -130,7 +130,7 @@ export function NotificationsScreen() {
         // Offline: mark them read here now, and tell the server when the internet is back.
         const at = new Date().toISOString();
         qc.setQueryData<NotificationList>(keys.notifications, (l) => (l ? { ...l, unread: 0, items: l.items.map((n) => (n.readAt ? n : { ...n, readAt: at })) } : l));
-        void queueWrite({ method: "POST", path: "/notifications/read-all", scope: "read-all" })
+        void queueWrite({ method: "POST", path: "/notifications/read-all", body: { until: new Date(api.serverNow()).toISOString() }, scope: "read-all" })
           .then(() => Promise.all([qc.invalidateQueries({ queryKey: keys.notifications }), qc.invalidateQueries({ queryKey: keys.me })]))
           .catch(() => undefined);
       } else toast.show("Could not mark them read. Try again.");

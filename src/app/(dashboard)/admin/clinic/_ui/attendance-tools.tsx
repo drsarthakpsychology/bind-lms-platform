@@ -1,5 +1,6 @@
 "use client";
 
+import { momentWords, timeWords } from "@/lib/times";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -171,11 +172,7 @@ export function TrackingBar({ d, sessionId, canWrite, codeHref, api, onLive }: {
 }
 
 /** "8:40 am" in clinic time. */
-export function clock(iso: string): string {
-  const d = new Date(Date.parse(iso) + 330 * 60_000);
-  const h = d.getUTCHours();
-  return `${h % 12 === 0 ? 12 : h % 12}:${String(d.getUTCMinutes()).padStart(2, "0")} ${h >= 12 ? "pm" : "am"}`;
-}
+export const clock = (iso: string): string => momentWords(iso);
 
 /** Mark everyone on time: who checked in, or everyone expected. */
 export function OnTimeAll({ d, sessionId, api, onLive }: { d: ClinicLiveAttendance; sessionId: string; api: ToolsApi; onLive: (l: ClinicLiveAttendance) => void }) {
@@ -473,8 +470,8 @@ export function EndOfSession({ d, sessionId, api, onLive }: { d: ClinicLiveAtten
             {ask === "out"
               ? `${students(n)} get a check-out${time ? ` at ${time}` : " at the planned end (or now, if the session is still on)"}.`
               : running
-                ? `${students(n)} get a check-in at ${d.session.start} where missing, counted on time. Check-outs are left for the end of the session. Students on leave are left as they are.`
-                : `${students(n)} get a check-in at ${d.session.start} and a check-out at ${d.session.end} where missing, counted on time. Students on leave are left as they are.`}
+                ? `${students(n)} get a check-in at ${timeWords(d.session.start)} where missing, counted on time. Check-outs are left for the end of the session. Students on leave are left as they are.`
+                : `${students(n)} get a check-in at ${timeWords(d.session.start)} and a check-out at ${timeWords(d.session.end)} where missing, counted on time. Students on leave are left as they are.`}
           </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={btn.ink} disabled={busy !== null || !n} aria-busy={busy !== null} onClick={go}>

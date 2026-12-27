@@ -135,7 +135,7 @@ describe("attendance tools", () => {
 });
 
 describe("End session", () => {
-  const tracking = (o: Partial<NonNullable<ClinicLiveAttendance["tracking"]>>) => ({ ready: true, state: "tracking" as const, startedAt: "2026-11-16T02:30:00Z", stoppedAt: null, line: "Tracking since 8:00 am", onTimeUntil: null, canStart: false, ...o });
+  const tracking = (o: Partial<NonNullable<ClinicLiveAttendance["tracking"]>>) => ({ ready: true, state: "tracking" as const, startedAt: "2026-11-16T02:30:00Z", stoppedAt: null, line: "Tracking since 8 am", onTimeUntil: null, canStart: false, ...o });
 
   it("asks first, then ends in one call; Reopen undoes it", async () => {
     const ended = live({ tracking: tracking({ state: "ended", line: "Ended at 11:42 am", endedAt: "2026-11-16T06:12:00Z", canEnd: false, canReopen: true }) });

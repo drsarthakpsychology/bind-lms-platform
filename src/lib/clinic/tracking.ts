@@ -1,4 +1,5 @@
-import { instant, localDate, localTime } from "./time";
+import { momentWords } from "@/lib/times";
+import { instant, localDate } from "./time";
 
 /**
  * Attendance tracking the admin controls: THE rules for when a session takes
@@ -169,10 +170,7 @@ export function canStart(s: Times & { status: "scheduled" | "cancelled" }, now: 
 }
 
 /** "9:40 am" in India time. */
-function clock(iso: string): string {
-  const [h, m] = localTime(Date.parse(iso)).split(":").map(Number) as [number, number];
-  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h >= 12 ? "pm" : "am"}`;
-}
+const clock = (iso: string): string => momentWords(iso);
 
 /**
  * What a student is told when the admin stopped check-in or ended the session

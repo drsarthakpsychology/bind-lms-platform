@@ -94,7 +94,7 @@
       "/ios/"
     ],
     "transformIgnorePatterns": [
-      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@gorhom/.*|@shopify/flash-list|lucide-react-native|react-native-svg|roughjs|hachure-fill|points-on-curve|points-on-path|path-data-parser)"
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@gorhom/.*|@shopify/flash-list|standard-navigation|lucide-react-native|react-native-svg|roughjs|hachure-fill|points-on-curve|points-on-path|path-data-parser)"
     ],
     "testMatch": [
       "<rootDir>/__tests__/**/*.test.ts?(x)"

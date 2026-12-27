@@ -1,6 +1,6 @@
 import { addDays } from "@/components/clinic/format";
 import { monthGrid, monthOf } from "@/lib/clinic/calendar";
-import { addSession, loadOverview, loadSessions, patchSession, removeSession, stopRepeating } from "../../_clinic/bridge";
+import { addSession, changeSeries, loadOverview, loadSessions, patchSession, removeSession, stopRepeating } from "../../_clinic/bridge";
 import { setTracking } from "../../_clinic/tracking-bridge";
 import { AdminPage } from "../_v2/kit";
 import { ClinicToday, CohortSwitch, type CalendarData } from "./_ui/overview";
@@ -43,7 +43,7 @@ export default async function ClinicTodayPage({ searchParams }: { searchParams: 
   }
   return (
     <AdminPage title="Clinic" actions={res.ok ? <CohortSwitch cohorts={res.data.cohorts} current={res.data.cohortId} hrefFor={(id) => `/admin/clinic?cohort=${id}`} /> : null}>
-      {res.ok ? <ClinicToday data={res.data} track={setTracking} actions={{ addSession, removeSession, patchSession, stopRepeating }} q={res.data.cohortId ? `?cohort=${res.data.cohortId}` : q} calendar={calendar} now={nowInIndia()} /> : <ClinicLoadError res={res} what="the clinic" href={`/admin/clinic${q}`} />}
+      {res.ok ? <ClinicToday data={res.data} track={setTracking} actions={{ addSession, removeSession, patchSession, changeSeries, stopRepeating }} q={res.data.cohortId ? `?cohort=${res.data.cohortId}` : q} calendar={calendar} now={nowInIndia()} /> : <ClinicLoadError res={res} what="the clinic" href={`/admin/clinic${q}`} />}
     </AdminPage>
   );
 }

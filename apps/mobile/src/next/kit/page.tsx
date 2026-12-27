@@ -8,7 +8,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSession } from "@/auth";
 import { haptic } from "@/lib/haptics";
 import { createStore } from "@/lib/store";
+import { useViewingAsStudent } from "@/admin/viewing";
 import { homeHref } from "@/nav/targets";
+import { leaveGuard } from "@/next/nav/leave";
 import { goBack, open, openTab } from "@/next/nav/open";
 import { useBottomTold, useCovered, useKeyboardHeight } from "./host";
 import { rowsTogether } from "./card";
@@ -56,7 +58,9 @@ const dotColour = (dark: boolean, blue: string, word: string) => (dark ? word : 
 /** On every first page, at the top right: search, the bell, and for Kavya his photo, which opens More. */
 export function FirstActions() {
   const me = useSession((s) => s.me);
-  const admin = me?.role === "admin" || me?.role === "view_admin";
+  // While he looks around as a student his own places are not on the student's pages.
+  const looking = useViewingAsStudent();
+  const admin = !looking && (me?.role === "admin" || me?.role === "view_admin");
   const n = me?.unreadNotifications ?? 0;
   return (
     <>
@@ -90,7 +94,8 @@ export function TitleBar({ title, over, onOver, under, back, side, still }: Titl
   const me = useSession((s) => s.me);
   const useSlot = React.useContext(TitleSlot);
   const last = React.useRef(0);
-  const home = homeHref(me);
+  const looking = useViewingAsStudent();
+  const home = looking ? "/home" : homeHref(me);
   const undo = undoStore.use((s) => s.list.length > 0) && useSlot;
   const tap = () => {
     const now = Date.now();
@@ -102,7 +107,7 @@ export function TitleBar({ title, over, onOver, under, back, side, still }: Titl
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6, minHeight: target }}>
         {back ? (
           <View style={{ marginLeft: -12, alignSelf: "flex-start" }}>
-            <Round icon="back" label="Back" onPress={() => goBack(typeof back === "string" ? back : home)} testID="back" />
+            <Round icon="back" label="Back" onPress={() => leaveGuard.ask() || goBack(typeof back === "string" ? back : home)} testID="back" />
           </View>
         ) : null}
         {/* 8 above and below: a title of two lines begins beside the arrow and never stands on the first card. */}
@@ -309,7 +314,7 @@ export function Screen({ children, dock, strip, onRefresh, aside, list, scroll =
             </View>
           )}
           {hasFoot ? (
-            <Animated.View pointerEvents="box-none" style={[{ position: "absolute", left: 0, right: 0, bottom: under }, lift]} onLayout={(e) => setFoot(Math.round(e.nativeEvent.layout.height))}>
+            <Animated.View pointerEvents="box-none" style={[{ position: "absolute", left: 0, right: 0, bottom: under }, lift]} onLayout={(e) => setFoot((was) => footHeight(e.nativeEvent.layout.height, was))}>
               <Fade height={14} colour={c.page} />
               <View style={{ backgroundColor: c.page, paddingHorizontal: pad, paddingBottom: inTabs ? 8 : 16 + insets.bottom, gap: 8 }}>
                 {undoFoot ? <UndoBar /> : null}
@@ -322,6 +327,37 @@ export function Screen({ children, dock, strip, onRefresh, aside, list, scroll =
       </PageContext.Provider>
     </View>
   );
+}
+
+/** A page under another one measures 0. Taken as its height, the page became shorter and Back came to a higher place. */
+export const footHeight = (now: number, was: number): number => Math.round(now) || was;
+
+/**
+ * A long list that lay under another page measures its rows anew, and stood higher than before for that. It goes back
+ * to where he left it.
+ */
+function usePlace(to: (offset: number) => void) {
+  const front = useIsFocused();
+  const now = React.useRef(0);
+  const kept = React.useRef<number | null>(null);
+  const move = React.useRef(to);
+  React.useEffect(() => {
+    move.current = to;
+  });
+  React.useEffect(() => {
+    if (!front) return;
+    const back = kept.current;
+    kept.current = null;
+    const go = () => {
+      if (back !== null && Math.abs(now.current - back) > 4) move.current(back);
+    };
+    const wait = back === null ? undefined : setTimeout(go, 60);
+    return () => {
+      if (wait) clearTimeout(wait);
+      kept.current = now.current;
+    };
+  }, [front]);
+  return (offset: number) => void (now.current = offset);
 }
 
 export type RowsProps<I> = {
@@ -345,6 +381,7 @@ export function Rows<I>({ data, keyOf, row, head, empty, foot, group, onEnd, gap
   const { tablet, height } = useLook();
   const pad = tablet ? 32 : gutter;
   const ref = React.useRef<React.ComponentRef<typeof FlashList<I>>>(null);
+  const scrolled = usePlace((offset) => ref.current?.scrollToOffset({ offset, animated: false }));
   const letters = React.useMemo(() => {
     if (!letter || data.length < 40) return null;
     const seen = new Map<string, number>();
@@ -365,6 +402,8 @@ export function Rows<I>({ data, keyOf, row, head, empty, foot, group, onEnd, gap
       keyboardDismissMode={CLOSE_KEYS}
       refreshControl={page?.refresh}
       onEndReached={onEnd}
+      onScroll={(e) => scrolled(e.nativeEvent.contentOffset.y)}
+      scrollEventThrottle={64}
       contentContainerStyle={{ paddingTop: tablet ? 22 : 10, paddingHorizontal: pad, paddingBottom: page?.bottom ?? 24 }}
       ListHeaderComponent={
         <View style={{ gap: 12, paddingBottom: 12 }}>

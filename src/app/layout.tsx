@@ -1,3 +1,4 @@
+import { ClearKept } from "@/components/live/kept-words";
 import { appUrl as liveAppUrl } from "@/lib/app-url";
 import { CVD_BOOT_SCRIPT } from "@/lib/a11y/colour-blind";
 import type { Metadata, Viewport } from "next";
@@ -95,6 +96,7 @@ export default function RootLayout({
           {/* A thin bar the moment a page change starts (pressed links dim too). */}
           <NavProgress />
           {children}
+          <ClearKept />
           <Toaster />
           {/* Vercel Web Analytics (traffic stats) + Speed Insights (real-user
               Core Web Vitals). No-op when the deployment's plan/feature isn't

@@ -127,7 +127,7 @@ function JobCard({ job, set, now, canWrite, suggest, newDay }: { job: ReturnType
     const all = coming(s);
     const firsts = all.filter((v) => v.first).map((v) => first(v.name));
     return (
-      <BlueCard testID="job" icon="clinic" kind={half} lead={`${left(s, now)}, until ${hour(s.end)}`} big={`${hour(s.start)}${s.start.endsWith("00") ? ":00" : ""}`} facts={[{ icon: "people", text: `${count(all.length, "student comes", "students come")}` }, ...job.late.map((v) => ({ icon: "late" as const, text: `${first(v.name)} is late, reaching ${hour(v.late!.time)}` })), firsts.length ? { icon: "star" as const, text: `First OPD: ${list(firsts)}` } : null, s.bring ? { icon: "bag" as const, text: `Also bring: ${s.bring}` } : null]}>
+      <BlueCard testID="job" icon="clinic" kind={half} lead={`${left(s, now)}, until ${hour(s.end)}`} big={hour(s.start)} facts={[{ icon: "people", text: `${count(all.length, "student comes", "students come")}` }, ...job.late.map((v) => ({ icon: "late" as const, text: `${first(v.name)} is late, reaching ${hour(v.late!.time)}` })), firsts.length ? { icon: "star" as const, text: `First OPD: ${list(firsts)}` } : null, s.bring ? { icon: "bag" as const, text: `Also bring: ${s.bring}` } : null]}>
         {canWrite ? (
           <Beside min={8}>
             <Quiet icon="message" onPress={() => write(all)} testID="job-write">

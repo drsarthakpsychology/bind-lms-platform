@@ -12,6 +12,7 @@ import { OpdScheduleCalendar } from "@/components/clinic/opd-schedule-calendar";
 import { AskChange } from "@/components/clinic/change-request";
 import { MySchedule } from "@/components/clinic/my-schedule";
 import { OpdForm } from "@/components/clinic/opd-form";
+import { WhatIsOpd } from "@/components/clinic/what-is-opd";
 import { CaseCount, OpdPanel } from "@/components/clinic/opd-panel";
 import { MyPreference } from "@/components/clinic/pref-form";
 import { OpdExtras } from "@/components/clinic/opd-extras";
@@ -90,6 +91,7 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
 
   return (
     <PageFrame title={TITLE[view]} back={view === "plan" ? { href: "/clinic", label: "Clinic" } : { href: "/opd", label: TITLE.plan }}>
+      <WhatIsOpd />
 
       {view === "plan" ? (
         <>

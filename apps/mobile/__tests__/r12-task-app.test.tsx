@@ -147,12 +147,12 @@ describe("task rules", () => {
   });
 
   it("gives the due time in India time, and says so on a phone abroad", () => {
-    expect(indiaWhen("2026-12-16T12:30:00Z", NOW)).toBe("16 Dec, 6:00 pm");
-    expect(dueText("2026-12-16T12:30:00Z", NOW)).toBe("Due 16 Dec, 6:00 pm");
+    expect(indiaWhen("2026-12-16T12:30:00Z", NOW)).toBe("16 Dec, 6 pm");
+    expect(dueText("2026-12-16T12:30:00Z", NOW)).toBe("Due 16 Dec, 6 pm");
     expect(dueText("2026-12-12T00:00:00Z", NOW)).toBe("Was due 12 Dec, 5:30 am");
     expect(dueText(null, NOW)).toBeNull();
     setPhoneOffsetForTest(240);
-    expect(dueText("2026-12-16T12:30:00Z", NOW)).toBe("Due 16 Dec, 6:00 pm India time");
+    expect(dueText("2026-12-16T12:30:00Z", NOW)).toBe("Due 16 Dec, 6 pm India time");
   });
 
   it("kind-aware words, marks and counts", () => {

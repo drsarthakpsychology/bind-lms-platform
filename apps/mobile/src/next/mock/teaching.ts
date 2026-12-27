@@ -162,10 +162,19 @@ function sessions(ask: MockAsk): ReturnType<typeof clinicRoute> {
     const id = /yester|last|past/.test(other[1]!) ? lastPast : TODAY_ID;
     const mine = { ...ask, path: `/clinic/admin/sessions/${id}/${other[2]}` };
     const r = sessions(mine) ?? clinicRoute(ask.method, mine.path, ask.body, ask.side);
+    // As the server: the session has the number that was asked for, or the pages would open a second one.
+    const j = r?.json as { data?: { session?: { id?: string } } } | undefined;
+    if (r && j?.data?.session?.id === id) r.json = { ...j, data: { ...j.data, session: { ...j.data.session, id: other[1]! } } };
     // Their own answer still stands for what they change, so their card moves too.
     return other[1]!.startsWith("ses-") && ask.method === "POST" && /^(tracking|leaving)$/.test(other[2]!) ? null : r;
   }
   const write = ask.method !== "GET" && ask.side !== "admin";
+  if ((m = is("POST", "/clinic/admin/sessions/:id/series"))) {
+    const one = s.sessions.find((y) => y.id === m![0]);
+    const { weekly: _w, ...change } = ask.body as Record<string, unknown>;
+    const r = clinicRoute("PATCH", `/clinic/admin/sessions/${m[0]}`, change, ask.side);
+    return !r || r.status >= 400 ? r : { ...r, json: { ok: true, data: { session: {}, from: String(change.date ?? one?.date ?? ""), changed: 1, told: change.notify === false ? 0 : 1 } } };
+  }
   if ((m = is("GET", "/clinic/admin/sessions/:id/attendance"))) {
     const x = s.sessions.find((y) => y.id === m![0]);
     if (!x || !s.tracking) return x ? page(ask, x.id) : null;

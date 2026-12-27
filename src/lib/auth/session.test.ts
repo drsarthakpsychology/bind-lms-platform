@@ -7,6 +7,9 @@ const h = vi.hoisted(() => ({
   queried: [] as unknown[],
   aud: "authenticated" as unknown,
   profile: null as Record<string, unknown> | null,
+  /** What the database says instead of an answer: an error, a thrown fault, or never anything. */
+  fault: null as null | { error: object } | "throws" | "hangs",
+  authError: { name: "AuthSessionMissingError", message: "Auth session missing!" } as object,
   signOut: vi.fn(async (...args: unknown[]) => ({ error: null, args })),
   adb: null as unknown,
   adminTables: [] as string[],
@@ -20,11 +23,15 @@ vi.mock("@/lib/supabase/server", () => ({
   createAdminClient: () => ({ from: (t: string) => (h.adminTables.push(t), (h.adb as TestDb).from(t)) }),
   createClient: async () => ({
     auth: {
-      getClaims: async () => (h.user ? { data: { claims: { sub: h.user.id, aud: h.aud, email: "a@x.com" } }, error: null } : { data: null, error: { name: "AuthSessionMissingError", message: "Auth session missing!" } }),
+      getClaims: async () => (h.user ? { data: { claims: { sub: h.user.id, aud: h.aud, email: "a@x.com" } }, error: null } : { data: null, error: h.authError }),
       signOut: h.signOut,
     },
     from: () => {
-      const q = { select: () => q, eq: (_c: string, v: unknown) => (h.queried.push(v), q), single: async () => ({ data: h.profile }) };
+      const q = { select: () => q, eq: (_c: string, v: unknown) => (h.queried.push(v), q), maybeSingle: async () => {
+        if (h.fault === "throws") throw new TypeError("fetch failed");
+        if (h.fault === "hangs") return new Promise(() => undefined);
+        return h.fault ? { data: null, ...h.fault } : { data: h.profile, error: null };
+      } };
       return q;
     },
   }),
@@ -44,6 +51,8 @@ beforeEach(() => {
   h.aud = "authenticated";
   h.queried = [];
   h.profile = row();
+  h.fault = null;
+  h.authError = { name: "AuthSessionMissingError", message: "Auth session missing!" };
   h.signOut.mockClear();
   process.env.SUPABASE_SERVICE_ROLE_KEY = "test";
   h.adb = makeTestDb({ admin_settings: [], profiles: [] }, [], { admin_settings: [["key"]] });
@@ -115,6 +124,55 @@ describe("getSession", () => {
     h.profile = row({ active_session_token: null });
     expect((await getSession()).status).toBe("session_replaced");
     expect(h.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it.each([
+    ["the database answers with a fault", { error: { code: "57014", message: "canceling statement due to statement timeout" } }],
+    ["the gateway answers 503", { error: { code: "", message: "Service Unavailable" }, status: 503 }],
+    ["the connection breaks", "throws" as const],
+  ])("%s: nobody gets in, and nobody is signed out", async (_what, fault) => {
+    h.jar.set(SESSION_COOKIE, "tok-a");
+    h.fault = fault as typeof h.fault;
+    expect((await getSession()).status).toBe("unavailable");
+    expect(h.signOut).not.toHaveBeenCalled();
+    h.fault = null;
+    expect((await getSession()).status).toBe("ok");
+  });
+
+  it("no answer in time: the same, instead of waiting for ever", async () => {
+    vi.useFakeTimers();
+    try {
+      h.jar.set(SESSION_COOKIE, "tok-a");
+      h.fault = "hangs";
+      const r = getSession();
+      await vi.advanceTimersByTimeAsync(15_000);
+      expect((await r).status).toBe("unavailable");
+      expect(h.signOut).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("the database says clearly that there is no such person: signed out", async () => {
+    h.jar.set(SESSION_COOKIE, "tok-a");
+    h.profile = null;
+    expect((await getSession()).status).toBe("unauthenticated");
+    expect(h.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("the sign-in keys cannot be fetched: ask again, not signed out", async () => {
+    h.user = null;
+    h.authError = { name: "AuthRetryableFetchError", message: "fetch failed", status: 0 };
+    expect((await getSession()).status).toBe("unavailable");
+    expect(h.signOut).not.toHaveBeenCalled();
+  });
+
+  it("an admin whose browser list cannot be read: the same", async () => {
+    h.jar.set(SESSION_COOKIE, "tok-a");
+    h.profile = row({ role: "admin" });
+    h.adb = { from: () => { throw new Error("down"); } };
+    expect((await getSession()).status).toBe("unavailable");
+    expect(h.signOut).not.toHaveBeenCalled();
   });
 
   it("a mismatched one-browser token is refused", async () => {
@@ -217,7 +275,7 @@ describe("getSession: admins on several browsers", () => {
     h.adb = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: { code: "57014", message: "timeout" } }) }) }) }) };
     h.profile = admin({ active_session_token: "tok-1" });
     h.jar.set(SESSION_COOKIE, "tok-1");
-    await expect(getSession()).rejects.toThrow();
+    expect((await getSession()).status).toBe("unavailable");
     expect(h.signOut).not.toHaveBeenCalled();
   });
 });

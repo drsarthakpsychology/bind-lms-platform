@@ -150,6 +150,7 @@ export default async function MaterialViewerPage({
           materialId={material.id}
           courseId={courseId}
           kind={material.kind}
+          format={material.format}
           url={material.url}
           title={cleanMaterialTitle(material.title)}
           watermarkLabel={watermarkLabel}

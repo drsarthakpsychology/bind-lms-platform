@@ -5,9 +5,9 @@ import { useMyAttendance } from "@/clinic/api";
 import type { ClinicSession } from "@/clinic/contract";
 import { sessionTitle } from "@/clinic/logic";
 import { useOnlineJoined, useSessionQuestion } from "@/next/api/day";
-import { Badge, BlueCard, Button, Card, Empty, Field, Load, Notice, open, openTab, Quiet, Row, Screen, Skeleton, Stack, T } from "@/next/kit";
+import { AskLeave, Badge, BlueCard, Button, Card, Empty, Field, goBack, Load, Notice, open, openTab, Quiet, Row, Screen, Skeleton, Stack, T } from "@/next/kit";
 import { hasJoined, useActs } from "./acts";
-import { cantComeHref, clock, isLive, relWord, sessionFace, sessionPhase, sessionThing, short, onWord, type Phase, type SessionThing } from "./logic";
+import { cantComeHref, clock, isLive, relWord, sessionFace, sessionPhase, sessionThing, onWord, type Phase, type SessionThing, span } from "./logic";
 import { answerQuestion } from "./taps";
 import { useDay } from "./use-day";
 
@@ -77,7 +77,7 @@ export function SessionPage() {
       }
       testID="session"
     >
-      <BlueCard icon={f.icon} kind={f.kind} lead={coming ? `${relWord(t.date, d.now.today)}, ${clock(t.start)} to ${clock(t.end)}` : f.lead} big={f.big} tone={f.tone ?? (over && !isLive(t, d.now) ? "wait" : undefined)} facts={f.facts.map((x) => acts.fact(t, x))} />
+      <BlueCard icon={f.icon} kind={f.kind} lead={coming ? `${relWord(t.date, d.now.today)}, ${span(t.start, t.end)}` : f.lead} big={f.big} tone={f.tone ?? (over && !isLive(t, d.now) ? "wait" : undefined)} facts={f.facts.map((x) => acts.fact(t, x))} />
       {s.note && t.phase !== "cancelled" ? <Notice icon="message">{s.note}</Notice> : null}
       {coming && t.date === d.now.today ? <T tone="soft">{t.online ? "The button Join comes here when Kavya starts." : "The button Scan code comes here when Kavya starts."}</T> : null}
       {t.phase === "open" && t.online ? <Row icon="qr" title={been ? "Open the call again" : "Kavya reads out a code in the call"} sub={been ? "Then type the code he reads out" : "Type it here, so you are counted as there"} onPress={() => (been ? acts.run(t, { run: "join" }) : open("/clinic/scan?typed=1"))} grow={false} testID="session-code" /> : null}
@@ -102,7 +102,7 @@ export function SessionPage() {
               <Field label="Your answer" bare hint="A few words" value={typed} onChange={(x) => { setAnswer(x); setGap(false); }} lines={2} max={600} error={gap ? "Write a few words first" : null} testID="question-answer" />
               <T v="small">Not a test. It shows Kavya what to explain again.</T>
               {ask.skipped ? null : (
-                <Quiet onPress={() => { answerQuestion(id, null); openTab("/home"); }} testID="question-skip">
+                <Quiet onPress={() => { answerQuestion(id, null); goBack("/home"); }} testID="question-skip">
                   Skip it
                 </Quiet>
               )}
@@ -113,12 +113,15 @@ export function SessionPage() {
       {t.phase === "missed" ? <Row icon="people" title="Were you there?" sub="Tell Kavya, he can correct it" to="/help" /> : null}
       {over ? <Row icon="list" title="My attendance" sub="What you came to, and what you can still miss" to="/clinic/attendance" /> : null}
       {acts.panels}
+      <AskLeave on={answer !== null && !!answer.trim() && answer !== (ask?.answer ?? "")} home="/home">
+        Your answer is not sent yet.
+      </AskLeave>
     </Screen>
   );
 }
 function titleOf(t: SessionThing, today: string): string {
   const said: Partial<Record<Phase, string>> = { in: "You are in the session", open: "Your session is open", cancelled: "The session is cancelled", leave: "You have leave", missed: "You were not there", left: "The session is over", held: "You are counted as online" };
-  return said[t.phase] ?? (t.date === today ? `Session today at ${short(t.start)}` : `Session ${onWord(t.date, today)} at ${short(t.start)}`);
+  return said[t.phase] ?? (t.date === today ? `Session today at ${clock(t.start)}` : `Session ${onWord(t.date, today)} at ${clock(t.start)}`);
 }
 /** A session of long ago is only known from the attendance list. */
 function fromRow(r: { sessionId: string; date: string; title: string; kind: ClinicSession["kind"]; state: NonNullable<ClinicSession["mine"]>["state"]; inAt: string | null; outAt: string | null; late: boolean; start?: string; end?: string } | undefined): ClinicSession | null {

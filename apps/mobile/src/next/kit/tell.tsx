@@ -1,3 +1,4 @@
+import { momentWords } from "@/lib/times";
 import type { UseQueryResult } from "@tanstack/react-query";
 import * as React from "react";
 import { AccessibilityInfo, Platform, View } from "react-native";
@@ -14,7 +15,7 @@ import { Above, useBottom, useKeyboardHeight } from "./host";
 import { Icon, Soch, type IconName, type Pose } from "./icon";
 import { OnGround, Room, useLook, useRoom } from "./look";
 import { Arrive, Burst, useShown } from "./motion";
-import { useBack } from "./panel";
+import { useBack } from "./back";
 import { T, type Tone } from "./text";
 import { font, gutter, OUT, radius } from "./tokens";
 import { Press } from "./touch";
@@ -123,16 +124,13 @@ export function Waiting({ children = "Not sent yet" }: { children?: string }) {
   );
 }
 
-const clock = (at: number): string => {
-  const t = new Date(at + 330 * 60_000);
-  return `${t.getUTCHours() % 12 || 12}:${String(t.getUTCMinutes()).padStart(2, "0")}`;
-};
+const clock = momentWords;
 /** How old saved content is. Says so only when it matters: without internet, or after some minutes. */
 export function Updated({ at, always }: { at: number; always?: boolean }) {
   const offline = useOffline();
   const [now] = React.useState(() => Date.now());
   if (!at) return null;
-  if (offline) return <T v="small">{`No internet. You see ${clock(at)}.`}</T>;
+  if (offline) return <T v="small">{`No internet. You see what was there at ${clock(at)}.`}</T>;
   return always || now - at > 5 * 60_000 ? <T v="small">{`Updated ${clock(at)}`}</T> : null;
 }
 

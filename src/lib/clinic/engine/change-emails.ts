@@ -1,3 +1,4 @@
+import { hoursWords } from "@/lib/times";
 import "server-only";
 import type { ClinicBatchTimes } from "@/lib/app-api/contract";
 import { appUrl } from "@/lib/app-url";
@@ -8,7 +9,7 @@ import { isTestCohort } from "@/lib/test-mode/rules";
 import { chunk, type Db } from "../data";
 import { reachableStudent, type AccountLite } from "../papers/records";
 import { addDays, localDate } from "../time";
-import { clockWords, timesOf } from "../teams";
+import { timesOf } from "../teams";
 import type { SendFn } from "../papers/email-reminders";
 import { fmtSeat } from "./explain";
 import { opdStepMissing } from "./guard";
@@ -76,7 +77,7 @@ export function suddenChanges(events: readonly EventRow[], today: string): { add
 /** The email for one student. Plain words, no dashes, in the VIBHA email shell. */
 export function changeEmail(t: PersonalTarget, change: { added: Seat[]; removed: Seat[] }, times: ClinicBatchTimes, link = `${appUrl()}/opd`): { subject: string; text: string; html: string } {
   const first = mergeVars(t).first_name || "there";
-  const clock = (b: Seat["batch"]) => `${clockWords(times[b].start)} to ${clockWords(times[b].end)}`;
+  const clock = (b: Seat["batch"]) => `${hoursWords(times[b].start, times[b].end)}`;
   const lines = [`Hello ${first}, your OPD days for the next few days changed.`];
   if (change.added.length) lines.push(`${change.added.length === 1 ? "New OPD day" : "New OPD days"}: ${change.added.map((s) => `${fmtSeat(s)}, ${clock(s.batch)}`).join("; ")}.`);
   if (change.removed.length) lines.push(`${change.removed.length === 1 ? "No longer an OPD day for you" : "No longer OPD days for you"}: ${change.removed.map(fmtSeat).join("; ")}.`);

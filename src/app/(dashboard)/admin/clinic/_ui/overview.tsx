@@ -173,7 +173,7 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
                   </div>
                   {write ? (
                     <ChangeSession>
-                      {calendar ? <SessionQuickEdit s={s} cohorts={data.cohorts} patch={write.patchSession} dayBase={base} /> : null}
+                      {calendar ? <SessionQuickEdit s={s} cohorts={data.cohorts} patch={write.patchSession} series={write.changeSeries} dayBase={base} /> : null}
                       <SessionActions s={s} removable={s.removable} removeKeeps={s.removeKeeps ?? null} api={write} hideCancel={Boolean(calendar)} />
                     </ChangeSession>
                   ) : null}

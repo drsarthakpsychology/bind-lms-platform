@@ -1,4 +1,4 @@
-import { AppState } from "react-native";
+import { AccessibilityInfo, AppState } from "react-native";
 
 import { messageOf } from "@/api/errors";
 import { beforeSignOut } from "@/auth";
@@ -8,7 +8,7 @@ import { toast } from "@/lib/toast";
 import { changed, type Action } from "./connections";
 
 /**
- * Do it, and offer Undo for 10 seconds. Undo means: nobody was told yet.
+ * Do it, and offer Undo for 10 seconds (30 with a screen reader). Undo means: nobody was told yet.
  *
  *   later({
  *     word: "Approved", note: "Riya is told",
@@ -27,6 +27,12 @@ import { changed, type Action } from "./connections";
  * If it does not go through, the screen is put back and says so in plain words.
  */
 export const UNDO_MS = 10_000;
+/** With a screen reader on: the bar has to be heard and reached first. The server holds its notices as long (?undo=30). */
+export const LONG_UNDO_MS = 30_000;
+let reader = false;
+export const undoMs = (): number => (reader ? LONG_UNDO_MS : UNDO_MS);
+/** For a decision whose notice the server holds back. */
+export const holdQuery = (): { query: { undo: string } } | undefined => (reader ? { query: { undo: String(LONG_UNDO_MS / 1000) } } : undefined);
 
 export type Later = {
   word: string;
@@ -35,6 +41,8 @@ export type Later = {
   undo?: () => Promise<unknown>;
   show?: () => void;
   back?: () => void;
+  /** The page where Undo goes on. When it failed he may be anywhere: then it waits behind "Open it" and never takes his page away. */
+  reopen?: (failed: boolean) => void;
   changes?: Action | Action[];
   /** It was done and cannot be taken back: the bar says what happened, without an Undo that would only fail. */
   noUndo?: boolean;
@@ -45,7 +53,7 @@ export type Later = {
   /** After it is final. */
   then?: (result: unknown) => void;
 };
-export type Waiting = Later & { id: number; until: number; sent?: Promise<unknown>; /** The server has answered. */ answered?: boolean };
+export type Waiting = Later & { id: number; until: number; /** How long the bar stands in all. */ ms: number; sent?: Promise<unknown>; /** The server has answered. */ answered?: boolean };
 
 export const undoStore = createStore<{ list: Waiting[] }>({ list: [] });
 const timers = new Map<number, ReturnType<typeof setTimeout>>();
@@ -64,7 +72,7 @@ const fresh = (it: Later) => (it.changes ? (Array.isArray(it.changes) ? it.chang
 function failed(it: Later, e: unknown): void {
   it.back?.();
   haptic.warn();
-  toast.show(`${it.word} did not go through. ${messageOf(e)}`);
+  toast.show(`${it.word} did not go through. ${messageOf(e)}`, it.reopen ? { action: { label: "Open it", onPress: () => it.reopen!(true) } } : undefined);
   fresh(it);
 }
 
@@ -85,7 +93,8 @@ async function finish(id: number): Promise<void> {
 /** Returns the id, for `takeBack` from another button. */
 export function later(o: Later): number {
   const id = ++seq;
-  const it: Waiting = { ...o, id, until: Date.now() + UNDO_MS };
+  const ms = undoMs();
+  const it: Waiting = { ...o, id, ms, until: Date.now() + ms };
   o.show?.();
   haptic.success();
   if (o.undo) {
@@ -104,7 +113,7 @@ export function later(o: Later): number {
   undoStore.set((s) => ({ list: [...s.list, it] }));
   timers.set(
     id,
-    setTimeout(() => void finish(id), UNDO_MS),
+    setTimeout(() => void finish(id), ms),
   );
   return id;
 }
@@ -118,6 +127,7 @@ export function takeBack(id?: number): boolean {
   const it = drop(id ?? list[list.length - 1]?.id ?? -1);
   if (!it) return false;
   it.back?.();
+  it.reopen?.(false);
   haptic.select();
   if (it.undo && it.sent)
     void it.sent.then(
@@ -159,4 +169,6 @@ export function installUndo(): void {
     if (s === "background") void finishAll();
   });
   beforeSignOut(finishAll);
+  void Promise.resolve(AccessibilityInfo.isScreenReaderEnabled()).then((on) => (reader = on === true), () => undefined);
+  AccessibilityInfo.addEventListener("screenReaderChanged", (on) => (reader = on));
 }

@@ -8,6 +8,7 @@
  * has no read rules for signed-in users). So the admin forms can import the
  * types and helpers from here too. Tested in task-default.test.ts.
  */
+import { momentWords } from "@/lib/times";
 import { parseQuiz, type QuizQuestion } from "./quiz";
 import { CUSTOM_PARTS, DEFAULT_RESUBMIT, DEFAULT_TASK_INSTRUCTIONS, TASK_KINDS, dueFrom, resubmitOf, type CustomPart, type ResubmitRule, type TaskKind } from "./task";
 
@@ -289,8 +290,7 @@ export function formatDueIST(iso: string | null | undefined): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
   const day = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
-  const time = d.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" }).replace(/\s?(am|pm)$/i, (m) => ` ${m.trim().toLowerCase()}`);
-  return `${day}, ${time}`;
+  return `${day}, ${momentWords(d.getTime())}`;
 }
 
 /** The value for an `<input type="datetime-local">` showing India time. */

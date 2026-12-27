@@ -85,11 +85,11 @@ describe("task editor rules", () => {
     const at = fromIst("2027-01-05", "18:00");
     expect(at).toBe("2027-01-05T12:30:00.000Z");
     expect(istParts(at)).toEqual({ day: "2027-01-05", time: "18:00" });
-    expect(formatDueIST(at)).toBe("Tue 5 Jan, 6:00 pm");
+    expect(formatDueIST(at)).toBe("Tue 5 Jan, 6 pm");
     expect(fromIst("2027-01-05", "25:00")).toBeNull();
     expect(dueLine({ dueMoved: false, dueAt: null, dueHours: 48 }, false)).toBe("Due 48 hours after students can watch it. Due date is set when you open the lecture.");
     expect(dueLine({ dueMoved: true, dueAt: null, dueHours: 48 }, true)).toBe("No due time.");
-    expect(dueLine({ dueMoved: true, dueAt: at, dueHours: null }, true)).toBe("Due Tue 5 Jan, 6:00 pm India time.");
+    expect(dueLine({ dueMoved: true, dueAt: at, dueHours: null }, true)).toBe("Due Tue 5 Jan, 6 pm India time.");
   });
 
   it("reads an odd answer safely and says what the task is", () => {

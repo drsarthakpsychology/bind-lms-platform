@@ -17,7 +17,7 @@ describe("Try again after a crash keeps the waiting writes (app-4)", () => {
   it("drops the saved answers but not a write waiting for the internet", async () => {
     queryClient.setQueryData(["home"], { hi: 1 });
     onlineManager.setOnline(false);
-    void queueWrite({ method: "POST", path: "/bookmarks", body: { id: "x" } }).catch(() => undefined);
+    void queueWrite({ method: "PUT", path: "/study/marks", body: { id: "x" } }).catch(() => undefined);
     await flush();
     expect(waitingWrites()).toBe(1);
 
@@ -26,7 +26,7 @@ describe("Try again after a crash keeps the waiting writes (app-4)", () => {
     expect(queryClient.getQueryData(["home"])).toBeUndefined();
     expect(waitingWrites()).toBe(1);
     const saved = await AsyncStorage.getItem("vibha.cache.v1");
-    expect(saved).toContain("/bookmarks");
+    expect(saved).toContain("/study/marks");
     expect(saved).not.toContain('"hi"');
   });
 });

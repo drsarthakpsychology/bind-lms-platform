@@ -5,7 +5,7 @@ vi.mock("server-only", () => ({}));
 import { makeTestDb } from "@/lib/app-api/test-db";
 import type { Db } from "@/lib/clinic/data";
 import { keepNotice, type HeldNotice } from "./capture";
-import { HOLD_MS, holdDecision, sendDueHeld, sendHeld, undoHeld } from "./hold";
+import { HOLD_MS, askedLong, holdDecision, sendDueHeld, sendHeld, undoHeld } from "./hold";
 
 const ADMIN = "aaaaaaaa-0000-4000-8000-000000000001";
 const RIYA = "11111111-1111-4111-8111-111111111111";
@@ -24,6 +24,15 @@ function world(missing: string[] = []) {
 }
 
 describe("ten seconds before anybody is told", () => {
+  it("waits longer when the phone shows Undo for thirty seconds", async () => {
+    const w = world();
+    const r = await holdDecision(w.db, { adminId: "a", itemKey: "k", userId: () => "u", undo: () => ({}) }, async () => "ok", NOW, { schedule: () => undefined, long: true });
+    expect(r.hold).toMatchObject({ seconds: 30 });
+    expect(Date.parse(String(w.rows()[0]!.send_after)) - NOW).toBe(32_000);
+    expect(askedLong(new Request("https://x.test/decide?undo=30"))).toBe(true);
+    expect(askedLong(new Request("https://x.test/decide"))).toBe(false);
+  });
+
   it("nothing goes out at once; it goes out once, and the words are not kept", async () => {
     const w = world();
     const r = await w.decide();

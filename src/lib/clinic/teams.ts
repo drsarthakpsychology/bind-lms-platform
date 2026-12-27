@@ -1,3 +1,4 @@
+import { timeWords, hoursWords } from "@/lib/times";
 import "server-only";
 import { engineOn, refuseInEngineMode, withoutLogged } from "./engine/guard";
 import type {
@@ -141,17 +142,13 @@ export function timesOf(settings: unknown): ClinicBatchTimes {
 }
 
 /** "11:00" as "11 am", "14:00" as "2 pm", "17:30" as "5:30 pm". */
-export function clockWords(t: string): string {
-  const [h, m] = t.split(":").map(Number) as [number, number];
-  const h12 = h % 12 || 12;
-  return `${h12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
-}
+export const clockWords = timeWords;
 
 /** "Next: Tue 1 Dec, 11 am to 2 pm; ...; and 3 more." from sorted "date|batch" keys. */
 export function nextDaysLine(keys: readonly string[], times: ClinicBatchTimes): string {
   const line = (k: string) => {
     const batch = k.slice(11) as ClinicBatch;
-    return `${fmtDay(k.slice(0, 10))}, ${clockWords(times[batch].start)} to ${clockWords(times[batch].end)}`;
+    return `${fmtDay(k.slice(0, 10))}, ${hoursWords(times[batch].start, times[batch].end)}`;
   };
   return `Next: ${keys.slice(0, 5).map(line).join("; ")}${keys.length > 5 ? `; and ${keys.length - 5} more` : ""}.`;
 }

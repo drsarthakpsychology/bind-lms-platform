@@ -22,6 +22,9 @@ import { captureNotices, type HeldNotice } from "./capture";
 export const UNDO_SECONDS = 10;
 /** The server waits a little longer, so an Undo tapped in the last second still arrives in time. */
 export const HOLD_MS = 12_000;
+/** With a screen reader on the phone asks for this long: the bar has to be read out and reached. */
+export const LONG_UNDO_SECONDS = 30;
+export const askedLong = (req: Request): boolean => new URL(req.url).searchParams.get("undo") === String(LONG_UNDO_SECONDS);
 /** Older than this the server that held it has stopped. */
 const LOST_MS = 8_000;
 const KEEP_MS = 2 * 86_400_000;
@@ -50,7 +53,7 @@ const later = (work: () => Promise<unknown>) => {
 };
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-export type HoldDeps = { send?: Send; schedule?: (id: string) => void };
+export type HoldDeps = { send?: Send; schedule?: (id: string, ms: number) => void; /** The phone shows Undo for 30 seconds. */ long?: boolean };
 
 export async function holdDecision<T>(db: Db, who: { adminId: string; itemKey: string; /** The student it is about, read from the result. */ userId: (r: T) => string | null; /** How it is taken back, kept with the hold. Null: it cannot be, so nothing is held. */ undo: (r: T) => unknown }, work: () => Promise<T>, now: number, deps: HoldDeps = {}): Promise<{ result: T; hold: Hold | null }> {
   const send = deps.send ?? sendNow;
@@ -67,13 +70,15 @@ export async function holdDecision<T>(db: Db, who: { adminId: string; itemKey: s
     return { result: got.result, hold: null };
   }
   const id = crypto.randomUUID();
-  const kept = (await db.from("notice_holds").insert({ id, admin_id: who.adminId, item_key: who.itemKey, user_id: who.userId(got.result), notices: got.notices, undo, state: "held", send_after: new Date(now + HOLD_MS).toISOString(), created_at: new Date(now).toISOString() }).then((r: { error: Err }) => r, (e: unknown) => ({ error: { message: e instanceof Error ? e.message : String(e) } }))) as { error: Err };
+  const seconds = deps.long ? LONG_UNDO_SECONDS : UNDO_SECONDS;
+  const ms = HOLD_MS + (seconds - UNDO_SECONDS) * 1000;
+  const kept = (await db.from("notice_holds").insert({ id, admin_id: who.adminId, item_key: who.itemKey, user_id: who.userId(got.result), notices: got.notices, undo, state: "held", send_after: new Date(now + ms).toISOString(), created_at: new Date(now).toISOString() }).then((r: { error: Err }) => r, (e: unknown) => ({ error: { message: e instanceof Error ? e.message : String(e) } }))) as { error: Err };
   if (kept.error) {
     await sendAll(got.notices, send);
     return { result: got.result, hold: null };
   }
-  (deps.schedule ?? ((x) => later(async () => (await wait(HOLD_MS), sendHeld(db, x)))))(id);
-  return { result: got.result, hold: { id, seconds: UNDO_SECONDS } };
+  (deps.schedule ?? ((x, hold) => later(async () => (await wait(hold), sendHeld(db, x)))))(id, ms);
+  return { result: got.result, hold: { id, seconds } };
 }
 
 /** Takes the row out of "held". Only one caller ever gets it. */

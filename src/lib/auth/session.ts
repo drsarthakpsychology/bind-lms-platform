@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { authFailureCode } from "@/lib/app-api/guard-rules";
 import { appContext } from "@/lib/app-api/context";
 import { verifyClaims, withLoginEmail } from "./claims";
 import { allowsManyDevices } from "./admin-browsers-rules";
@@ -63,7 +64,9 @@ export type SessionResult =
   | { status: "blocked"; profile: Profile }
   | { status: "unauthenticated" }
   | { status: "expired" }
-  | { status: "session_replaced" };
+  | { status: "session_replaced" }
+  /** It could not be checked just now (the database or the sign-in keys did not answer). Nobody gets in, and nobody is signed out: the next request asks again. */
+  | { status: "unavailable" };
 
 function isExpired(expiresAt: string | null, role?: string): boolean {
   if (!expiresAt) return false; // no expiry set = doesn't expire
@@ -72,13 +75,38 @@ function isExpired(expiresAt: string | null, role?: string): boolean {
   return new Date(expiresAt).getTime() <= Date.now();
 }
 
+/** Longer than this is no answer. */
+const PROFILE_WAIT_MS = 6_000;
+const PROFILE_COLUMNS = "id, name, email, role, scope, status, block_reason, active_session_token, expires_at, mobile_number, mobile_prompt_skipped_at, roll_number";
+type ProfileAnswer = { data: Record<string, unknown> | null; error: unknown };
+
+/** The person's row. "unknown": no clear answer, also not at a second try. null: the database says there is no such row. */
+async function readProfile(supabase: Awaited<ReturnType<typeof createClient>>, id: string): Promise<Profile | null | "unknown"> {
+  for (let i = 0; i < 2; i++) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const late = new Promise<ProfileAnswer>((r) => (timer = setTimeout(() => r({ data: null, error: "timeout" }), PROFILE_WAIT_MS)));
+      const r = await Promise.race([(async () => (await supabase.from("profiles").select(PROFILE_COLUMNS).eq("id", id).maybeSingle()) as ProfileAnswer)(), late]);
+      if (!r.error) return (r.data as unknown as Profile | null) ?? null;
+      if (r.error === "timeout") break;
+    } catch {
+      /* no connection: once more */
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  console.warn("session: the profile could not be read; nobody was signed out");
+  return "unknown";
+}
+
 /**
  * The authoritative check the blueprint's Part 3.2/3.3 describes as
  * "middleware": deliberately NOT in proxy.ts (see the note there). Wrapped
  * in React's cache() so calling it from a layout and again from a page in
  * the same request reuses one result instead of hitting the DB twice.
  *
- * Signs the Supabase session out immediately for "expired" and
+ * Signs out only on a clear answer: a fault or a slow database is "unavailable",
+ * never "no such person". Signs the Supabase session out immediately for "expired" and
  * "session_replaced" so a stale cookie can't be reused to slip back in.
  */
 export const getSession = cache(async (): Promise<SessionResult> => {
@@ -93,17 +121,16 @@ export const getSession = cache(async (): Promise<SessionResult> => {
   // Checked here with the project's public keys, not by asking Supabase Auth
   // (that was a network call on every page). Revocation is still ours: the
   // profile's status, expiry and one-browser token below, on every request.
-  const { claims } = await verifyClaims(supabase.auth);
+  const { claims, error: authError } = await verifyClaims(supabase.auth);
 
   if (!claims) {
+    const why = authError ? authFailureCode(authError as Parameters<typeof authFailureCode>[0]) : "unauthenticated";
+    if (why === "server_error" || why === "rate_limited") return { status: "unavailable" };
     return { status: "unauthenticated" };
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id, name, email, role, scope, status, block_reason, active_session_token, expires_at, mobile_number, mobile_prompt_skipped_at, roll_number")
-    .eq("id", claims.sub)
-    .single();
+  const profile = await readProfile(supabase, claims.sub);
+  if (profile === "unknown") return { status: "unavailable" };
 
   if (!profile) {
     // Auth user exists but the profiles row doesn't (shouldn't happen,
@@ -151,7 +178,8 @@ export const getSession = cache(async (): Promise<SessionResult> => {
   // this and meets the one-browser rule below at once. Blocked and expired
   // were checked above, for every browser and phone alike.
   if (allowsManyDevices(profile.role)) {
-    const verdict = await adminBrowserVerdict(profile.id, cookieToken);
+    const verdict = await adminBrowserVerdict(profile.id, cookieToken).catch(() => "unknown" as const);
+    if (verdict === "unknown") return { status: "unavailable" };
     if (verdict === "ok") return { status: "ok", profile: { ...built(), active_session_token: cookieToken } };
     if (verdict === "refused") {
       await supabase.auth.signOut(LOCAL_SIGN_OUT);

@@ -163,3 +163,27 @@ describe("signing out", () => {
     expect(order).not.toContain("flush");
   });
 });
+
+describe("a full phone", () => {
+  it("a renewal that can not be written down does not sign the student out", async () => {
+    let old = true;
+    const { s, secure } = await signedIn((r) => (old && r.path === "/me" ? ((old = false), fail(401, "token_expired")) : null));
+    const before = secure.set;
+    secure.set = async () => {
+      throw new Error("No space left on device");
+    };
+    await expect(s.api.get("/me")).resolves.toBeTruthy();
+    secure.set = before;
+    // Room again: what is on the phone is the renewed sign-in, not the used one.
+    const wrote = jest.spyOn(secure, "set");
+    s.onBackground();
+    s.onBackground();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(wrote.mock.calls.some(([k]) => k === "vibha.tokens.v1")).toBe(true);
+    wrote.mockClear();
+    s.onForeground();
+    expect(wrote).not.toHaveBeenCalled();
+    expect(s.store.get().phase).toBe("ready");
+    expect(s.hasTokens()).toBe(true);
+  });
+});

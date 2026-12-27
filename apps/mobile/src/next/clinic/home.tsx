@@ -8,6 +8,7 @@ import { BlueCard, Blocks, Button, Card, dayWords, Group, Link, Load, Mark, Noti
 import { useAsks, useCases, useDays, useEnded, useMustChoose, useNotSent, useStanding, useToday } from "./data";
 import { casesLine, marksOf, plural, reflectionWord, sayDay, type Case } from "./logic";
 import { StandingCard, ThingRow } from "./parts";
+import { WhatIsOpd } from "./what-is-opd";
 
 /** Clinic: the whole internship in one place. What must be done first, then cases, my week, sessions, and the doors. */
 export function ClinicHome() {
@@ -26,6 +27,7 @@ export function ClinicHome() {
   const refresh = () => Promise.all([my.refetch(), st.refetch(), must.refetch(), round.refetch(), ask.refetch()]);
   return (
     <Screen title={title} onRefresh={refresh} testID="clinic" aside={<Doors ended={ended} />}>
+      {ended || (none && !choose) ? null : <WhatIsOpd />}
       {choose ? (
         <BlueCard icon="calendar" kind="Choose your days" lead="Kavya plans your OPD from this. It takes a minute." to="/clinic/choose" testID="must-choose">
           <Button icon="calendar" onPress={() => open("/clinic/choose")} testID="go-choose">

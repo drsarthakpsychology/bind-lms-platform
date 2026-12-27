@@ -7,7 +7,7 @@ import { adminCalls, getLectureReview } from "@/admin/api";
 import type { TaskRow } from "@/admin/extra";
 import { openLink } from "@/lib/open";
 import { giveMarks, readWorkId, useLabRecord, useWork, useWritten, type Work, type WrittenAnswer } from "@/next/api/teaching";
-import { Avatar, Badge, Beside, Button, Card, Counter, Empty, ErrorBox, Field, goBack, Group, KeyValue, later, Lines, Load, Notice, open, Panel, Quiet, Round, Row, Screen, Skeleton, Stack, T, Table, Tick, useLook, useRoom } from "@/next/kit";
+import { Avatar, Badge, Beside, Button, Card, Counter, Empty, ErrorBox, Field, goBack, Group, KeyValue, later, leaveTo, Lines, Load, Notice, open, Panel, Quiet, Round, Row, Screen, Skeleton, Stack, T, Table, Tick, useLook, useRoom } from "@/next/kit";
 import { showWork, WORD } from "./work";
 import { quietly, useMay } from "./shared";
 import { agoWords, firstName } from "./words";
@@ -38,7 +38,7 @@ function Plain({ raw }: { raw: string }) {
     );
   return (
     <Screen title="Work" back="/admin/work">
-      <Empty title="This is not here any more" button="Work students sent" onPress={() => router.replace("/admin/work")} />
+      <Empty title="This is not here any more" button="Work students sent" onPress={() => leaveTo("/admin/work")} />
     </Screen>
   );
 }
@@ -46,14 +46,15 @@ function Plain({ raw }: { raw: string }) {
 /** What waits after this one, and going there. */
 /** Opened from a list (`one=1`): after the answer the list is there again, at the same place. */
 function useNext(id: string, lecture?: string) {
-  const { one } = useLocalSearchParams<{ one?: string }>();
+  const { one, from } = useLocalSearchParams<{ one?: string; from?: string }>();
   const q = useWork();
   const rest = (q.data ?? []).filter((w) => w.state === "sent" && w.id !== id && (!lecture || w.lessonId === lecture));
   return {
     left: rest.length,
     go: () => {
       const n = rest[0];
-      if (n && one !== "1") router.replace(`/admin/work/${n.id}${lecture ? `?lecture=${lecture}` : ""}`);
+      if (from === "notice") leaveTo("/admin/work");
+      else if (n && one !== "1") router.replace(`/admin/work/${n.id}${lecture ? `?lecture=${lecture}` : ""}`);
       else goBack("/admin/work");
     },
   };

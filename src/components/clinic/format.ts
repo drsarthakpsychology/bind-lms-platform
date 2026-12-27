@@ -1,3 +1,4 @@
+import { rangeWords, timeWords } from "@/lib/times";
 import { localTime } from "@/lib/clinic/time";
 import type { ClinicBatch, ClinicKind, ClinicLeaveRequest, ClinicMyStatus, ClinicLeaveStatus } from "@/lib/clinic/types";
 
@@ -23,25 +24,10 @@ export const WEEKDAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
 /** "08:00" -> "8 am", "17:30" -> "5:30 pm", "12:00" -> "12 pm". */
-export function clock(hhmm: string | null | undefined): string {
-  if (!hhmm) return "";
-  const [h, m] = hhmm.split(":").map((x) => Number(x));
-  if (!Number.isFinite(h)) return hhmm;
-  const ap = h >= 12 ? "pm" : "am";
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return m ? `${h12}:${String(m).padStart(2, "0")} ${ap}` : `${h12} ${ap}`;
-}
+export const clock = (hhmm: string | null | undefined): string => timeWords(hhmm ?? "");
 
 /** "8 to 10 am", "11 am to 1 pm", "5 to 8 pm". */
-export function timeRange(start: string | null | undefined, end: string | null | undefined): string {
-  if (!start) return "";
-  if (!end) return clock(start);
-  const a = clock(start);
-  const b = clock(end);
-  const ap = (s: string) => s.slice(-2);
-  if (ap(a) === ap(b)) return `${a.slice(0, -3)} to ${b}`;
-  return `${a} to ${b}`;
-}
+export const timeRange = (start: string | null | undefined, end: string | null | undefined): string => (!start ? "" : end ? rangeWords(start, end) : timeWords(start));
 
 function parts(date: string): { y: number; m: number; d: number; wd: number } {
   const [y, m, d] = date.split("-").map(Number);

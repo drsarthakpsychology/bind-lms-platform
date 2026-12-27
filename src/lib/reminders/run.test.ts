@@ -106,13 +106,13 @@ describe("the reminder run", () => {
   it("7 am: OPD today goes only to the student assigned (published), never to a draft", async () => {
     const r = await run("07:00");
     expect(r).toMatchObject({ ok: true, sent: 1, pushed: 1 });
-    expect(bell()).toEqual([`${ANU}: OPD today, evening 5 to 8`]);
+    expect(bell()).toEqual([`${ANU}: OPD today, evening 5 to 8 pm`]);
   });
 
   it("9:30 am: the class reminder reaches every active student; not blocked, not ended, not admins, not test accounts; the test cohort only its test student", async () => {
     await run("09:30");
     // Anu's OPD today is still due (it stays due until her OPD starts, in case 7 am was missed).
-    expect(bell()).toEqual([`${ANU}: Class in 30 minutes`, `${ANU}: OPD today, evening 5 to 8`, `${RAVI}: Class in 30 minutes`, `${TEST}: Practice class in 30 minutes`]);
+    expect(bell()).toEqual([`${ANU}: Class in 30 minutes`, `${ANU}: OPD today, evening 5 to 8 pm`, `${RAVI}: Class in 30 minutes`, `${TEST}: Practice class in 30 minutes`]);
   });
 
   it("an ended batch gets no reminders, its students keep nothing due", async () => {
@@ -134,7 +134,7 @@ describe("the reminder run", () => {
     prefs = new Map([[RAVI, { ...DEFAULT_REMINDERS, sessionSoon: false }]]);
     await run("09:30");
     expect(bell().filter((b) => b.startsWith(RAVI))).toEqual([]);
-    expect(bell().filter((b) => b.startsWith(ANU))).toEqual([`${ANU}: Class in 30 minutes`, `${ANU}: OPD today, evening 5 to 8`]);
+    expect(bell().filter((b) => b.startsWith(ANU))).toEqual([`${ANU}: Class in 30 minutes`, `${ANU}: OPD today, evening 5 to 8 pm`]);
   });
 
   it("a turned-off reminder is not claimed, so turning it back on later in the window still sends it", async () => {
@@ -162,7 +162,7 @@ describe("the reminder run", () => {
   it("only 1 leave left, once per allowance", async () => {
     db.tables.clinic_leave_requests.push({ id: "l1", user_id: RAVI, cohort_id: C1, kind: "leave", session_ids: ["x", "y"], status: "approved", leave_at: null, over_limit: false, created_at: "2026-11-10" });
     await run("12:00");
-    expect(bell()).toEqual([`${ANU}: OPD today, evening 5 to 8`, `${RAVI}: Only 1 leave left`]);
+    expect(bell()).toEqual([`${ANU}: OPD today, evening 5 to 8 pm`, `${RAVI}: Only 1 leave left`]);
     await run("15:00");
     expect(bell()).toHaveLength(2);
   });
@@ -185,7 +185,7 @@ describe("the reminder run", () => {
   it("a cancelled session reminds nobody", async () => {
     (db.tables.clinic_sessions[0] as { status: string }).status = "cancelled";
     await run("09:30");
-    expect(bell()).toEqual([`${ANU}: OPD today, evening 5 to 8`, `${TEST}: Practice class in 30 minutes`]);
+    expect(bell()).toEqual([`${ANU}: OPD today, evening 5 to 8 pm`, `${TEST}: Practice class in 30 minutes`]);
   });
 
   it("test cohort: nothing once its admin turns test mode off", async () => {

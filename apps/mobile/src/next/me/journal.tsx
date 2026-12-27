@@ -1,3 +1,4 @@
+import { momentWords } from "@/lib/times";
 import { useQuery } from "@tanstack/react-query";
 import * as React from "react";
 import { View } from "react-native";
@@ -14,10 +15,7 @@ import { Cap, whenWas } from "./words";
 const KEY = ["journal"] as const;
 type Mood = (typeof MOODS)[number];
 type Entry = JournalEntry & { waiting: boolean };
-const clock = (iso: string) => {
-  const t = new Date(Date.parse(iso) + 330 * 60_000);
-  return `${t.getUTCHours() % 12 || 12}:${String(t.getUTCMinutes()).padStart(2, "0")} ${t.getUTCHours() < 12 ? "am" : "pm"}`;
-};
+const clock = momentWords;
 // One question for each day of the week, so the page does not ask the same thing every evening.
 const ASK = ["What do you want to remember from this week?", "What stayed with you today?", "Who made you think today?", "What was hard today, and what helped?", "What would you tell a friend about today?", "What are you proud of?", "What was quiet today?"];
 

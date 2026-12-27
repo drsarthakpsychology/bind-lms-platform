@@ -11,8 +11,8 @@ import type { ActionKey, Card, CardAction, CardOf, Live, TodayData } from "@/nex
 const india = (iso: string) => new Date(Date.parse(iso) + 330 * 60_000).toISOString();
 export const dayOf = (iso: string): string => india(iso).slice(0, 10);
 export const clockOf = (iso: string): string => india(iso).slice(11, 16);
-/** "4:52", for a row of names where am and pm are clear. */
-export const short = (iso: string): string => timeWords(clockOf(iso)).replace(/ [ap]m$/, "");
+/** "4:52 pm". */
+export const short = (iso: string): string => timeWords(clockOf(iso));
 /** "today", "tomorrow", "yesterday", else "on Wed 30 Dec". */
 export function near(date: string, today: string, on = "on "): string {
   if (date === today) return "today";

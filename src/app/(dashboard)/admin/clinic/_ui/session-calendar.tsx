@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { KIND_LABEL, dayLong, dayShort, timeRange } from "@/components/clinic/format";
 import type { Res } from "@/components/clinic/result";
+import type { ClinicSeriesResult } from "@/lib/app-api/contract";
 import { addMonths, checkEdit, dayA11y, draftOf, editPatch, editedLine, keyMove, monthGrid, monthLabel, monthOf, summarise, undoPatch, type EditDraft, type EditPatch } from "@/lib/clinic/calendar";
 import type { ClinicCohortRef, ClinicKind, ClinicSession, ClinicSessionPatch } from "@/lib/clinic/types";
 import { cohortWords } from "@/lib/clinic/calendar";
@@ -22,6 +23,7 @@ import { Field, btn, control } from "../../_v2/kit";
  * saved at once with Undo. Times are India time.
  */
 
+export type SeriesFn = (id: string, patch: ClinicSessionPatch) => Promise<Res<ClinicSeriesResult>>;
 export type PatchFn = (id: string, patch: ClinicSessionPatch) => Promise<Res<ClinicSession>>;
 const unreachable = { ok: false as const, error: "Could not reach the server. Check the internet and try again." };
 const WEEK_HEAD = [
@@ -298,7 +300,7 @@ function Dots({ on, off }: { on: number; off: number }) {
 /* ------------------------------------------------------------ edit */
 
 /** Edit button plus Cancel or Put back on, for one session in the day list. */
-export function SessionQuickEdit({ s, cohorts, patch, dayBase }: { s: ClinicSession; cohorts: ClinicCohortRef[]; patch: PatchFn; /** The page address ending in "date=". */ dayBase: string }) {
+export function SessionQuickEdit({ s, cohorts, patch, series, dayBase }: { s: ClinicSession; cohorts: ClinicCohortRef[]; patch: PatchFn; /** "This and all coming ones" of a weekly session. */ series?: SeriesFn; /** The page address ending in "date=". */ dayBase: string }) {
   const router = useRouter();
   const undo = useUndo();
   const [open, setOpen] = React.useState(false);
@@ -332,9 +334,16 @@ export function SessionQuickEdit({ s, cohorts, patch, dayBase }: { s: ClinicSess
           {err}
         </p>
       ) : null}
-      {open ? <SessionEditor id={`edit-${s.id}`} s={s} cohorts={cohorts} patch={patch} dayBase={dayBase} onDone={() => setOpen(false)} /> : null}
+      {open ? <SessionEditor id={`edit-${s.id}`} s={s} cohorts={cohorts} patch={patch} series={series} dayBase={dayBase} onDone={() => setOpen(false)} /> : null}
     </div>
   );
+}
+
+/** What really happened to a weekly session. `opened`: the day he changed it from; one that is over stays as it was. */
+export function seriesLine(r: Pick<ClinicSeriesResult, "from" | "changed" | "told" | "session">, opened: string, notify: boolean): string {
+  const start = `Changed from ${dayShort(r.from)} on, ${r.changed} ${r.changed === 1 ? "session" : "sessions"}.`;
+  const past = r.from > opened && r.session.date !== opened && new Date(`${opened}T23:59:59+05:30`).getTime() < Date.now() ? ` The one on ${dayShort(opened)} is over and stays as it was.` : "";
+  return `${start}${past}${r.told ? ` ${r.told} ${r.told === 1 ? "student" : "students"} got one notice.` : notify ? " No notice went out: nothing new for students." : ""}`;
 }
 
 /**
@@ -342,12 +351,14 @@ export function SessionQuickEdit({ s, cohorts, patch, dayBase }: { s: ClinicSess
  * link, cohorts, everyone must attend. Saves only what changed, with Undo;
  * students are told unless "Tell students" is off.
  */
-export function SessionEditor({ id, s, cohorts, patch, dayBase, onDone }: { id?: string; s: ClinicSession; cohorts: ClinicCohortRef[]; patch: PatchFn; dayBase: string; onDone: () => void }) {
+export function SessionEditor({ id, s, cohorts, patch, series, dayBase, onDone }: { id?: string; s: ClinicSession; cohorts: ClinicCohortRef[]; patch: PatchFn; series?: SeriesFn; dayBase: string; onDone: () => void }) {
   const router = useRouter();
   const undo = useUndo();
   const before = { title: s.title, date: s.date, start: s.start, end: s.end, kind: s.kind, place: s.place, onlineLink: s.onlineLink, cohortIds: s.cohortIds, compulsory: s.compulsory };
   const [d, setD] = React.useState<EditDraft>(() => draftOf(before));
   const [notify, setNotify] = React.useState(true);
+  const [all, setAll] = React.useState(false);
+  const weekly = Boolean(series && s.slotId);
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
   const first = React.useRef<HTMLInputElement>(null);
@@ -361,6 +372,14 @@ export function SessionEditor({ id, s, cohorts, patch, dayBase, onDone }: { id?:
     if (!Object.keys(p).length) return onDone();
     setBusy(true);
     setErr(null);
+    if (weekly && all) {
+      const x = await series!(s.id, { ...(p as ClinicSessionPatch), notify }).catch(() => unreachable);
+      setBusy(false);
+      if (!x.ok) return setErr(x.error);
+      undo.show({ text: seriesLine(x.data, s.date, notify), goTo: x.data.from !== s.date ? { href: `${dayBase}${x.data.from}`, label: `Open ${dayShort(x.data.from)}` } : undefined });
+      onDone();
+      return router.refresh();
+    }
     const r = await patch(s.id, { ...(p as ClinicSessionPatch), notify }).catch(() => unreachable);
     setBusy(false);
     if (!r.ok) return setErr(r.error);
@@ -434,6 +453,19 @@ export function SessionEditor({ id, s, cohorts, patch, dayBase, onDone }: { id?:
         <input type="checkbox" checked={d.compulsory} onChange={(e) => set({ compulsory: e.target.checked })} className="size-5 accent-[var(--link)]" />
         <span className="type-small font-semibold">Everyone must attend</span>
       </label>
+      {weekly ? (
+        <fieldset className="flex min-w-0 flex-col gap-1">
+          <legend className="type-small font-semibold">This session repeats every week. Change</legend>
+          <div className="flex flex-wrap gap-x-4">
+            {[false, true].map((x) => (
+              <label key={String(x)} className="flex min-h-11 cursor-pointer items-center gap-2">
+                <input type="radio" name={`which-${s.id}`} checked={all === x} onChange={() => setAll(x)} className="size-5 accent-[var(--link)]" />
+                <span className="type-small">{x ? "This and all coming ones" : "Only this one"}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
       <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3">
         <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="size-5 accent-[var(--link)]" />
         <span className="type-small font-semibold">Tell students about this change</span>

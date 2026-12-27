@@ -1,3 +1,4 @@
+import { rangeWords, timeWords } from "@/lib/times";
 import "server-only";
 import { owesCases } from "./cases";
 import { planHandIn, planHandOut } from "./hand-mark";
@@ -28,6 +29,7 @@ import type {
   ClinicScheduleSync,
   ClinicSession,
   ClinicSessionBody,
+  ClinicSeriesResult,
   ClinicSessionPatch,
   ClinicShowCode,
   ClinicSlot,
@@ -278,27 +280,21 @@ async function studentsOfCohorts(db: Db, cohortIds: readonly string[]): Promise<
 }
 
 /** Notices for a changed session: classes to everyone who has joined by that day, OPD to the students assigned that day. */
-async function notifySession(db: Db, s: SessionRow, title: string, text: string, actor: string): Promise<number> {
+async function notifySession(db: Db, s: SessionRow, title: string, text: string, actor: string, /** Everybody of that day and of the weeks after it. */ onward = false): Promise<number> {
   const batch = batchOfKind(s.kind);
   let ids: string[];
   if (batch) {
-    const rows = must(await db.from("clinic_opd_assignments").select("user_id, cohort_id").eq("date", s.date).eq("batch", batch).eq("state", "published"), [] as { user_id: string; cohort_id: string }[]);
-    ids = rows.filter((r) => s.cohort_ids.includes(r.cohort_id)).map((r) => r.user_id);
+    const rows = must(await db.from("clinic_opd_assignments").select("user_id, cohort_id")[onward ? "gte" : "eq"]("date", s.date).eq("batch", batch).eq("state", "published"), [] as { user_id: string; cohort_id: string }[]);
+    ids = [...new Set(rows.filter((r) => s.cohort_ids.includes(r.cohort_id)).map((r) => r.user_id))];
   } else {
-    ids = (await studentsOfCohorts(db, s.cohort_ids)).filter((p) => countsFrom(p.firstDay, s.date)).map((p) => p.userId);
+    ids = (await studentsOfCohorts(db, s.cohort_ids)).filter((p) => onward || countsFrom(p.firstDay, s.date)).map((p) => p.userId);
   }
   return notifyClinic({ userIds: ids, title, text, sentBy: actor });
 }
 
-const when = (s: { date: string; start_time: string; end_time: string }) => `${fmtDay(s.date)}, ${hhmm(s.start_time)} to ${hhmm(s.end_time)}`;
+const when = (s: { date: string; start_time: string; end_time: string }) => `${fmtDay(s.date)}, ${rangeWords(s.start_time, s.end_time)}`;
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
-/** "9:00" for "09:00:00". */
-/** "9:00 am", "5:30 pm", "12:00 pm" for "09:00:00". */
-export function clock12(t: string): string {
-  const [h = 0, m = 0] = hhmm(t).split(":").map(Number);
-  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
-}
 
 /** Sessions that are on, of any of these cohorts, on one of these days, at a time that overlaps start to end. */
 async function overlapsFor(db: Db, cohortIds: readonly string[], dates: readonly string[], start: string, end: string): Promise<SessionRow[]> {
@@ -312,9 +308,9 @@ async function overlapsFor(db: Db, cohortIds: readonly string[], dates: readonly
   return [...found.values()].sort((a, b) => (a.date + a.start_time).localeCompare(b.date + b.start_time));
 }
 
-/** "DAY 1, 9:00 am to 11:00 am, is already on this day. Add anyway?" */
+/** "DAY 1, 9 to 11 am, is already on this day. Add anyway?" */
 export function overlapMessage(rows: readonly Pick<SessionRow, "title" | "date" | "start_time" | "end_time">[], repeating: boolean): string {
-  const shown = rows.slice(0, 3).map((r) => `${r.title}, ${repeating ? `${fmtDay(r.date)}, ` : ""}${clock12(r.start_time)} to ${clock12(r.end_time)},`);
+  const shown = rows.slice(0, 3).map((r) => `${r.title}, ${repeating ? `${fmtDay(r.date)}, ` : ""}${rangeWords(r.start_time, r.end_time)},`);
   const more = rows.length > 3 ? " and others" : "";
   const list = shown.length > 1 ? `${shown.slice(0, -1).join(" ")} and ${shown[shown.length - 1]}` : shown[0];
   return `${list}${more} ${shown.length > 1 || more ? "are" : "is"} already on ${repeating ? "one of these days" : "this day"}. Add anyway?`;
@@ -410,7 +406,7 @@ async function createRepeating(db: Db, body: ClinicSessionBody, until: string, a
   if (!first) throw new ApiFail("server_error");
   if (body.notify !== false && until >= todayOf(now)) {
     const from = first.date < todayOf(now) ? todayOf(now) : first.date;
-    await notifySession(db, first, `New weekly session: ${first.title}`, `${first.title} every ${WEEKDAYS[slot.weekday]}, ${hhmm(first.start_time)} to ${hhmm(first.end_time)}, from ${fmtDay(from)} until ${fmtDay(until)}${first.place ? `, ${first.place}` : ""}.`, actor);
+    await notifySession(db, first, `New weekly session: ${first.title}`, `${first.title} every ${WEEKDAYS[slot.weekday]}, ${rangeWords(first.start_time, first.end_time)}, from ${fmtDay(from)} until ${fmtDay(until)}${first.place ? `, ${first.place}` : ""}.`, actor);
   }
   return setSort(db, toSession(first), body.sort, true);
 }
@@ -553,7 +549,11 @@ export async function stopRepeating(db: Db, slotId: string, body: { dryRun?: boo
   return { dryRun: false, removed: removed.length, kept: coming.length - removed.length, endsOn: ends(gone) };
 }
 
-export async function patchSession(db: Db, id: string, patch: ClinicSessionPatch, actor: string, now: number): Promise<ClinicSession> {
+export async function patchSession(db: Db, id: string, patch: ClinicSessionPatch, actor: string, now: number, /** Counts who was told. */ count?: { told: number }): Promise<ClinicSession> {
+  const tell = async (...a: Parameters<typeof notifySession>) => {
+    const n = await notifySession(...a);
+    if (count) count.told += n;
+  };
   const found = await sandboxRow(must(await db.from("clinic_sessions").select("*").eq("id", id).maybeSingle(), null as SessionRow | null));
   if (!found) throw new ApiFail("not_found");
   const old = { ...found };
@@ -592,18 +592,94 @@ export async function patchSession(db: Db, id: string, patch: ClinicSessionPatch
   const added = newCohorts.filter((c) => !oldCohorts.includes(c));
   if (patch.notify !== false && upcoming) {
     // Cohorts taken off a session that was on: their students hear it is cancelled for them.
-    if (dropped.length && old.status === "scheduled") await notifySession(db, { ...old, cohort_ids: dropped }, `Cancelled: ${old.title}`, `${old.title} on ${when(old)} is cancelled.`, actor);
+    if (dropped.length && old.status === "scheduled") await tell(db, { ...old, cohort_ids: dropped }, `Cancelled: ${old.title}`, patch.weekly ? `${old.title} is not for you any more from ${fmtDay(old.date)}. Every ${WEEKDAYS[weekday(old.date)]} after that is cancelled for you too.` : `${old.title} on ${when(old)} is cancelled.`, actor, patch.weekly === true);
     const kept = { ...row, cohort_ids: newCohorts.filter((c) => !added.includes(c)) };
-    if (old.status !== "cancelled" && row.status === "cancelled") await notifySession(db, { ...old, cohort_ids: kept.cohort_ids }, `Cancelled: ${old.title}`, `${old.title} on ${when(old)} is cancelled.`, actor);
-    else if (old.status === "cancelled" && row.status === "scheduled") await notifySession(db, kept, `Back on: ${row.title}`, `${row.title} on ${when(row)} is on again.`, actor);
-    else if (moved && row.status === "scheduled") await notifySession(db, kept, `Moved: ${row.title}`, `${row.title} moved from ${when(old)} to ${when(row)}.`, actor);
-    else if (row.status === "scheduled" && changedForStudents(old, row)) await notifySession(db, kept, `Changed: ${row.title}`, changeLine(old, row), actor);
+    if (patch.weekly && row.status === "scheduled") {
+      // One notice for the whole series, never one for each week.
+      if (moved || changedForStudents(old, row)) await tell(db, kept, `Changed: ${row.title}`, weeklyLine(row), actor, true);
+    } else if (old.status !== "cancelled" && row.status === "cancelled") await tell(db, { ...old, cohort_ids: kept.cohort_ids }, `Cancelled: ${old.title}`, `${old.title} on ${when(old)} is cancelled.`, actor);
+    else if (old.status === "cancelled" && row.status === "scheduled") await tell(db, kept, `Back on: ${row.title}`, `${row.title} on ${when(row)} is on again.`, actor);
+    else if (moved && row.status === "scheduled") await tell(db, kept, `Moved: ${row.title}`, `${row.title} moved from ${when(old)} to ${when(row)}.`, actor);
+    else if (row.status === "scheduled" && changedForStudents(old, row)) await tell(db, kept, `Changed: ${row.title}`, changeLine(old, row), actor);
     // Cohorts newly on it hear about it as a new session.
-    if (added.length && row.status === "scheduled") await notifySession(db, { ...row, cohort_ids: added }, `New session: ${row.title}`, `${row.title} added on ${when(row)}${row.place ? `, ${row.place}` : ""}.`, actor);
+    if (added.length && row.status === "scheduled") await tell(db, { ...row, cohort_ids: added }, `New session: ${row.title}`, patch.weekly ? weeklyLine(row) : `${row.title} added on ${when(row)}${row.place ? `, ${row.place}` : ""}.`, actor, patch.weekly === true);
   }
   const touched = old.status !== row.status || moved || dropped.length > 0 || added.length > 0 || old.kind !== row.kind;
   if ((batchOfKind(row.kind) || batchOfKind(old.kind)) && touched) for (const c of new Set([...oldCohorts, ...newCohorts])) await markOpdDirty(db, c, "cancelled", now);
   return setSort(db, toSession(row), patch.sort);
+}
+
+/** "Case formulation is every Tuesday from now on, 5 to 7 pm, Room 2. It starts on Tue 5 Jan." */
+export function weeklyLine(s: Pick<SessionRow, "title" | "date" | "start_time" | "end_time" | "place" | "online_link">): string {
+  const where = s.place ?? (s.online_link ? "online" : null);
+  return `${s.title} is every ${WEEKDAYS[weekday(s.date)]} from now on, ${rangeWords(s.start_time, s.end_time)}${where ? `, ${where}` : ""}. It starts on ${fmtDay(s.date)}.`;
+}
+
+/** Sessions of one series changed at the same time. */
+const SERIES_AT_ONCE = 6;
+
+/**
+ * "This and all coming ones": the weekly plan and every session of it that is still to come. One that is over or
+ * cancelled is never changed: opened from there, the next one that comes starts it (`from`).
+ *
+ * That first one is changed last and carries the one notice. So a fault in the middle has told nobody, and a second
+ * try finds it as it was, finishes the later weeks and tells students once. A session that was moved to another
+ * weekday by itself keeps its day.
+ */
+export async function changeSeries(db: Db, id: string, patch: ClinicSessionPatch, actor: string, now: number): Promise<ClinicSeriesResult> {
+  const found = await sandboxRow(must(await db.from("clinic_sessions").select("*").eq("id", id).maybeSingle(), null as SessionRow | null));
+  if (!found) throw new ApiFail("not_found");
+  const was = { ...found };
+  const slot = was.slot_id ? await sandboxRow(must(await db.from("clinic_timetable_slots").select("*").eq("id", was.slot_id).maybeSingle(), null as SlotRow | null)) : null;
+  if (!slot) throw new ApiFail("conflict", "The weekly plan of this session is gone. Change only this day.");
+  const { date, status: _status, note: _note, notify, weekly: _weekly, ...change } = patch;
+  const to = date ?? was.date;
+  const all = must(await db.from("clinic_sessions").select("*").eq("slot_id", slot.id).gte("date", was.date < todayOf(now) ? todayOf(now) : was.date).order("date"), [] as SessionRow[]);
+  const live = all
+    .filter((r) => r.status === "scheduled" && instant(r.date, r.end_time) > now)
+    .map((r) => ({ ...r }));
+  const anchor = live.find((r) => r.id === id) ?? live[0];
+  if (!anchor) throw new ApiFail("conflict", "None of these is still to come, so there is nothing to change.");
+  const start = hhmm(change.start ?? anchor.start_time);
+  const end = hhmm(change.end ?? anchor.end_time);
+  if (end <= start) throw new ApiFail("bad_request", "End must be after start.", { fields: ["end"] });
+  if (change.cohortIds) await checkCohorts(db, change.cohortIds);
+
+  const by = daysBetween(was.date, to) % 7;
+  const shifts = (r: SessionRow) => by !== 0 && weekday(r.date) === weekday(was.date);
+  const first = anchor.id === id ? to : shifts(anchor) ? addDays(anchor.date, by) : anchor.date;
+  const later = live.filter((r) => r.id !== anchor.id);
+  if (first < todayOf(now)) throw new ApiFail("bad_request", "That day is over. Pick a day that is still to come.", { fields: ["date"] });
+  if (later.some((r) => (shifts(r) ? addDays(r.date, by) : r.date) === first)) throw new ApiFail("conflict", "Another one of these is on that day already. Pick another day, or change only this one.", { reason: "overlap_series" });
+
+  const text = (v: string | null | undefined, old: string | null) => (v === undefined ? old : v?.trim() || null);
+  must(
+    await db
+      .from("clinic_timetable_slots")
+      .update({
+        cohort_ids: change.cohortIds ? [...new Set(change.cohortIds)] : slot.cohort_ids,
+        // Only when the day itself changed: a session moved by itself earlier must not pull the whole plan with it.
+        weekday: date && date !== was.date ? weekday(to) : slot.weekday,
+        start_time: change.start ? start : slot.start_time,
+        end_time: change.end ? end : slot.end_time,
+        kind: change.kind ?? slot.kind,
+        title: change.title?.trim() ?? slot.title,
+        place: text(change.place, slot.place),
+        online_link: text(change.onlineLink, slot.online_link),
+        compulsory: change.compulsory ?? slot.compulsory,
+        updated_at: new Date(now).toISOString(),
+      })
+      .eq("id", slot.id),
+    null,
+  );
+  // Quiet before its own database step, like setSort.
+  if (change.sort) await db.from("clinic_timetable_slots").update({ sort: change.sort }).eq("id", slot.id);
+  // A week he cancelled stays cancelled: the plan must not make it again on its new day.
+  if (by) await addSkipDates(db, slot, all.filter((r) => r.status === "cancelled" && shifts(r)).map((r) => addDays(r.date, by)), now);
+  for (const part of chunk(later, SERIES_AT_ONCE)) await Promise.all(part.map((r) => patchSession(db, r.id, { ...change, ...(shifts(r) ? { date: addDays(r.date, by) } : {}), notify: false }, actor, now)));
+  const count = { told: 0 };
+  const session = await patchSession(db, anchor.id, { ...change, ...(first !== anchor.date ? { date: first } : {}), notify: notify !== false, weekly: true }, actor, now, count);
+  return { session, from: session.date, changed: later.length + 1, told: count.told };
 }
 
 /** The name, the place or the online link changed: what students would turn up to is different. */
@@ -611,7 +687,7 @@ export function changedForStudents(a: Pick<SessionRow, "title" | "place" | "onli
   return a.title !== b.title || (a.place ?? null) !== (b.place ?? null) || (a.online_link ?? null) !== (b.online_link ?? null);
 }
 
-/** "Case formulation on Tue 17 Nov, 10:00 to 13:00: now in Room 2, new online link." */
+/** "Case formulation on Tue 17 Nov, 10 am to 1 pm: now in Room 2, new online link." */
 export function changeLine(a: Pick<SessionRow, "title" | "place" | "online_link">, b: SessionRow): string {
   const parts: string[] = [];
   if (a.title !== b.title) parts.push(`now called ${b.title}`);
@@ -896,7 +972,7 @@ async function decideLeaveIn(db: Db, id: string, body: { decision: "approve" | "
   // OPD days is remembered, so taking it back puts them back exactly.
   if (approve) await approveDays(db, done, isOpdLeave(row, b), actor, now);
   const daysBack = !approve && changing ? await unapproveDays(db, row, done, isOpdLeave(row, b), b, now) : null;
-  const what = row.kind === "early" ? `Leaving early at ${view.leaveAt}` : view.sessions.length === 1 ? `Leave for ${view.sessions[0]!.title} on ${fmtDay(view.sessions[0]!.date)}` : `Leave for ${view.sessions.length} sessions`;
+  const what = row.kind === "early" ? `Leaving early at ${timeWords(view.leaveAt ?? "")}` : view.sessions.length === 1 ? `Leave for ${view.sessions[0]!.title} on ${fmtDay(view.sessions[0]!.date)}` : `Leave for ${view.sessions.length} sessions`;
   const word = `${changing ? "changed to " : ""}${approve ? "approved" : "not approved"}`;
   const { failed } = await notifyClinicResult({ userIds: [row.user_id], title: changing ? "Leave decision changed" : approve ? "Leave approved" : "Leave not approved", text: `${what}: ${word}.${patch.decision_note ? ` ${patch.decision_note}` : ""}`, sentBy: actor });
   return { ...view, ...(failed > 0 ? { notifyFailed: true } : {}), ...(daysBack ? { daysBack } : {}) };

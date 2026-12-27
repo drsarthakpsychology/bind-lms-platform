@@ -190,7 +190,8 @@ export async function submitMock(input: z.input<typeof submitSchema>): Promise<M
   const late = !!stored && now.getTime() > Date.parse(stored.deadline) + GRACE_MS;
 
   if (!stored) return resultView(spec, score, null, { saved: false, late: false, marked });
-  const standing = await standingFor(me.id, spec.id, score.score);
+  // A late paper keeps its marks, but is not placed among the others.
+  const standing = late ? null : await standingFor(me.id, spec.id, score.score);
   const saved = await finishAttempt(me.id, stored.id, { answers, marked, times, score, standing, late }, now);
   if (saved === "already") {
     // Counted once: show the result that was stored first, record nothing again.

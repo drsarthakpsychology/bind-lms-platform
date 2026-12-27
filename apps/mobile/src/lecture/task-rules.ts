@@ -1,3 +1,4 @@
+import { momentWords } from "@/lib/times";
 import type { Assignment, AssignmentRow, Submission, TaskKind, TaskPart as TaskPartName, TaskState } from "@/api/contract";
 import { inIndia } from "@/clinic/logic";
 
@@ -88,18 +89,16 @@ export function statusPill(a: Pick<Assignment, "submission" | "closed" | "dueAt"
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const IST_MS = 5.5 * 3600_000;
 
-/** "16 Dec, 6:00 pm" in India time, with "India time" after it on a phone abroad. Null without a time. */
+/** "16 Dec, 6 pm" in India time, with "India time" after it on a phone abroad. Null without a time. */
 export function indiaWhen(at: string | null | undefined, now = Date.now()): string | null {
   if (!at) return null;
   const t = Date.parse(at);
   if (!Number.isFinite(t)) return null;
   const d = new Date(t + IST_MS);
-  const h = d.getUTCHours();
-  const clock = `${h % 12 || 12}:${String(d.getUTCMinutes()).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
-  return inIndia(`${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${clock}`, now);
+  return inIndia(`${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${momentWords(t)}`, now);
 }
 
-/** "Due 16 Dec, 6:00 pm" or "Was due 12 Dec, 6:00 pm". */
+/** "Due 16 Dec, 6 pm" or "Was due 12 Dec, 6 pm". */
 export function dueText(at: string | null | undefined, now = Date.now()): string | null {
   const when = indiaWhen(at, now);
   if (!when) return null;

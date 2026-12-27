@@ -93,18 +93,18 @@ const halfWay = (s: string | null) => !!s && /half|progress/i.test(s);
 const doneToday = (s: string | null) => !!s && /done/i.test(s);
 
 /**
- * What Start opens: a round left half way, then today's patient, then what is due again, then a game not played
+ * What Start opens: today's patient until it is done (it has no other place on the page), then a round left half way, then what is due again, then a game not played
  * yet today. Only games this student can open are in `places`. Pure.
  */
 export function pickNext(places: readonly PractisePlace[]): Next | null {
   const of = (id: string) => places.find((p) => p.id === id);
+  const daily = of("daily");
+  if (daily && !doneToday(daily.state) && !halfWay(daily.state)) return { id: "daily", kind: "Daily case", big: "A new patient", lead: "One a day. What is it?", at: "/case/daily", word: "Start", icon: "people" };
   const half = GAMES.find((g) => halfWay(of(g.id)?.state ?? null));
   if (half) return { id: half.id, kind: half.title, big: "Go on", lead: "You stopped in the middle", at: half.at, word: "Go on", icon: "game" };
-  const daily = of("daily");
-  if (daily && !doneToday(daily.state)) return { id: "daily", kind: "Daily case", big: "A new patient", lead: "One a day. What is it?", at: "/case/daily", word: "Start", icon: "people" };
   const due = dueOf(places);
   if (due > 0) return { id: "revise", kind: "Wrong answers again", big: `${due} back`, lead: due === 1 ? "You missed it before. Now it stays." : "You missed them before. Now they stay.", at: "/game/revise", word: "Start", icon: "refresh" };
-  const g = GAMES.find((x) => of(x.id) && !doneToday(of(x.id)!.state) && x.id !== "daily") ?? GAMES.find((x) => of(x.id));
+  const g = GAMES.find((x) => of(x.id) && !doneToday(of(x.id)!.state) && x.id !== "daily") ?? GAMES.find((x) => of(x.id) && x.id !== "daily");
   return g ? { id: g.id, kind: "Next for you", big: g.title, lead: g.line, at: g.at, word: "Start", icon: "game" } : null;
 }
 export { doneToday, halfWay };

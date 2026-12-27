@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { PENDING, PENDING_QUERY, appCalls, appPlays, exportsMethod, isPending, readsQuery, resolveRoute, routeAuth, routeText, scanSource, serverPlays, topKeys } from "@/lib/app-api/route-sweep";
+import { RESEND, TELL } from "../../../../../apps/mobile/src/api/resend";
+import { PENDING, PENDING_QUERY, QUEUED_DYNAMIC, appCalls, appPlays, appQueued, recordKinds, exportsMethod, isPending, readsQuery, resolveRoute, routeAuth, routeText, scanSource, serverPlays, topKeys } from "@/lib/app-api/route-sweep";
 
 /**
  * Every request the phone app makes in live mode must reach a real route:
@@ -156,5 +157,34 @@ describe("app route sweep: the clinic routes (docs/app/API_CONTRACT_CLINIC.md)",
     // permission") an admin route whose comment names the staff permission its code checks.
     const want = c.path.startsWith("/clinic/admin/") ? (c.method === "GET" ? ["admin"] : /Staff permission "[a-z.]+"/.test(src) ? ["superAdmin", "admin"] : ["superAdmin"]) : c.path === "/admin/certificates/attendance" ? ["admin"] /* only reads, for any admin */ : ["bearer"];
     expect(want).toContain(auth);
+  });
+});
+
+describe("writes that wait on the phone", () => {
+  const found = appQueued();
+  const all = found.flatMap((c) => (c.path ? [c.path] : (QUEUED_DYNAMIC[c.file] ?? [])).map((p) => ({ ...c, path: p }))).flatMap((c) => (c.path === "/practise/records/:p" ? recordKinds().map((k) => ({ ...c, path: `/practise/records/${k}` })) : [c]));
+  const groups = (c: { method: string; path: string }) => [RESEND, TELL].filter((g) => g.some((r) => r.method === c.method && r.path.test(c.path.replace(/:p/g, "x1")))).length;
+
+  it("finds them, with every path that is built in a variable", () => {
+    expect(found.length).toBeGreaterThan(15);
+    expect(recordKinds()).toHaveLength(7);
+    // Every call site is an object in place, so none can hide from this test.
+    expect(found.filter((c) => !c.path && !QUEUED_DYNAMIC[c.file]).map((c) => c.where)).toEqual([]);
+    for (const [file, paths] of Object.entries(QUEUED_DYNAMIC)) {
+      const src = readFileSync(path.join(process.cwd(), "apps/mobile", file), "utf8");
+      const used = [...src.matchAll(/["`](\/(?:clinic|lab|casebook)\/[^"`]*)["`]/g)].map((m) => m[1]!.replace(/\$\{[^}]*\}/g, ":p"));
+      expect([...new Set(used)].sort(), file).toEqual([...paths].sort());
+    }
+  });
+  it("each is either safe to send again or told to the person, never dropped without a word", () => {
+    expect(all.filter((c) => groups(c) !== 1).map((c) => `${c.method} ${c.path} (${c.where})`)).toEqual([]);
+  });
+  it("every other write of the app goes out from its own page, which hears the answer: it is never kept", () => {
+    const writes = calls.filter((c) => c.method !== "GET");
+    expect(writes.length).toBeGreaterThan(100);
+    const direct = writes.filter((c) => !all.some((q) => q.method === c.method && q.path === c.path));
+    // These go through api.post and the like: only the queue is written to the phone (src/api/queries.ts, persistOptions).
+    expect(readFileSync(path.join(process.cwd(), "apps/mobile/src/api/queries.ts"), "utf8")).toContain('m.options.mutationKey?.[0] === "write"');
+    expect(direct.length).toBeGreaterThan(80);
   });
 });

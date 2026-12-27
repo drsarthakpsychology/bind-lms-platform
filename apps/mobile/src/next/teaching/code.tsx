@@ -1,6 +1,6 @@
 import * as Brightness from "expo-brightness";
 import { useKeepAwake } from "expo-keep-awake";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { Platform, View } from "react-native";
 import Svg, { Path, Rect } from "react-native-svg";
@@ -10,7 +10,7 @@ import { ApiFailure, messageOf } from "@/api/errors";
 import type { ShowCode } from "@/clinic/contract";
 import { secondsLeft, skewOf } from "@/clinic/logic";
 import { sessionCalls, useSession } from "@/next/api/teaching";
-import { Beside, Empty, goBack, Quiet, Round, Screen, T, useLook } from "@/next/kit";
+import { Beside, Empty, goBack, leaveTo, Quiet, Round, Screen, T, useLook } from "@/next/kit";
 import { useStart } from "./session-run";
 import { quietly, useMay } from "./shared";
 import { expected, phaseOf, whatOf } from "./words";
@@ -98,7 +98,7 @@ export function CodePage() {
   const n = d?.session.counts;
   const close = () => goBack(`/admin/session/${id}`);
   /** The page of this session, also when the code was opened from Today. `ask`: what he wants to do there. */
-  const toSession = (ask?: "hand" | "end") => router.dismissTo(`/admin/session/${encodeURIComponent(id)}${ask ? `?ask=${ask}.${Date.now()}` : ""}`);
+  const toSession = (ask?: "hand" | "end") => leaveTo(`/admin/session/${encodeURIComponent(id)}${ask ? `?ask=${ask}.${Date.now()}` : ""}`);
   const left = shown && "code" in shown ? secondsLeft(shown.code.validUntil, now, shown.skew) : 0;
   const size = Math.round(Math.max(190, Math.min(l.width - 56, l.height - l.grow(300, 5), 460)));
   const title = n && (phase === "open" || phase === "paused") ? `${n.in + n.out} of ${expected(d!.session)} are in` : d ? whatOf(d.session).what : "The code";
