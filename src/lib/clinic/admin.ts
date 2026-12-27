@@ -39,6 +39,8 @@ import type {
   ClinicTrackers,
 } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
+import { backsOf } from "./leave-backs";
+import { adminSees, forAdmin } from "./leave-undo";
 import { notifyClinic, notifyClinicResult } from "@/lib/notify/clinic";
 import { isOpen, markOf, myStatus, sessionTimes } from "./attendance";
 import {
@@ -758,7 +760,9 @@ export function liveRows(b: Bundle, row: SessionRow, people: readonly Person[], 
   const counts = { expected: 0, in: 0, out: 0, late: 0, onLeave: 0, missing: 0 };
   const today = todayOf(now);
   for (const p of people) {
-    const att = attBy.get(p.userId) ?? null;
+    const kept = attBy.get(p.userId) ?? null;
+    // A Leave the student can still take back is not shown yet.
+    const att = kept && forAdmin(kept, now, trackingOf(row).endedAt ?? null);
     // Someone who joins later is not expected yet and not on this list.
     if (!att && !countsFrom(p.firstDay, s.date)) continue;
     const required = batch ? assigned.has(p.userId) : s.compulsory;
@@ -781,6 +785,7 @@ export function liveRows(b: Bundle, row: SessionRow, people: readonly Person[], 
       late: st.late,
       minutes: st.minutes,
       manual: att?.mode !== "online" && (att?.in_method === "manual" || att?.out_method === "manual"),
+      ...(!batch && att?.in_at && att.mode !== "online" && (att.in_method === "qr" || att.in_method === "code") ? { how: att.in_method === "qr" ? ("scanned" as const) : ("typed" as const) } : {}),
       note: att?.note ?? null,
       earlyLeaveAt: early.get(p.userId) ?? null,
       mark: markOf({ status: st.status, required, minutes: st.minutes, late: st.late, earlyLeaveAt: early.get(p.userId) ?? null }),
@@ -796,7 +801,8 @@ export function liveRows(b: Bundle, row: SessionRow, people: readonly Person[], 
   return { rows, counts };
 }
 
-export async function liveAttendance(db: Db, sessionId: string, now: number): Promise<ClinicLiveAttendance> {
+/** `backs` false: without the Leave presses that were taken back (Today does not show them). */
+export async function liveAttendance(db: Db, sessionId: string, now: number, { backs: withBacks = true }: { backs?: boolean } = {}): Promise<ClinicLiveAttendance> {
   const row = await sandboxRow(must(await db.from("clinic_sessions").select("*").eq("id", sessionId).maybeSingle(), null as SessionRow | null));
   if (!row) throw new ApiFail("not_found");
   const cohortId = row.cohort_ids[0]!;
@@ -824,6 +830,10 @@ export async function liveAttendance(db: Db, sessionId: string, now: number): Pr
       const v = visits?.get(r.userId);
       if (v) r.visit = v;
     }
+  }
+  if (!batch && withBacks) {
+    const backs = await backsOf(db, sessionId);
+    for (const r of rows) if (backs.has(r.userId)) r.backs = backs.get(r.userId);
   }
   // "Counted on time by": the admin's name, not an id.
   const by = await namesOf(db, rows.map((r) => r.onTimeBy).filter((x): x is string => Boolean(x)));
@@ -1509,7 +1519,7 @@ export async function remindLogs(db: Db, cohort: string, actor: string, now: num
 export async function trackers(db: Db, cohort: string | null | undefined, now: number): Promise<ClinicTrackers> {
   const cohortId = await requireCohort(db, cohort);
   const today = todayOf(now);
-  const b = await loadBundle(db, cohortId, undefined, { now });
+  const b = adminSees(await loadBundle(db, cohortId, undefined, { now }), now);
   const people = await cohortStudents(db, cohortId);
   const taking = await opdTaking(db, cohortId);
   return { v: 1, cohortId, rows: people.map((p) => withoutOpd(trackerRow(b, p, today, now), taking)), attendanceMin: minOf(b.settings) };
@@ -1521,7 +1531,7 @@ export async function studentDetail(db: Db, userId: string, cohort: string | nul
   const p = people.find((x) => x.userId === userId);
   if (!p) throw new ApiFail("not_found", "That student is not in this cohort.");
   const today = todayOf(now);
-  const b = await loadBundle(db, cohortId, userId, { now });
+  const b = adminSees(await loadBundle(db, cohortId, userId, { now }), now);
   const map = new Map(b.sessions.map((s) => [s.id, toSession(s)]));
   const log = must(await db.from("clinic_leave_allowance_log").select("*").eq("cohort_id", cohortId).eq("user_id", userId).order("created_at", { ascending: false }).limit(50), [] as AllowanceLogRow[]);
   const sessions = mySessions(b, userId, b.sessions.filter((s) => s.date <= today), now).filter((s) => s.required || s.my.inAt || s.my.status === "on_leave").reverse();

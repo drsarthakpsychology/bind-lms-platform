@@ -82,6 +82,7 @@ export function More() {
       <Group title="Settings">
         <Card pad={false} gap={0}>
           <Row flat grow={false} icon="eye" title="What students can open" sub={parts.data ? (off ? `${items.length - off} on, ${off} off` : "Everything is open") : "Switch a part on or off"} to="/admin/open" testID="more-open" />
+          <Row flat grow={false} icon="link" title="Your website" sub="Seats left, price, start, contact" to="/admin/website" testID="more-website" />
           <Row flat grow={false} icon="clock" title="My hours" sub={calls.data?.ready ? hoursLine(calls.data.setup) : "When students can call you"} to="/admin/hours" testID="more-hours" />
           {canWrite ? <Row flat grow={false} icon="key" title="Admins" sub={adminsN ? (adminsN === 1 ? "Only you" : `${adminsN} people`) : "Who can enter this side"} to="/admin/admins" testID="more-admins" /> : null}
           <Row flat grow={false} icon="stamp" title="Certificate setup" sub="Who signs, and which kinds" to="/admin/certificates/setup" testID="more-cert-setup" />

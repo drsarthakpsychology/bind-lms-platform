@@ -96,6 +96,7 @@ function PaperRow({ p, href, today }: { p: ClinicOpdAdminPaper; href: string; to
           <span className="flex min-w-0 flex-wrap items-center gap-x-3">
             <Status tone={st.tone}>{st.text}</Status>
             {p.late ? <Status tone="warn">Late</Status> : null}
+            {p.check?.same ? <Status tone="warn">Same file as before</Status> : null}
             {p.check?.found.length || p.check?.scan ? <Status tone="warn">{p.check.found.length ? "Please look" : "Scan, please look"}</Status> : null}
             {p.uploadedAt ? <span className="type-caption text-muted-foreground">{whenText(p.uploadedAt, today)}</span> : null}
           </span>

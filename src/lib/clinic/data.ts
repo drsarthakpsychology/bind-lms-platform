@@ -22,6 +22,7 @@ import { listTaking, type ListStudentRow } from "./round-list";
 import { batchOfKind, toSession } from "./timetable";
 import { marksForBundle } from "./online-apply";
 import type { OnlineMarkRow } from "./online";
+import { leaveUndoUntil } from "./leave-undo";
 import { scanGate, studentCheckIn, trackingOf } from "./tracking";
 import {
   DEFAULT_OPD_SETTINGS,
@@ -384,6 +385,7 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
         // Online attendance: full present with a quiet label; a held mark waits for the class to end.
         ...(att?.mode === "online" && att.in_at ? { online: true } : {}),
         ...(held.has(s.id) && !att?.in_at && st.status !== "on_leave" && st.status !== "cancelled" ? { onlineHeld: true } : {}),
+        ...(!s.batch && s.status !== "cancelled" && leaveUndoUntil(att, now) ? { leaveUndoUntil: leaveUndoUntil(att, now)! } : {}),
       },
     };
   });

@@ -24,13 +24,14 @@ import { useFresh } from "@/components/live/use-fresh";
  * session lives behind "More".
  */
 
-type Filter = "all" | "missing" | "in" | "late" | "out" | "leave";
+type Filter = "all" | "missing" | "in" | "late" | "out" | "leave" | "typed";
 
 export function filterRows(rows: ClinicAttendanceRow[], f: Filter): ClinicAttendanceRow[] {
   if (f === "all") return rows;
   if (f === "missing") return rows.filter((r) => !r.inAt && r.status !== "on_leave" && r.status !== "not_required" && r.status !== "cancelled");
   if (f === "in") return rows.filter((r) => r.inAt && !r.outAt);
   if (f === "out") return rows.filter((r) => r.outAt);
+  if (f === "typed") return rows.filter((r) => r.inAt && r.how === "typed");
   if (f === "leave") return rows.filter((r) => r.status === "on_leave");
   return rows.filter((r) => r.late);
 }
@@ -49,6 +50,7 @@ export const CHIPS: FindChip<ClinicAttendanceRow>[] = [
   { id: "late", label: "Late", test: one("late") },
   { id: "out", label: "Left", test: one("out") },
   { id: "leave", label: "On leave", test: one("leave") },
+  { id: "typed", label: "Typed the code", test: one("typed") },
 ];
 const person = (r: ClinicAttendanceRow) => ({ name: r.name, roll: r.roll });
 const NO_ROWS: ClinicAttendanceRow[] = [];
@@ -428,7 +430,13 @@ function RowStatus({ r }: { r: ClinicAttendanceRow }) {
   return (
     <span className="flex flex-col items-end gap-0.5 md:items-start">
       <Status tone={tone}>{text}</Status>
+      {r.inAt && r.how ? <span className="type-caption text-muted-foreground">{r.how === "typed" ? "Typed the code" : "Scanned"}</span> : null}
       {r.manual ? <span className="type-caption text-muted-foreground">By hand</span> : null}
+      {(r.backs ?? []).map((b) => (
+        <span key={b.left} className="type-caption text-muted-foreground">
+          Pressed Leave at {instantClock(b.left)}, came back at {instantClock(b.back)}
+        </span>
+      ))}
       {r.online ? <span className="type-caption text-muted-foreground">Online</span> : r.onlineHeld ? <span className="type-caption text-muted-foreground">Online, counted after the class</span> : null}
       {r.onTime ? <span className="type-caption text-muted-foreground">On time, set by {r.onTimeBy ?? "admin"}.{r.inAt ? ` In ${instantClock(r.inAt)}` : ""}</span> : null}
       {r.earlyLeaveAt && r.mark !== "left_early" ? <span className="type-caption text-muted-foreground">Leaving early, approved</span> : null}

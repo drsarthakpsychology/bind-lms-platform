@@ -14,6 +14,7 @@ import { hrefFor } from "@/nav/targets";
 import { usePartnerAsks } from "@/next/api/day";
 import { standingOf, standingWords } from "@/next/clinic/logic";
 import { Blocks, BlueCard, Button, Card, Group, Load, Mark, Notice, open, Row, Screen, Skeleton, Soch, Stack, SwipeDeck, T } from "@/next/kit";
+import { WordsAsk } from "@/next/me/my-words";
 import { nextHref } from "@/next/nav/links";
 import type { PointsBoard } from "@/practise/contract";
 import { useActs, useRead } from "./acts";
@@ -154,6 +155,7 @@ function Below({ d, front }: { d: Day; front: Thing | null }) {
       {allTasks.length > 2 ? <Row icon="list" title={`${allTasks.length - 2} more ${allTasks.length === 3 ? "task" : "tasks"} to send`} to="/assignments" testID="more-tasks" /> : null}
       {callToday ? <Row icon="phone" title={`Call with Kavya at ${clock(istParts(Date.parse(callToday.startsAt)).time)}`} sub="He calls you" to="/calls" testID="call-today" /> : null}
       {line && line.level !== "serious" ? <Row icon="people" title={line.title} sub={line.sub} tone={line.level === "careful" ? "careful" : undefined} to="/clinic/attendance" testID="miss" /> : null}
+      <WordsAsk />
       <SpareTime />
     </Stack>
   );
@@ -223,6 +225,7 @@ function BatchOver() {
           See my certificates
         </Button>
       </BlueCard>
+      <WordsAsk />
       <Row icon="map" title="My journey" sub="Cases, sessions and hours" to="/journey" />
       <Row icon="mail" title="Letter for your college" sub="Ask for it here" to="/requests" />
       {step && href ? <Row icon="play" title={step.title} sub={stepLine(step)} to={nextHref(href)} /> : <Row icon="play" title="Lectures" sub="All of them stay open" to="/lectures" />}

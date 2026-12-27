@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { doubtQueue, doubtViewOf, keepQuery, oldestFirstWhenWaiting, placeIn, rowTitle } from "./queue";
+import { byStudent, doubtQueue, doubtViewOf, keepQuery, oldestFirstWhenWaiting, placeIn, rowTitle } from "./queue";
 
 const d = (id: string, o: Partial<{ kind: "doubt" | "complaint"; status: "open" | "solved" | "hidden"; replies: number; lastReplyBy: "student" | "faculty" | null; title: string; author: string }> = {}) => ({ id, kind: "doubt" as const, status: "open" as const, replies: 0, title: `Doubt ${id}`, author: "Asha", topic: null, ...o });
 
@@ -62,5 +62,13 @@ describe("Answer looks wrong", () => {
   it("lists open ones only", () => {
     const row = (id: string, status: "open" | "solved", wrong?: boolean) => ({ id, kind: "doubt" as const, status, replies: 0, title: "t", author: "a", place: { wrong } });
     expect(doubtQueue([row("1", "open", true), row("2", "solved", true), row("3", "open")], { view: "wrong" }).list.map((d) => d.id)).toEqual(["1"]);
+  });
+});
+
+describe("many questions of one student", () => {
+  it("stand together where the first would stand: a private concern on top, then the newest first", () => {
+    const q = (id: string, authorId: string, waitingSince: string, o: Parameters<typeof d>[1] = {}) => ({ ...d(id, o), authorId, waitingSince });
+    const { list } = doubtQueue([q("1", "r", "2026-12-20"), q("2", "k", "2026-12-21"), q("3", "r", "2026-12-22"), q("4", "r", "2026-12-21", { kind: "complaint" })], { view: "open" });
+    expect(byStudent(list).map((g) => g.map((x) => x.id))).toEqual([["4", "3", "1"], ["2"]]);
   });
 });

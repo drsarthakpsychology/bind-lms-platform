@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
 import { getSession } from "@/lib/auth/session";
-import { doubtKindOf, doubtQueue, doubtViewOf, keepQuery, placeIn, rowTitle } from "@/lib/admin/queue";
+import { byStudent, doubtKindOf, doubtQueue, doubtViewOf, keepQuery, placeIn, rowTitle } from "@/lib/admin/queue";
 import { agoLabel } from "@/lib/analytics/timeline";
 import { loadDoubt, loadDoubts } from "@/lib/doubts/data";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -23,7 +23,7 @@ const VIEW_LABEL = { concerns: "Private concerns", open: "Waiting", all: "All do
  * Admin reads the thread and moves through the queue; only a Super Admin
  * sees the reply box.
  */
-export default async function AdminDoubtPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ view?: string; cohort?: string; q?: string; status?: string; kind?: string }> }) {
+export default async function AdminDoubtPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ view?: string; cohort?: string; q?: string; status?: string; kind?: string; all?: string }> }) {
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
   const session = await getSession();
@@ -40,7 +40,8 @@ export default async function AdminDoubtPage({ params, searchParams }: { params:
   ]);
   if (!thread) notFound();
   const { list, open } = doubtQueue(items, { view, q: sp.q, status: sp.status, kind: doubtKindOf(sp.kind) });
-  const place = placeIn(list.map((d) => d.id), id);
+  // The same order as the list: one student after another.
+  const place = placeIn(byStudent(list).flat().map((d) => d.id), id);
   const keep = keepQuery({ view: sp.view ? view : null, cohort, q: sp.q, status: sp.status, kind: doubtKindOf(sp.kind) });
   // The same student's other waiting questions: each stands on its own and can be picked from here.
   const asker = items.find((d) => d.id === id)?.authorId;
@@ -81,7 +82,8 @@ export default async function AdminDoubtPage({ params, searchParams }: { params:
         replies={thread.replies.map((r) => ({ id: r.id, author: r.author, body: r.body, when: agoLabel(r.createdAt), solution: r.isSolution }))}
         canWrite={isSuperAdmin(me)}
         listHref={`/admin/doubts${keep}`}
-        others={others.map((d) => ({ id: d.id, title: rowTitle(d), when: agoLabel(d.waitingSince ?? d.createdAt), href: href(d.id)! }))}
+        all={sp.all === "1"}
+        others={byStudent(others).flat().map((d) => ({ id: d.id, canJoin: !concern && d.kind === "doubt", title: rowTitle(d), when: agoLabel(d.waitingSince ?? d.createdAt), href: href(d.id)! }))}
         author={thread.author}
         prevHref={href(place.prevId)}
         nextHref={href(place.nextId)}

@@ -25,6 +25,7 @@ import {
   type Staff,
 } from "./papers/records";
 import { paperChecks } from "./papers/look-inside";
+import { sameFiles, withSame } from "./papers/same-file";
 import type { PaperStore } from "./papers/storage";
 import { withDaysLock } from "./schedule-lock";
 import { timesOf } from "./teams";
@@ -163,6 +164,11 @@ function filesOf(s: Sent | undefined): ClinicCaseFile[] {
   return (s?.files ?? []).map((f) => ({ paperId: f.id, name: f.original_name ?? null, caseNo: no.get(f.case_id) ?? null }));
 }
 
+/** "The same file as on 3 December" for the files of one OPD day, with the case when there are several. */
+function dayMark(files: readonly ClinicCaseFile[], same: Map<string, string>): string | undefined {
+  return files.flatMap((f) => (same.has(f.paperId) ? [files.length > 1 && f.caseNo ? `Case ${f.caseNo}: ${same.get(f.paperId)!.replace(/^T/, "t")}` : same.get(f.paperId)!] : [])).join(". ") || undefined;
+}
+
 /** What each student of one OPD session sent for it, by user id. Null before the papers step. `b` holds the session's students, days and logs. */
 export async function sessionVisits(db: Db, b: Bundle, date: string, batch: ClinicBatch, now: number): Promise<Map<string, ClinicSessionVisit> | null> {
   const days = b.assignments.filter((a) => a.date === date && a.batch === batch);
@@ -175,6 +181,11 @@ export async function sessionVisits(db: Db, b: Bundle, date: string, batch: Clin
     if (!v) continue;
     const { state, cases, paperId, sentAt, note } = visitView(v, sent.get(a.id), today);
     out.set(a.user_id, { state, cases, paperId, sentAt, note, files: filesOf(sent.get(a.id)) });
+  }
+  const same = await sameFiles(db, [...out.values()].flatMap((v) => v.files.map((f) => f.paperId)));
+  for (const v of out.values()) {
+    const mark = dayMark(v.files, same);
+    if (mark) v.same = mark;
   }
   return out;
 }
@@ -431,12 +442,15 @@ export async function adminVisitCases(db: Db, who: Staff, cohort: string | null,
       else out.accepted.push(item);
     }
   }
-  // What the check saw, on the ones still to decide.
+  // What the check saw, on the ones still to decide; that the same file came before, on every one.
   const open = [...out.waiting, ...out.sentBack];
-  const checks = await paperChecks(db, open.flatMap((v) => (v.files ?? []).map((f) => f.paperId)));
-  for (const v of open) {
-    const seen = (v.files ?? []).map((f) => checks.get(f.paperId)).filter((c) => c !== undefined);
-    if (seen.length) v.check = { scan: seen.some((c) => c.scan), found: [...new Set(seen.flatMap((c) => c.found))] };
+  const idsOf = (list: ClinicAdminVisitCase[]) => list.flatMap((v) => (v.files ?? []).map((f) => f.paperId));
+  const [checks, same] = await Promise.all([paperChecks(db, idsOf(open)), sameFiles(db, idsOf([...open, ...out.accepted]))]);
+  for (const v of [...open, ...out.accepted]) {
+    const files = v.files ?? [];
+    const seen = files.map((f) => checks.get(f.paperId)).filter((c) => c !== undefined);
+    const check = withSame(seen.length ? { scan: seen.some((c) => c.scan), found: [...new Set(seen.flatMap((c) => c.found))] } : undefined, dayMark(files, same));
+    if (check) v.check = check;
   }
   out.waiting.sort((x, y) => String(x.sentAt).localeCompare(String(y.sentAt)));
   for (const list of [out.sentBack, out.accepted, out.notSent]) list.sort((x, y) => y.date.localeCompare(x.date) || (x.name ?? "").localeCompare(y.name ?? ""));

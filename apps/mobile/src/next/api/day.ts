@@ -180,6 +180,8 @@ export const dayCalls = {
   late: async (date: string, minutes: 10 | 20 | 30, tappedAt: string) => readLife(await api.post<unknown>("/clinic/opd/day", { action: "late", minutes, date, clientId: tapId(), tappedAt } satisfies W.ClinicOpdDayTapBody)),
   /** The link was opened. A note for Kavya, never attendance: without it the call opens all the same. */
   joined: (id: string) => api.post<W.ClinicOnlineInfo>(`/clinic/sessions/${enc(id)}/online`, { action: "join", attemptId: tapId() } satisfies W.ClinicOnlineBody),
+  /** Pressed Leave by mistake. */
+  undoLeave: (id: string) => api.post<W.ClinicLeaveUndoResult>(`/clinic/sessions/${enc(id)}/leave/undo`, {}),
   readCancel: (date: string) => api.post<unknown>("/clinic/opd/day/read", { date }),
   firstSeen: () => api.post<D.FirstSeen>("/clinic/opd/info/first-seen"),
 };

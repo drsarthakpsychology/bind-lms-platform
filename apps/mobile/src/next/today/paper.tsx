@@ -70,13 +70,13 @@ function Waiting({ c, d, left, onAnswered }: { c: CardOf<"paper">; d: NonNullabl
   const accept = c.actions.find((a) => a.key === "accept");
   const back = c.actions.find((a) => a.key === "sendBack");
   const again = c.actions.find((a) => a.key === "askAgain");
-  const look = said(c, d).facts.find((f) => f.tone === "careful");
+  const look = said(c, d).facts.filter((f) => f.tone === "careful").map((f) => f.text).join(". ");
   return (
     <>
       <Reader
         files={c.readFirst}
         who={firstName(c.who?.name)}
-        note={look?.text}
+        note={look || undefined}
         left={left}
         accept={accept ? { word: `Accept ${plural(c.about.cases, "case")}`, press: () => x.press(accept) } : undefined}
         sendBack={back ? () => void x.press(back) : undefined}

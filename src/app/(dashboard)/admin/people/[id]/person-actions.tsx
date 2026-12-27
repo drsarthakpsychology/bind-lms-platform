@@ -7,6 +7,7 @@ import { STAGES } from "@/lib/crm/stages";
 import { convertToStudent, logActivity, setFollowUp, setStage } from "../actions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { ASK_EMAIL, phoneOnly } from "@/lib/people/phone-only";
 import { cn } from "@/lib/utils";
 import { SaveError, SavedMark } from "@/components/ds/save";
 import { useOptimisticSave } from "@/components/admin/optimistic";
@@ -82,7 +83,7 @@ export function PersonActions({ email, name, stage, followUp, isStudent, v2 = fa
           type="button"
           variant="brand"
           className="w-full"
-          disabled={busy}
+          disabled={busy || phoneOnly(email)}
           onClick={async () => {
             setBusy(true);
             const r = await convertToStudent(email, name);
@@ -99,7 +100,7 @@ export function PersonActions({ email, name, stage, followUp, isStudent, v2 = fa
             router.refresh();
           }}
         >
-          <UserPlus aria-hidden /> Make them a student
+          <UserPlus aria-hidden /> {phoneOnly(email) ? `Make a student: ${ASK_EMAIL.toLowerCase()}` : "Make them a student"}
         </Button>
       ) : null}
       {msg ? <p className={v2 ? "type-small font-semibold [overflow-wrap:anywhere]" : "text-caption font-semibold break-all"} role="status">{msg}</p> : null}

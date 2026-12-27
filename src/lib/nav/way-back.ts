@@ -90,6 +90,7 @@ const NAMES: Record<string, string> = {
   "/assignments": "Assignments",
   "/me": "Me",
   "/me/requests": "My requests",
+  "/my-words": "My words about VIBHA",
   "/progress": "My progress",
   "/doubts": "Doubts",
   "/study": "Study",

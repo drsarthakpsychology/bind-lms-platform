@@ -31,6 +31,21 @@ describe("the new points rule", () => {
     expect(factsOf({ ...q, firstOk: true, lastOk: false }, "2025-01-06", null).map((f) => [f.kind, f.day])).toEqual([["right", "2026-12-08"]]);
   });
 
+  it("a mistake is fixed only by a right answer on a later day in India", async () => {
+    const q = { user: "a", item: "q", level: 1 as const, times: 2, firstOk: false, lastOk: true };
+    // 11:50 pm and 00:10 am in India are two days, 6 am and 11 pm are one.
+    expect(factsOf({ ...q, firstAt: "2026-12-21T18:20:00Z", lastAt: "2026-12-21T18:40:00Z" }, MON, null).map((f) => f.kind)).toEqual(["right", "fixed"]);
+    expect(factsOf({ ...q, firstAt: "2026-12-22T00:30:00Z", lastAt: "2026-12-22T17:30:00Z" }, MON, null).map((f) => f.kind)).toEqual(["right"]);
+    // What the database noted before its new step: the same day is taken out again.
+    const row = (item: string, first: string, last: string) => ({ user_id: "a", tool: "mse", item, seen_count: 2, first_at: first, first_ok: false, last_seen_at: last, last_correct: true });
+    const db = makeTestDb({
+      item_stats: [], prep_answers: [], daily_case_results: [], doubt_replies: [],
+      answer_history: [row("q1", "2026-12-22T05:00:00Z", "2026-12-22T05:01:00Z"), row("q2", "2026-12-21T05:00:00Z", "2026-12-22T05:01:00Z")],
+      answer_weeks: [{ user_id: "a", week: MON, item: "mse:q1", fixed: true }, { user_id: "a", week: MON, item: "mse:q2", fixed: true }],
+    }) as unknown as ReturnType<typeof createAdminClient>;
+    expect((await readFacts2(db, MON)).filter((f) => f.kind === "fixed").every((f) => f.item === "mse:q2")).toBe(true);
+  });
+
   it("helping counts a classmate's doubt once; own doubts, hidden answers and one's own mark give nothing extra", async () => {
     const at = "2026-12-22T06:00:00Z";
     const reply = (id: string, doubt: string, user: string, over = {}) => ({ id, doubt_id: doubt, user_id: user, hidden: false, created_at: at, ...over });

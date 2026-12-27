@@ -215,6 +215,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     tabs: [
       { href: "/admin/infra", label: "Usage & AI providers" },
       { href: "/admin/management", label: "Admins", superOnly: true },
+      { href: "/admin/website", label: "Your website" },
       { href: "/admin/tools", label: "Support key" },
     ],
   },

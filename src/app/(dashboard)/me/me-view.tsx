@@ -24,7 +24,10 @@ export function MeView({
   student,
   preview,
   blocks = false,
+  words = null,
 }: {
+  /** The line under "My words about VIBHA", when this student may write or has written. */
+  words?: string | null;
   /** The Blocks look: my OPD team is in the Clinic place, and display switches are in Settings. */
   blocks?: boolean;
   name: string | null;
@@ -83,6 +86,7 @@ export function MeView({
               <RowList>
                 {calls ? <Row href={calls.href} icon={<PhoneCall />} title={calls.label} meta="Book a call, or report a problem" /> : null}
                 {doubts ? <Row href={doubts.href} icon={<MessageCircleQuestion />} title={doubts.label} /> : null}
+                {words ? <Row href="/my-words" icon={<MessageCircle />} title="My words about VIBHA" meta={words} /> : null}
                 <Row href={whatsappHref} external icon={<MessageCircle />} title="Message us on WhatsApp" meta="Login, video or payment trouble" />
               </RowList>
             </Section>

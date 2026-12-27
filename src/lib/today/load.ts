@@ -233,7 +233,7 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
       const from = new Date(now - LEAVING_MS);
       const near = b.sessions.filter((s) => !isOpdKind(s.kind) && s.date >= localDate(from) && s.date <= today);
       const people = new Map((await cohortStudents(db, c.id)).map((p) => [p.userId, p]));
-      return (await leavingsToSee(db, near.map((s) => s.id), from.toISOString().slice(0, 13) + ":00:00.000Z")).flatMap((l) => {
+      return (await leavingsToSee(db, near.map((s) => s.id), from.toISOString().slice(0, 13) + ":00:00.000Z", now)).flatMap((l) => {
         const s = b.sessionById.get(l.sessionId)!;
         const p = people.get(l.userId);
         const att = b.att.find((a) => a.session_id === l.sessionId && a.user_id === l.userId);
@@ -288,12 +288,12 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
     const made = await Promise.all(
       pick.map(({ s, state }) =>
         part(["live"], null, async (): Promise<TodayLive | null> => {
-          const l = await liveAttendance(db, s.id, now);
+          const l = await liveAttendance(db, s.id, now, { backs: false });
           const opd = l.session.batch !== null;
           if (opd && !l.counts.expected && !l.rows.length) return null;
           const ids = new Set(l.rows.map((r) => r.userId));
           // Beside the attendance, never inside it.
-          const life = opd && s.date === today ? (await orNull(liveDay(db, l)))?.people : undefined;
+          const life = opd && s.date === today ? (await orNull(liveDay(db, l, now)))?.people : undefined;
           return {
             id: s.id,
             type: opd ? "opd" : "session",

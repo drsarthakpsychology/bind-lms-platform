@@ -850,7 +850,7 @@ function depthPanels() {
       <div className={s.redFlags}>
         <Art className={s.iconLg} html={iconSvg("alert", "#cdf24b")} />
         <div>
-          <span className={s.pixLabelLime}>Red flags: call the psychiatrist the same day</span>
+          <span className={s.pixLabelLime}>Red flags: get medical help now, and tell the psychiatrist</span>
           <p>{RED_FLAGS}</p>
         </div>
       </div>

@@ -80,7 +80,6 @@ export function savesThatNeverRefresh(root: string = SRC): string[] {
 
 /** 19 Dec 2026. Delete a line when its file refreshes after the save. */
 const KNOWN: string[] = [
-  "action app/(dashboard)/_clinic/bridge.ts",
   "action app/(dashboard)/_clinic/team-bridge.ts",
   "action app/(dashboard)/_clinic/tracking-bridge.ts",
   "action app/(dashboard)/achievements/actions.ts",

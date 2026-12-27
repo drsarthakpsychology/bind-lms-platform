@@ -85,7 +85,9 @@ export function phaseOf(d: SessionPage, today = todayIn()): Phase {
 }
 export const came = (r: RosterRow) => !!r.inAt || !!r.online;
 export const awayFor = (r: RosterRow) => r.state === "leave";
-export type Group = "left" | "missing" | "in" | "out" | "late" | "leave" | "online";
+export type Group = "left" | "missing" | "in" | "out" | "late" | "leave" | "online" | "typed";
+/** Came in by typing the code of the class, not by scanning it. */
+export const typedCode = (r: RosterRow) => !!r.inAt && !r.online && r.how === "typed";
 export function groupsOf(r: RosterRow, l?: Leaving): Group[] {
   const out: Group[] = [];
   if (r.state === "leave") return ["leave"];
@@ -95,6 +97,7 @@ export function groupsOf(r: RosterRow, l?: Leaving): Group[] {
   if (r.inAt && r.outAt && !l?.early) out.push("out");
   if (r.late && !r.onTime) out.push("late");
   if (!r.inAt && !r.online && !r.onlineHeld) out.push("missing");
+  if (typedCode(r)) out.push("typed");
   return out;
 }
 /** The line under a name. */
@@ -104,10 +107,13 @@ export function rowWords(r: RosterRow, over: boolean, l?: Leaving): string {
   if (r.online) return "Was there online";
   if (r.onlineHeld) return "Online today";
   if (!r.inAt) return over ? "Did not come" : "Not in yet";
-  const start = `In at ${clock(r.inAt)}${r.late && !r.onTime ? ", late" : ""}`;
+  const start = `In at ${clock(r.inAt)}${r.late && !r.onTime ? ", late" : ""}${r.how === "scanned" ? ", scanned" : r.how === "typed" ? ", typed the code" : ""}`;
   if (l?.early) return `${start}. Left at ${clock(l.at)}${l.reason ? `, ${l.reason.toLowerCase()}` : ""}`;
   return r.outAt && !over ? `${start}. Left at ${clock(r.outAt)}` : start;
 }
+
+/** Said quietly under the name: ". Pressed Leave at 5:10 pm, came back at 5:13 pm", each time of this session. */
+export const backWords = (r: RosterRow): string => (r.backs ?? []).map((b) => `. Pressed Leave at ${clock(b.left)}, came back at ${clock(b.back)}`).join("");
 
 /* ------------------------------------------------------- the form ------------------------------------------------------- */
 

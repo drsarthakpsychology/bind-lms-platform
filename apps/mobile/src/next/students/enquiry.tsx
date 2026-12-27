@@ -1,9 +1,10 @@
 import * as React from "react";
 import { AppState } from "react-native";
 
+import { ApiFailure, messageOf } from "@/api/errors";
 import type * as S from "../api/students";
 import { STAGES, studentsApi, useCanWrite, useEnquiry } from "../api/students";
-import { Beside, BlueCard, Button, Card, dayWords, Field, Group, KeyValue, Load, open, Options, Panel, Quiet, Round, Row, Screen, T, todayIn, type IconName } from "../kit";
+import { Beside, BlueCard, Button, Card, changed, dayWords, Field, Group, KeyValue, leaveTo, Load, open, Options, Panel, Quiet, Round, Row, say, Screen, T, todayIn, type IconName } from "../kit";
 import { ago, firstOf, isDue, readyWords, STAGE_WORD } from "./logic";
 import { changeEnquiry, LaterPanel, PaidPanel, payEnquiry } from "./enquiries";
 import { call, mail, write } from "./open";
@@ -32,12 +33,43 @@ function sentence(e: S.Enquiry, today: string): string {
   return `${STAGE_WORD[e.stage]} ${ago(e.lastTouch ?? e.day, today)}.${back}`;
 }
 
+/** Somebody who gave only a phone number: with the email they are a person like any other. */
+function EmailPanel({ e, onClose }: { e: S.Enquiry; onClose: () => void }) {
+  const [value, setValue] = React.useState("");
+  const [fault, setFault] = React.useState<{ words: string; openKey?: string } | null>(null);
+  const save = async () => {
+    setFault(null);
+    try {
+      const { key } = await studentsApi.addEmail(e.key, value.trim());
+      onClose();
+      say("Email saved");
+      changed("enquiry.change");
+      if (key !== e.key) leaveTo(`/admin/enquiry/${encodeURIComponent(key)}`);
+      return true;
+    } catch (x) {
+      const other = x instanceof ApiFailure ? x.details.openKey : null;
+      setFault({ words: messageOf(x), openKey: typeof other === "string" ? other : undefined });
+      return false;
+    }
+  };
+  return (
+    <Panel open onClose={onClose} title={`Email of ${firstOf(e.name)}`} foot={<Button icon="check" off={value.trim() ? false : "Write the email"} onPress={save} testID="email-save">Save</Button>}>
+      <Field label="Email" type="email" value={value} onChange={(t) => (setValue(t), setFault(null))} error={fault?.words} max={200} testID="email-field" />
+      {fault?.openKey ? (
+        <Quiet icon="people" onPress={() => (onClose(), open(`/admin/enquiry/${encodeURIComponent(fault.openKey!)}`))} testID="email-open">
+          Open that person
+        </Quiet>
+      ) : null}
+    </Panel>
+  );
+}
+
 /** S17. Move one person a step forward. */
 export default function EnquiryPage() {
   const key = useId();
   const q = useEnquiry(key);
   const may = useCanWrite();
-  const [panel, setPanel] = React.useState<"dots" | "later" | "noAnswer" | "paid" | "note" | "stage" | "how" | null>(null);
+  const [panel, setPanel] = React.useState<"dots" | "later" | "noAnswer" | "paid" | "note" | "stage" | "how" | "email" | null>(null);
   const [note, setNote] = React.useState("");
   const close = () => setPanel(null);
   const e = q.data;
@@ -103,8 +135,8 @@ export default function EnquiryPage() {
                     <Quiet icon="send" tall off={!x.phone} onPress={() => reach("whatsapp")}>
                       WhatsApp
                     </Quiet>
-                    <Quiet icon="mail" tall onPress={() => mail(x.email)}>
-                      Email
+                    <Quiet icon="mail" tall off={!x.email && !may} onPress={() => (x.email ? mail(x.email) : setPanel("email"))} testID="enquiry-email">
+                      {x.email ? "Email" : may ? "Add email" : "No email"}
                     </Quiet>
                   </Beside>
                 </BlueCard>
@@ -125,7 +157,7 @@ export default function EnquiryPage() {
                 ) : null}
                 <Group title="Reach them">
                   <Card>
-                    <KeyValue items={[["Mobile", x.phone ?? "Not given"], ["Email", x.email], ["Came through", x.source], ["First asked", dayWords(x.day)]]} />
+                    <KeyValue items={[["Mobile", x.phone ?? "Not given"], ["Email", x.email || "No email. Ask for it first"], ["Came through", x.source], ["First asked", dayWords(x.day)]]} />
                   </Card>
                 </Group>
                 <Group title="What happened">
@@ -151,7 +183,7 @@ export default function EnquiryPage() {
             title={e.name}
             items={[
               { icon: "calendar", title: "Call back on a day", sub: e.callBack ? `Now ${dayWords(e.callBack)}` : undefined, run: () => setPanel("later") },
-              e.stage !== "joined" ? { icon: "people", title: "Make a student now", run: make } : null,
+              e.stage !== "joined" ? { icon: "people", title: "Make a student now", sub: e.email ? undefined : "Ask for the email first", run: make } : null,
               { icon: "list", title: "Change the stage", sub: `Now: ${STAGE_WORD[e.stage]}`, run: () => setPanel("stage") },
               e.paid ? { icon: "undo", title: "Mark as not paid", run: () => payEnquiry(e, null) } : { icon: "check", title: "Mark paid", run: () => setPanel("paid") },
               e.stage !== "no" && e.stage !== "joined" ? { icon: "cross", title: "Not interested", run: () => changeEnquiry(e, { stage: "no", callBack: null }, `${firstOf(e.name)} is not interested`) } : null,
@@ -173,6 +205,7 @@ export default function EnquiryPage() {
               <Row key={s} title={STAGE_WORD[s]} picked={s === e.stage} onPress={() => (close(), s !== e.stage && changeEnquiry(e, { stage: s }, STAGE_WORD[s]))} />
             ))}
           </Panel>
+          {panel === "email" ? <EmailPanel e={e} onClose={close} /> : null}
           {panel === "later" ? <LaterPanel e={e} onClose={close} /> : null}
           {panel === "paid" ? <PaidPanel e={e} onClose={close} /> : null}
           <Panel

@@ -44,12 +44,20 @@ export function PapersPage({ show }: { show?: string }) {
   const row = (r: CaseRow) => {
     const n = nameOf(r.state);
     const sub = [near(r.date, today), r.half, r.state === "read" && r.sentAt ? `sent ${ago(r.sentAt, now)}` : r.state === "missing" ? missingWords(r, today) : ""].filter(Boolean).join(", ");
+    const words = r.state === "back" ? r.backNote : (filter === "accepted" || filter === "late") && r.reflectionText ? `“${/^[\s\S]*?\.(?=\s)/.exec(r.reflectionText)?.[0] ?? r.reflectionText}”` : null;
     const body = (
       <Row
         lead={<Face name={r.name} photo={r.photo} />}
         title={r.name}
         sub={sub}
-        more={filter === "reflection" || !r.reflectionText || (filter !== "accepted" && filter !== "late") ? (r.state === "back" && r.backNote ? <T v="small">{r.backNote}</T> : undefined) : <T v="small">{`“${/^[\s\S]*?\.(?=\s)/.exec(r.reflectionText)?.[0] ?? r.reflectionText}”`}</T>}
+        more={
+          words || r.same ? (
+            <>
+              {r.same ? <T v="small" tone="careful">{r.same}</T> : null}
+              {words ? <T v="small">{words}</T> : null}
+            </>
+          ) : undefined
+        }
         end={
           <Badge tone={n.tone === "plain" ? "plain" : n.tone} icon={r.state === "read" ? "eye" : r.state === "back" ? "undo" : r.state === "reflection" ? "pen" : r.state === "missing" ? "paper" : undefined}>
             {r.state === "read" ? caseWords(r.caseNos) || "Read" : r.state === "missing" ? "Missing" : r.state === "back" ? "Sent back" : r.state === "reflection" ? "Reflection" : r.state === "late" ? "Late" : "Accepted"}
@@ -151,6 +159,7 @@ function OneCase({ r, close, can, remind, today }: { r: CaseRow | null; close: (
     >
       <T>{[caseWords(x.caseNos), `${near(x.date, today)}, ${x.half}`].filter(Boolean).join(". ")}</T>
       {x.state === "missing" ? <T tone="careful" v="bold">{["No papers yet", missingWords(x, today)].filter(Boolean).join(", ")}</T> : null}
+      {x.same ? <T tone="careful">{x.same}</T> : null}
       {x.state === "back" ? <T>{`Sent back: ${x.backNote ?? "no reason written"}. ${name} has not sent it again.`}</T> : null}
       {x.reflectionText ? <T v="read">{x.reflectionText}</T> : CAN.reflections && (x.state === "reflection" || x.state === "read") ? <T tone="soft">The reflection is not written yet.</T> : null}
       {nag ? <Reach userId={x.userId} phone={x.phone} name={name} /> : null}

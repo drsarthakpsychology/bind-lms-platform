@@ -22,6 +22,7 @@ import * as scanFlow from "./scan-flow";
 import * as s from "./schemas";
 import * as requests from "./requests";
 import { waitingRequests } from "./requests-count";
+import { undoLeave } from "./session-leave";
 import * as student from "./student";
 import { addDays, mondayOf } from "./time";
 import * as travel from "./travel";
@@ -98,6 +99,10 @@ export async function clinicRequestEarlyLeave(input: unknown) {
 }
 export async function clinicCancelLeave(leaveId: string) {
   return run("self", (p) => student.cancelLeave(clinicDb(), p.id, id(leaveId)), "clinic");
+}
+/** Leave pressed by mistake: 5 minutes, by the server's clock. */
+export async function clinicUndoLeave(sessionId: string) {
+  return run("self", (p) => undoLeave(clinicDb(), p.id, id(sessionId), Date.now()), "clinic");
 }
 export async function clinicMyOpd(cohortId?: string | null) {
   return run("self", (p) => student.getMyOpd(clinicDb(), p.id, cohort(cohortId), Date.now()));

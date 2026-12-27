@@ -32,6 +32,7 @@ export const DATA_GROUPS: readonly DataGroup[] = [
       t("course_requests", "Your requests"),
       t("course_request_addresses", "The postal address you gave", { order: "request_id" }),
       t("call_bookings", "Calls you booked", { not: ["reminded_at", "client_id"] }),
+      t("student_words", "Your own words about VIBHA", { not: ["rev", "decided_by", "decided_by_name"] }),
       t("app_deletion_requests", "Requests to delete your account"),
     ],
   },
@@ -67,6 +68,7 @@ export const DATA_GROUPS: readonly DataGroup[] = [
       t("clinic_travel", "Travel for your OPD days", { order: "day" }),
       t("clinic_day_taps", "Reached, left and running late on your OPD days", { order: "day", not: ["keys", "rev"] }),
       t("clinic_session_leaves", "Classes you left with the Leave button", { order: "session_id", only: ["left_at", "early", "reason", "decision", "decided_at"] }),
+      t("clinic_leave_backs", "Times you pressed Leave and came back", { order: "left_at", only: ["left_at", "back_at"] }),
       t("clinic_session_joins", "Classes you opened online", { order: "session_id" }),
       // The words are about a patient, so only when it was written.
       t("clinic_reflections", "Reflections you wrote", { only: ["late", "written_at", "changed_at"] }),

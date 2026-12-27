@@ -619,6 +619,12 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
     p.followUpAt = body.date ? `${String(body.date)}T04:30:00.000Z` : null;
     return ok<A.PersonSaved>({ saved: true });
   }
+  if ((m = is("POST", "/admin/people/:key/add-email"))) {
+    const p = person(m[0]!);
+    if (!p) return notFound();
+    p.email = String(body.email ?? "").trim().toLowerCase();
+    return ok<A.AddEmailSaved>({ saved: true, key: p.key });
+  }
   if ((m = is("POST", "/admin/people/:key/activity"))) {
     const p = person(m[0]!);
     if (!p) return notFound();

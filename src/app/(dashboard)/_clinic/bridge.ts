@@ -54,6 +54,7 @@ export async function loadMyLeave() { return pass(A.clinicMyLeave()); }
 export async function requestLeave(body: ClinicLeaveBody) { return pass(A.clinicRequestLeave(body)); }
 export async function requestEarly(body: ClinicEarlyLeaveBody) { return pass(A.clinicRequestEarlyLeave(body)); }
 export async function cancelLeave(id: string) { return pass(A.clinicCancelLeave(id)); }
+export async function undoLeave(sessionId: string) { return pass(A.clinicUndoLeave(sessionId)); }
 export async function loadMyOpd() { return pass(A.clinicMyOpd()); }
 export async function chooseBatch(body: ClinicBatchBody) { return pass(A.clinicChooseBatch(body)); }
 

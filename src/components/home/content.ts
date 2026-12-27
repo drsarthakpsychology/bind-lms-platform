@@ -92,7 +92,7 @@ export const MODULES = [
   { n: "10", title: "Therapies II: mixing them", text: "DBT\u00a0· ACT\u00a0· person-centred, existential, Gestalt\u00a0· narrative, transactional analysis\u00a0· motivational interviewing\u00a0· mindfulness\u00a0· combining therapies" },
   { n: "11", title: "Personality disorders", text: "Borderline, narcissistic, antisocial, histrionic\u00a0· anger and splitting in session\u00a0· managing your own reactions to a patient" },
   { n: "12", title: "Couples, families, addiction, crisis", text: "Couple and family therapy in Indian families\u00a0· grief counselling\u00a0· addiction and de-addiction\u00a0· calming an agitated patient" },
-  { n: "13", title: "Body, culture, memory and dementia", text: "Physical symptoms with a psychological cause\u00a0· Indian ways of expressing distress\u00a0· delirium, dementia or depression\u00a0· counselling the caregiver" },
+  { n: "13", title: "Body, culture, memory and dementia", text: "Distressing physical symptoms, body and mind together\u00a0· Indian ways of expressing distress\u00a0· delirium, dementia or depression\u00a0· counselling the caregiver" },
   { n: "14", title: "Child and developmental psychology", text: "The parent interview\u00a0· ADHD and parent training\u00a0· autism, from early signs to referral\u00a0· learning disability and school support" },
   { n: "15", title: "Trauma, PTSD and eating disorders", text: "PTSD and complex trauma\u00a0· grounding\u00a0· stabilise before processing\u00a0· eating disorders: medical red flags, family-based treatment" },
   { n: "16", title: "Notes, reports and final portfolio", text: "SOAP, DAP and BIRP notes\u00a0· formulation with the five Ps\u00a0· referral letters\u00a0· final project: one patient followed over time" },
@@ -139,7 +139,7 @@ export const MEDICINES = [
   { group: "Antidepressants", names: "Escitalopram, sertraline, fluoxetine", watch: "Nausea, headache, sleep changes, sexual side effects" },
   { group: "Antipsychotics", names: "Olanzapine, risperidone, quetiapine", watch: "Sleepiness, weight gain, stiffness, restlessness" },
   { group: "Mood stabilisers", names: "Lithium, sodium valproate", watch: "Tremor, thirst, weight gain; lithium needs blood tests" },
-  { group: "Anti-anxiety", names: "Clonazepam, alprazolam, lorazepam", watch: "Drowsiness, slow reactions, dependence with long use" },
+  { group: "Anti-anxiety", names: "Clonazepam, alprazolam, lorazepam", watch: "Drowsiness, slow reactions, dependence with long use, stopping suddenly can cause fits" },
   { group: "Sleep medicines", names: "Zolpidem", watch: "Next-day drowsiness, dizziness" },
   { group: "ADHD medicines", names: "Methylphenidate, atomoxetine", watch: "Less appetite, poor sleep, faster heartbeat" },
 ] as const;
@@ -262,12 +262,12 @@ export const COLLEGES = {
     "Weekend live discussions with psychiatrists",
     "Psychiatric interview and MSE, in depth",
     "Case sheets corrected by a psychiatrist",
-    "Certificate and internship letter",
+    "Certificate and internship letter, when you earn them",
   ],
   partnering: [
     "Fee set per college, by number of students",
     "Group discounts",
-    "Instalments, or EMI if the bank supports it",
+    "EMI, if your bank offers it",
     "Internship with the cohort, or on its own",
     "In person in Ahmedabad, or online",
   ],
@@ -283,7 +283,7 @@ export const CERT_NOTE =
 
 export const FAQ = [
   { q: "How big is the cohort?", a: "Small. We run one cohort at a time, by invitation." },
-  { q: "Can I take leave from patient batches?", a: "Up to 2 mental health leaves a month, asked for on WhatsApp the same day. Medical leave by email, with a recent medical certificate." },
+  { q: "Can I take leave from patient batches?", a: "Up to 2 leaves a month, asked for on WhatsApp the same day. Medical leave by email, with a recent medical certificate." },
   { q: "Can college students do only the internship?", a: "Yes. Clinical internships run with the cohort or on their own." },
   { q: "Why learn medicines if I won't prescribe?", a: "A prescription tells you the likely diagnosis and what to watch for, and lets you work with psychiatrists as part of the team." },
   { q: "Can I get a refund?", a: "No. Fees are not refundable once paid." },
@@ -413,7 +413,7 @@ export const DISORDERS = [
     name: "Personality disorders",
     module: "11",
     says: "Everyone leaves me in the end. So I leave first.",
-    looks: "Lifelong patterns: stormy relationships, anger, self-harm. Not one bad episode.",
+    looks: "Long-standing patterns: difficult relationships, strong emotions, sometimes self-harm.",
     ask: "“How do your relationships usually go? What happens when someone lets you down?”",
     mse: "Mood can shift fast in the session. Judge the pattern from the history, not one visit",
     ruleOut: "Bipolar disorder, substance use, trauma, ADHD",
@@ -521,7 +521,7 @@ export const CLINIC_CALL = [
   },
   {
     q: "A patient on lithium says her hands have started shaking.",
-    options: ["It's just anxiety", "Tell her to stop the medicine", "It may be lithium. Tell the psychiatrist."],
+    options: ["It's just anxiety", "Tell her to stop the medicine", "It may be lithium. Tell the psychiatrist today."],
     a: 2,
     why: "Tremor is a common lithium side effect. You never advise stopping. You refer to the psychiatrist.",
   },
@@ -533,7 +533,7 @@ export const CLINIC_CALL = [
   },
   {
     q: "A 74-year-old has been suddenly confused for three days.",
-    options: ["It's dementia", "Ask for a medical check: it may be delirium", "Start memory exercises"],
+    options: ["It's dementia", "Get medical help now: it may be delirium", "Start memory exercises"],
     a: 1,
     why: "Sudden confusion can be delirium, often from an infection. It is a medical emergency until ruled out.",
   },
@@ -632,7 +632,7 @@ export const QUICK_ANSWERS = [
   { q: "Need a psychology degree?", a: "No. Students, graduates and professionals can join.", href: "#fees" },
   { q: "Online or in person?", a: "Both. Patient work is in Ahmedabad.", href: "#week" },
   { q: "Who teaches?", a: "Psychiatrists and specialists, led by Dr. Sarthak Dave.", href: "#faculty" },
-  { q: "What does it cost?", a: "Depends on your college and group size. Instalments and EMI available.", href: "#fees" },
+  { q: "What does it cost?", a: "Depends on your college and group size. EMI works if your bank offers it.", href: "#fees" },
 ] as const;
 
 export const STICKERS = [
@@ -657,7 +657,7 @@ export const INCLUDED = [
 
 export const FEES = {
   dependsOn: ["Your university", "Our collaboration with it", "How many students join together"],
-  pay: ["Instalments", "EMI, if your bank supports it", "Group discounts"],
+  pay: ["EMI, if your bank offers it", "Group discounts"],
   note: "You get your exact fee on the call.",
 } as const;
 
@@ -682,5 +682,5 @@ export const ASSESSMENT = [
   { title: "Every week", text: "Assignments\u00a0· reflective portfolio\u00a0· case logs from your patient sessions\u00a0· written feedback" },
   { title: "Timed write-ups", text: "Case formulations against the clock, returned with the faculty's reasoning beside yours" },
   { title: "Final exam", text: "Written exam, the same online and offline, plus your portfolio" },
-  { title: "If you fall short", text: "Targeted feedback, extra practice and a re-sit. Nobody is dropped." },
+  { title: "If you fall short", text: "Targeted feedback, extra practice . Everybody can try again." },
 ] as const;

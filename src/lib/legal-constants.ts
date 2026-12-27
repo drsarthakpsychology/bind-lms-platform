@@ -27,8 +27,8 @@ export const LEGAL = {
   minimumAge: 16,
   /** Below this age a parent or legal guardian must consent. */
   guardianConsentUnder: 18,
-  /** GST: not registered, GSTIN deliberately absent everywhere. */
-  gstin: null as string | null,
+  /** VIBHA is registered for GST (Kavya, 27 December 2026) and the fees include it. He writes the GSTIN himself in the app or on "Your website" (fact "gstin"): never put one here. */
+  gstRegistered: true,
   /** Course duration used across policies. */
   courseDuration: "from a few weeks to three months or more, depending on the track",
   /** Live-attendance requirement for certification. */

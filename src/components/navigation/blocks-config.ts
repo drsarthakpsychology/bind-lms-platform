@@ -138,7 +138,7 @@ export const ADMIN_PLACES: AdminPlace[] = [
     key: "settings",
     label: "Settings",
     icon: "settings",
-    tabs: [{ href: "/admin/flags" }, { href: "/admin/credentials/settings" }, { href: "/admin/infra" }, { href: "/admin/management" }, { href: "/admin/tools", rare: true }, { href: "/settings" }],
+    tabs: [{ href: "/admin/flags" }, { href: "/admin/website", sub: ["/admin/website/words"] }, { href: "/admin/credentials/settings" }, { href: "/admin/infra" }, { href: "/admin/management" }, { href: "/admin/tools", rare: true }, { href: "/settings" }],
   },
 ];
 

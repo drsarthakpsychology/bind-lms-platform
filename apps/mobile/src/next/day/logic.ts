@@ -233,6 +233,9 @@ export function things(i: DayInput): Thing[] {
 }
 export const sessionThing = (s: ClinicSession, phase: Phase, leaves: readonly LeaveRequest[], question?: OpenSessionQuestion): SessionThing => ({ kind: "session", key: `s-${s.id}`, s, date: s.date, start: s.start, end: s.end, online: s.kind === "online_class" || (!s.place && !!s.link), phase, asked: leaveOf(leaves, s.id), question: question?.open?.sessionId === s.id });
 
+/** Leave was pressed, maybe by mistake: for 5 minutes it can be undone, and so long it stays in front. */
+export const leftNow = (t: Thing, now: Now): boolean => t.kind === "session" && t.phase === "left" && canUndo({ undoUntil: t.s.mine?.leaveUndoUntil ?? null }, now);
+
 /** Nothing more to do with it. */
 export function isDone(t: Thing): boolean {
   if (t.kind === "opd") return t.step === "done" || t.step === "leave" || t.step === "notgone";
@@ -240,7 +243,7 @@ export function isDone(t: Thing): boolean {
 }
 /** It runs now: always in front. */
 export function isLive(t: Thing, now: Now): boolean {
-  if (t.kind === "session") return t.date === now.today && (t.phase === "open" || t.phase === "in");
+  if (t.kind === "session") return t.date === now.today && (t.phase === "open" || t.phase === "in" || leftNow(t, now));
   return t.date === now.today && (t.step === "there" || t.step === "left?" || t.step === "going");
 }
 /**
@@ -259,7 +262,7 @@ export function deck(list: readonly Thing[], now: Now): Thing[] {
 
 /** What the one button of a card does. */
 export type Do = { to: string } | { run: "reached" | "left" | "readCancel" | "next" | "whenLeft" | "leave" | "join" };
-export type FaceFact = { icon: IconName; text: string; undo?: "reached" | "left" | "late" | "leave" | "write"; tone?: "problem" };
+export type FaceFact = { icon: IconName; text: string; undo?: "reached" | "left" | "late" | "leave" | "write" | "session"; tone?: "problem" };
 export type Face = { kind: string; icon: IconName; lead: string; big: string; facts: FaceFact[]; button: { word: string; icon?: IconName; do: Do }; tone?: "off"; to: string };
 
 const NEXT: Face["button"] = { word: "See what is next", icon: "next", do: { run: "next" } };
@@ -340,6 +343,8 @@ export function sessionFace(t: SessionThing, now: Now): Face {
       return { ...base, lead: "You are in since", big: clockAt(s.mine!.inAt!), facts: keepFacts(topic, { icon: "clock", text: s.checkIn || `Until ${clock(t.end)}` }), button: { word: "I am leaving", icon: "leave", do: { run: "leave" } } };
     case "left": {
       const { inAt, outAt } = s.mine ?? { inAt: null, outAt: null };
+      const back = leftNow(t, now) ? s.mine?.leaveUndoUntil : null;
+      if (back) return { ...base, lead: "You left at", big: clockAt(outAt!), facts: keepFacts({ icon: "undo", text: `By mistake? You can undo it until ${clockAt(back)}`, undo: "session" }, !!inAt && { icon: "people", text: `You came at ${clockAt(inAt)}` }, t.question && { icon: "help", text: "One question is waiting" }), button: t.question ? { word: "One question", icon: "help", do: { to: base.to } } : details };
       return { ...base, lead: outAt ? "You left at" : "You came at", big: outAt ? clockAt(outAt) : inAt ? clockAt(inAt) : clock(t.start), facts: keepFacts(outAt && inAt ? { icon: "people", text: `You came at ${clockAt(inAt)}` } : topic, t.question ? { icon: "help", text: "One question is waiting" } : { icon: "eye", text: "Kavya sees it" }), button: t.question ? { word: "One question", icon: "help", do: { to: base.to } } : NEXT };
     }
     case "missed":
@@ -363,6 +368,7 @@ export function todayTitle(front: Thing | null, all: readonly Thing[], now: Now)
   } else {
     if (front.phase === "in") return "You are in the session";
     if (front.phase === "open") return "Your session is open";
+    if (leftNow(front, now)) return "You have left the session";
     if (front.phase === "left" && front.question) return "One question for you";
     if (isDone(front)) return quiet;
   }

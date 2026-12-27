@@ -10,7 +10,9 @@ import { emailAllowance } from "@/lib/email/personal";
 import { sourceOf, istDay } from "@/lib/crm/views";
 import { personFacts } from "@/lib/crm/person-facts";
 import { PersonQuick } from "./person-quick";
+import { AddEmail } from "./add-email";
 import { PersonActions } from "./person-actions";
+import { ASK_EMAIL, emailShown, nowKnownAs, phoneOnly } from "@/lib/people/phone-only";
 import { cn } from "@/lib/utils";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
@@ -38,7 +40,10 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const [pipe, timeline] = await Promise.all([loadPipeline(admin), loadTimeline(admin, email)]);
   const people = pipe.people;
   const p = people.find((x) => x.email === email.toLowerCase());
+  const now = p ? undefined : nowKnownAs(email, people);
+  if (now) redirect(`/admin/people/${now.key}`);
   if (!p) notFound();
+  const noEmail = phoneOnly(p.email);
   const wa = p.phone ? `https://wa.me/${p.phone.replace(/\D/g, "").replace(/^(\d{10})$/, "91$1")}` : null;
   const follow = p.followUpAt ? istDay(p.followUpAt) : "";
 
@@ -50,12 +55,17 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         links={<PersonLinks userId={p.studentId} email={p.email} here="people" v2 />}
         headerActions={<PersonQuick p={p} canWrite={isSuperAdmin(me)} paymentReady={pipe.paymentReady} allowance={await emailAllowance(admin)} />}
         contact={[
-          { label: "Email", href: `/admin/emails?folder=compose&to=${encodeURIComponent(p.email)}` },
+          { label: noEmail ? ASK_EMAIL : "Email", href: noEmail ? null : `/admin/emails?folder=compose&to=${encodeURIComponent(p.email)}` },
           { label: "WhatsApp", href: wa, external: true },
           { label: "Call", href: p.phone ? `tel:${p.phone}` : null },
         ]}
         facts={personFacts(p, pipe.paymentReady)}
-        actions={<PersonActions email={p.email} name={p.name} stage={p.stage} followUp={follow} isStudent={p.isStudent} v2 />}
+        actions={
+          <>
+            {noEmail && isSuperAdmin(me) ? <AddEmail email={p.email} v2 /> : null}
+            <PersonActions email={p.email} name={p.name} stage={p.stage} followUp={follow} isStudent={p.isStudent} v2 />
+          </>
+        }
         timeline={timeline.map((t) => ({ title: t.title, body: t.body, at: t.at, when: when(t.at), tone: t.tone === "blue" ? "info" : t.tone === "red" ? "alert" : t.tone === "ink" ? "quiet" : "ok" }))}
       />
     );
@@ -83,9 +93,15 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
               </div>
             </div>
             <div className="mt-4 grid grid-cols-3 gap-2">
-              <Link href={`/admin/emails?folder=compose&to=${encodeURIComponent(p.email)}`} className="flex flex-col items-center gap-1 rounded-xl border-2 border-foreground py-2 text-caption font-bold hover:bg-primary">
-                <Mail className="size-5" aria-hidden /> Email
-              </Link>
+              {noEmail ? (
+                <span className="flex flex-col items-center gap-1 rounded-xl border-2 border-foreground/40 py-2 text-center text-caption font-bold text-muted-foreground">
+                  <Mail className="size-5" aria-hidden /> {ASK_EMAIL}
+                </span>
+              ) : (
+                <Link href={`/admin/emails?folder=compose&to=${encodeURIComponent(p.email)}`} className="flex flex-col items-center gap-1 rounded-xl border-2 border-foreground py-2 text-caption font-bold hover:bg-primary">
+                  <Mail className="size-5" aria-hidden /> Email
+                </Link>
+              )}
               <a href={wa ?? undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!wa} className={cn("flex flex-col items-center gap-1 rounded-xl border-2 border-foreground py-2 text-caption font-bold hover:bg-primary", !wa && "pointer-events-none opacity-40")}>
                 <MessageCircle className="size-5" aria-hidden /> WhatsApp
               </a>
@@ -95,7 +111,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
             </div>
             <dl className="mt-4 space-y-2 text-sm">
               {[
-                ["Email", p.email],
+                ["Email", emailShown(p.email)],
                 ["Phone", p.phone ?? "Not set"],
                 ["Source", p.source ?? (p.isStudent ? "Added as a student" : "Not set")],
                 ["Enquired", p.enquiredAt ? when(p.enquiredAt) : "No enquiry"],
@@ -109,6 +125,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
               ))}
             </dl>
           </div>
+          {noEmail && isSuperAdmin(me) ? <AddEmail email={p.email} /> : null}
           <PersonActions email={p.email} name={p.name} stage={p.stage} followUp={follow} isStudent={p.isStudent} />
         </aside>
 

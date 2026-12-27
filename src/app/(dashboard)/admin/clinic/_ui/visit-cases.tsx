@@ -78,6 +78,7 @@ export function VisitCases({ data, actions, write }: { data: ClinicAdminVisitCas
             {data.sentBack.map((v) => (
               <RowItem key={v.assignmentId}>
                 <Who v={v} />
+                {v.check?.same ? <Status tone="warn">{v.check.same}</Status> : null}
                 {v.note ? <span className="type-small [overflow-wrap:anywhere]">To fix: {v.note}</span> : null}
                 {write ? <TakeBack busy={busy === v.paperId} locked={busy !== null} onClick={() => void run(v, { decision: "take_back" })} /> : null}
               </RowItem>
@@ -104,6 +105,7 @@ export function VisitCases({ data, actions, write }: { data: ClinicAdminVisitCas
             {data.accepted.map((v) => (
               <RowItem key={v.assignmentId}>
                 <Who v={v} />
+                {v.check?.same ? <Status tone="warn">{v.check.same}</Status> : null}
                 <span className="flex flex-wrap gap-2">
                   <Pdfs v={v} open={open} />
                   {write ? <TakeBack busy={busy === v.paperId} locked={busy !== null} onClick={() => void run(v, { decision: "take_back" })} /> : null}

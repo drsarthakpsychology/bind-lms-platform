@@ -15,17 +15,23 @@ import { tally2, type Fact2, type Level, type Week2, type Weeks2 } from "./v2-ru
  * each question: its first answer and its last one. So an old week can miss a
  * repeat in between, and never counts anything that did not happen.
  * Closed weeks are kept in weekly_points_v2.
+ * A mistake counts as fixed only when the right answer comes on a later day in
+ * India than the wrong one: wrong on purpose and then right gives nothing.
  */
 type Admin = ReturnType<typeof createAdminClient>;
 type Answer = { user_id: string; tool: string; item: string; last_seen_at: string; last_correct: boolean | null; seen_count: number; first_at?: string | null; first_ok?: boolean | null };
 type Prep = { user_id: string; item: string; last_at: string | null; last_ok: boolean | null; right_n: number | null; wrong_n: number | null; first_at?: string | null; first_ok?: boolean | null };
 type Seen = { user_id: string; week: string; item: string; fixed: boolean };
 
+const indiaDay = (at: string | null | undefined): string | null => {
+  const t = at ? Date.parse(at) : NaN;
+  return Number.isFinite(t) ? localDate(t) : null;
+};
+
 /** One question's first and last answer as facts. `exactFrom`: from this week on, answer_weeks says what was fixed. Exported for its test. */
 export function factsOf(q: { user: string; item: string; level: Level; times: number; firstAt: string | null; firstOk: boolean | null; lastAt: string | null; lastOk: boolean | null }, from: string, exactFrom: string | null): Fact2[] {
   const day = (at: string | null) => {
-    const t = at ? Date.parse(at) : NaN;
-    const d = Number.isFinite(t) ? localDate(t) : null;
+    const d = indiaDay(at);
     return d && d >= from ? d : null;
   };
   const out: Fact2[] = [];
@@ -34,8 +40,8 @@ export function factsOf(q: { user: string; item: string; level: Level; times: nu
   if (q.lastOk) {
     const d = day(q.lastAt);
     add("right", d);
-    // More than once, wrong the first time (or not known to be right), right the last time: a mistake was fixed.
-    if (q.firstOk === false && q.times > 1 && d && (!exactFrom || weekOf(d) <= exactFrom)) add("fixed", d);
+    // Wrong the first time and right on a later day in India: a mistake was fixed. On the same day it is only right.
+    if (q.firstOk === false && q.times > 1 && d && indiaDay(q.firstAt)! < d && (!exactFrom || weekOf(d) <= exactFrom)) add("fixed", d);
   }
   return out;
 }
@@ -53,22 +59,29 @@ export async function readFacts2(admin: Admin, from: string): Promise<Fact2[]> {
   ]);
   const exactFrom = oldest[0]?.week ?? null;
   const out: Fact2[] = [];
+  // Asked for the first time and answered right on one and the same day: never a mistake fixed, also before 2026_12_27_mended_later.sql has run.
+  const oneDay = new Set<string>();
+  const noteDay = (user: string, item: string, firstAt: string | null | undefined, lastAt: string | null) => {
+    if (indiaDay(firstAt) && indiaDay(firstAt) === indiaDay(lastAt)) oneDay.add(`${user}|${item.slice(0, 260)}`);
+  };
   const levelOf = (key: string): Level => levels.get(key) ?? levels.get(key.slice(key.indexOf(":") + 1)) ?? 1;
   for (const r of answers) {
     if (r.tool.startsWith("p:") || NOT_QUESTIONS.has(r.tool)) continue;
     const key = `${r.tool}:${r.item}`;
+    noteDay(r.user_id, key, r.first_at, r.last_seen_at);
     out.push(...factsOf({ user: r.user_id, item: key, level: levelOf(key), times: r.seen_count, firstAt: r.first_at ?? null, firstOk: r.first_ok ?? null, lastAt: r.last_seen_at, lastOk: r.last_correct }, from, exactFrom));
   }
   for (const r of prep) {
     const times = (r.right_n ?? 0) + (r.wrong_n ?? 0);
     if (!times) continue;
     const key = `prep:${r.item}`;
+    noteDay(r.user_id, key, r.first_at, r.last_at);
     out.push(...factsOf({ user: r.user_id, item: key, level: levelOf(key), times, firstAt: r.first_at ?? null, firstOk: r.first_ok ?? null, lastAt: r.last_at, lastOk: r.last_ok }, from, exactFrom));
   }
   for (const r of seen) {
     const f = { user: r.user_id, day: r.week, item: r.item, level: levelOf(r.item) };
     out.push({ kind: "right", ...f });
-    if (r.fixed) out.push({ kind: "fixed", ...f });
+    if (r.fixed && !oneDay.has(`${r.user_id}|${r.item}`)) out.push({ kind: "fixed", ...f });
   }
   for (const r of daily) out.push({ kind: "right", user: r.user_id, day: r.day, item: `daily:${r.day}`, level: 3 });
 

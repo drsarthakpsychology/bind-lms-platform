@@ -201,10 +201,12 @@ function opdOn(date = today()): Visit | null {
   const v = shared<C.ClinicMyOpd>("/clinic/opd")?.visits.find((q) => q.date === date);
   return v ? visit(v.date, v.start ?? "17:00", v.end ?? "19:00", { id: v.assignmentId, cancelled: !!clinicWorld().opd.find((o) => o.id === v.assignmentId)?.off }) : null;
 }
+/** Leave pressed by mistake: 5 minutes. */
+const undoOf = (outAt: string | null) => (outAt && now() < Date.parse(outAt) + 5 * 60_000 ? { leaveUndoUntil: iso(Date.parse(outAt) + 5 * 60_000) } : {});
 /** Puts scans and leaving into the sessions of the shared world. */
 const seated = <S extends C.ClinicMySession>(x: S): S => {
   const seat = w.seats[x.id];
-  return seat ? { ...x, my: { ...x.my, status: seat.outAt ? "present" : "in", inAt: seat.inAt, outAt: seat.outAt, mark: "present" } } : x;
+  return seat ? { ...x, my: { ...x.my, status: seat.outAt ? "present" : "in", inAt: seat.inAt, outAt: seat.outAt, mark: "present", ...undoOf(seat.outAt) } } : x;
 };
 const UNDO = 30 * 60_000;
 const lifeOf = (date: string): Life => (w.life[date] ??= { reached: null, left: null, notThere: false, late: null });
@@ -273,7 +275,7 @@ const FIRST = "Come 10 minutes early and say your name at the desk.\nSit where t
 
 /* ------------------------------------------------- the pages of a scene */
 
-const sessOut = (s: Sess) => ({ id: s.id, date: s.date, start: s.start, end: s.end, kind: s.kind, title: s.title, place: s.place, onlineLink: s.link, compulsory: true, status: "scheduled", movedFrom: null, note: s.note, cohortIds: ["c2"], origin: "timetable", slotId: null, required: true, open: s.open, ...(s.ended ? { checkIn: { state: "ended", at: iso(), line: "This class has ended." } } : {}), my: { status: s.leave === "approved" ? "on_leave" : s.inAt ? (s.outAt ? "present" : s.ended ? "no_scan_out" : "in") : s.ended ? "absent" : "upcoming", inAt: s.inAt, outAt: s.outAt, late: false, minutes: null, leaveId: null, earlyLeaveAt: null, mark: s.inAt ? "present" : s.ended ? "absent" : null } });
+const sessOut = (s: Sess) => ({ id: s.id, date: s.date, start: s.start, end: s.end, kind: s.kind, title: s.title, place: s.place, onlineLink: s.link, compulsory: true, status: "scheduled", movedFrom: null, note: s.note, cohortIds: ["c2"], origin: "timetable", slotId: null, required: true, open: s.open, ...(s.ended ? { checkIn: { state: "ended", at: iso(), line: "This class has ended." } } : {}), my: { status: s.leave === "approved" ? "on_leave" : s.inAt ? (s.outAt ? "present" : s.ended ? "no_scan_out" : "in") : s.ended ? "absent" : "upcoming", inAt: s.inAt, outAt: s.outAt, late: false, minutes: null, leaveId: null, earlyLeaveAt: null, mark: s.inAt ? "present" : s.ended ? "absent" : null, ...undoOf(s.outAt) } });
 const opdOut = (v: Visit) => ({ id: `opd-${v.date}`, date: v.date, start: v.start, end: v.end, kind: v.start < "12:00" ? "opd_morning" : "opd_evening", title: "OPD", place: "Room 4, first floor", onlineLink: null, compulsory: false, status: v.cancelled ? "cancelled" : "scheduled", movedFrom: null, note: null, cohortIds: ["c2"], assigned: true, required: true, open: false, my: { status: v.leave === "yes" ? "on_leave" : "upcoming", inAt: null, outAt: null, late: false, minutes: null, leaveId: null, earlyLeaveAt: null, mark: null } });
 const byTime = (a: { date: string; start: string }, b: { date: string; start: string }) => (a.date + a.start).localeCompare(b.date + b.start);
 const daySessions = (date: string) => [...w.visits.filter((v) => v.date === date).map(opdOut), ...w.sessions.filter((s) => s.date === date).map(sessOut)].sort(byTime);
@@ -396,6 +398,13 @@ function answer(ask: MockAsk) {
     const s = classOf(m[0]!);
     if (!s) return mockFail(404, "not_found", "That class was not found.");
     return mockOk<C.ClinicLeaveInfo>({ v: 1, ready: true, sessionId: s.id, inAt: s.inAt, outAt: s.outAt, canLeave: !!s.inAt && !s.outAt, freeFrom: iso(freeFrom(s)), reasonNeeded: now() < freeFrom(s), reasons: REASONS });
+  }
+  if ((m = is("POST", "/clinic/sessions/:id/leave/undo"))) {
+    const s = classOf(m[0]!);
+    if (!s?.outAt || !undoOf(s.outAt).leaveUndoUntil) return refuse(409, "conflict", "The 5 minutes are over.", "too_late");
+    Object.assign(s, { outAt: null, reason: null });
+    if (!w.scene) w.seats[s.id] = { inAt: s.inAt, outAt: null, reason: null };
+    return mockOk<C.ClinicLeaveUndoResult>({ sessionId: s.id, inAt: s.inAt!, outAt: null, message: "You are in again." });
   }
   if ((m = is("POST", "/clinic/sessions/:id/leave"))) {
     const s = classOf(m[0]!);

@@ -85,7 +85,7 @@ export function session(v: unknown): C.ClinicSession {
     slotId: r.slotId === undefined ? (r.origin === "timetable" ? "" : null) : strOr(r.slotId),
     // Round 15: check-in stopped or the session ended (absent from older servers).
     ...(checkInLine(r.checkIn) ? { checkIn: checkInLine(r.checkIn) } : {}),
-    mine: my && state ? { state: cancelled ? "cancelled" : state, inAt, outAt, late: bool(my.late) || my.status === "late", leaveAt: strOr(my.earlyLeaveAt), missedOpd: my.status === "on_leave" && bool(my.missedOpd), ...(my.notMarked === true ? { notMarked: true } : {}), ...(my.casesSent === true ? { casesSent: true } : {}), ...(my.online === true ? { online: true } : {}), ...(my.onlineHeld === true ? { onlineHeld: true } : {}) } : null,
+    mine: my && state ? { state: cancelled ? "cancelled" : state, inAt, outAt, late: bool(my.late) || my.status === "late", leaveAt: strOr(my.earlyLeaveAt), ...(strOr(my.leaveUndoUntil) ? { leaveUndoUntil: strOr(my.leaveUndoUntil)! } : {}), missedOpd: my.status === "on_leave" && bool(my.missedOpd), ...(my.notMarked === true ? { notMarked: true } : {}), ...(my.casesSent === true ? { casesSent: true } : {}), ...(my.online === true ? { online: true } : {}), ...(my.onlineHeld === true ? { onlineHeld: true } : {}) } : null,
   };
 }
 
@@ -347,7 +347,7 @@ export function sessionDetail(v: unknown): C.AdminSessionDetail {
     .map((o) => {
       const inAt = strOr(o.inAt);
       const outAt = strOr(o.outAt);
-      return { studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), roll: strOr(o.roll), state: rosterState(o.status, outAt, inAt, o.mark), inAt, outAt, late: bool(o.late) || o.status === "late", manual: bool(o.manual), note: strOr(o.note), leaveAt: strOr(o.earlyLeaveAt), onTime: bool(o.onTime), onTimeBy: strOr(o.onTimeBy), onTimeAt: strOr(o.onTimeAt), ...(o.online === true ? { online: true } : {}), ...(o.onlineHeld === true ? { onlineHeld: true } : {}), ...(o.markedAbsent === true ? { markedAbsent: true } : {}), ...(o.missedOpd === true ? { missedOpd: true } : {}), ...(sessionVisit(o.visit) ? { visit: sessionVisit(o.visit)! } : {}) };
+      return { studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), roll: strOr(o.roll), state: rosterState(o.status, outAt, inAt, o.mark), inAt, outAt, late: bool(o.late) || o.status === "late", manual: bool(o.manual), ...(o.how === "scanned" || o.how === "typed" ? { how: o.how as "scanned" | "typed" } : {}), ...(arr(o.backs).length ? { backs: arr(o.backs).map((b) => ({ left: str(obj(b).left), back: str(obj(b).back) })).filter((b) => b.left && b.back) } : {}), note: strOr(o.note), leaveAt: strOr(o.earlyLeaveAt), onTime: bool(o.onTime), onTimeBy: strOr(o.onTimeBy), onTimeAt: strOr(o.onTimeAt), ...(o.online === true ? { online: true } : {}), ...(o.onlineHeld === true ? { onlineHeld: true } : {}), ...(o.markedAbsent === true ? { markedAbsent: true } : {}), ...(o.missedOpd === true ? { missedOpd: true } : {}), ...(sessionVisit(o.visit) ? { visit: sessionVisit(o.visit)! } : {}) };
     })
     .sort(byName);
   const t = tracking(r.tracking);
@@ -359,7 +359,7 @@ export function sessionDetail(v: unknown): C.AdminSessionDetail {
 function sessionVisit(v: unknown): C.SessionVisit | null {
   if (!v || typeof v !== "object") return null;
   const r = obj(v);
-  return { state: oneOf(r.state, ["to_send", "waiting", "sent_back", "accepted"] as const, "to_send"), cases: numOr(r.cases), paperId: strOr(r.paperId), note: strOr(r.note), files: arr(r.files).map((f) => ({ paperId: str(obj(f).paperId), name: strOr(obj(f).name), caseNo: numOr(obj(f).caseNo) })).filter((f) => f.paperId) };
+  return { state: oneOf(r.state, ["to_send", "waiting", "sent_back", "accepted"] as const, "to_send"), cases: numOr(r.cases), paperId: strOr(r.paperId), note: strOr(r.note), files: arr(r.files).map((f) => ({ paperId: str(obj(f).paperId), name: strOr(obj(f).name), caseNo: numOr(obj(f).caseNo) })).filter((f) => f.paperId), ...(str(r.same) ? { same: str(r.same) } : {}) };
 }
 
 /**

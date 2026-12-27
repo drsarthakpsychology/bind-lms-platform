@@ -114,6 +114,31 @@ export function queueWrite(w: QueuedWrite): Promise<unknown> {
   return m.execute({ ...w, key }).finally(() => open.delete(key));
 }
 
+const inScope = (scope: string) =>
+  queryClient
+    .getMutationCache()
+    .getAll()
+    .filter((m) => m.options.mutationKey?.[0] === WRITE_KEY[0] && (m.state.variables as QueuedWrite | undefined)?.scope === scope && m.state.status === "pending");
+
+/** Throws away what waits in this scope and surely never left the phone (`maybe` is true from the moment a try begins). True when that was everything there was. */
+export function dropUnsent(scope: string): boolean {
+  const list = inScope(scope);
+  const unsent = list.filter((m) => (m.state.variables as QueuedWrite).maybe !== true);
+  if (!list.length || unsent.length < list.length) return false;
+  for (const m of unsent) {
+    const key = (m.state.variables as QueuedWrite).key;
+    // Should anything still wake it up, it goes nowhere.
+    if (key) gone.add(key);
+    queryClient.getMutationCache().remove(m);
+  }
+  return true;
+}
+
+/** Waits for the writes of this scope that are under way (never longer than a few seconds). */
+export async function settled(scope: string, ms = 8000): Promise<void> {
+  for (const until = Date.now() + ms; inScope(scope).length && Date.now() < until; ) await new Promise((r) => setTimeout(r, 150));
+}
+
 /** How many queued writes are still waiting. */
 export function waitingWrites(): number {
   return queryClient

@@ -4,6 +4,7 @@
  * tomorrow's allowance. Pure, so it is tested and runs in the browser preview
  * the same way it runs on the server.
  */
+import { phoneOnly } from "@/lib/people/phone-only";
 
 /** The merge fields an admin can type, and what each means. */
 export const MERGE_FIELDS = [
@@ -23,7 +24,7 @@ export type PersonalTarget = {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const cleanEmail = (e: string | null | undefined): string | null => {
   const x = String(e ?? "").trim().toLowerCase();
-  return EMAIL_RE.test(x) ? x : null;
+  return EMAIL_RE.test(x) && !phoneOnly(x) ? x : null;
 };
 
 /** "Aanya" from "aanya rao", or from the email when there is no name. */

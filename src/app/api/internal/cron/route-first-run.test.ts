@@ -21,7 +21,7 @@ vi.mock("@/lib/email/personal", () => ({ sendPersonalEmails: async (_db: unknown
 vi.mock("@/lib/course/content-access", () => ({ mayOpenCourseContent: vi.fn() }));
 let db: TestDb;
 // Below src/lib/supabase/server.ts on purpose: a stand-in that many tasks import at the same moment can come back as the real file.
-vi.mock("@supabase/ssr", () => ({ createServerClient: () => db }));
+vi.mock("@supabase/ssr", () => ({ createServerClient: () => Object.assign(db, { auth: { admin: { createUser: async () => ({ data: { user: null }, error: null }) } } }) }));
 
 import { makeTestDb, type TestDb } from "@/lib/app-api/test-db";
 import { instant } from "@/lib/clinic/time";

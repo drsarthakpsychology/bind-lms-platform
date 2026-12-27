@@ -22,6 +22,7 @@ const h = vi.hoisted(() => ({
   stage: vi.fn(async () => ({ error: null as string | null })),
   activity: vi.fn(async () => ({ error: null as string | null })),
   followUp: vi.fn(async () => ({ error: null as string | null })),
+  addEmail: vi.fn(async () => ({ error: null }) as { error: string | null; key?: string; taken?: boolean; openKey?: string | null }),
   email: vi.fn(),
   waiting: vi.fn(async () => ({ error: null, sent: 2, failed: 0, left: 1 })),
   wa: vi.fn(async () => ({ error: null as string | null })),
@@ -39,7 +40,7 @@ vi.mock("@/lib/crm/people", async (orig) => ({ ...(await orig<typeof import("@/l
 vi.mock("@/lib/email/personal", () => ({ emailAllowance: h.allowance, composeFor: vi.fn() }));
 vi.mock("@/lib/certificates/server", () => ({ emailConfigured: () => true, siteBase: () => "https://vibhapsychology.com" }));
 vi.mock("@/app/(dashboard)/admin/people/actions", () => ({
-  markPaid: h.markPaid, sendInvite: h.invite, setStage: h.stage, logActivity: h.activity, setFollowUp: h.followUp, emailPeople: h.email, sendWaitingPeopleEmails: h.waiting, logWhatsApp: h.wa,
+  markPaid: h.markPaid, sendInvite: h.invite, setStage: h.stage, logActivity: h.activity, setFollowUp: h.followUp, addEmail: h.addEmail, emailPeople: h.email, sendWaitingPeopleEmails: h.waiting, logWhatsApp: h.wa,
 }));
 
 import { clearDeviceCache } from "@/lib/app-api/devices";
@@ -51,6 +52,7 @@ import { POST as invite } from "./people/[key]/invite/route";
 import { POST as stage } from "./people/[key]/stage/route";
 import { POST as activity } from "./people/[key]/activity/route";
 import { POST as followUp } from "./people/[key]/follow-up/route";
+import { POST as addEmail } from "./people/[key]/add-email/route";
 import { POST as email } from "./people/email/route";
 import { POST as waiting } from "./people/email/send-waiting/route";
 import { POST as whatsapp } from "./people/whatsapp/route";
@@ -158,6 +160,21 @@ describe("people actions", () => {
     expect((await read(await activity(appReq(`/admin/people/${k}/activity`, { ...asAdmin, body: { kind: "sms", text: "x" } }), params({ key: k })))).error?.code).toBe("bad_request");
     expect((await read(await followUp(appReq(`/admin/people/${k}/follow-up`, { ...asAdmin, body: { date: "2026-11-20" } }), params({ key: k })))).data).toEqual({ saved: true });
     expect((await read(await followUp(appReq(`/admin/people/${k}/follow-up`, { ...asAdmin, body: { date: "soon" } }), params({ key: k })))).error?.code).toBe("bad_request");
+  });
+
+  it("adds the email of somebody who gave none; another person's is a conflict that names their record", async () => {
+    const fake = "919876543210@phone-only.invalid";
+    const send = (email: unknown, who: object = asAdmin) => addEmail(appReq(`/admin/people/${key(fake)}/add-email`, { ...who, body: { email } }), params({ key: key(fake) })).then((r) => read(r));
+    h.addEmail.mockResolvedValueOnce({ error: null, key: key(A) });
+    expect((await send(A)).data).toEqual({ saved: true, key: key(A) });
+    expect(h.addEmail).toHaveBeenCalledWith(fake, A);
+    h.addEmail.mockResolvedValueOnce({ error: "Another person already has this email.", taken: true, openKey: key(A) });
+    expect((await send(A)).error).toMatchObject({ code: "conflict", message: "Another person already has this email.", details: { openKey: key(A) } });
+    h.addEmail.mockResolvedValueOnce({ error: "Check the email address." });
+    expect((await send("x")).error).toMatchObject({ code: "bad_request", message: "Check the email address." });
+    h.addEmail.mockClear();
+    expect((await send(A, { token: VIEW_TOKEN })).error?.code).toBe("forbidden");
+    expect(h.addEmail).not.toHaveBeenCalled();
   });
 
   it("emails people by key and sends waiting pipeline emails", async () => {

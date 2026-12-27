@@ -59,6 +59,32 @@ describe("papers review: list and filters", () => {
     expect(r.missing!.map((m) => [m.caseId, m.state])).toEqual([[C2, "overdue"], [C3, "pending"]]);
   });
 
+  it("the same PDF again: marked with whose and of which day, the first one is not, and one without a fingerprint never", async () => {
+    const d = db();
+    const paper = (id: string, caseId: string, user: string, at: string, over = {}) => ({ ...d.tables.clinic_case_papers[0]!, id, case_id: caseId, user_id: user, uploaded_at: at, created_at: at, sha256: "aa", ...over });
+    const day = (id: string, date: string) => (d.tables.clinic_case_records.find((r) => r.id === id)!.case_date = date);
+    day(C2, "2026-11-12");
+    day(C3, "2026-11-03");
+    d.tables.clinic_case_papers = [paper("p1", C1, STUDENT, "2026-11-16T03:00:00Z"), paper("p2", C2, PEER, "2026-11-12T03:00:00Z")];
+    const marks = async () => Object.fromEntries((await listPapers(d, owner, q(), NOW)).papers.map((p) => [p.id, p.check?.same]));
+    expect(await marks()).toEqual({ p1: "The same file as Ravi’s of 12 November", p2: undefined });
+    // Their own, on another day.
+    d.tables.clinic_case_papers[1] = paper("p2", C3, STUDENT, "2026-11-04T03:00:00Z");
+    expect(await marks()).toEqual({ p1: "The same file as on 3 November", p2: undefined });
+    // Two cases of one day; not when that one was replaced (the papers were sent again in another order).
+    day(C3, "2026-11-13");
+    expect(await marks()).toEqual({ p1: "The same file as for another case of this day", p2: undefined });
+    d.tables.clinic_case_papers[1] = paper("p2", C3, STUDENT, "2026-11-04T03:00:00Z", { status: "superseded" });
+    expect((await marks()).p1).toBeUndefined();
+    // The same case sent again, one that never arrived, another file, and old ones without a fingerprint.
+    for (const other of [paper("p2", C1, STUDENT, "2026-11-04T03:00:00Z", { status: "superseded" }), paper("p2", C2, PEER, "2026-11-04T03:00:00Z", { status: "abandoned" }), paper("p2", C2, PEER, "2026-11-04T03:00:00Z", { sha256: "bb" })]) {
+      d.tables.clinic_case_papers[1] = other;
+      expect((await marks()).p1).toBeUndefined();
+    }
+    d.tables.clinic_case_papers = [paper("p1", C1, STUDENT, "2026-11-16T03:00:00Z", { sha256: null }), paper("p2", C2, PEER, "2026-11-12T03:00:00Z", { sha256: null })];
+    expect(await marks()).toEqual({ p1: undefined, p2: undefined });
+  });
+
   it("filters: missing, waiting, accepted, redo, late and the name search", async () => {
     const d = db();
     expect((await listPapers(d, owner, q({ state: "missing" }), NOW)).missing!.map((m) => m.caseId)).toEqual([C2]);

@@ -192,6 +192,34 @@ export function pick(list: Talk[], show: Show, batch: string | null, q: string):
   }
   return now ? out.sort((a, b) => b.at.localeCompare(a.at)) : inOrder(out);
 }
+/** One line of the list: a talk, or one student with several questions. */
+export type Line = { key: string; list: Talk[] };
+const OF_ONE: readonly TalkKind[] = ["doubt", "concern", "email"];
+/**
+ * What one student asked stands together under the name, where the first of it would stand: a private concern on top,
+ * then the newest first. Calls, reports and team messages stay lines of their own.
+ */
+export function byStudent(list: Talk[]): Line[] {
+  const out: Line[] = [];
+  const at = new Map<string, Line>();
+  for (const t of list) {
+    const who = t.whoId && OF_ONE.includes(t.kind) ? t.whoId : null;
+    const has = who ? at.get(who) : undefined;
+    if (has) {
+      has.list.push(t);
+      has.key = `of.${who}`;
+      continue;
+    }
+    const line = { key: t.key, list: [t] };
+    if (who) at.set(who, line);
+    out.push(line);
+  }
+  for (const l of out) l.list.sort((a, b) => Number(b.kind === "concern") - Number(a.kind === "concern") || b.at.localeCompare(a.at));
+  return out;
+}
+/** The doubts of one student that one answer can go to. Never a private concern, never an email. */
+export const forOneAnswer = (list: Talk[]): Talk[] => list.filter((t) => t.kind === "doubt" && (t.state === "waiting" || t.state === "later"));
+
 export const waiting = (list: Talk[]): Talk[] => inOrder(list.filter((t) => t.state === "waiting"));
 /** How many people wait. One who asked three things is one. */
 export const peopleWaiting = (list: Talk[]): number => new Set(list.map((t) => t.whoId ?? t.who)).size;

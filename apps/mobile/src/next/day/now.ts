@@ -14,7 +14,7 @@ export type Now = { ms: number; today: string; /** Minutes after midnight in Ind
 export const nowIs = (ms = dayNow()): Now => ({ ms, today: todayIST(ms), minute: minutesOf(istParts(ms).time) });
 
 /** Ticks twice a minute and when the app comes back, so a day moves on by itself while it is open. */
-export function useNow(): Now {
+export function useNow(/** A moment that must not wait for the next tick. */ at?: string | null): Now {
   const [now, set] = React.useState(() => nowIs());
   React.useEffect(() => {
     const t = setInterval(() => set(nowIs()), 30_000);
@@ -24,5 +24,11 @@ export function useNow(): Now {
       s.remove();
     };
   }, []);
+  React.useEffect(() => {
+    const ms = at ? Date.parse(at) - dayNow() : -1;
+    if (!(ms > 0 && ms < 3_600_000)) return;
+    const t = setTimeout(() => set(nowIs()), ms + 50);
+    return () => clearTimeout(t);
+  }, [at]);
   return now;
 }

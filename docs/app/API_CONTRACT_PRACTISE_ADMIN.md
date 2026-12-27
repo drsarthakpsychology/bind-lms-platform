@@ -200,6 +200,7 @@ Auth: **admin** means `admin` or `view_admin` (read); **super admin** means `adm
 | built | `POST /admin/people/:key/stage` | super admin, 120 a minute | `StageBody` | `PersonSaved` | `setStage` |
 | built | `POST /admin/people/:key/activity` | super admin, 120 a minute | `ActivityBody` | `PersonSaved` | `logActivity` |
 | built | `POST /admin/people/:key/follow-up` | super admin, 120 a minute | `FollowUpBody` | `PersonSaved` | `setFollowUp` |
+| built | `POST /admin/people/:key/add-email` | super admin, 120 a minute | `AddEmailBody` | `AddEmailSaved` | `addEmail` (only somebody who gave no email; `conflict` with `details.openKey` when another person has it) |
 | built | `POST /admin/people/email` | super admin, 10 a minute | `PeopleEmailBody` | `PersonalEmailReport` | `emailPeople` (only people in the pipeline) |
 | built | `POST /admin/people/email/send-waiting` | super admin, 5 a minute | none | `PeopleSendWaitingResult` | `sendWaitingPeopleEmails` |
 | built | `POST /admin/people/whatsapp` | super admin, 30 a minute | `PeopleWhatsAppBody` | `PeopleWhatsAppResult` | `waMessage`, `waLink`, `logWhatsApp` (the app opens each link; the contact is logged) |

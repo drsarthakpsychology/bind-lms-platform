@@ -48,7 +48,7 @@ export const PLACES = {
   myRequests: [["course-end"], ["calls"]],
   myCertificates: [["achievements"], ["journey"], ["course-end", "record"]],
   notices: [["notifications"], ["notification"]],
-  me: [["me"], ["settings"], ["prefs"]],
+  me: [["me"], ["settings"], ["prefs"], ["next", "my-words"]],
 } as const satisfies Record<string, readonly QueryKey[]>;
 export type Place = keyof typeof PLACES;
 

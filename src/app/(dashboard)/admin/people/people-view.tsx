@@ -8,6 +8,7 @@ import { CalendarClock, KanbanSquare, MailOpen, MessageCircle, Reply, Rows3, Sea
 import { STAGES, STAGE_LABEL, nowMs, type Person, type StageId } from "@/lib/crm/stages";
 import { useStageMoves } from "./use-stage-moves";
 import { SaveError } from "@/components/ds/save";
+import { emailShown } from "@/lib/people/phone-only";
 import { cn } from "@/lib/utils";
 
 export const VIEWS = [
@@ -211,7 +212,7 @@ function PeopleTable({ people }: { people: Person[] }) {
               </span>
               <span className="min-w-0">
                 <span className="block truncate text-sm font-bold">{p.name}</span>
-                <span className="block truncate text-caption text-muted-foreground">{p.email}</span>
+                <span className="block truncate text-caption text-muted-foreground">{emailShown(p.email)}</span>
               </span>
               <span className="justify-self-end md:justify-self-start">
                 <StageChip stage={p.stage} />
@@ -247,7 +248,7 @@ function PeopleBoard({ people }: { people: Person[] }) {
                   <li key={p.email} className={cn("rounded-xl border-2 border-foreground bg-card p-2.5 transition-shadow hover:hard-shadow-sm", isBusy(p) && "opacity-60")}>
                     <Link href={`/admin/people/${p.key}`} className="block">
                       <span className="block truncate text-sm font-bold">{p.name}</span>
-                      <span className="block truncate text-caption text-muted-foreground">{p.email}</span>
+                      <span className="block truncate text-caption text-muted-foreground">{emailShown(p.email)}</span>
                     </Link>
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <Signals p={p} />

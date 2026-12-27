@@ -38,6 +38,7 @@ import { POST as leavingRoute } from "./sessions/[id]/leaving/route";
 import { POST as dayUndoRoute } from "./opd/day/undo/route";
 import { GET as papersFirstRead, PUT as papersFirstRoute } from "./opd/papers-first/route";
 import { GET as leaveInfoRoute, POST as leaveRoute } from "../sessions/[id]/leave/route";
+import { POST as leaveUndoRoute } from "@/app/api/app/v1/clinic/sessions/[id]/leave/undo/route";
 import { GET as dayRoute, POST as dayTapRoute } from "../opd/day/route";
 import { POST as leftWhenRoute } from "../opd/day/left-when/route";
 
@@ -900,6 +901,12 @@ describe("leaving with one tap, through the routes", () => {
     expect((await post(leaveRoute, `/clinic/sessions/${CLASS}/leave`, T.student, { attemptId: "leave-0001", reason: "Travel" }, CLASS)).data).toMatchObject({ early: true });
     // Someone who never scanned in gets nothing from it.
     expect((await post(leaveRoute, `/clinic/sessions/${CLASS}/leave`, T.peer, { attemptId: "leave-0002" }, CLASS)).status).toBe(409);
+    // Pressed by mistake: taken back, and left again for real. He hears of it when the 5 minutes are over.
+    expect((await post(leaveUndoRoute, `/clinic/sessions/${CLASS}/leave/undo`, T.peer, {}, CLASS)).status).toBe(409);
+    expect((await post(leaveUndoRoute, `/clinic/sessions/${CLASS}/leave/undo`, T.student, {}, CLASS)).data).toMatchObject({ outAt: null });
+    expect((await post(leaveRoute, `/clinic/sessions/${CLASS}/leave`, T.student, { attemptId: "leave-0003", reason: "Travel" }, CLASS)).data).toMatchObject({ early: true });
+    expect((await live()).data.life).toMatchObject({ people: {} });
+    at(ist("09:05"));
     expect((await live()).data.life).toMatchObject({ dayReady: true, people: { [STUDENT_ID]: { leaving: { reason: "Travel", decision: null } } } });
     const body = { userId: STUDENT_ID, decision: "left_early" };
     for (const t of [T.student, T.view]) expect((await post(leavingRoute, `/clinic/admin/sessions/${CLASS}/leaving`, t, body, CLASS)).status).toBe(403);

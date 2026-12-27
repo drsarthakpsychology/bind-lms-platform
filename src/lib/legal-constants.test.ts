@@ -10,7 +10,9 @@ describe("legal constants — the single source of truth for policy pages", () =
     expect(LEGAL.grievanceOfficer).toBe("Kavya Bothra, Chief Operating Officer (COO)");
     expect(LEGAL.minimumAge).toBe(16);
     expect(LEGAL.guardianConsentUnder).toBe(18);
-    expect(LEGAL.gstin).toBeNull();
+    expect(LEGAL.gstRegistered).toBe(true);
+    // The number itself is typed by the owner (fact "gstin"), never written in code.
+    expect(JSON.stringify(LEGAL)).not.toMatch(/\d{2}[A-Z]{5}\d{4}[A-Z]/);
     expect(LEGAL.courseDuration).toBe("from a few weeks to three months or more, depending on the track");
     expect(LEGAL.liveAttendanceRequirement).toBe("50%");
   });

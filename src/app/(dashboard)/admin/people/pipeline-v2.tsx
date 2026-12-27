@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, Mail, MessageCircle, MoreHorizontal, Search, X } from "lucide-react";
+import { Loader2, Mail, MessageCircle, MoreHorizontal, Phone, Search, X } from "lucide-react";
 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -28,6 +28,7 @@ import { ENROL_OPTIONS, isEnrolFilter, isEnrolled, keepEnrol, type EnrolFilter }
 import { FilterButton } from "@/components/filters/filter-button";
 import { useAddressWord } from "@/lib/filters/address";
 import { filterLine, type FilterGroup, type FilterValues } from "@/lib/filters/filters";
+import { ASK_EMAIL, emailShown, phoneOnly } from "@/lib/people/phone-only";
 import { cn } from "@/lib/utils";
 import { SaveError } from "@/components/ds/save";
 import { useRowPatches } from "@/components/admin/optimistic";
@@ -203,8 +204,10 @@ export function PipelineV2({
   const words = filterLine(groups, values);
   const otherFilters = Boolean(s.stage || s.cohortId || s.source || s.from || s.to || s.lastContact || s.due);
   // Who the email window gets: the picked people the Enrolled filter still keeps (checked again on the server).
-  const composeGroup = (emails: string[]) => groupOf(emails).filter((p) => keepEnrol(isEnrolled(p), s.enrol));
+  const composeGroup = (emails: string[]) => groupOf(emails).filter((p) => !phoneOnly(p.email) && keepEnrol(isEnrolled(p), s.enrol));
   const filtering = otherFilters || Boolean(s.q || s.enrol);
+  const withoutEmail = [...selected].filter(phoneOnly).length;
+  const onlyPhones = selected.size > 0 && withoutEmail === selected.size;
   const allShownPicked = shown.length > 0 && shown.every((p) => selected.has(p.email));
 
   const toggle = (email: string) =>
@@ -329,7 +332,7 @@ export function PipelineV2({
                       <Link href={`/admin/people/${p.key}`} className={nameLink}>
                         {p.name}
                       </Link>
-                      <span className="block text-muted-foreground [overflow-wrap:anywhere]">{p.email}</span>
+                      <span className="block text-muted-foreground [overflow-wrap:anywhere]">{emailShown(p.email)}</span>
                       <span className="block text-muted-foreground [overflow-wrap:anywhere]">
                         {[p.cohorts.map((c) => c.name).join(", "), sourceOf(p)].filter(Boolean).join("\u00a0· ")}
                       </span>
@@ -362,7 +365,7 @@ export function PipelineV2({
                     <Link href={`/admin/people/${p.key}`} className={cn(nameLink, "inline-flex min-h-11 items-center type-body")}>
                       {p.name}
                     </Link>
-                    <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{p.email}</span>
+                    <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{emailShown(p.email)}</span>
                     {scope === "enquiries" && p.message ? <span className="type-small whitespace-pre-line [overflow-wrap:anywhere]">{p.message}</span> : null}
                     <span className="mt-1 flex min-w-0 flex-wrap gap-x-4 gap-y-1">
                       <Status tone={stageTone(p.stage)}>{STAGE_LABEL[p.stage]}</Status>
@@ -397,8 +400,8 @@ export function PipelineV2({
             <button type="button" className={btn.quiet} onClick={() => setWa([...selected])}>
               <MessageCircle aria-hidden /> WhatsApp
             </button>
-            <button type="button" className={btn.primary} onClick={() => setCompose([...selected])}>
-              <Mail aria-hidden /> Email {selected.size}
+            <button type="button" className={btn.primary} disabled={onlyPhones} onClick={() => setCompose([...selected])}>
+              <Mail aria-hidden /> {onlyPhones ? ASK_EMAIL : `Email ${selected.size - withoutEmail}`}
             </button>
           </div>
         </div>
@@ -464,6 +467,9 @@ export function QuickActions({
   const [stage, setStageValue] = React.useState<StageId>(p.stage);
   const [amount, setAmount] = React.useState("");
   const link = waLink(p.phone, waMessage("Hi {first_name}, ", p));
+  // They gave only a phone number: a call button stands where the email button would.
+  const noEmail = phoneOnly(p.email);
+  const tel = p.phone ? `tel:${p.phone.replace(/[^\d+]/g, "")}` : undefined;
 
   async function run(fn: () => Promise<{ error: string | null }>, done: string, show?: Partial<Person>, failed = "Nothing changed.") {
     if (busy) return;
@@ -507,7 +513,12 @@ export function QuickActions({
             <MessageCircle aria-hidden />
           </a>
         ) : null}
-        {canWrite && !hideContact && !compact ? (
+        {noEmail && tel && !hideContact ? (
+          <a href={tel} className={cn(btn.ghost, "w-11 px-0 lg:w-9")} aria-label={`Call ${p.name}`}>
+            <Phone aria-hidden />
+          </a>
+        ) : null}
+        {canWrite && !hideContact && !compact && !noEmail ? (
           <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:w-9")} aria-label={`Email ${p.name}`} onClick={onEmail}>
             <Mail aria-hidden />
           </button>
@@ -532,13 +543,13 @@ export function QuickActions({
               </DropdownMenuItem>
             ) : null}
             {compact && canWrite ? (
-              <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={onEmail}>
-                Email
+              <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={onEmail} disabled={noEmail}>
+                {noEmail ? ASK_EMAIL : "Email"}
               </DropdownMenuItem>
             ) : null}
             {p.phone && !hideContact ? (
               <DropdownMenuItem asChild className="min-h-11 lg:min-h-9">
-                <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}>Call</a>
+                <a href={tel}>Call</a>
               </DropdownMenuItem>
             ) : null}
             {canWrite ? (
@@ -547,8 +558,8 @@ export function QuickActions({
                 <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => setDlg("note")}>Add a note</DropdownMenuItem>
                 <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => setDlg("stage")}>Move stage</DropdownMenuItem>
                 {!hasJoined(p) ? (
-                  <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => setDlg("invite")}>
-                    {p.inviteSentAt ? "Send the invite again" : "Send invite"}
+                  <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => setDlg("invite")} disabled={noEmail}>
+                    {noEmail ? `Invite: ${ASK_EMAIL.toLowerCase()}` : p.inviteSentAt ? "Send the invite again" : "Send invite"}
                   </DropdownMenuItem>
                 ) : null}
                 {p.paidAt ? (

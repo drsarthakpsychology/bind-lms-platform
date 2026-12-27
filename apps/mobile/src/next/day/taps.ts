@@ -2,7 +2,7 @@ import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
 import { netStore } from "@/api/online";
 import { queryClient } from "@/api/queries";
-import { queueWrite } from "@/api/queued";
+import { dropUnsent, queueWrite, settled } from "@/api/queued";
 import { clinicCalls } from "@/clinic/api";
 import { istInstant } from "@/clinic/logic";
 import { haptic } from "@/lib/haptics";
@@ -96,18 +96,42 @@ export async function readCancel(date: string): Promise<void> {
   haptic.success();
 }
 
-/** Leave a session. Before the last 15 minutes with a reason; Kavya sees it and can refuse later. */
+/** Leave a session. Before the last 15 minutes with a reason; Kavya sees it once the 5 minutes for Undo are over. */
+const leaveScope = (id: string) => `leave-${id}`;
+const LEAVE_UNDO_MS = 5 * 60_000;
 export function leaveSession(id: string, reason: string | null): void {
   haptic.success();
   const at = tapTime();
-  send(`/clinic/sessions/${encodeURIComponent(id)}/leave`, { attemptId: tapId(), tappedAt: at, ...(reason ? { reason } : {}) }, "session.leave", `leave-${id}`);
-  queryClient.setQueryData<W.ClinicLeaveInfo>(dayKeys.leave(id), (old) => (old ? { ...old, outAt: at, canLeave: false } : old));
-  leftNow(id, at);
+  send(`/clinic/sessions/${encodeURIComponent(id)}/leave`, { attemptId: tapId(), tappedAt: at, ...(reason ? { reason } : {}) }, "session.leave", leaveScope(id));
+  showMine(id, { state: "done", outAt: at, leaveUndoUntil: new Date(Date.parse(at) + LEAVE_UNDO_MS).toISOString() });
+}
+/** Pressed by mistake. The server counts the 5 minutes, so this goes now or not at all, never later by itself. */
+export async function undoLeave(id: string): Promise<void> {
+  // Still on this phone: nobody has heard of it, so it is only thrown away.
+  if (!dropUnsent(leaveScope(id))) {
+    if (netStore.get().offline) return void (haptic.warn(), toast.show("No internet. Try again as soon as you are online."));
+    try {
+      // The press itself may be on its way: first that, then this.
+      await settled(leaveScope(id));
+      const r = await dayCalls.undoLeave(id);
+      if (r.outAt) toast.show(r.message);
+    } catch (e) {
+      haptic.warn();
+      toast.show(messageOf(e));
+      return changed("session.leave");
+    }
+  }
+  haptic.select();
+  showMine(id, { state: "in", outAt: null, leaveUndoUntil: undefined });
+  changed("session.leave");
 }
 /** Today's saved copy says it too, so the card changes before the server has answered. */
-function leftNow(id: string, at: string): void {
+function showMine(id: string, mine: { state: string; outAt: string | null; leaveUndoUntil: string | undefined }): void {
   type S = { id: string; mine: { state: string; outAt: string | null } | null };
-  queryClient.setQueriesData<{ sessions?: S[] }>({ queryKey: ["clinic", "today"] }, (old) => (old?.sessions ? { ...old, sessions: old.sessions.map((s) => (s.id === id && s.mine ? { ...s, mine: { ...s.mine, state: "done", outAt: at } } : s)) } : old));
+  // An older refresh still under way must not put the screen back.
+  void queryClient.cancelQueries({ queryKey: ["clinic", "today"] });
+  queryClient.setQueryData<W.ClinicLeaveInfo>(dayKeys.leave(id), (old) => (old ? { ...old, outAt: mine.outAt, canLeave: !mine.outAt } : old));
+  queryClient.setQueriesData<{ sessions?: S[] }>({ queryKey: ["clinic", "today"] }, (old) => (old?.sessions ? { ...old, sessions: old.sessions.map((s) => (s.id === id && s.mine ? { ...s, mine: { ...s.mine, ...mine } } : s)) } : old));
 }
 export function answerQuestion(id: string, answer: string | null): void {
   haptic.success();

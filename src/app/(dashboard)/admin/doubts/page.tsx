@@ -22,7 +22,7 @@ import { isDoubtWaiting } from "@/lib/doubts/waiting";
 import { clinicDb } from "@/lib/clinic/db";
 import { nowMs } from "@/lib/crm/stages";
 import { laterLine, myTalkLater, talkUntil } from "@/lib/today/later";
-import { doubtKindOf, doubtQueue, doubtViewOf, keepQuery, rowTitle } from "@/lib/admin/queue";
+import { byStudent, doubtKindOf, doubtQueue, doubtViewOf, keepQuery, rowTitle } from "@/lib/admin/queue";
 
 export const metadata: Metadata = { title: "Doubts & concerns" };
 export const dynamic = "force-dynamic";
@@ -91,7 +91,8 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
           />
         }
         hrefFor={(doubtId) => `/admin/doubts/${doubtId}${keep}`}
-        list={(view === "open" ? [...list.filter((d) => !laterOf(d)), ...list.filter(laterOf)] : list).map((d) => ({ later: laterOf(d), id: d.id, title: rowTitle(d), concern: d.kind === "complaint", author: d.author, cohort: d.cohortId ? cohortName.get(d.cohortId) ?? "Batch" : "No batch", when: agoLabel(isDoubtWaiting(d) ? d.waitingSince ?? d.createdAt : d.createdAt), replies: d.replies, waiting: isDoubtWaiting(d), solved: d.status === "solved", place: d.place && d.kind !== "complaint" ? placeLine(d.place) : undefined }))}
+        allHrefFor={(doubtId) => `/admin/doubts/${doubtId}${keepQuery({ view, cohort: sp.cohort, q: sp.q, status: sp.status, kind: doubtKindOf(sp.kind), all: "1" })}`}
+        list={byStudent(view === "open" ? [...list.filter((d) => !laterOf(d)), ...list.filter(laterOf)] : list).map((g) => g.map((d) => ({ later: laterOf(d), id: d.id, title: rowTitle(d), concern: d.kind === "complaint", author: d.author, cohort: d.cohortId ? cohortName.get(d.cohortId) ?? "Batch" : "No batch", when: agoLabel(isDoubtWaiting(d) ? d.waitingSince ?? d.createdAt : d.createdAt), replies: d.replies, waiting: isDoubtWaiting(d), solved: d.status === "solved", place: d.place && d.kind !== "complaint" ? placeLine(d.place) : undefined })))}
         emptyText={needle || status || sp.kind ? "Nothing matches these filters." : view === "concerns" ? "No private concerns." : "Nothing here."}
       />
     );
@@ -121,7 +122,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
       />
       {view === "reported" ? null : list.length ? (
         <ul className="divide-y-2 divide-foreground/10 overflow-hidden rounded-2xl border-2 border-foreground bg-card">
-          {list.map((d) => (
+          {byStudent(list).flat().map((d) => (
             <li key={d.id}>
               <Link href={`/admin/doubts/${d.id}${keep}`} className="flex items-start gap-3 px-4 py-3 hover:bg-accent">
                 {d.kind === "complaint" ? <ShieldAlert className="mt-0.5 size-5 shrink-0 text-status-alert-fg" aria-hidden /> : <MessageCircleQuestion className="mt-0.5 size-5 shrink-0 text-link" aria-hidden />}

@@ -11,10 +11,10 @@ import { KIND, KINDS, names as listed, plural } from "@/next/today/words";
 import { archive, wayStore } from "./act";
 import { HidePanel } from "./hide-panel";
 import { KIND_ICON, Small, studentPage, useCanSend } from "./parts";
-import { ago, first, kindWord, pick, since, SHOWS, titleWords, waiting, type Show, type Talk } from "./talks";
+import { ago, byStudent, first, kindWord, pick, since, SHOWS, titleWords, waiting, type Show, type Talk } from "./talks";
 import { formsTitle, useFormsList } from "./forms";
 import { PutOffPanel } from "./put-off";
-import { TalkRow, talkPage } from "./talk-row";
+import { StudentRow, TalkRow, talkPage } from "./talk-row";
 import { bringTalkBack, canPutOff, useTalks } from "./waits";
 import { clockOf, dayIn, dayWords } from "./when";
 
@@ -105,7 +105,15 @@ function WaitingList({ q, talks, head, write }: { q: ReturnType<typeof useTalks>
   // One by one: who waits longest stands in front. As a list all are lines, and the answer leads back here.
   const lead = plain && way === "one" ? rows[0] : undefined;
   const away = talks.filter((t) => t.state === "later").length;
-  const rest = lead ? rows.slice(1) : rows;
+  const rest = byStudent(lead ? rows.slice(1) : rows);
+  // The others of the one in front come right after.
+  if (lead?.whoId) rest.sort((a, b) => Number(b.list[0]!.whoId === lead.whoId) - Number(a.list[0]!.whoId === lead.whoId));
+  const [opened, setOpened] = React.useState<string[]>([]);
+  const one = (t: Talk) => (
+    <SwipeRow more={write || t.whoId ? { run: () => setMore(t) } : undefined} testID={`talk-${t.key}`}>
+      <TalkRow t={t} dots={write || !!t.whoId} one={!lead} />
+    </SwipeRow>
+  );
   const what = SHOWS.find((s) => s.id === show)!;
   const clear = () => listStore.set({ show: "all", batch: null, q: "" });
   const top = (
@@ -137,13 +145,9 @@ function WaitingList({ q, talks, head, write }: { q: ReturnType<typeof useTalks>
     <>
       <Rows
         data={q.data ? rest : []}
-        keyOf={(t) => t.key}
+        keyOf={(l) => l.key}
         head={top}
-        row={(t) => (
-          <SwipeRow more={write || t.whoId ? { run: () => setMore(t) } : undefined} testID={`talk-${t.key}`}>
-            <TalkRow t={t} dots={write || !!t.whoId} one={!lead} />
-          </SwipeRow>
-        )}
+        row={(l) => (l.list.length > 1 ? <StudentRow list={l.list} open={opened.includes(l.key)} onPress={() => setOpened(opened.includes(l.key) ? opened.filter((k) => k !== l.key) : [...opened, l.key])} row={one} /> : one(l.list[0]!))}
       />
       <Panel open={filter} onClose={() => setFilter(false)} title="What do you want to see?" testID="filter-panel">
         {SHOWS.map((s) => {

@@ -1,4 +1,6 @@
 import { CANONICAL_ORIGIN } from "@/lib/seo/canonical-host";
+import { FRONT_LIVE } from "@/lib/front/live";
+import { NEW_PATHS } from "@/lib/front/new-paths";
 import type { MetadataRoute } from "next";
 import { getPolicies } from "@/lib/policies";
 import { CALM_TOOLS } from "@/lib/free/calm";
@@ -42,6 +44,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${siteUrl}/`, lastModified: day(UPDATED.home, UPDATED.home), changeFrequency: "weekly", priority: 1 },
     { url: `${siteUrl}/psychology-internship`, lastModified: day(UPDATED.internship, UPDATED.home), changeFrequency: "monthly", priority: 0.9 },
+    ...(FRONT_LIVE ? NEW_PATHS : []).map((x) => ({ url: `${siteUrl}${x.path}`, lastModified: day(x.updated, UPDATED.home), changeFrequency: "monthly" as const, priority: x.priority })),
     { url: `${siteUrl}/waitlist`, lastModified: day(UPDATED.waitlist, UPDATED.home), changeFrequency: "monthly", priority: 0.8 },
     { url: `${siteUrl}/free`, lastModified: day(UPDATED.free, UPDATED.home), changeFrequency: "monthly", priority: 0.7 },
     { url: `${siteUrl}/free/help`, lastModified: day(UPDATED.free, UPDATED.home), changeFrequency: "yearly", priority: 0.6 },

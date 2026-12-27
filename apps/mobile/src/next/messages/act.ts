@@ -71,12 +71,12 @@ export function settle(t: Talk, word: string, run: () => Promise<unknown>, o: { 
   });
 }
 
-export function answer(t: Talk, refs: string[], text: string, memberId?: string): void {
+export function answer(t: Talk, refs: string[], text: string, memberId?: string, /** Other doubts of the same student that get this answer too. */ own: Pick<Talk, "key" | "at">[] = []): void {
   const words = text.trim();
   const many = refs.length > 1;
   const run =
     t.kind === "email" ? () => talkCalls.replyEmail(t.ref, words) : t.kind === "team" ? () => talkCalls.replyTeam(t.ref, words, memberId) : () => talkCalls.answer(refs, words);
-  settle(t, many ? `Sent to ${refs.length}` : "Sent", run, { typed: true, also: t.same.filter((s) => refs.includes(s.ref)).map((s) => ({ key: `doubt.${s.ref}`, at: s.at })), waits: t.kind === "doubt" || t.kind === "concern" });
+  settle(t, many ? `Sent to ${refs.length}` : "Sent", run, { typed: true, also: [...t.same.filter((s) => refs.includes(s.ref)).map((s) => ({ key: `doubt.${s.ref}`, at: s.at })), ...own], waits: t.kind === "doubt" || t.kind === "concern" });
 }
 export const hideTalk = (t: Talk, ref: string, reason?: string): void =>
   settle(t, "Hidden", async () => {

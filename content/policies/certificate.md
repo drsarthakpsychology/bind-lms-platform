@@ -1,7 +1,7 @@
 ---
 title: Certificate Policy
 slug: certificate
-lastUpdated: "[EFFECTIVE_DATE]"
+lastUpdated: "2026-12-27"
 summary: When you earn a certificate, what it is, and what it is not.
 order: 5
 ---
@@ -35,6 +35,8 @@ Learners must not represent the certificate as any of the above. Misrepresenting
 Certificates are issued digitally to your registered email address within a reasonable period after results are published, ordinarily within thirty days. Certificates carry a unique identifier and, where available, may be verified through us.
 
 Certificates are issued in the name given at enrolment. Please ensure your name is spelled correctly at registration; corrections after issuance may attract a re-issuance fee.
+
+Learners who join online receive the same certificate. It states that they joined online.
 
 ## 5.4 Participation certificates
 
