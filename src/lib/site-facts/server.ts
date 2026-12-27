@@ -142,7 +142,7 @@ export async function saveHours(p: Profile, hours: { from: string; to: string })
 
 /** What the public pages show. Null means: show nothing for it. Every `line` is a whole sentence part, ready to print. */
 export type SiteFacts = {
-  /** "Batch 3 starts in January", or "Batch 3 starts on 10 January 2027". Null after that day. */
+  /** "Batch 3 starts from January onwards", or "Batch 3 starts on 10 January 2027". Null after that day. */
   start: { line: string; batch: string | null; day: string | null } | null;
   /** `confirmed`: the day (YYYY-MM-DD) he last saved the number. The pages stop showing it after 14 days. */
   seats: { n: number; line: string; confirmed: string | null } | null;

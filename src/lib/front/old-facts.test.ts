@@ -1,0 +1,132 @@
+import { writeFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidateTag: vi.fn(), unstable_cache: (fn: unknown) => fn }));
+
+import { DISCIPLINES, DISORDERS, MODULES, THERAPIES, WHO_FOR } from "@/components/home/content";
+import { TEACHERS } from "@/components/front/pages/doctors-page";
+import { INSTRUMENTS } from "@/lib/free/tests";
+import { CALM_TOOLS } from "@/lib/free/calm";
+import { firstFacts } from "./facts";
+import { FRONT_PAGES, pageHtml, type FrontPath } from "./pages";
+import { homeHtml } from "./render";
+
+/**
+ * NOTHING LOST: every fact of the old public website and the page where it
+ * stands now, in the words that stand there. What Kavya changed or what is no
+ * longer true is in GONE. OLD_FACTS_TABLE=<file> also writes the list as a table.
+ */
+type Page = "/" | FrontPath;
+const P = "/psychology-internship", C = "/certificate", F = "/fees", O = "/online", D = "/doctors", S = "/syllabus", Q = "/questions", K = "/colleges", E = "/parents", X = "/free", W = "/waitlist";
+const FACTS: [old: string, page: Page, ...words: string[]][] = [
+  ["Headline (changed by Kavya)", "/", "Learn Psychology, Practically."],
+  ["Quick answer: real patients", "/", "In person, two of you interview the patient"],
+  ["Quick answer: degree", "/", "You need no degree and no experience"],
+  ["Quick answer: online or in person", "/", "Yes, the live discussions every weekend. Patients are in person only."],
+  ["Quick answer: who teaches", "/", "Dr. Sarthak Dave, MD Psychiatry, leads the teaching"],
+  ["Quick answer: cost", "/", "It depends on your college, your hours"],
+  ["3+ months, or a few weeks", Q, "From a few weeks to three months or more"],
+  ["7 disciplines", S, "Seven disciplines"],
+  ["18 modules, in order", S, "All 18 modules", "Modules go in order"],
+  ["8 teachers, led by a psychiatrist", D, ...TEACHERS.map((t) => t.name)],
+  ["90 to 400+ hours", P, "90 to 400 and more"],
+  ["5 students in a patient group", P, "You belong to a group of five"],
+  ["18 therapies, and how to mix them", S, "18 therapies, how each works, and how to mix them", ...THERAPIES.map((t) => t.name)],
+  ["2 live discussions every weekend", P, "Two every weekend: Saturday and Sunday"],
+  ["1 certificate, signed by a psychiatrist", C, "Dr. Sarthak Dave, MBBS, MD (Psychiatry), signs the certificate"],
+  ["Keep: recordings, 3 months", O, "for 3 months from the first day of your batch"],
+  ["Keep: Discord community", Q, "Your batch's Discord community"],
+  ["Keep: later discussions", Q, "invitations to later VIBHA discussions"],
+  ["Keep: own practice", S, "Professional practice"],
+  ["Discussions count as hours", P, "The discussions count too"],
+  ["Letter depends on conduct", C, "Your conduct through the whole programme. It is not automatic."],
+  ["Assessed: every week, timed, exam, second try", C, "Every week", "Timed write-ups", "Final exam", "If you do not pass", "Everybody can try again, free"],
+  ["What the certificate is not", C, "not an RCI recognised qualification, a degree or a licence to practise"],
+  ["Patient session, 5 steps", P, "Two of you take the patient", "Full history, mental status examination, assessment", "Three more join the discussion", "The psychiatrist corrects it", "You swap", "Everyone gets equal turns"],
+  ["When: weekdays, morning or evening", P, "Weekdays, morning from 11 am or evening from 5 pm"],
+  ["How many cases", Q, "It depends on your hours. In your group, everyone gets equal turns."],
+  ["Who supervises", P, "Dr. Sarthak Dave, MD Psychiatry, and the psychiatrists who teach with him"],
+  ["Your college and VIBHA, 6 lines", P, "Read about depression.", "Interview a patient with depression.", "Get a psychiatrist's corrections on your own plan."],
+  ["Disorder picker, 11", S, ...DISORDERS.map((d) => d.name.replace(" & ", " and "))],
+  ["Therapy mixer, 3 patients, and one plan with reasons", S, "One plan in full, with the reasons"],
+  ["Weekday, 6 steps", P, "You arrive at the clinic", "You write the case sheet", "Then you add the case to your log"],
+  ["Weekend, 6 steps", O, "You join the psychiatrist, live", "One patient or one disorder, in depth", "What would you do?", "From years of practice", "As many questions as you want", "You get your assignment"],
+  ["Weekend from 8 am", O, "Saturday and Sunday, from 8 am onwards"],
+  ["What do you do when, 6", S, "What do you do when", "A patient says they want to die", "A patient asks you for medicines"],
+  ["3 games", X, "What do you do?", "Spot the defence", "Match the sign"],
+  ["Self-checks", X, ...INSTRUMENTS.map((t) => t.short)],
+  ["Calm exercises", X, ...CALM_TOOLS.map((t) => t.title)],
+  ["The doctor who saw the patient leads the discussion", D, "The doctor who saw the patient leads it, every time"],
+  ["Contact for permission", D, "Kavya Bothra, Chief Operating Officer", "permission from your college"],
+  ["Fee depends on", F, "It depends on your college, your hours"],
+  ["Exact fee before you decide", F, "You get your exact fee, with GST, before you decide"],
+  ["EMI through the bank", F, "only through your bank (EMI)"],
+  ["Group discount", F, "Joining together costs less"],
+  ["How to join, 3 steps", F, "Write to us", "Talk to Kavya", "Decide, then pay"],
+  ["How to join, 3 steps, at the request form", W, "Talk to Kavya", "tells you your exact fee", "Confirm your seat"],
+  ["Refund", F, "Fees are not refundable once paid"],
+  ["Who can join, 4 kinds", P, ...WHO_FOR.flatMap((w) => [w.title, w.text])],
+  ["Colleges: what students get", K, "Direct patient interaction, supervised", "Weekend live discussions with psychiatrists", "psychiatric interview and the mental status examination (MSE), in depth", "Case sheets corrected by a psychiatrist"],
+  ["Colleges: certificate and letter", K, "The letter", "The certificate"],
+  ["Colleges: partnering", K, "set for each college, by the number of students", "Groups get a discount", "if the bank offers it", "with a batch or on their own", "In person or online"],
+  ["7 disciplines and practice", S, ...DISCIPLINES.map((d) => d.name)],
+  ["How the weeks unfold", S, "Weeks 1 to 2", "Weeks 15 to 16"],
+  ["18 modules", S, ...MODULES.map((m) => m.title.replace(" (throughout)", ""))],
+  ["Interview, MSE, medicines, rule out, defences, tests, red flags", S, "The psychiatric interview", "The mental status examination (MSE)", "Common names", "Rule it out first", "Defence mechanisms", "The tests", "Red flags"],
+  ["Case sheet", P, "See the finished case sheet"],
+  ["One case in 9 steps", P, "Take the history", "Name it, provisionally", "Steps 5 to 9"],
+  ["Every disorder ends the same way", S, "Every disorder ends with the same work: a treatment plan, a therapy plan and counselling"],
+  ["Question: how big is a batch", Q, "30 to 60 in a batch"],
+  ["Question: leave", Q, "Up to 2 leaves a month from patient sessions. Ask on WhatsApp."],
+  ["Question: medical leave", Q, "write an email, with a recent medical certificate"],
+  ["Question: only the internship", Q, "Internships run with the batch or on their own"],
+  ["Question: why medicines", Q, "A prescription tells you the likely diagnosis and what to watch for"],
+  ["Question: refund", Q, "No. Fees are not refundable once paid."],
+  ["Question: RCI", Q, "not an RCI recognised qualification"],
+  ["Question: age", Q, "You must be 16 or over. Under 18, a parent or guardian must agree. There is no upper limit."],
+  ["Question: in person without a college", Q, "The patient sessions are open to every student"],
+  ["Address, phone, email, WhatsApp", "/", "M2, Mahakant Complex, Ellisbridge, Paldi", "+91 78770 49920", "admin@vibhapsychology.com", "Write on WhatsApp"],
+  ["Policies, login, free tools", "/", "Policies", "Log in", "Free self-checks"],
+  ["Internship page: where, start", P, "Mahakant Complex", "Batch 3 starts from January onwards"],
+  ["Internship page: online has no patients", O, "You do not meet patients online"],
+  ["Internship page: what it is not", O, "not an RCI recognised qualification"],
+  ["Internship page: what it is not, for parents", E, "not an RCI recognised qualification"],
+  ["Request form: a call back with fee and dates", W, "Shall we call you?", "tells you your exact fee", "Batch 3 starts from January onwards"],
+  ["Request form: 16 or over, guardian", W, "You must be 16 or over. Under 18, a parent or guardian must agree"],
+  ["Policies: late work, complaints, data, confidentiality", Q, "What if I hand in work late?", "How do I complain?", "What happens with my data?", "May I tell others about a patient?"],
+];
+/** Not on the new pages, on purpose. */
+const GONE: [old: string, why: string, words: RegExp][] = [
+  ["Which tests are taught is decided by a poll", "Not in the policies, not in his answers. Out until he confirms it.", /\bpoll\b/i],
+  ["Who founded VIBHA, and the CEO and CFO", "Not in the policies, not in his answers. Out until he confirms it.", /co-?founder|\bCEO\b|\bCFO\b|founded/i],
+  ["By invitation, Cohort Two, December 2026", "Old or no longer true", /by invitation|Cohort Two|December 2026/i],
+  ["Exact hours of the weekend (8 to 10, 8 to 11)", "Kavya: a long span looks tiring, so \"from 8 am onwards\"", /8 to 1[01]\b/],
+  ["Stickers and the moving strip; \"Theory ends here\", \"Psychology, practised\"", "Slogans, no facts", /Theory ends here|Psychology, practised/],
+  ["At the request form: email, status, message, terms and refund tick", "The form asks for name, phone and how. The refund rule is accepted at payment.", /I accept the Terms/],
+];
+
+const NOW = Date.parse("2026-12-28T12:00:00+05:30");
+const facts = firstFacts(NOW);
+const read = (html: string) =>
+  html.replace(/<(script|style|noscript)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/[\s\u00a0]+/g, " ").replace(/ ([.,?])/g, "$1");
+const pages = new Map<Page, Promise<string>>();
+const text = (p: Page) => (pages.has(p) || pages.set(p, (p === "/" ? homeHtml("/", facts, undefined, NOW) : pageHtml(p, facts, NOW)).then(read)), pages.get(p)!);
+
+describe("nothing of the old website is lost", () => {
+  it.each(FACTS)("%s: %s", async (_, page, ...words) => {
+    const t = (await text(page)).toLowerCase();
+    for (const w of words) expect(t.includes(w.replace(/\s+/g, " ").toLowerCase()), `"${w}" on ${page}`).toBe(true);
+  });
+  it("what went away is nowhere", async () => {
+    for (const p of ["/", ...Object.keys(FRONT_PAGES)] as Page[]) for (const [old, , words] of GONE) expect(await text(p), `${old} on ${p}`).not.toMatch(words);
+  });
+});
+
+if (process.env.OLD_FACTS_TABLE)
+  writeFileSync(process.env.OLD_FACTS_TABLE, [
+    "# Old facts and where they stand now", "Written by src/lib/front/old-facts.test.ts, which checks every line against the drawn pages.", "",
+    "| Old fact | Page | Words that stand there |", "|---|---|---|",
+    ...FACTS.map(([old, page, ...w]) => `| ${old} | ${page} | ${w.join("; ")} |`), "",
+    "## Left out on purpose", "", "| Old | Why |", "|---|---|", ...GONE.map(([old, why]) => `| ${old} | ${why} |`), "",
+  ].join("\n"));

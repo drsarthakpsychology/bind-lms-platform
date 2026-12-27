@@ -1,8 +1,7 @@
 /**
- * Finding the way, on every public page: the menu, the search, the row of
- * topics on the homepage and the places of the picture. Every link works
- * without it. Sheets close with the button, Escape, a tap beside them and the
- * Back key of the phone.
+ * Finding the way, on every public page: the menu and the search. Every link
+ * works without it. The menu closes with the button, Escape, a tap beside it
+ * and the Back key of the phone, and the focus goes back to where it was.
  */
 import { find, ready } from "./find.js";
 
@@ -16,30 +15,20 @@ const plainClick = (e) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || 
 // A page loaded again never thinks that a sheet is still open.
 if (history.state?.sheet) history.replaceState(null, "");
 let open = null;
-/** modal: the page behind stands still. Not modal: a panel beside the picture. */
-export function openSheet(dialog, { modal = true, onShut, opener = doc.activeElement } = {}) {
-  if (open?.dialog === dialog) return;
-  const replace = !!open;
-  if (open) {
-    const old = open;
-    open = null;
-    old.dialog.close();
-    old.onShut?.(true);
-  }
-  history[replace ? "replaceState" : "pushState"]({ sheet: dialog.id }, "");
-  open = { dialog, onShut, opener };
-  if (modal) dialog.showModal();
-  else dialog.show();
+function openSheet(dialog, opener) {
+  if (open) return;
+  history.pushState({ sheet: dialog.id }, "");
+  open = { dialog, opener };
+  dialog.showModal();
 }
-export function shutSheet() {
+function shutSheet() {
   open?.dialog.close();
 }
 function closed(dialog) {
   if (open?.dialog !== dialog) return;
-  const { opener, onShut } = open;
+  const { opener } = open;
   open = null;
   if (history.state?.sheet === dialog.id) history.back();
-  onShut?.();
   if (opener?.isConnected) opener.focus({ preventScroll: true });
 }
 addEventListener("popstate", () => {
@@ -48,13 +37,13 @@ addEventListener("popstate", () => {
 /** Everything is wired once. In the app's own pages (policies, self-checks) React puts in a new menu when the page changes: it is wired when it opens. */
 const wired = new WeakSet();
 const fresh = (list) => list.filter((x) => !wired.has(x) && wired.add(x));
-const wireSheets = () => fresh($$("#menu,#place")).forEach((d) => {
+const wireSheets = () => fresh($$("#menu")).forEach((d) => {
   d.addEventListener("close", () => closed(d));
   d.addEventListener("click", (e) => {
     if (e.target === d || e.target.closest("[data-shut]")) return shutSheet();
     // A link in a sheet takes the place of the sheet: Back then leads to where one was.
     const a = e.target.closest("a[href]");
-    if (!a || a.target || a.matches("[data-join]") || !plainClick(e) || !/^https?:$/.test(a.protocol)) return;
+    if (!a || a.target || !plainClick(e) || !/^https?:$/.test(a.protocol)) return;
     e.preventDefault();
     const same = a.pathname === location.pathname && a.hash;
     if (!same) return location.replace(a.href);
@@ -71,13 +60,10 @@ const wireSheets = () => fresh($$("#menu,#place")).forEach((d) => {
   });
 });
 wireSheets();
-addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && open && !open.dialog.matches(":modal") && !$("dialog:modal")) shutSheet();
-});
 
 /* ------------------------------------------------------------- the questions */
 const fold = (x, isOpen) => {
-  const d = make("details", "", "n-q");
+  const d = make("details", "", "q");
   d.open = isOpen;
   const div = make("div");
   div.append(make("p", x.a));
@@ -86,7 +72,7 @@ const fold = (x, isOpen) => {
   return d;
 };
 /** What is written on the page itself: enough when the list cannot be loaded. */
-const onPage = () => $$(".n-q[id]").map((d) => {
+const onPage = () => $$(".q[id]").map((d) => {
   const a = $("a", d);
   return { id: d.id.slice(2), q: $("summary", d).textContent, a: $("p", d).textContent, say: d.dataset.say, go: a && { href: a.getAttribute("href"), label: a.textContent } };
 });
@@ -96,7 +82,7 @@ let coming = null;
 const load = () => (coming ??= fetch("/api/front/questions").then((r) => (r.ok ? r.json() : Promise.reject())).then((x) => (list = ready(x)), () => { coming = null; }));
 const lists = () => list ?? (list = null, ready(onPage()));
 const quiet = window.requestIdleCallback ?? ((f) => setTimeout(f, 1500));
-if ($("[data-ask],#place")) addEventListener("load", () => navigator.connection?.saveData || quiet(load), { once: true });
+if ($("[data-ask]")) addEventListener("load", () => navigator.connection?.saveData || quiet(load), { once: true });
 
 const wireFind = () => fresh($$("[data-find]")).forEach((box) => {
   const input = $("input", box);
@@ -114,11 +100,10 @@ const wireFind = () => fresh($$("[data-find]")).forEach((box) => {
     if (rest) rest.hidden = busy;
     if (!busy) return void (count.textContent = "");
     // Nothing to search in yet: say so, instead of "no answer".
-    if (!list && coming && !$(".n-q[id]")) return found.replaceChildren(make("p", "One moment", "n-wait"));
+    if (!list && coming && !$(".q[id]")) return found.replaceChildren(make("p", "One moment", "s-wait"));
     const got = find(lists(), typed);
-    const ask = make("div", "", "n-kavya");
-    const to = Object.assign(make("a", "Ask Kavya", "btn btn-lime"), { href: box.dataset.wa + encodeURIComponent(typed), target: "_blank", rel: "noopener" });
-    if (!got.length) ask.append(Object.assign(make("img"), { src: "/front/scenes/objects/bubbles.webp", alt: "", width: 72, height: 72 }));
+    const ask = make("div", "", "s-kavya");
+    const to = Object.assign(make("a", "Ask Kavya", "btn btn-line"), { href: box.dataset.wa + encodeURIComponent(typed), target: "_blank", rel: "noopener" });
     ask.append(make("p", got.length ? "Not what you meant?" : "We have no answer to this here yet."), to);
     found.replaceChildren(...got.map((x, i) => fold(x, i === 0)), ask);
     clearTimeout(wait);
@@ -144,101 +129,9 @@ doc.addEventListener("click", (e) => {
   wireSheets();
   wireFind();
   load();
-  openSheet(menu, { opener: b });
+  openSheet(menu, b);
+  if (b.dataset.menu === "find") $("input", menu).focus();
 });
 doc.addEventListener("keydown", (e) => {
   if (e.key === " " && e.target.matches?.("[data-menu]")) { e.preventDefault(); e.target.click(); }
 });
-
-/* ------------------------------------------------------ the places of the picture */
-/**
- * places.open(id, {opener, from})  opens the information of a place: a sheet on a phone, a panel over the words, beside the picture, on a laptop
- * places.on(fn)    fn(id) when a place opens, fn(null) when it shuts
- */
-const place = $("#place");
-const told = [];
-let at = null;
-const tell = (id) => told.forEach((fn) => fn(id));
-export const places = {
-  list: $$("template[data-place]").map((t) => t.dataset.place),
-  on: (fn) => told.push(fn),
-  shut: shutSheet,
-  /** from: "city" when a building was tapped; opener: what gets the focus back. */
-  open(id, { opener, from } = {}) {
-    const t = $(`template[data-place="${CSS.escape(id)}"]`);
-    if (!place || !t) return false;
-    const body = $("[data-body]", place);
-    body.replaceChildren(t.content.cloneNode(true));
-    const title = $("h2", body);
-    title.id = "place-title";
-    const room = $("[data-ids]", body);
-    for (const q of room.dataset.ids.split(" ").filter(Boolean)) {
-      const d = $(`#q-${q}`)?.cloneNode(true);
-      if (!d) continue;
-      d.removeAttribute("id");
-      d.open = false;
-      room.append(d);
-    }
-    place.scrollTop = 0;
-    // The sheet leaves the city in sight: on a phone and a tablet it stands below it.
-    const wide = matchMedia("(min-width:1024px)").matches;
-    const city = $("#stage");
-    if (city && !(from === "city" && wide)) scrollTo({ top: wide ? 0 : Math.max(0, city.getBoundingClientRect().top + scrollY - (innerWidth < 700 ? 0 : 72)), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    if (open?.dialog !== place) openSheet(place, { modal: !wide, opener, onShut: () => { at = null; tell(null); } });
-    title.focus({ preventScroll: true });
-    at = id;
-    tell(id);
-    return true;
-  },
-  get now() { return at; },
-};
-/* --------------------------------------------- the row of topics on the homepage */
-const chips = $("[data-chips]");
-if (chips) {
-  const links = $$('a[href^="#"]:not([data-menu])', chips);
-  const parts = links.map((a) => $(a.hash));
-  // The parts in the order of the page, not of the row.
-  const order = parts.map((p, i) => ({ p, i })).filter((x) => x.p);
-  let now = -1;
-  let due = false;
-  const look = () => {
-    due = false;
-    const line = chips.getBoundingClientRect().bottom + innerHeight * 0.22;
-    let best = -1;
-    let top = -Infinity;
-    for (const { p, i } of order) {
-      const y = p.getBoundingClientRect().top;
-      if (y <= line && y > top) [top, best] = [y, i];
-    }
-    // While the city is in sight nothing is marked, except the place that is open.
-    if (places.now) best = links.findIndex((a) => a.dataset.to === places.now);
-    else if (chips.getBoundingClientRect().top > parseFloat(getComputedStyle(chips).top) + 2) best = -1;
-    if (best === now) return;
-    links[now]?.removeAttribute("aria-current");
-    now = best;
-    const a = links[now];
-    if (!a) return void chips.scrollTo({ left: 0 });
-    a.setAttribute("aria-current", "true");
-    chips.scrollTo({ left: a.offsetLeft - (chips.clientWidth - a.offsetWidth) / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  };
-  // While the city is in sight, a tap flies there and opens the information.
-  chips.addEventListener("click", (e) => {
-    const a = e.target.closest("[data-to]");
-    const city = $("#stage")?.getBoundingClientRect();
-    if (!a || !city || !plainClick(e) || city.bottom < innerHeight * 0.25) return;
-    if (places.open(a.dataset.to, { opener: a })) e.preventDefault();
-  });
-  addEventListener("scroll", () => { if (!due) { due = true; requestAnimationFrame(look); } }, { passive: true });
-  requestAnimationFrame(look);
-  places.on(look);
-}
-
-// A link such as /#place-fees opens the place at once.
-const fromLink = () => {
-  const id = location.hash.match(/^#place-([a-z]+)$/)?.[1];
-  if (!id) return;
-  history.replaceState(null, "", location.pathname + location.search);
-  places.open(id);
-};
-fromLink();
-addEventListener("hashchange", fromLink);

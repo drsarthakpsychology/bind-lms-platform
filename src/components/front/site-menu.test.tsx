@@ -10,13 +10,13 @@ vi.mock("@/lib/site-facts/server", async (original) => {
 });
 
 import { SiteMenu } from "./site-menu";
-import { TOPICS } from "./topics";
+import { MENU } from "./menu";
 
 describe("the menu on the pages of the app", () => {
-  it("is the same menu, with every topic and the search, once the website is on", async () => {
+  it("is the same menu, with every page and the search, once the website is on", async () => {
     const h = renderToStaticMarkup(await SiteMenu({ path: "/policies", live: true }));
-    for (const t of TOPICS) expect(h).toContain(`<strong>${t.label.replace("'", "&#x27;")}</strong>`);
-    for (const x of ["data-menu", 'id="menu"', "data-find", 'src="/front/nav.js"', "--blue:", ".v-x{", ".btn-lime{"]) expect(h).toContain(x);
+    for (const t of MENU) expect(h).toContain(`<b>${t.word}</b>`);
+    for (const x of ["data-menu", 'id="menu"', "data-find", 'src="/front/nav.js"', "--blue:", ".s-menu{", ".btn-line{"]) expect(h).toContain(x);
   });
   it("is not there before", async () => {
     expect(await SiteMenu({ live: false })).toBeNull();

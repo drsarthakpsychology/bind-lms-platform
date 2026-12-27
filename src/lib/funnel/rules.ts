@@ -10,7 +10,7 @@ export const FUNNEL_EVENTS = ["view", "cta", "form_open", "form_start", "form_se
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
 /** Pages whose steps are counted. Anything else is dropped. */
-export const FUNNEL_PATHS = ["/", "/psychology-internship", "/waitlist", "/free", "/free/help", "/fees", "/certificate", "/doctors", "/syllabus", "/parents", "/online", "/questions"] as const;
+export const FUNNEL_PATHS = ["/", "/psychology-internship", "/waitlist", "/free", "/free/help", "/fees", "/certificate", "/doctors", "/syllabus", "/parents", "/online", "/questions", "/colleges"] as const;
 export type FunnelPath = (typeof FUNNEL_PATHS)[number];
 
 export interface FunnelInput {

@@ -6,7 +6,7 @@ import { FRONT_LIVE } from "@/lib/front/live";
 /**
  * Where the VIBHA logo goes from public pages: signed-in people go to their
  * dashboard (both admin roles to /admin), everyone else to the homepage.
- * "#visitor" tells the new homepage (public/front/page.js) not to send an ended
+ * "#visitor" tells the new homepage (public/front/site.js) not to send an ended
  * sign-in back here; it takes the word out of the address at once.
  */
 export async function GET(request: NextRequest) {

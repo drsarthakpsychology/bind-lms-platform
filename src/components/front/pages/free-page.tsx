@@ -2,9 +2,9 @@ import { CRISIS } from "@/components/free/crisis";
 import { CLINIC_CALL, DEFENCE_GAME, MEMORY_PAIRS } from "@/components/home/content";
 import { CALM_TOOLS } from "@/lib/free/calm";
 import { INSTRUMENTS } from "@/lib/free/tests";
-import { Frame, type V } from "./frame";
+import { Frame, type V } from "../frame";
 import { MatchGame, QuizGame } from "./games";
-import { Head, Part } from "./parts";
+import { Head, Part } from "../parts";
 
 /** The new /free: help first, nothing sold. */
 export function FreePage({ v }: V) {
@@ -12,32 +12,28 @@ export function FreePage({ v }: V) {
     <Frame
       v={v}
       path="/free"
-      close={false}
       bar={
         <>
-          <a className="btn btn-lime" href={CRISIS.href}>Call {CRISIS.number}, free help</a>
-          <a className="btn btn-white" href="/free/help">Who to see</a>
+          <a className="btn btn-lime" href={CRISIS.href}>Call {CRISIS.number}</a>
+          <a className="btn btn-line" href="/free/help">Who to see</a>
         </>
       }
     >
-      <Head scene="free"
-        small="Free for everyone"
+      {/* No picture: a face beside these words would look like somebody who is unwell. */}
+      <Head path="/free" word="Free self-checks"
         title="Check in with yourself. Then breathe."
-        lead="Private self-checks and calm exercises. No sign-up. Your answers never leave your phone."
+        answer="Private. No sign-up." lead="Your answers never leave your phone."
       />
-      <section className="p-part p-crisisRow" aria-label="Help right now">
-        <div className="p-one">
-          <div className="p-crisis">
-            <strong>Need to talk to someone right now?</strong>
-            <p>
-              Call <a href={CRISIS.href}>{CRISIS.name} {CRISIS.number}</a> or <a href={CRISIS.altHref}>{CRISIS.alt}</a>. It is free, confidential, and open 24 hours a day in many Indian languages.
-            </p>
-            <p>If you or someone else is in immediate danger, call <a href={`tel:${CRISIS.emergency}`}>{CRISIS.emergency}</a>.</p>
-          </div>
+      <Part id="now" title="Need to talk to someone right now?">
+        <div className="p-crisis">
+          <a href={CRISIS.href}><b>{CRISIS.number}</b><span>{CRISIS.name}, free, day and night</span></a>
+          <a href={CRISIS.altHref}><b>{CRISIS.alt}</b><span>{CRISIS.name}, the same help line</span></a>
+          <a href={`tel:${CRISIS.emergency}`}><b>{CRISIS.emergency}</b><span>You or someone else is in danger</span></a>
         </div>
-      </section>
+        <p>{CRISIS.name} is confidential, open 24 hours a day, and speaks many Indian languages.</p>
+      </Part>
 
-      <Part id="tests" title="Self-checks" tone="white">
+      <Part id="tests" title="Self-checks">
         <p>The questionnaires clinicians use. They cannot diagnose anything. Your result tells you whether talking to a professional is a good idea.</p>
         <ul className="p-tools">
           {INSTRUMENTS.map((t) => (
@@ -51,7 +47,7 @@ export function FreePage({ v }: V) {
         </ul>
       </Part>
 
-      <Part id="calm" title="Calm" tone="tint">
+      <Part id="calm" title="Calm">
         <ul className="p-tools">
           {CALM_TOOLS.map((c) => (
             <li key={c.id}>
@@ -69,14 +65,12 @@ export function FreePage({ v }: V) {
         <a className="p-go" href="/free/help">Read who to see</a>
       </Part>
 
-      <section id="games" className="p-part p-white p-wideBody">
-        <div className="p-partIn">
-          <h2>Think like a clinician</h2>
-          <div className="p-games">
-            <QuizGame title="What do you do?" rounds={CLINIC_CALL} />
-            <QuizGame title="Spot the defence" rounds={DEFENCE_GAME.map((g) => ({ q: `“${g.quote}”`, options: g.options, a: g.a }))} />
-            <MatchGame pairs={MEMORY_PAIRS} />
-          </div>
+      <section id="games" className="p-part p-gamesPart">
+        <h2>Think like a clinician</h2>
+        <div className="p-games">
+          <QuizGame title="What do you do?" rounds={CLINIC_CALL} />
+          <QuizGame title="Spot the defence" rounds={DEFENCE_GAME.map((g) => ({ q: `“${g.quote}”`, options: g.options, a: g.a }))} />
+          <MatchGame pairs={MEMORY_PAIRS} />
         </div>
       </section>
     </Frame>

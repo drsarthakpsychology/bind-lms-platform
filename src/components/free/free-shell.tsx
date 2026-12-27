@@ -41,7 +41,7 @@ export function FreeShell({ children, menu }: { children: React.ReactNode; /** T
       <header className={s.nav}>
         <div className={`${s.wrap} ${s.navIn}`}>
           <Link href="/go/home" className={s.brand} aria-label="VIBHA School of Psychology, home">
-            <b>VIBHA</b>
+            <b>VIBHA</b>{" "}
             <small>School of Psychology</small>
           </Link>
           <nav aria-label="Free tools" className={s.navLinks}>

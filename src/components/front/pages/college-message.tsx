@@ -27,7 +27,7 @@ export function CollegeMessage() {
       </div>
       {WAYS.map(([k], i) => <p key={k} className="p-letterText" data-text={k} hidden={i > 0}>{collegeText(k)}</p>)}
       <div className="p-letterActs">
-        <button type="button" className="btn btn-lime" data-copy="">Copy the message</button>
+        <button type="button" className="btn btn-line" data-copy="">Copy the message</button>
         <a className="btn btn-line" data-mail="" href={`mailto:?subject=${encodeURIComponent("Will you accept this internship?")}&body=${encodeURIComponent(collegeText("person"))}`}>Open in email</a>
       </div>
       <p className="p-quiet" role="status" data-said="" />

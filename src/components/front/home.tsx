@@ -1,476 +1,188 @@
-import { seatText, withText } from "../../../public/front/fee.js";
+import { withText } from "../../../public/front/fee.js";
 import type { FrontMedia, FrontView } from "@/lib/front/facts";
-import { FeeHelper } from "./fee-helper";
-import { AllQuestions, Chips, Menu, MenuButton, Places, TopLinks } from "./nav";
-import { HelpLine } from "./help-line";
-import { HeroPicture } from "./hero-picture";
-import { Chat, Cross } from "./icons";
-import { App, Learn, OneCase, TryOne, Week } from "./learn";
-import { Thing } from "./scene";
-import { artSize } from "./step-art";
-import { CALL, DOCTORS, HEADLINE, INCLUDED, LEAD, LINKS, SAFE, SMALL, STEPS } from "./words";
+import { CallForm } from "./call-form";
+import { Frame, MenuButton } from "./frame";
+import { Arrow, Lens } from "./icons";
+import { messageOf, page } from "./menu";
+import { Photo } from "./photo";
+import { firstOf, photoBase, PHOTOS, shows, WALL } from "./photos";
+import { Ticks } from "./parts";
+import { HEADLINE, LEAD, WAYS } from "./words";
 
 /**
- * The homepage, part by part (the plan agreed on 27 December 2026).
- * Server only: this is drawn to plain HTML in src/lib/front/render.ts, so no
- * React is sent to the visitor. What moves lives in public/front.
+ * The homepage: door, short answers, students, two ways to join, call form,
+ * come and look. Server only: drawn to plain HTML in src/lib/front/render.ts.
  */
 type V = { v: FrontView };
+const word = (href: string) => page(href)!.word;
 
-/** Opens the small panel; without a script it opens WhatsApp itself. */
-const WhatsApp = ({ v, className = "", children = "Write on WhatsApp" }: V & { className?: string; children?: React.ReactNode }) => (
-  <a className={`btn btn-lime ${className}`} data-join="" target="_blank" rel="noopener" href={withText(v.whatsapp, seatText(v.batch, "person").replace(", in person in Ahmedabad", ""))}>
-    <Chat />
-    {children}
-  </a>
+/** One row of the blue sign at the foot of the first picture. */
+const Sign = ({ href, line, door }: { href: string; line: string; door?: boolean }) => (
+  <a href={href} data-door={door ? "" : undefined}><b>{word(href)}</b><span>{line}</span><Arrow /></a>
 );
 
-function Art({ name, className, first }: { name: string; className?: string; first?: boolean }) {
-  const [w, h] = artSize(name);
-  // A drawing made by our own code: the picture service of Next.js has nothing to add to it.
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/api/front/art/${name}.svg`} width={w} height={h} alt="" loading={first ? "eager" : "lazy"} decoding="async" className={className} />;
-}
-const More = ({ href, children }: { href: string; children: React.ReactNode }) => (
-  <a className="more" href={href}>
-    {children}
-  </a>
-);
-
-/* ------------------------------------------------------------- top and part 1 */
-
-function Top({ v }: V) {
+/** The first screen: the dark corridor, the lit ward. Without a picture the lit doorway holds the first facts. */
+function Door({ v }: V) {
+  // 350, not 349: the sign stays readable and on a small phone one still sees the class. The styles know where its door is.
+  const door = firstOf("350");
+  const base = photoBase();
   return (
-    <header className="v-top">
-      <a className="v-brand" href="#top" aria-label={v.name}>
-        VIBHA
-      </a>
-      <nav aria-label="Main">
-        <TopLinks path="/" />
-        <a href={LINKS.login}>Login</a>
-        <MenuButton />
-        <WhatsApp v={v} className="v-stick" />
+    <section className={`h-door${door ? "" : " h-plain"}`} aria-labelledby="title">
+      <div className="h-say">
+        <h1 id="title"><span>{HEADLINE[0]}</span> <span>{HEADLINE[1]}</span></h1>
+        <p>{LEAD}</p>
+      </div>
+      {door ? (
+        <a className="h-pic" href="/psychology-internship" data-door="" tabIndex={-1}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- plain HTML page, and the files are made in two sizes */}
+          <img src={`${base}/${door}-l.webp`} srcSet={`${base}/${door}-s.webp 800w, ${base}/${door}-l.webp 1600w`} sizes="(min-width:1000px) 72vw, 160vw" width={1600} height={2133} alt={PHOTOS[door].alt} fetchPriority="high" decoding="async" />
+        </a>
+      ) : (
+        <dl className="h-lit">
+          <div><dt>Start</dt><dd>{v.start ?? "Ask us for the next start"}</dd></div>
+          <div><dt>In person</dt><dd>Weekdays, from {v.sessions.morning} or from {v.sessions.evening}</dd></div>
+          <div><dt>Online</dt><dd>Live, every Saturday and Sunday</dd></div>
+          <div><dt>Hours</dt><dd>90 to 400 and more. You choose.</dd></div>
+        </dl>
+      )}
+      <nav className="h-signs" aria-label="Start here">
+        <Sign href="/fees" line="Your exact fee, before you decide" />
+        <Sign href="/psychology-internship" line="In person, you interview them" door />
+        <Sign href="/certificate" line="With a letter for your college" />
+        <MenuButton><b>Menu</b><span>All pages, with search</span></MenuButton>
       </nav>
-    </header>
+    </section>
   );
 }
 
-function First({ v }: V) {
-  return (
-    <div className="v-first">
-      <div className="v-words">
-        <p className="v-small">{SMALL}</p>
-        <h1 id="title">
-          <span>{HEADLINE[0]}</span> <span>{HEADLINE[1]}</span>
-        </h1>
-        <p className="v-lead">{LEAD}</p>
-        {v.start ? (
-          <ul className="v-facts">
-            <li className="keep">{v.start}</li>
-          </ul>
-        ) : null}
-        <div className="v-acts">
-          <WhatsApp v={v} />
-          <a className="btn btn-line" href="#fees">Get my fee</a>
-        </div>
-      </div>
-      <section className="v-show" aria-labelledby="city-title">
-        <h2 className="sr" id="city-title">The city: every building is one topic. The same topics follow as links.</h2>
-        <HeroPicture />
-      </section>
-    </div>
-  );
-}
+/** `ids`: old addresses such as /#faculty still lead to the right answer. */
+const answers = (v: FrontView): { q: string; a: string; href: string; ids: string[] }[] => [
+  { q: "What does it cost?", a: "It depends on your college, your hours, and in person or online. You get your exact fee on WhatsApp before you decide.", href: "/fees", ids: ["fees"] },
+  { q: "Will I only watch?", a: "No. In person, two of you interview the patient, all five agree on a plan, and a psychiatrist corrects it.", href: "/psychology-internship", ids: ["patients", "programme"] },
+  { q: "Will my college accept it?", a: "So far, our students\u2019 colleges have accepted our letter. Ask yours before you pay.", href: "/certificate", ids: ["college"] },
+  { q: "Can I join online?", a: "Yes, the live discussions every weekend. Patients are in person only.", href: "/online", ids: ["online"] },
+  { q: "When does it start?", a: v.full ? `${v.start}. Ask for the next one.` : `${v.start ? `${v.start}. ` : "Ask us for the next start. "}In person on weekdays, from ${v.sessions.morning} or from ${v.sessions.evening}.${v.seats ? ` ${v.seats}.` : ""}`, href: "/fees#dates", ids: ["week"] },
+  { q: "How many hours?", a: "From 90 to 400 and more. 180 hours take about 3 months.", href: "/certificate", ids: ["hours"] },
+  { q: "Who corrects me?", a: "In person, a psychiatrist. Dr. Sarthak Dave, MD Psychiatry, leads the teaching.", href: "/doctors", ids: ["doctors", "faculty"] },
+  { q: "Is it safe?", a: "In person, you are always in a group, never alone with a patient. There is a page to send to your parents.", href: "/parents", ids: ["safe"] },
+  { q: "What will I learn?", a: "18 modules, from the first interview to your final portfolio.", href: "/syllabus", ids: ["learn", "curriculum", "disorders", "in-depth"] },
+];
 
-/* --------------------------------------------------------------------- part 2 */
-
-function How({ v, media }: V & { media: FrontMedia }) {
-  const film = media.sessionVideo;
+function Short({ v }: V) {
   return (
-    <section className="s s-how" id="how" aria-labelledby="how-title">
-      <div className="in">
-        <h2 id="how-title">
-          <span>Will I only watch?</span> <strong>No.</strong>
-        </h2>
-        {film ? (
-          <video className="film" controls preload="none" playsInline poster={film.poster} src={film.src}>
-            {film.captions ? <track kind="captions" src={film.captions} srcLang="en" label="English" default /> : null}
-          </video>
-        ) : null}
-        <ol className="comic">
-          {STEPS.map((t, i) => (
-            <li key={t} className={`k${i + 1}`}>
-              <Art name={`step-${i + 1}`} />
-              <p>
-                <b aria-hidden>{i + 1}</b>
-                <span>{t}</span>
-              </p>
-            </li>
-          ))}
-          <li className="k6">
-            <p>
-              <strong>Patients are in person only.</strong>{" "}
-              {v.when} There are discussions on weekends too.
-            </p>
-            <More href={LINKS.how}>See how the clinic works</More>
+    <section className="h-short in" id="faq" aria-labelledby="short-title">
+      <h2 id="short-title">The short answers</h2>
+      <ul>
+        {answers(v).map((x) => (
+          <li key={x.q}>
+            {x.ids.map((id) => <span key={id} id={id} />)}
+            <a href={x.href}><h3>{x.q}</h3><span>{x.a}</span><em>{word(x.href.split("#")[0]!)}<Arrow /></em></a>
           </li>
-        </ol>
-      </div>
+        ))}
+      </ul>
+      <a className="h-else" href="/questions" data-menu="find"><Lens />Ask something else</a>
     </section>
   );
 }
 
-/** In person and online, side by side: what one gets, and what not. */
-function Ways() {
+/** As many columns as fill every row, also when somebody was taken out. */
+export const columns = (n: number, wish: readonly number[]) => wish.find((c) => n % c === 0) ?? wish[0]!;
+
+function Students({ v, media }: V & { media: FrontMedia }) {
+  const wall = WALL.filter((id) => shows(id));
+  const at = photoBase();
   return (
-    <section className="s s-ways" id="online" aria-labelledby="ways-title">
-      <div className="in">
-        <h2 id="ways-title">In person or online?</h2>
-        <div className="ways">
-          {([["person", "In person, in Ahmedabad"], ["online", "Online, from anywhere"]] as const).map(([k, title]) => (
-            <div key={k}>
-              <Thing id={k === "online" ? "laptop" : "chairs"} />
-              <h3>{title}</h3>
-              <ul>
-                {INCLUDED[k].map((x) => <li key={x}>{x}</li>)}
-                <li>Certificate and letter, when you earn them</li>
-                {k === "online" ? <li className="no">No patients online. Want to visit? Ask us.</li> : null}
-              </ul>
-              <More href={k === "online" ? LINKS.online : LINKS.how}>{k === "online" ? "How online works" : "How the clinic works"}</More>
-            </div>
-          ))}
+    <section className={`h-students${wall.length ? "" : " h-bare"}`} aria-labelledby="students-title">
+      <div className="in h-studentsSay">
+        <h2 id="students-title">Five in your group. <span>30 to 60 in your batch.</span></h2>
+        <div>
+          <p>Most of our students are women. You need no degree and no experience, and there is no upper age limit. You must be 16 or over.</p>
+          {v.workshops ? <p className="counts">More than {v.workshops.toLocaleString("en-IN")} students came to our <span className="p-keep">4-hour</span> workshops.</p> : null}
+          {v.trained ? <p className="counts">{v.trained.toLocaleString("en-IN")} {v.trained === 1 ? "student" : "students"} on our platform.</p> : null}
         </div>
       </div>
-    </section>
-  );
-}
-
-/* --------------------------------------------------------------------- part 3 */
-
-function Fees({ v }: V) {
-  return (
-    <section className="s s-fees" id="fees" aria-labelledby="fees-title">
-      <div className="in">
-        <div className="fee-words">
-          <h2 id="fees-title">What does it cost, and when?</h2>
-          <p className="big">Your fee depends on your college, your hours, and in person or online.</p>
-          <p>Choose three things, and WhatsApp opens. You get your exact fee, including GST, before you decide.</p>
-        </div>
-        <div className="fee-card">
-          <h3>Get your exact fee in one message</h3>
-          <FeeHelper cohort={v.batch} whatsapp={v.whatsapp} hours={v.hours} />
-        </div>
-        {v.start || v.seats ? (
-          <div className={`board${v.seatsLeft ? "" : " one"}`}>
-            {v.seatsLeft ? (
-              <p className="board-n">
-                <b>{v.seatsLeft}</b>
-                <span>
-                  {v.seatsLeft === 1 ? "seat left" : "seats left"}
-                  <small>{v.confirmed}</small>
-                </span>
-              </p>
-            ) : null}
-            {v.start ? (
-              <p className="board-t">
-                {v.start}. <span>{v.full ? "Ask for the next one." : "Ask for a seat."}</span>
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-        <div className="refund">
-          <p>
-            <strong>Fees are not refundable once paid.</strong> If we cancel the batch and offer no other, you get the full amount back.
-          </p>
-          <More href={LINKS.fees}>Fees and dates</More>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* --------------------------------------------------------------------- part 4 */
-
-function Doctors({ v, media }: V & { media: FrontMedia }) {
-  // Photos replace the initials all together, never one by one.
-  const photos = DOCTORS.every((d) => media.doctors[d.name]);
-  return (
-    <section className="s s-doctors" id="doctors" aria-labelledby="doctors-title">
-      <div className="in">
-        <div className="doc-words">
-          <h2 id="doctors-title">Who corrects me?</h2>
-          <p className="big">Dr. Sarthak Dave, MD Psychiatry, leads the teaching and supervises the patient sessions.</p>
-        </div>
-        <ul className="faces">
-          {DOCTORS.map((d) => (
-            <li key={d.name}>
-              {photos ? (
-                // eslint-disable-next-line @next/next/no-img-element -- the page is plain HTML, without the picture service
-                <img src={media.doctors[d.name]} alt="" width={400} height={400} loading="lazy" decoding="async" />
-              ) : (
-                <span className="face" aria-hidden>{d.initials}</span>
-              )}
-              <strong>{d.name}</strong>
-              <span>{d.role}</span>
-            </li>
-          ))}
-        </ul>
-        {v.trained || v.workshops ? (
-          <div className="counts">
-            {v.workshops ? (
-              <p>
-                <b><small>More than</small> {v.workshops.toLocaleString("en-IN")}</b>
-                <span>students came to our <strong className="keep">4-hour</strong> workshops</span>
-              </p>
-            ) : null}
-            {v.trained ? (
-              <p>
-                <b>{v.trained.toLocaleString("en-IN")}</b>
-                <span>{v.trained === 1 ? "student" : "students"} on our platform</span>
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-        <More href={LINKS.doctors}>Meet the doctors</More>
-      </div>
-    </section>
-  );
-}
-
-/* --------------------------------------------------------------------- part 5 */
-
-function Letter() {
-  return (
-    <div className="letters" aria-hidden>
-      <div className="paper paper-b">
-        <b>Certificate</b>
-        <i /><i /><i /><i /><i />
-        <svg viewBox="0 0 120 50" width="120" height="50" fill="none" stroke="#1f35e0" strokeWidth="4" strokeLinecap="round"><path d="M6 34C16 4 26 4 24 26s10-20 18-14-4 24 6 18 10-18 18-12 2 14 14 8 16-10 32-8" /></svg>
-      </div>
-      <div className="paper paper-a">
-        <span>VIBHA</span>
-        <b>Internship letter</b>
-        <i /><i /><i /><i /><i /><i /><i /><i />
-        <em />
-      </div>
-    </div>
-  );
-}
-
-function College() {
-  return (
-    <section className="s s-college" id="college" aria-labelledby="college-title">
-      <div className="in">
-        <h2 id="college-title">Will my college accept it?</h2>
-        <Letter />
-        <div className="col-words">
-          <p className="big">
-            <strong>So far, our students&rsquo; colleges have accepted our internship letter. Every college has its own rules, so ask yours before you pay.</strong>
-          </p>
-          <p>
-            The letter says your name, your dates, your hours and what you did. Online, you get the same letter, and it says that you joined online.
-          </p>
-          <p>
-            <strong>Your certificate is signed by Dr. Sarthak Dave, MD Psychiatry.</strong> You get it when you attend, finish your work and pass the last test. Everybody can try again, and it is free.
-          </p>
-          <More href={LINKS.certificate}>Certificate and letter</More>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* --------------------------------------------------------------------- part 6 */
-
-function Safe({ media }: { media: FrontMedia }) {
-  const photo = media.roomPhoto;
-  return (
-    <section className="s s-safe" id="safe" aria-labelledby="safe-title">
-      <div className="in">
-        <h2 id="safe-title">Is it safe?</h2>
-        <ul className="safe-list">
-          {SAFE.map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
-        <More href={LINKS.parents}>Send this to your parents</More>
-        <Art name="safe" className="safe-art" />
-        {photo ? (
-          // eslint-disable-next-line @next/next/no-img-element -- the page is plain HTML, without the picture service
-          <img className="room-photo" src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async" />
-        ) : null}
-        {media.words.length ? (
-          <div className="said">
-            <h3>What students say</h3>
-            {media.words.slice(0, 3).map((w) => (
-              <figure key={w.id}>
-                {w.words.map((x) => (
-                  <div key={x.question}>
-                    <p className="soft">{x.question}</p>
-                    <blockquote>{x.text}</blockquote>
-                  </div>
-                ))}
-                {w.name ? <figcaption>{w.name}</figcaption> : null}
-              </figure>
-            ))}
-          </div>
-        ) : null}
-      </div>
-    </section>
-  );
-}
-
-/* --------------------------------------------------------- part 7 and the close */
-
-function Questions({ v }: V) {
-  return (
-    <section className="s s-ask" id="questions" aria-labelledby="ask-title">
-      <div className="in">
-        <h2 id="ask-title">Ask us anything</h2>
-        <AllQuestions v={v} />
-      </div>
-    </section>
-  );
-}
-
-function CallForm({ v }: V) {
-  return (
-    <details className="call" id="call" open>
-      <summary>
-        <h3>No WhatsApp? Ask us to call you.</h3>
-      </summary>
-      {/* Folded on a phone, before it is drawn; without a script it stays open. */}
-      <script dangerouslySetInnerHTML={{ __html: 'if(matchMedia("(max-width:699px)").matches)document.getElementById("call").open=false' }} />
-      <form action="/api/front/call" method="post">
-        <label>
-          <span>Name</span>
-          <input name="name" type="text" autoComplete="name" required minLength={2} maxLength={80} />
-        </label>
-        <label>
-          <span>Phone number</span>
-          <input name="phone" type="tel" autoComplete="tel" inputMode="tel" required maxLength={24} />
-        </label>
-        {/* A trap for robots: people never see it, and a filled one is thrown away. */}
-        <label className="trap" aria-hidden>
-          Website
-          <input name="website" type="text" tabIndex={-1} autoComplete="off" />
-        </label>
-        <fieldset>
-          <legend className="sr">How do you want to join?</legend>
-          <label><input type="radio" name="how" value="person" defaultChecked /><span>In person</span></label>
-          <label><input type="radio" name="how" value="online" /><span>Online</span></label>
-        </fieldset>
-        <p className="call-note" data-note="" data-failed={CALL.failed} role="alert" hidden>
-          <span data-said="" /> <a href={v.phone.href}>{v.phone.text}</a>
-        </p>
-        <button type="submit" className="btn btn-blue" data-label="Ask for a call">Ask for a call</button>
-        <p className="soft">{CALL.promise}</p>
-      </form>
-      <p className="call-done" data-done="" tabIndex={-1} hidden>{CALL.thanks}</p>
-    </details>
-  );
-}
-
-function Close({ v }: V) {
-  return (
-    <section className="s s-close" id="ask" aria-labelledby="close-title">
-      <div className="in">
-        <div className="close-words">
-          <h2 id="close-title">
-            <span>{HEADLINE[0]}</span> <span>{HEADLINE[1]}</span>
-          </h2>
-          <WhatsApp v={v} />
-        </div>
-        <Art name="close" className="close-art" />
-        <CallForm v={v} />
-      </div>
-    </section>
-  );
-}
-
-function Bottom({ v }: V) {
-  return (
-    <footer className="v-foot">
-      <div className="in">
-        <p className="v-brand">VIBHA</p>
-        <address>
-          {v.address ? <span>{v.address}</span> : null}
-          <a href={v.phone.href}>{v.phone.text}</a>
-        </address>
-        <nav id="pages" aria-label="More pages">
-          <a href={LINKS.questions}>All questions</a>
-          <a href={LINKS.online}>Join online</a>
-          <a href={LINKS.syllabus}>Syllabus</a>
-          <a href={LINKS.parents}>For parents</a>
-          <a href={LINKS.free}>Free self-checks</a>
-          <a href={LINKS.policies}>Policies</a>
-        </nav>
-        <HelpLine />
-      </div>
-    </footer>
-  );
-}
-
-/* --------------------------------------------------------- the panel and the bar */
-
-function Join({ v }: V) {
-  return (
-    <dialog className="v-panel" id="join" aria-labelledby="join-title">
-      <div className="v-in">
-        <div className="v-ph">
-          <h2 id="join-title">How do you want to join?</h2>
-          <button type="button" className="v-x" data-close="" aria-label="Close"><Cross /></button>
-        </div>
-        <div className="v-two">
-          <a className="btn btn-lime" target="_blank" rel="noopener" href={withText(v.whatsapp, seatText(v.batch, "person"))}>In person in Ahmedabad</a>
-          <a className="btn btn-lime" target="_blank" rel="noopener" href={withText(v.whatsapp, seatText(v.batch, "online"))}>Online</a>
-        </div>
-        <div className="v-qr">
-          {(["person", "online"] as const).map((k) => (
-            <figure key={k}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- drawn by our own server, only when the panel opens */}
-              <img src={`/api/front/code?how=${k}`} width={200} height={200} alt="Code to scan with your phone" loading="lazy" />
-              <figcaption>{k === "person" ? "In person: scan with your phone" : "Online: scan with your phone"}</figcaption>
+      {wall.length ? (
+        <figure className="h-wall" role="img" aria-label="Portraits of students in white coats, all smiling." style={{ "--few": columns(wall.length, [4, 5, 3]), "--many": columns(wall.length, [8, 7, 5, 6]) } as React.CSSProperties}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- plain HTML page, and the files are made in two sizes */}
+          {wall.map((id) => <img key={id} src={`${at}/${id}-s.webp`} srcSet={`${at}/${id}-s.webp 320w, ${at}/${id}-l.webp 800w`} sizes="(min-width:1000px) 12.500vw, 25vw" width={800} height={1000} alt="" loading="lazy" decoding="async" />)}
+        </figure>
+      ) : null}
+      {media.words.length ? (
+        <div className="in h-said">
+          <h3>What students say</h3>
+          {media.words.slice(0, 3).map((w) => (
+            <figure key={w.id}>
+              {w.words.map((x) => <div key={x.question}><p>{x.question}</p><blockquote>{x.text}</blockquote></div>)}
+              {w.name ? <figcaption>{w.name}</figcaption> : null}
             </figure>
           ))}
         </div>
+      ) : null}
+    </section>
+  );
+}
+
+function Ways() {
+  return (
+    <section className="h-ways in" id="ways" aria-labelledby="ways-title">
+      <h2 id="ways-title">Two ways to join</h2>
+      <div>
+        {WAYS.map((x) => (
+          <div key={x.id}>
+            <h3>{x.title}</h3>
+            <Ticks items={x.has} />
+            {x.not ? <p>{x.not}</p> : null}
+            <a className="p-go" href={x.go}>{word(x.go)}</a>
+          </div>
+        ))}
       </div>
-    </dialog>
+    </section>
+  );
+}
+
+function Call({ v }: V) {
+  return (
+    <section className="h-call in" id="call" aria-labelledby="call-title">
+      <div className="h-callSay">
+        <span id="apply" />
+        <h2 id="call-title">Shall we call you?</h2>
+        <p>Kavya answers you himself. You can also <a data-chat="" target="_blank" rel="noopener" href={withText(v.whatsapp, messageOf("/", v))}>write on WhatsApp</a> or call <a className="p-keep" href={v.phone.href}>{v.phone.text}</a> now.</p>
+      </div>
+      <CallForm v={v} />
+    </section>
+  );
+}
+
+function Come({ v }: V) {
+  return (
+    <section className="h-come" id="ask" aria-labelledby="come-title">
+      <div className="in">
+        <div>
+          <h2 id="come-title">Come and look first</h2>
+          <p>A short visit is free. Ask Kavya for a day.</p>
+        </div>
+        <div>
+          {v.address ? <address>{v.address}</address> : null}
+          <p className="h-comeGo">
+            <a className="p-go" target="_blank" rel="noopener" href={withText(v.whatsapp, "Hi VIBHA, I want to visit you before I decide. My name is ")}>Ask for a visit</a>
+            {v.address ? <a className="p-go" target="_blank" rel="noopener" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`VIBHA School of Psychology, ${v.address}`)}`}>Open the map</a> : null}
+          </p>
+        </div>
+      </div>
+      <Photo id="group" sizes="100vw" />
+    </section>
   );
 }
 
 export function Home({ v, media }: V & { media: FrontMedia }) {
   return (
-    <>
-      <a className="skip" href="#title">Go to the text</a>
-      <div id="top" />
-      {v.announcement ? <p className="news">{v.announcement}</p> : null}
-      <Top v={v} />
-      <main>
-        <First v={v} />
-        <Chips />
-        <How v={v} media={media} />
-        <Learn />
-        <Week v={v} />
-        <Ways />
-        <OneCase />
-        <App />
-        <TryOne />
-        <Fees v={v} />
-        <Doctors v={v} media={media} />
-        <College />
-        <Safe media={media} />
-        <Questions v={v} />
-        <Close v={v} />
-      </main>
-      <Bottom v={v} />
-      <nav className="v-bar" aria-label="Always here">
-        <WhatsApp v={v} />
-        <a className="btn btn-white" href="#fees">Get my fee</a>
-      </nav>
-      <Join v={v} />
-      <Menu v={v} path="/" />
-      <Places v={v} />
-    </>
+    <Frame v={v} path="/">
+      <Door v={v} />
+      <Short v={v} />
+      <Students v={v} media={media} />
+      <Ways />
+      <Call v={v} />
+      <Come v={v} />
+    </Frame>
   );
 }

@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { DEFENCES, DISCIPLINES, DISORDERS, INTERVIEW, MEDICINES, MIXER, MODULES, MSE, PSYCHOMETRIC, RULE_OUT, SCENARIOS, SIDE_OR_SYMPTOM, THERAPIES } from "@/components/home/content";
+import { CASE_PAPER_AGREED } from "@/components/front/case-paper";
 import { FRONT_LIVE } from "./live";
 import { FRONT_PAGES, pageHtml, type FrontPath } from "./pages";
 import { firstFacts } from "./facts";
@@ -30,38 +31,93 @@ describe("the pages around the homepage", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("every page shows the way on and back, and marks questions for search engines only on /questions", async () => {
+  it("every page shows the way on, address, phone, email and help line, and marks questions for search engines only on /questions", async () => {
     for (const p of paths) {
       const h = await html(p);
-      for (const x of ['id="menu"', "data-menu", 'aria-label="Go on"', 'data-find=""']) expect(h, `${p} ${x}`).toContain(x);
+      for (const x of ['id="menu"', "data-menu", 'aria-label="Go on"', 'data-find=""', "admin@vibhapsychology.com", "tel:+917877049920", "Mahakant Complex", "tel:14416"]) expect(h, `${p} ${x}`).toContain(x);
       expect(h.includes("FAQPage"), p).toBe(p === "/questions");
     }
+  });
+
+  it("no heading level is left out, and every page has its own title and description", async () => {
+    const seen = new Set<string>();
+    for (const p of paths) {
+      const h = (await html(p)).replace(/<dialog[\s\S]*?<\/dialog>/g, "");
+      let last = 0;
+      for (const [, n] of h.matchAll(/<h([1-6])/g)) {
+        expect(Number(n) - last, `${p}: h${last} then h${n}`).toBeLessThanOrEqual(1);
+        last = Number(n);
+      }
+      for (const x of [h.match(/<title>(.*?)<\/title>/)![1]!, h.match(/name="description" content="(.*?)"/)![1]!]) {
+        expect(seen.has(x), x).toBe(false);
+        seen.add(x);
+      }
+    }
+  });
+
+  it("parents read the phone, the address, the refund rule, safety, who leads and consent without a tap", async () => {
+    const h = (await html("/parents")).replace(/<(dialog|details|footer)[\s\S]*?<\/\1>/g, "");
+    for (const x of ["+91 78770 49920", "Mahakant Complex", "not refundable once paid", "never alone with a patient", "Dr. Sarthak Dave, MBBS, MD (Psychiatry)", "You must agree before your child joins"]) expect(words(h).replace(/\u00a0/g, " "), x).toContain(x);
+  });
+
+  it("the old address of the request form has the short form: name, phone, how; and accepts no terms", async () => {
+    const h = await html("/waitlist");
+    expect([...h.matchAll(/<input[^>]* name="(\w+)"/g)].map((m) => m[1])).toEqual(["name", "phone", "website", "how", "how"]);
+    expect(h).toContain('action="/api/front/call" method="post"');
+    expect(words(h)).not.toMatch(/refund/i);
+  });
+
+  it("only the doctor's list names who teaches, and no picture stands in it", async () => {
+    vi.stubEnv("FRONT_PHOTOS", "/front/photos");
+    const h = await html("/doctors");
+    vi.unstubAllEnvs();
+    expect(h.match(/<ul class="p-names">[\s\S]*?<\/ul>/)![0]).not.toContain("<img");
+    expect(h.match(/<img[^>]+>/g)).toHaveLength(1);
   });
 
   it("the free page sells nothing and shows the help line first", async () => {
     const h = words(await html("/free"));
     expect(h.indexOf("14416")).toBeLessThan(h.indexOf("Self-checks The"));
-    expect(h.replace(/Write or call us/g, "")).not.toMatch(/Write on WhatsApp|seats left/);
+    expect(h).not.toMatch(/seats? left/);
+    expect(await html("/free")).not.toContain("btn-lime\" data-chat");
   });
 
-  it("a seat number nobody confirmed for 14 days is on no page", async () => {
-    expect(words(await html("/fees"))).toContain("55 seats left");
-    for (const p of paths) expect(words(await html(p, NOW + 15 * 86_400_000))).not.toMatch(/seats left/);
+  it("a seat number nobody confirmed for 14 days, or a big one, is on no page", async () => {
+    const few = { seats: { n: 12, confirmed: "2026-12-27", line: "" } };
+    expect(await html("/fees", NOW, few)).toContain("<b>12 seats left</b>, confirmed 27 December");
+    for (const p of paths) {
+      expect(words(await html(p, NOW + 15 * 86_400_000, few))).not.toMatch(/seats left/);
+      // A big number is not shown at all.
+      expect(words(await html(p))).not.toMatch(/seats left/);
+    }
     expect(words(await html("/fees", NOW, { seats: { n: 0, confirmed: "2026-12-27", line: "" } }))).toContain("Batch 3 is full. Ask for the next one.");
   });
 
   it("says the hard things where people decide", async () => {
     expect(words(await html("/fees"))).toMatch(/Fees are not refundable once paid/);
     expect(words(await html("/fees"))).toMatch(/full amount back, nothing taken away/);
-    // Said once, where it is asked: on the certificate page (and in two answers and the policies).
-    expect(words(await html("/certificate"))).toMatch(/not an RCI recognised qualification, a degree or a licence to practise/);
-    for (const p of ["/fees", "/parents", "/online", "/psychology-internship"] as const) expect(words(await html(p))).not.toMatch(/RCI recognised/);
+    // What the training is not stands where somebody decides about a college or a child, and never on Fees (Kavya: do not over explain there).
+    for (const p of ["/certificate", "/online", "/parents", "/colleges"] as const) expect(words(await html(p)), p).toMatch(/not an RCI recognised qualification, a degree or a licence to practise/);
+    for (const p of ["/fees", "/psychology-internship", "/waitlist"] as const) expect(words(await html(p))).not.toMatch(/RCI recognised/);
   });
 
-  it("every page has its scene at the top, and the file is chosen for this screen and this hour", async () => {
-    for (const p of paths) expect((await html(p)).match(/<div class="p-scene" data-scene="[a-z]+"><img /g), p).toHaveLength(1);
+  it("carries the page's own WhatsApp message in its buttons", async () => {
+    for (const [p, says] of [["/parents", "I am a parent"], ["/colleges", "Number of students"], ["/fees", "my exact fee"], ["/doctors", "a seat in Batch 3"]] as const)
+      expect(decodeURIComponent((await html(p)).match(/class="btn btn-lime [^"]*" data-chat=""[^>]*href="([^"]+)"/)![1]!), p).toContain(says);
   });
-
+  it("the refund rule stands directly under the fee form", async () => {
+    expect(await html("/fees")).toMatch(/<\/form><p class="p-refund"><b>Fees are not refundable once paid\.<\/b>/);
+  });
+  it("the red pen waits for the doctor, and the page is whole without it", async () => {
+    expect(CASE_PAPER_AGREED).toBe(false);
+    expect(await html("/psychology-internship")).not.toMatch(/<del>|x-paper"|x-try"/);
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("FRONT_CASE", "show");
+    expect(await html("/psychology-internship")).toMatch(/<del>/);
+    // Nowhere else is anything crossed out.
+    for (const p of paths) if (p !== "/psychology-internship") expect(await html(p), p).not.toContain("<del>");
+    vi.unstubAllEnvs();
+  });
   it("nothing doubtful stands in the clinical lines that wait for Dr. Dave", async () => {
     for (const p of paths) expect(words(await html(p)), p).not.toMatch(/No suicidal plan|Stop joining in|[Ss]tabilise (first|before)|1 to 2 motivational/);
   });
