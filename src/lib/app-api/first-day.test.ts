@@ -25,7 +25,7 @@ describe("a student added ahead, in the app", () => {
   it("lectures, practice, OPD and its form are closed until the first day; their own details stay open", async () => {
     joins(3);
     for (const p of ["/courses", "/practise/home", "/clinic/opd", "/clinic/opd/prefs-check", "/me/record"]) expect(await ask(p)).toMatch(/^access_block: This opens on .*, your first day\.$/);
-    for (const p of ["/me", "/home", "/settings", "/notifications"]) expect(await ask(p)).toBe("ok");
+    for (const p of ["/me", "/me/details", "/home", "/settings", "/notifications"]) expect(await ask(p)).toBe("ok");
   });
   it("someone who has started, or is in no batch, is not stopped", async () => {
     joins(-1);

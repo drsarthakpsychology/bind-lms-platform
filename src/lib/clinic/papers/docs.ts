@@ -54,10 +54,24 @@ const UPLOAD_SECONDS = 600;
 const READ_SECONDS = 300;
 const UPLOADED: readonly CasePaperRow["status"][] = ["submitted", "under_review", "approved", "changes_requested", "rejected"];
 
+/**
+ * The name the phone gives one upload, the same on every try. It is stored as a uuid. The website sends one; every
+ * app build so far sends a name of its own ("wmk1x2-1-ab12cd34"), which was refused, so no PDF from the app could be
+ * sent at all. Such a name is turned into its own uuid, always the same one.
+ */
+export const uploadIdSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9-]{8,100}$/)
+  .transform((v) => (z.string().uuid().safeParse(v).success ? v.toLowerCase() : uuidOf(v)));
+function uuidOf(name: string): string {
+  const h = createHash("sha256").update(`paper-upload:${name}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
 export const uploadSchema = z
   .object({
     kind: z.enum(["case", "mmcq", "other"]),
-    clientId: z.string().uuid(),
+    clientId: uploadIdSchema,
     bytes: z.number().int().min(1).max(20 * 1024 * 1024),
     name: z.string().trim().max(200).optional(),
   })

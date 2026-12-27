@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/server";
  * details, settings and notices open (the website's layout does the same with
  * BEFORE_START). Home opens too: it is the screen that says "You start on ...".
  */
-const OPEN_BEFORE_START = ["/auth", "/config", "/devices", "/home", "/me/photo", "/me/deletion-request", "/notifications", "/people", "/public", "/settings", "/test-mode"];
+const OPEN_BEFORE_START = ["/auth", "/config", "/devices", "/home", "/me/details", "/me/photo", "/me/deletion-request", "/notifications", "/people", "/public", "/settings", "/test-mode"];
 
 export function openBeforeStart(path: string): boolean {
   return path === "/me" || OPEN_BEFORE_START.some((p) => path === p || path.startsWith(`${p}/`));

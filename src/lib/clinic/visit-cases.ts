@@ -7,7 +7,7 @@ import { adminCohort, assertSandbox, chunk, cohortStudents, loadBundle, loadSett
 import { markOpdDirty } from "./engine/guard";
 import { giveBackDays, keepMemory, keptLine, readMemory, rememberDays, type DayMemory, type KeptDay } from "./opd-day-memory";
 import { dropUnusedSession, ensureOpdSession } from "./opd-sessions";
-import { finishUpload, seeFile, startUpload, type SeenFile } from "./papers/docs";
+import { finishUpload, seeFile, startUpload, uploadIdSchema, type SeenFile } from "./papers/docs";
 import {
   DEFAULT_PAPER_RULES,
   PAPERS_NOT_READY,
@@ -54,7 +54,7 @@ type Res<T> = { data: T | null; error: { code?: string; message?: string } | nul
 type Notify = (input: { userIds: readonly string[]; title: string; text: string; sentBy: string | null; link?: string }) => Promise<number>;
 
 export const MAX_CASES = 20;
-export const visitUploadSchema = z.object({ clientId: z.string().uuid(), bytes: z.number().int().min(1).max(20 * 1024 * 1024), name: z.string().trim().max(200).optional(), caseNo: z.number().int().min(1).max(MAX_CASES).optional() }).strict();
+export const visitUploadSchema = z.object({ clientId: uploadIdSchema, bytes: z.number().int().min(1).max(20 * 1024 * 1024), name: z.string().trim().max(200).optional(), caseNo: z.number().int().min(1).max(MAX_CASES).optional() }).strict();
 /** `paperIds`: the PDF of case 1, case 2 and so on. `paperId` alone comes from app versions made for one PDF a day: fine for one case. */
 export const visitSendSchema = z.object({ paperId: z.string().uuid().optional(), paperIds: z.array(z.string().uuid()).min(1).max(MAX_CASES).optional(), cases: z.number().int().min(1).max(MAX_CASES), detailsRemoved: z.literal(true), falseAlarm: z.literal(true).optional() }).strict();
 export const visitDecideSchema = z.object({ decision: z.enum(["accept", "send_back", "take_back", "absent", "ask_again"]), note: z.string().trim().max(500).optional(), cases: z.number().int().min(0).max(60).optional(), present: z.literal(true).optional() }).strict();
