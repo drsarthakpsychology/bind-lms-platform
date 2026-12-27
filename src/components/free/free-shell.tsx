@@ -32,7 +32,7 @@ const LINKS = [
 ] as const;
 
 /** Header + footer for /free, in the homepage's four colours and fonts. */
-export function FreeShell({ children }: { children: React.ReactNode }) {
+export function FreeShell({ children, menu }: { children: React.ReactNode; /** The menu of the new website, from the layout: this file is also read by the browser. */ menu?: React.ReactNode }) {
   return (
     <div className={`${s.root} ${archivo.variable} ${pixel.variable} ${pixelDigits.variable}`}>
       <a href="#main" className={s.skip}>
@@ -51,9 +51,11 @@ export function FreeShell({ children }: { children: React.ReactNode }) {
               </Link>
             ))}
           </nav>
-          <Link href="/free" className={`${s.btn} ${s.btnLime} ${s.btnSm} ${s.mobileOnly}`}>
-            Free tools
-          </Link>
+          {menu ?? (
+            <Link href="/free" className={`${s.btn} ${s.btnLime} ${s.btnSm} ${s.mobileOnly}`}>
+              Free tools
+            </Link>
+          )}
         </div>
       </header>
       <main id="main">{children}</main>

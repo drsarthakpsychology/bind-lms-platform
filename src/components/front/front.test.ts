@@ -8,11 +8,13 @@ import { asks, feeText, seatText, wireFee, withText } from "../../../public/fron
 import { firstFacts, frontView, MEDIA, type FrontFacts } from "@/lib/front/facts";
 import { homeHtml } from "@/lib/front/render";
 import { Scenes } from "../../../public/front/rooms.js";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { DISORDERS, MODULES } from "@/components/home/content";
 import { CASE_STEPS, MODULE_MORE, TRY } from "./learn-words";
 import { ART_NAMES, artSvg } from "./step-art";
-import { QUESTIONS, rooms, STEPS } from "./words";
+import { questionGroups } from "./questions";
+import { PINS, TOPICS } from "./topics";
+import { STEPS } from "./words";
 
 const NOW = Date.parse("2026-12-28T10:00:00+05:30");
 const facts = firstFacts(NOW);
@@ -81,7 +83,7 @@ describe("the page", () => {
     const d = await draw();
     expect(d.querySelectorAll("h1")).toHaveLength(1);
     const all = text(d);
-    for (const t of [...STEPS, ...rooms(frontView(facts, NOW)).flatMap((r) => [r.q, r.a]), ...QUESTIONS.flatMap((x) => [x.q, x.a])]) expect(all).toContain(t);
+    for (const t of [...STEPS, ...questionGroups(frontView(facts, NOW)).flatMap((g) => [g.title, ...g.items.flatMap((x) => [x.q, x.a])])]) expect(all).toContain(t);
     const ids = [...d.querySelectorAll("[id]")].map((x) => x.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(d.querySelectorAll(".faces li")).toHaveLength(8);
@@ -107,6 +109,28 @@ describe("the page", () => {
     // The syllabus names suicide risk as something one learns; no example, question or case plays with it. And no doses.
     expect(JSON.stringify([MODULE_MORE, CASE_STEPS, TRY]) + d.querySelector(".shelf")!.textContent).not.toMatch(/suicid|self-harm|not worth living|\bmg\b/i);
   });
+  it("shows the way: every topic in the menu, in the row and as a place of the picture", async () => {
+    const d = await draw();
+    for (const t of TOPICS) {
+      expect(d.querySelector(`#menu a[href="${t.href ? (t.href === "/psychology-internship" || t.href === "/free" ? `/site${t.href}` : t.href) : `/new-home#${t.home}`}"]`), t.id).not.toBeNull();
+      expect(d.querySelector(`[data-chips] a[href="#${t.home}"]`), t.id).not.toBeNull();
+      expect(d.getElementById(t.home!), t.home).not.toBeNull();
+      expect(PINS).toContain(t.id);
+      const place = d.querySelector<HTMLTemplateElement>(`template[data-place="${t.id}"]`)!;
+      expect(place.content.querySelector("h2")!.textContent).toBe(t.title);
+      for (const id of place.content.querySelector<HTMLElement>("[data-ids]")!.dataset.ids!.split(" ").filter(Boolean)) expect(d.getElementById(`q-${id}`), id).not.toBeNull();
+    }
+    // The buildings of the city and the topics of the website are the same.
+    const play = readFileSync("public/front/city/play.js", "utf8");
+    const built = [...play.slice(play.indexOf("PLACES=["), play.indexOf("].map((")).matchAll(/\['([a-z]+)',/g)].map((m) => m[1]);
+    expect([...built].sort()).toEqual([...PINS].sort());
+    expect(JSON.parse(d.getElementById("front-facts")!.textContent!).places.map((p: { id: string }) => p.id)).toEqual([...PINS]);
+  });
+  it("keeps somebody who looks before the switch day among the new pages", async () => {
+    const hrefs = [...(await draw()).querySelectorAll("a[href]")].map((a) => a.getAttribute("href")!);
+    expect(hrefs.filter((h) => h === "/" || /^\/(psychology-internship|free)(#|$)/.test(h))).toEqual([]);
+    expect([...(await draw(facts, MEDIA, NOW, "/")).querySelectorAll("a[href]")].some((a) => a.getAttribute("href")!.includes("/new-home") || a.getAttribute("href")!.includes("/site/"))).toBe(false);
+  });
   it("says what is true about paying, the test, leave and the letter", async () => {
     const all = text(await draw());
     expect(all).toMatch(/exact fee, including GST/);
@@ -120,8 +144,8 @@ describe("the page", () => {
     const live = await draw(facts, MEDIA, NOW, "/");
     expect(live.querySelector('[name="robots"]')!.getAttribute("content")).toBe("index, follow");
     expect(live.querySelector('[rel="canonical"]')!.getAttribute("href")).toBe("https://vibhapsychology.com/");
-    const graph = JSON.parse(live.querySelector('[type="application/ld+json"]')!.textContent!)["@graph"] as { "@type": string; mainEntity?: { name: string }[] }[];
-    expect(graph.find((n) => n["@type"] === "FAQPage")!.mainEntity!.map((q) => q.name)).toEqual(QUESTIONS.map((q) => q.q));
+    // The questions are marked once, on /questions, never twice.
+    expect(live.querySelector('[type="application/ld+json"]')!.textContent).not.toContain("FAQPage");
   });
   it("takes the phone and the address from the facts, for people and for search engines", async () => {
     const d = await draw({ ...facts, phone: { text: "+91 90000 00000", href: "tel:+919000000000" }, address: "9 New Street, Surat" });

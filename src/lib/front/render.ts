@@ -4,15 +4,16 @@ import { Home } from "@/components/front/home";
 import { PICTURE } from "@/components/front/hero-picture";
 import { HOME_CSS } from "@/components/front/styles/home";
 import { FEE_CSS } from "@/components/front/styles/fee";
+import { NAV_CSS } from "@/components/front/styles/nav";
 import { LEARN_CSS } from "@/components/front/styles/learn";
 import { SHELL_CSS } from "@/components/front/styles/shell";
-import { QUESTIONS, rooms } from "@/components/front/words";
+import { PINS, topic } from "@/components/front/topics";
 import { BRAND } from "@/lib/brand";
 import { CANONICAL_ORIGIN } from "@/lib/seo/canonical-host";
 import { SHARE_IMAGE } from "@/lib/seo/page-meta";
-import { faqNode, jsonLdText, leadNode, organizationNode, websiteNode } from "@/lib/seo/structured-data";
+import { jsonLdText, leadNode, organizationNode, websiteNode } from "@/lib/seo/structured-data";
 import { frontView, MEDIA, readFacts, readMedia, type FrontView, type FrontFacts, type FrontMedia } from "./facts";
-import { FRONT_LIVE } from "./live";
+import { FRONT_LIVE, trialPage } from "./live";
 
 /**
  * The homepage as one plain HTML page.
@@ -29,7 +30,7 @@ const DESCRIPTION = "Interview real patients in Ahmedabad and a psychiatrist cor
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 /** Less to send: comments and spaces between rules are for us. */
 const tight = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "").replace(/;}/g, "}");
-const CSS = tight(SHELL_CSS + HOME_CSS + LEARN_CSS + FEE_CSS + PICTURE.css);
+const CSS = tight(SHELL_CSS + NAV_CSS + HOME_CSS + LEARN_CSS + FEE_CSS + PICTURE.css);
 
 export type HomePath = "/" | "/new-home";
 
@@ -55,15 +56,13 @@ function head(path: HomePath, v: FrontView): string {
     meta("name", "theme-color", "#fbfaf5"),
     '<link rel="preload" href="/front/fonts/bricolage-display.woff2" as="font" type="font/woff2" crossorigin>',
     '<link rel="preload" href="/front/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>',
-    // The opening plays once a day: known before the first drawing, so the door never closes again.
-    '<script>try{if(localStorage.getItem("vibha-opening")===new Date().toDateString())document.documentElement.classList.add("still")}catch(e){}</script>',
     `<style>${CSS}</style>`,
     '<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-icon.png"><link rel="manifest" href="/manifest.webmanifest">',
     meta("property", "og:type", "website"), meta("property", "og:site_name", BRAND.name), meta("property", "og:locale", "en_IN"),
     meta("property", "og:title", TITLE), meta("property", "og:description", DESCRIPTION), meta("property", "og:url", url),
     meta("property", "og:image", image), meta("property", "og:image:width", String(SHARE_IMAGE.width)), meta("property", "og:image:height", String(SHARE_IMAGE.height)), meta("property", "og:image:alt", SHARE_IMAGE.alt),
     meta("name", "twitter:card", "summary_large_image"), meta("name", "twitter:title", TITLE), meta("name", "twitter:description", DESCRIPTION), meta("name", "twitter:image", image),
-    `<script type="application/ld+json">${jsonLdText([school(v), websiteNode(), leadNode(), faqNode(QUESTIONS)])}</script>`,
+    `<script type="application/ld+json">${jsonLdText([school(v), websiteNode(), leadNode()])}</script>`,
   ].join("");
 }
 
@@ -73,10 +72,11 @@ export async function homeHtml(path: HomePath, facts: FrontFacts, media: FrontMe
   const { renderToStaticMarkup } = await import("react-dom/server");
   const v = frontView(facts, now);
   const body = renderToStaticMarkup(createElement(Home, { v, media }));
-  const data = JSON.stringify({ cohort: v.batch, seats: null, rooms: rooms(v).map(({ id, q, a }) => ({ id, q, a })) }).replace(/</g, "\\u003c");
+  const data = JSON.stringify({ places: PINS.map((id) => ({ id, label: topic(id).pin })) }).replace(/</g, "\\u003c");
   // Vercel's own visitor and speed counts, as the shared layout has them; the files exist only on Vercel.
   const counts = process.env.VERCEL ? '<script defer src="/_vercel/insights/script.js"></script><script defer src="/_vercel/speed-insights/script.js"></script>' : "";
-  return `<!doctype html><html lang="en" data-picture="${PICTURE.name}"${path === "/" ? ' data-live="1"' : ""}><head>${head(path, v)}</head><body>${body}<script type="application/json" id="front-facts">${data}</script><script type="module" src="/front/page.js"></script>${counts}</body></html>`;
+  // The questions are marked for search engines once, on /questions (src/lib/front/pages.ts).
+  return trialPage(`<!doctype html><html lang="en" data-picture="${PICTURE.name}"${path === "/" ? ' data-live="1"' : ""}><head>${head(path, v)}</head><body>${body}<script type="application/json" id="front-facts">${data}</script><script type="module" src="/front/page.js"></script>${counts}</body></html>`, path === "/");
 }
 
 export async function homeResponse(path: HomePath = FRONT_LIVE ? "/" : "/new-home"): Promise<Response> {

@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { CERT_KINDS, KIND_DEFAULTS, longDate, type CertKind } from "@/lib/certificates/kinds";
 import type { IssueReport } from "@/lib/certificates/issue";
-import type { StudioIssueInput, StudioSignatory } from "@/lib/certificates/issue-input";
+import type { StudioIssueInput, StudioRecipient, StudioSignatory } from "@/lib/certificates/issue-input";
 import type { CertificateDoc } from "@/lib/certificates/layout";
 import { btn, link, Notice } from "../../_v2/kit";
 import { area, field, label, RemoveButton, ResultList, Step, StudentFinder, type PickCohort, type PickStudent } from "../_ui/parts";
@@ -41,7 +41,7 @@ export type StudioSeed = {
   issuedOn?: string;
   expiresOn?: string;
   signatories?: StudioSignatory[];
-  recipient?: { userId: string; name: string };
+  recipient?: StudioRecipient;
   /** From an approved request: open on the picture, with one button to give it. */
   quick?: boolean;
 };
@@ -73,7 +73,7 @@ const KIND_HELP: Record<CertKind, string> = {
 
 const DRAFT_KEY = "certificate-studio";
 /** Everything typed in the studio, kept in this browser until the certificates are issued. */
-type StudioDraft = Omit<StudioSeed, "replaces" | "recipient" | "quick"> & { picked?: Array<{ userId: string; name: string }>; cohortId?: string | null; alsoEmail?: boolean; issueKey?: string | null };
+type StudioDraft = Omit<StudioSeed, "replaces" | "recipient" | "quick"> & { picked?: StudioRecipient[]; cohortId?: string | null; alsoEmail?: boolean; issueKey?: string | null };
 
 /**
  * Opens the studio on the draft left in this browser, if there is one. A
@@ -123,7 +123,7 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
   const [issuedOn, setIssuedOn] = React.useState(seed?.replaces ? (seed.issuedOn ?? today) : (draft?.issuedOn ?? today));
   const [expiresOn, setExpiresOn] = React.useState(from?.expiresOn ?? "");
   const [signatories, setSignatories] = React.useState<StudioSignatory[]>(() => (from?.signatories?.length ? from.signatories : defaultSignatories.map((s) => ({ ...s }))));
-  const [picked, setPicked] = React.useState<Array<{ userId: string; name: string }>>(() => draft?.picked ?? (seed?.recipient ? [seed.recipient] : []));
+  const [picked, setPicked] = React.useState<StudioRecipient[]>(() => draft?.picked ?? (seed?.recipient ? [seed.recipient] : []));
   const [cohortId, setCohortId] = React.useState<string | null>(draft?.cohortId ?? null);
   const [showing, setShowing] = React.useState(0);
   // Once-only key: a double tap or a retry after a slow answer issues once.
@@ -159,6 +159,7 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
   const low = picked.filter((p) => attendance.under(p.userId)).length;
   const pickedIds = React.useMemo(() => new Set(picked.map((p) => p.userId)), [picked]);
   const locked = Boolean(seed?.replaces);
+  const allOnline = picked.every((p) => p.online);
 
   const add = (s: StudioStudent) => setPicked((p) => (p.some((x) => x.userId === s.id) ? p : [...p, { userId: s.id, name: s.name }]));
   const addCohort = (id: string, members: StudioStudent[]) => {
@@ -180,6 +181,7 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
     citation,
     course: courseLabel,
     module: moduleLabel,
+    online: shown?.online,
     issuedOn,
     expiresOn: expiresOn || null,
     signatories: signatories.map((s, i) => ({ name: s.name, role: s.role, signature: s.signatureFrom ? `sig${i}` : null })),
@@ -359,6 +361,11 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
                     </button>
                   )}
                 </div>
+                {count > 1 && ready ? (
+                  <button type="button" className={cn(link, "inline-flex min-h-11 items-center type-small")} onClick={() => setPicked((list) => list.map((x) => ({ ...x, online: !allOnline })))}>
+                    {allOnline ? "Nobody joined online" : "All of them joined online"}
+                  </button>
+                ) : null}
                 <ul className="flex max-h-[22rem] flex-col divide-y divide-[var(--ds-hairline)] overflow-y-auto overscroll-contain border-y border-[var(--ds-hairline)]">
                   {picked.map((p, i) => {
                     const s = byId.get(p.userId);
@@ -376,6 +383,20 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
                             onChange={(e) => setPicked((list) => list.map((x) => (x.userId === p.userId ? { ...x, name: e.target.value } : x)))}
                           />
                           <p className="mt-1 type-caption text-muted-foreground [overflow-wrap:anywhere]">{s?.roll ?? "No roll number"} · {s?.email || "no email on file"}</p>
+                          <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2.5 type-small">
+                            <input
+                              type="checkbox"
+                              className="size-5"
+                              checked={Boolean(p.online)}
+                              disabled={!ready}
+                              onChange={(e) => {
+                                const online = e.target.checked;
+                                setShowing(i);
+                                setPicked((list) => list.map((x) => (x.userId === p.userId ? { ...x, online } : x)));
+                              }}
+                            />
+                            Joined online
+                          </label>
                           <AttendanceLine pct={attendance.of(p.userId)} min={attendance.min(p.userId)} cases={attendance.cases(p.userId)} />
                         </div>
                         {locked ? null : <RemoveButton name={p.name} onClick={() => setPicked((list) => list.filter((x) => x.userId !== p.userId))} />}

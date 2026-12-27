@@ -77,6 +77,16 @@ describe("layoutCertificate", () => {
     const three = layoutCertificate({ ...doc, signatories: [...doc.signatories, { name: "Priya Shah", role: "Lead" }, { name: "Extra", role: "X" }] });
     expect(three.ops.filter((o) => o.k === "path" && o.role === "signatory")).toHaveLength(3);
   });
+  it("says that somebody joined online, only when asked, and keeps the citation above the signatures", () => {
+    const has = (d: CertificateDoc) => layoutCertificate(d).ops.some((o) => o.k === "text" && o.value === "Joined online");
+    expect(has(doc)).toBe(false);
+    const full = { ...doc, online: true, course: "Batch 3", citation: "A long line about the work. ".repeat(24) };
+    expect(has(full)).toBe(true);
+    const { ops } = layoutCertificate(full);
+    expect(bounds(ops, "online").minY).toBeGreaterThan(bounds(ops, "course").maxY - 1);
+    expect(bounds(ops, "citation").minY).toBeGreaterThan(bounds(ops, "online").maxY);
+    expect(bounds(ops, "citation").maxY).toBeLessThan(PAGE.h - 92);
+  });
   it("uses the default wording of each kind", () => {
     expect(layoutCertificate({ ...doc, kind: "recognition" }).title).toMatch(/^Special Recognition/);
     expect(layoutCertificate({ ...doc, heading: "Certificate of Merit" }).title).toMatch(/^Certificate of Merit/);

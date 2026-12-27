@@ -54,6 +54,10 @@ describe("/verify states", () => {
     const h = html(facts({ status: "revoked", revokedOn: "2026-11-20", replacedBy: "VIBHA-AAAA-BBBB-CCCC" }));
     expect(h).toContain('href="/verify/VIBHA-AAAA-BBBB-CCCC"');
   });
+  it("says that the student joined online, only then", () => {
+    expect(html(facts({ online: true }))).toContain("<dt class=\"text-muted-foreground\">Joined</dt>");
+    expect(html(facts({}))).not.toContain("Joined");
+  });
   it("not issued and not found", () => {
     expect(html(facts({ status: "not_issued", issuedOn: null }))).toContain("has not been issued yet");
     expect(renderToStaticMarkup(<VerifyNotFound />)).toContain("can&#x27;t find this certificate");

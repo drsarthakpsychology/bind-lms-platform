@@ -682,5 +682,5 @@ export const ASSESSMENT = [
   { title: "Every week", text: "Assignments\u00a0· reflective portfolio\u00a0· case logs from your patient sessions\u00a0· written feedback" },
   { title: "Timed write-ups", text: "Case formulations against the clock, returned with the faculty's reasoning beside yours" },
   { title: "Final exam", text: "Written exam, the same online and offline, plus your portfolio" },
-  { title: "If you fall short", text: "Targeted feedback, extra practice . Everybody can try again." },
+  { title: "If you fall short", text: "Targeted feedback, extra practice. Everybody can try again." },
 ] as const;

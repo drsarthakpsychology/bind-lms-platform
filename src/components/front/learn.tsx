@@ -9,7 +9,7 @@ import type { FrontView } from "@/lib/front/facts";
  * Nothing here needs a script: tiles are <details>, and what one steps through
  * are radio buttons. Pictures come when somebody is near.
  */
-const slug = (x: string) => x.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+import { slugOf as slug } from "./slug";
 const and = (x: string) => x.replace(/ & /g, " and ");
 const points = (x: string) => x.split(/\s*\u00b7\s*/).filter(Boolean);
 /** "(Parent) The school calls" is said by a parent. */

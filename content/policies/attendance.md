@@ -1,7 +1,7 @@
 ---
 title: Attendance and Session Completion Policy
 slug: attendance
-lastUpdated: "2026-11-22"
+lastUpdated: "2026-12-27"
 summary: The live-attendance and session-completion rules for certification.
 order: 11
 ---
@@ -42,7 +42,9 @@ Your live attendance, recording completion, and assignment submission status are
 
 Assignments are mandatory, not optional. A learner who has met the attendance requirement but has not submitted all assignments is not eligible for certification. Deadlines are stated on the platform; late submissions may be refused or penalised.
 
-## 11.7 Extended absence
+## 11.7 Leave and extended absence
+
+You may take up to **2 leaves a month** from patient sessions. Ask on WhatsApp.
 
 If illness or a serious personal circumstance prevents you from participating for an extended period, write to [CONTACT_EMAIL] as early as possible with supporting documentation. We will consider reasonable accommodations, which may include an extended window to complete recordings and assignments, or deferral to a later cohort. Any such accommodation is granted at our discretion, is a concession rather than an entitlement, and does not create any right to a refund.
 

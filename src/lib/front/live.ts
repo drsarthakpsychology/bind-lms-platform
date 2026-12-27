@@ -3,7 +3,8 @@
  *
  * false: the present homepage, /psychology-internship and /free stay. The new
  * ones can be seen at /new-home, /site/psychology-internship and /site/free;
- * /fees, /certificate, /doctors, /syllabus and /parents open by their address.
+ * /fees, /certificate, /doctors, /syllabus, /parents, /online and /questions
+ * open by their address, and links between them stay among the new pages (trial).
  * All of them tell search engines to stay away and are in no sitemap.
  * true: the new versions stand at the old addresses, so search engines keep
  * what they know; the trial addresses lead there; the new pages are in the sitemap.
@@ -12,6 +13,15 @@
 export const FRONT_LIVE: boolean = false;
 
 const OLD_PLACES = ["psychology-internship", "free"];
+
+/** One address, as it must be before the switch day: the new homepage and not the old one. */
+export function trial(href: string, live: boolean = FRONT_LIVE): string {
+  if (live) return href;
+  if (/^\/(#.*)?$/.test(href)) return `/new-home${href.slice(1)}`;
+  return OLD_PLACES.reduce((x, p) => (x === `/${p}` || x.startsWith(`/${p}#`) ? `/site${x}` : x), href);
+}
+/** The same for a whole page. Addresses for search engines are whole ones (https://...) and stay as they are. */
+export const trialPage = (html: string, live: boolean): string => (live ? html : html.replace(/(<a\b[^>]*? href=")(\/[^"]*)"/g, (_, a: string, href: string) => `${a}${trial(href, false)}"`));
 
 /** What next.config.ts does with the switch. Not permanent, so that turning it back leaves no trace in a browser. */
 export function frontRoutes(live: boolean = FRONT_LIVE) {
@@ -29,6 +39,6 @@ export function frontRoutes(live: boolean = FRONT_LIVE) {
 export const factsPlaces = (live: boolean = FRONT_LIVE): string =>
   `${
     live
-      ? "Visitors read these facts on the homepage, Fees, Certificate, Doctors, Syllabus, For parents, How the clinic works and Free self-checks. The old request form page does not use them."
+      ? "Visitors read these facts on the homepage, Fees, Certificate, Doctors, Syllabus, For parents, Online, All questions, How the clinic works and Free self-checks. The old request form page does not use them."
       : "The present website does not use these facts yet. They stand on the new pages, which nothing links to until the new website is switched on."
   } No page shows a price or your reply hours. Students read your reply hours in the app.`;

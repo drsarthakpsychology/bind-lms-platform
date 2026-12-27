@@ -39,6 +39,8 @@ export type CertificateDoc = {
   citation?: string | null;
   course?: string | null;
   module?: string | null;
+  /** One small line under the title: "Joined online". */
+  online?: boolean;
   /** yyyy-mm-dd */
   issuedOn: string;
   /** yyyy-mm-dd, the last day it is valid. */
@@ -225,6 +227,11 @@ export function layoutCertificate(input: CertificateDoc): Layout {
   if (courseLine) {
     y += 18;
     text(ops, courseLine, { font: "sans", size: 10, x: LEFT, y, color: COLORS.muted, role: "course" });
+  }
+
+  if (input.online) {
+    y += courseLine ? 15 : 18;
+    text(ops, "Joined online", { font: "sans", size: 10, x: LEFT, y, color: COLORS.muted, searchable: true, role: "online" });
   }
 
   // Citation: steps down so the page always fits above the signatures.

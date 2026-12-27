@@ -14,7 +14,7 @@ export function saysAttendance(text: string | null | undefined): boolean {
  */
 export type StudioSignatory = { name: string; role: string; /** Achievement id whose saved signature image to use. */ signatureFrom?: string | null };
 
-export type StudioRecipient = { userId: string; /** Name printed on this person's certificate. */ name: string };
+export type StudioRecipient = { userId: string; /** Name printed on this person's certificate. */ name: string; /** Joined online: the certificate and its check page say so. Left out on a correction: stays as it was. */ online?: boolean };
 
 export type StudioIssueInput = {
   kind: CertKind;
@@ -83,7 +83,7 @@ export function checkIssue(input: StudioIssueInput, today: string): { error: str
     seen.add(r.userId);
     const name = cut(r.name, 80);
     if (!name) return { error: "Every certificate needs a name to print." };
-    recipients.push({ userId: r.userId, name });
+    recipients.push({ userId: r.userId, name, ...(typeof r.online === "boolean" ? { online: r.online } : {}) });
   }
   if (!recipients.length) return { error: "Pick at least one student." };
   if (recipients.length > MAX_RECIPIENTS) return { error: `${MAX_RECIPIENTS} students at a time at most.` };

@@ -100,7 +100,7 @@ async function main() {
     console.error("::error::initdb failed:", init.stderr.slice(-400));
     process.exit(1);
   }
-  const started = run(bin("pg_ctl"), ["-D", pgdata, "-o", `-p ${port} -c listen_addresses='127.0.0.1'`, "-w", "start"]);
+  const started = run(bin("pg_ctl"), ["-D", pgdata, "-o", `-p ${port} -c listen_addresses='127.0.0.1' -c unix_socket_directories=''`, "-w", "start"]);
   if (started.status !== 0) {
     console.error("::error::pg_ctl start failed:", started.stderr.slice(-400));
     process.exit(1);

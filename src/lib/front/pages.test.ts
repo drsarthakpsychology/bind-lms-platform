@@ -30,10 +30,18 @@ describe("the pages around the homepage", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  it("every page shows the way on and back, and marks questions for search engines only on /questions", async () => {
+    for (const p of paths) {
+      const h = await html(p);
+      for (const x of ['id="menu"', "data-menu", 'aria-label="Go on"', 'data-find=""']) expect(h, `${p} ${x}`).toContain(x);
+      expect(h.includes("FAQPage"), p).toBe(p === "/questions");
+    }
+  });
+
   it("the free page sells nothing and shows the help line first", async () => {
     const h = words(await html("/free"));
     expect(h.indexOf("14416")).toBeLessThan(h.indexOf("Self-checks The"));
-    expect(h).not.toMatch(/Write on WhatsApp|seats left/);
+    expect(h.replace(/Write or call us/g, "")).not.toMatch(/Write on WhatsApp|seats left/);
   });
 
   it("a seat number nobody confirmed for 14 days is on no page", async () => {

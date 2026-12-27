@@ -80,6 +80,25 @@ export const PAGES_CSS = String.raw`
 .p-letterActs{display:grid;gap:10px}
 .p-line{color:var(--blue);background:none;box-shadow:inset 0 0 0 2px currentColor}
 
+/* clinic page: numbers, and college beside VIBHA */
+.p-numbers{padding-block:6px 34px}
+.p-numbers ul{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.p-numbers li{background:var(--tint);border-radius:12px;padding:14px;line-height:1.25;font-weight:600}
+.p-numbers li:last-child{grid-column:1/-1}
+.p-numbers b{display:block;font:800 46px/.9 var(--big);letter-spacing:-.05em;color:var(--blue);margin-bottom:7px}
+.p-versus{display:grid}
+.p-versus>div{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px 0;border-top:2px solid var(--line);line-height:1.32}
+.p-versus>div:first-child{border-top:0}
+.p-versus>div>:first-child{color:var(--soft)}.p-versus>div:not(:first-child)>:last-child{font-weight:600}
+/* all questions */
+.p-asks{padding:0 var(--gut) 40px;max-width:calc(1040px + 2*var(--gut));margin-left:max(0px,calc((100% - 1440px)/2))}
+.p-asks .n-find{position:sticky;top:0;z-index:5;background:var(--page);padding:8px 0}
+.p-askTo{margin-top:12px}
+.p-askPart{padding-top:36px}
+.p-askPart h2{font:800 31px/1.04 var(--big);letter-spacing:-.034em;margin-bottom:10px}
+html[data-path="/questions"]{scroll-padding-top:76px}
+@media(min-width:700px){.p-numbers ul{grid-template-columns:repeat(5,1fr)}.p-numbers li:last-child{grid-column:auto}.p-asks .n-find{top:72px}.p-askPart h2{font-size:42px}.p-askPart{padding-top:54px}html[data-path="/questions"]{scroll-padding-top:160px}.p-versus>div{gap:32px}}
+
 /* doctors */
 .p-faces{display:grid;grid-template-columns:1fr 1fr;gap:26px 14px}
 .p-face{display:grid;gap:10px;align-content:start}

@@ -4,11 +4,6 @@ import { Frame, type V } from "./frame";
 import { CALL_KAVYA } from "../words";
 import { Drawing, Head, Part, Ticks } from "./parts";
 
-export const PARENT_QUESTIONS = [
-  { q: "Is it safe?", a: `Students are always in a group. No student is ever alone with a patient. A student ${CALL_KAVYA}` },
-  { q: "Who leads it?", a: "Dr. Sarthak Dave, MBBS, MD (Psychiatry), a practising psychiatrist in Ahmedabad." },
-] as const;
-
 const SHARE = `This is the psychology internship I want to join. This page is for parents: ${CANONICAL_ORIGIN}/parents`;
 
 export function ParentsPage({ v }: V) {
@@ -46,7 +41,7 @@ export function ParentsPage({ v }: V) {
 
       <Part title="What does it cost?">
         <p>The fee depends on the college, the hours, and in person or online. We tell you the exact fee, including GST, before you decide. Paying in parts works only through your bank, if it offers it.</p>
-        <p><b>Fees are not refundable once paid.</b> If we cancel the batch before it starts and offer no other, you get your full fee back.</p>
+        <p><b>Fees are not refundable once paid.</b> If we cancel the batch before it starts and offer no other, you get your fee back, less any payment charges.</p>
         <a className="p-go" href="/fees">Fees and dates</a>
       </Part>
 
@@ -54,7 +49,7 @@ export function ParentsPage({ v }: V) {
         <Ticks
           items={[
             "In person: practice with real patients, corrected case papers and treatment plans. Online: live discussions and assignments.",
-            "A certificate signed by Dr. Sarthak Dave, for students who attend, finish the work and pass. Everybody can try the last test again.",
+            "A certificate signed by Dr. Sarthak Dave, for students who attend, finish the work and pass. Everybody can try the last test again; a new try may have a fee.",
             "An internship letter for the college, based on the student's conduct. It says the name, the dates, the hours and what your child did. Online students get the same, and it says online. So far, our students' colleges have accepted it. Every college has its own rules, so please ask before you pay.",
           ]}
         />

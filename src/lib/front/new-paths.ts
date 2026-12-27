@@ -4,5 +4,7 @@ export const NEW_PATHS = [
   { path: "/certificate", updated: "2026-12-27", priority: 0.8 },
   { path: "/syllabus", updated: "2026-12-27", priority: 0.8 },
   { path: "/doctors", updated: "2026-12-27", priority: 0.7 },
+  { path: "/online", updated: "2026-12-27", priority: 0.8 },
+  { path: "/questions", updated: "2026-12-27", priority: 0.8 },
   { path: "/parents", updated: "2026-12-27", priority: 0.6 },
 ] as const;

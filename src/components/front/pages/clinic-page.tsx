@@ -1,5 +1,6 @@
-import { CASE_SHEET, COLLEGES, FAQ, JOURNEY, JOURNEY_FOOT, WHO_FOR } from "@/components/home/content";
+import { CASE_SHEET, COLLEGE_VS, COLLEGES, FAQ, JOURNEY, JOURNEY_FOOT, WHO_FOR } from "@/components/home/content";
 import { Frame, WhatsApp, type V } from "./frame";
+import { DISCUSSION } from "./online-page";
 import { capital, Drawing, Fold, Head, Part, points, Steps, Ticks } from "./parts";
 
 const WEEK = [
@@ -9,6 +10,15 @@ const WEEK = [
 const CASE = JOURNEY.steps.map((x) => ({ title: x.title, text: points(x.text).join(", ").replace(" + ", " and ") }));
 
 const answer = (part: string) => FAQ.find((x) => x.q.includes(part))!.a;
+
+/** The numbers of the old homepage that are still true and not said elsewhere on this page. */
+const NUMBERS = [
+  { n: "5", t: "students in a group" },
+  { n: "2", t: "live discussions every weekend" },
+  { n: "18", t: "modules, in 7 disciplines" },
+  { n: "8", t: "teachers, led by a psychiatrist" },
+  { n: "400+", t: "hours possible, from 90" },
+] as const;
 
 /** The new /psychology-internship: how the clinic works, one whole session. */
 export function ClinicPage({ v }: V) {
@@ -28,6 +38,12 @@ export function ClinicPage({ v }: V) {
         <div className="p-acts"><WhatsApp v={v} /></div>
       </Head>
 
+      <section className="p-part p-numbers" aria-label="In numbers">
+        <ul>
+          {NUMBERS.map((x) => <li key={x.t}><b>{x.n}</b><span>{x.t}</span></li>)}
+        </ul>
+      </section>
+
       <Part title="One session with a patient" tone="white">
         <p>In person, on a weekday, morning or evening. Every patient agrees before students join, and you are never alone with a patient.</p>
         <Steps
@@ -45,20 +61,14 @@ export function ClinicPage({ v }: V) {
       <Part title="One discussion, online or in person" tone="tint">
         <div className="p-session">
           <Steps
-            items={[
-              { title: "You join the psychiatrist, live", text: "Every Saturday and Sunday." },
-              { title: "One patient or one disorder, in depth", text: "The psychiatrist asks: “What would you do?”" },
-              { title: "You hear the psychiatrist's answer", text: "From years of practice." },
-              { title: "You ask", text: "As many questions as you want." },
-              { title: "You get your assignment", text: "One for the week." },
-            ]}
+            items={DISCUSSION}
           />
           <Drawing src="online" alt="Drawing: a student at home with headphones joins the discussion on her laptop." />
         </div>
         <p>Online, you join these discussions, not the patient room. They count towards your internship hours. Want to visit us in person? Ask, and we try to make it possible.</p>
       </Part>
 
-      <Part title="One week">
+      <Part id="week" title="One week">
         <ul className="p-weekGrid">
           {WEEK.map(([d, live]) => (
             <li key={d} className={live ? "p-both" : undefined}>
@@ -70,7 +80,7 @@ export function ClinicPage({ v }: V) {
         <p className="p-quiet">Blue days are for everyone, online or in person. The other days are for students who come in person.</p>
       </Part>
 
-      <Part title="One case, from start to finish" tone="white">
+      <Part id="one-case" title="One case, from start to finish" tone="white">
         <p className="p-say">{JOURNEY.patient}</p>
         <p className="p-quiet">An invented patient with depression.</p>
         <Steps items={CASE.slice(0, 4)} />
@@ -87,6 +97,14 @@ export function ClinicPage({ v }: V) {
         </Fold>
         </div>
         <p>{JOURNEY_FOOT} <a href="/syllabus">See the syllabus</a>.</p>
+      </Part>
+
+      <Part id="different" title="How is it different from college?">
+        <p>Your degree gives you the theory. We take every topic to the patient.</p>
+        <div className="p-versus" role="table" aria-label="At college and at VIBHA">
+          <div role="row"><b role="columnheader">In most college courses</b><b role="columnheader">At VIBHA</b></div>
+          {COLLEGE_VS.map((x) => <div key={x.college} role="row"><span role="cell">{x.college}</span><span role="cell">{x.vibha}</span></div>)}
+        </div>
       </Part>
 
       <Part title="Who is it for?" tone="tint">
@@ -111,7 +129,7 @@ export function ClinicPage({ v }: V) {
         <p className="p-say">Send your students for a supervised clinical internship.</p>
         <div className="p-halves">
           <div className="p-half"><h3>Your students get</h3><Ticks items={COLLEGES.gets} /></div>
-          <div className="p-half"><h3>How we work together</h3><Ticks items={COLLEGES.partnering} /></div>
+          <div className="p-half"><h3>How we work together</h3><Ticks items={COLLEGES.partnering.map((x) => x.replace("cohort", "batch"))} /></div>
         </div>
         <p>Call Kavya Bothra, Chief Operating Officer: <a href={v.phone.href}><span className="p-keep">{v.phone.text}</span></a></p>
       </Part>

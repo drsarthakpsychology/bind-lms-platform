@@ -1,44 +1,44 @@
-import type { FrontView } from "@/lib/front/facts";
-import { PictureA } from "./picture-a";
-import { PictureC } from "./picture-c";
-import { PICTURE_A_CSS } from "./styles/picture-a";
-import { PICTURE_C_CSS } from "./styles/picture-c";
+import { CITY_CSS } from "./styles/city";
 
 /**
- * THE ONE REPLACEABLE PART OF THE FIRST SCREEN.
+ * The first picture of the homepage: the city, the map of the website. Every
+ * building is one topic (./topics.ts). Everything about the picture stands here,
+ * so that another one can take its place:
  *
- * The words come first, the picture is a still, and what moves comes last. A picture has:
- *   name     goes on <html data-picture="...">, so its styles can also place the words
- *   css      its styles, sent with the page
- *   script   a module in /public/front with `start(stage, V)`; the page loads it
- *            after the words stand, and gives it the ids of the rooms, the
- *            facts, openRoom() and onRoom() (see public/front/page.js)
- *   ownRooms true when the picture shows the seven questions and answers itself;
- *            false gives it the page's own row of buttons and answers below
+ *   css      its styles, put into the page
+ *   script   public/front/city/play.js: start(stage, V), called by public/front/page.js
+ *            V = {places, openPlace(id, from), onPlace(fn), calm()}
  *   Still    what the server draws: it must already look finished without the script
+ *
+ * The files in public/front/city are copied as they are from the workshop of the
+ * city; never change them here. play.js itself decides whether the 3D (map.js,
+ * about 170 KB) comes: never on a weak phone or a slow line. Its sound switch
+ * stays hidden until somebody has listened to it (V.sound).
  */
-type Picture = { name: string; css: string; script: string; parts: readonly string[]; ownRooms: boolean; Still: (p: { v: FrontView }) => React.ReactNode };
-const PICTURES = {
-  /** The 3D clinic: Kavya's choice. play.js itself decides whether clinic.js (3D, about 170 KB) comes: never on a weak phone or a slow line. */
-  a: { name: "a", css: PICTURE_A_CSS, script: "/front/toy/play.js", parts: ["/front/toy/clinic.js"], ownRooms: false, Still: PictureA },
-  /** The case sheet: the one before. `parts`: what its file imports, so all of it comes in one go. */
-  c: { name: "c", css: PICTURE_C_CSS, script: "/front/picture-c.js", parts: ["/front/people.js", "/front/rooms.js", "/front/pen.js"], ownRooms: true, Still: PictureC },
-} as const satisfies Record<string, Picture>;
+const STILLS = "/front/city/stills";
+/** The same choice as in play.js: the shape of the place, and the light in India now. A line of script, because play.js changes the picture itself later. */
+const CHOOSE = `(function(s){var i=s.previousElementSibling,t=i.closest("#stage"),h=+new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:"Asia/Kolkata"}).format(new Date()),e=h<5||h>16;if(e)t.classList.add("eve");i.src="${STILLS}/"+(t.clientWidth/t.clientHeight<1.12?"phone":"wide")+"-"+(e?"evening":"day")+".webp"})(document.currentScript)`;
 
-/** TO CHANGE THE PICTURE: write a or c. */
-export const PICTURE: Picture = PICTURES.a;
-
-/**
- * THE DOOR TO THE GAME: nothing is shown while this is null. When the big game
- * stands on its own page, write its address ("/play"): a button "Play" then
- * stands under the picture, on every size of screen.
- */
-export const PLAY_PAGE: string | null = null;
-
-export function HeroPicture({ v }: { v: FrontView }) {
+function City() {
   return (
-    <div id="stage" data-script={PICTURE.script} data-parts={PICTURE.parts.join(" ")}>
-      <PICTURE.Still v={v} />
+    <>
+      <div className="sky" aria-hidden><i /></div>
+      <div className="flat">
+        {/* eslint-disable-next-line @next/next/no-img-element -- plain HTML page, and the file is already small */}
+        <img className="still" alt="A small island city with a round garden tower, a library, a college and more, each for one topic." fetchPriority="high" decoding="async" draggable={false} />
+        <script dangerouslySetInnerHTML={{ __html: CHOOSE }} />
+        <noscript dangerouslySetInnerHTML={{ __html: `<img class="still" src="${STILLS}/phone-day.webp" alt="">` }} />
+      </div>
+    </>
+  );
+}
+
+export const PICTURE = { name: "city", css: CITY_CSS, script: "/front/city/play.js", Still: City } as const;
+
+export function HeroPicture() {
+  return (
+    <div id="stage" className="city" data-script={PICTURE.script}>
+      <PICTURE.Still />
     </div>
   );
 }

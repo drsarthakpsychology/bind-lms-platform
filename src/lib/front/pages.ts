@@ -1,13 +1,17 @@
 import "server-only";
 import { createElement, type FunctionComponent } from "react";
-import { CERTIFICATE_QUESTIONS, CertificatePage } from "@/components/front/pages/certificate-page";
+import { CertificatePage } from "@/components/front/pages/certificate-page";
 import { ClinicPage } from "@/components/front/pages/clinic-page";
 import { DoctorsPage, TEACHERS } from "@/components/front/pages/doctors-page";
-import { FEES_QUESTIONS, FeesPage } from "@/components/front/pages/fees-page";
+import { FeesPage } from "@/components/front/pages/fees-page";
 import { FreePage } from "@/components/front/pages/free-page";
-import { PARENT_QUESTIONS, ParentsPage } from "@/components/front/pages/parents-page";
+import { OnlinePage } from "@/components/front/pages/online-page";
+import { ParentsPage } from "@/components/front/pages/parents-page";
+import { QuestionsPage } from "@/components/front/pages/questions-page";
 import { SyllabusPage } from "@/components/front/pages/syllabus-page";
 import { FEE_CSS } from "@/components/front/styles/fee";
+import { questionGroups } from "@/components/front/questions";
+import { NAV_CSS } from "@/components/front/styles/nav";
 import { PAGES_CSS } from "@/components/front/styles/pages";
 import { SHELL_CSS } from "@/components/front/styles/shell";
 import { BRAND } from "@/lib/brand";
@@ -15,7 +19,7 @@ import { CANONICAL_ORIGIN } from "@/lib/seo/canonical-host";
 import { SHARE_IMAGE } from "@/lib/seo/page-meta";
 import { breadcrumbNode, internshipCourseNode, jsonLdText, questionsNode, teachersNode, webPageNode } from "@/lib/seo/structured-data";
 import { frontView, MEDIA, readFacts, type FrontFacts, type FrontView } from "./facts";
-import { FRONT_LIVE } from "./live";
+import { FRONT_LIVE, trialPage } from "./live";
 
 /**
  * The pages around the homepage, each as one plain HTML page like the homepage
@@ -31,7 +35,7 @@ type Page = {
   body: FunctionComponent<{ v: FrontView }>;
   css?: string;
   /** Facts for search engines, only those that also stand on the page. */
-  nodes?: (path: string) => object[];
+  nodes?: (path: string, v: FrontView) => object[];
 };
 
 const INTERNSHIP = {
@@ -53,14 +57,12 @@ export const FRONT_PAGES = {
     name: "Fees and dates",
     body: FeesPage,
     css: FEE_CSS,
-    nodes: (path) => [questionsNode(path, FEES_QUESTIONS)],
   },
   "/certificate": {
     title: "Internship Certificate and Letter for Your College",
     description: "What the certificate and the internship letter say, how you earn them, and a ready message to ask your college. 90 to 400 hours and more. Not an RCI recognised qualification.",
     name: "Certificate and letter",
     body: CertificatePage,
-    nodes: (path) => [questionsNode(path, CERTIFICATE_QUESTIONS)],
   },
   "/doctors": {
     title: "The Doctors Who Teach Psychology",
@@ -75,12 +77,25 @@ export const FRONT_PAGES = {
     name: "Syllabus",
     body: SyllabusPage,
   },
+  "/online": {
+    title: "Psychology Internship Online, with Live Discussions",
+    description: "Join from home: live discussions with psychiatrists every weekend, assignments with feedback, practice cases, and the same certificate and letter. What you get online, and what not.",
+    name: "Join online",
+    body: OnlinePage,
+  },
+  "/questions": {
+    title: "All Questions about the Psychology Internship",
+    description: "Every question about the psychology internship in Ahmedabad and online, with a short answer: patients, fees, certificate, college, doctors, time, safety and the app.",
+    name: "All questions",
+    body: QuestionsPage,
+    // Google shows no question boxes in its results since May 2026, but the marks are still allowed. One page only: the same question is never marked twice.
+    nodes: (path, v) => [questionsNode(path, questionGroups(v).flatMap((g) => g.items))],
+  },
   "/parents": {
     title: "For Parents: The Psychology Internship",
     description: "What the internship is, who leads it, how students are kept safe, what it costs, what the certificate is and how to reach us.",
     name: "For parents",
     body: ParentsPage,
-    nodes: (path) => [questionsNode(path, PARENT_QUESTIONS)],
   },
   "/free": {
     title: "Free mental health self-checks and calm exercises",
@@ -95,12 +110,12 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").repl
 /** Less to send: comments and spaces between rules are for us. */
 const tight = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "").replace(/;}/g, "}");
 
-function head(path: FrontPath, p: Page, live: boolean): string {
+function head(path: FrontPath, p: Page, live: boolean, v: FrontView): string {
   const title = `${p.title} \u00b7 ${BRAND.shortName}`;
   const url = `${CANONICAL_ORIGIN}${path}`;
   const image = `${CANONICAL_ORIGIN}${SHARE_IMAGE.url}`;
   const meta = (k: "name" | "property", name: string, content: string) => `<meta ${k}="${name}" content="${esc(content)}">`;
-  const nodes = [webPageNode({ path, name: p.title, description: p.description }), ...(p.nodes?.(path) ?? []), breadcrumbNode([{ name: p.name, path }])];
+  const nodes = [webPageNode({ path, name: p.title, description: p.description }), ...(p.nodes?.(path, v) ?? []), breadcrumbNode([{ name: p.name, path }])];
   return [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
@@ -111,7 +126,7 @@ function head(path: FrontPath, p: Page, live: boolean): string {
     meta("name", "theme-color", "#fbfaf5"),
     '<link rel="preload" href="/front/fonts/bricolage-display.woff2" as="font" type="font/woff2" crossorigin>',
     '<link rel="preload" href="/front/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>',
-    `<style>${tight(SHELL_CSS + PAGES_CSS + (p.css ?? ""))}</style>`,
+    `<style>${tight(SHELL_CSS + NAV_CSS + PAGES_CSS + (p.css ?? ""))}</style>`,
     '<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-icon.png"><link rel="manifest" href="/manifest.webmanifest">',
     meta("property", "og:type", "website"), meta("property", "og:site_name", BRAND.name), meta("property", "og:locale", "en_IN"),
     meta("property", "og:title", title), meta("property", "og:description", p.description), meta("property", "og:url", url),
@@ -126,9 +141,10 @@ export async function pageHtml(path: FrontPath, facts: FrontFacts, now = Date.no
   // Loaded at call time: Next.js refuses a static react-dom/server import in an App Route.
   const { renderToStaticMarkup } = await import("react-dom/server");
   const p: Page = FRONT_PAGES[path];
-  const body = renderToStaticMarkup(createElement(p.body, { v: frontView(facts, now) }));
+  const v = frontView(facts, now);
+  const body = renderToStaticMarkup(createElement(p.body, { v }));
   const counts = process.env.VERCEL ? '<script defer src="/_vercel/insights/script.js"></script><script defer src="/_vercel/speed-insights/script.js"></script>' : "";
-  return `<!doctype html><html lang="en" data-path="${path}"${live ? ' data-live="1"' : ""}><head>${head(path, p, live)}</head><body>${body}<script type="module" src="/front/pages.js"></script>${counts}</body></html>`;
+  return trialPage(`<!doctype html><html lang="en" data-path="${path}"${live ? ' data-live="1"' : ""}><head>${head(path, p, live, v)}</head><body>${body}<script type="module" src="/front/pages.js"></script>${counts}</body></html>`, live);
 }
 
 export async function pageResponse(path: FrontPath): Promise<Response> {

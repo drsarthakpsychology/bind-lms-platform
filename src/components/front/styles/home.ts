@@ -31,6 +31,13 @@ export const HOME_CSS = String.raw`
 .comic .k6>p{display:block;font-weight:400;padding:4px 0 0 6px;line-height:1.4}
 .comic .k6 .more{padding-left:6px;line-height:1.25}
 
+/* in person or online */
+.s-ways{background:#c5d0ff}
+.ways{display:grid;gap:10px;margin-top:18px}
+.ways>div{background:#fff;border-radius:14px;padding:18px 16px 8px}
+.ways li{padding:8px 0;border-top:2px solid var(--line);line-height:1.28}.ways h3+ul{margin-top:10px}
+.ways .no{color:#a8321f;font-weight:600}
+
 /* 3. fees */
 .s-fees h2{margin-bottom:14px}
 .fee-words p+p{margin-top:10px}
@@ -43,10 +50,7 @@ export const HOME_CSS = String.raw`
 .board-n small{display:block;font:400 16px/1.2 var(--text);letter-spacing:0;margin-top:5px;color:#dfe4ff}
 .board-t{font-weight:700;font-size:18px;line-height:1.3;margin-top:10px}
 .board.one .board-t{margin:0;font:800 26px/1.1 var(--big);letter-spacing:-.03em}
-.gets{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0 18px}
-.gets h3{font-size:19px;margin-bottom:8px}
-.gets li{padding:7px 0;border-top:2px solid var(--line);line-height:1.25}
-.refund p{padding-top:2px}
+.refund p{padding-top:18px}
 .refund .more{margin-top:8px}
 
 /* 4. doctors: every face the same size */
@@ -92,17 +96,8 @@ export const HOME_CSS = String.raw`
 .said figure>div+div{margin-top:12px}.said .soft{margin-bottom:2px}
 .said figcaption{margin-top:12px;font-weight:700}
 
-/* 7. questions */
-.s-ask h2{margin-bottom:16px}
-.folds details{border-top:2px solid var(--line)}
-.folds details:last-child{border-bottom:2px solid var(--line)}
-.folds summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:9px 0}
-.folds summary::-webkit-details-marker{display:none}
-.folds h3{font:700 18px/1.25 var(--text);letter-spacing:0}
-.folds summary::after{content:"";flex:none;width:12px;height:12px;border:solid var(--blue);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s var(--out);margin-right:6px}
-.folds details[open] summary::after{transform:translateY(3px) rotate(225deg)}
-.folds details p{padding:0 40px 18px 0;max-width:38em}
-@media(hover:hover) and (pointer:fine){.folds summary:hover{color:var(--blue)}}
+/* 7. questions: styles/nav.ts */
+.s-ask h2{margin-bottom:14px}
 
 /* the close */
 .s-close{background:var(--blue);color:#fff;--words:#fff}
@@ -148,6 +143,7 @@ export const HOME_CSS = String.raw`
 
 /* ------------------------------------------------ tablet: two sides */
 @media(min-width:700px){
+  .ways{grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}.ways>div{padding:28px 28px 16px}.ways h3{font-size:28px}
   .s{padding:76px var(--gut)}
   .s h2{font-size:60px}
   .big{font-size:22px}
@@ -174,7 +170,6 @@ export const HOME_CSS = String.raw`
   .fee-card h3{font-size:32px}
   .board{margin-top:30px;padding:24px 24px 26px}
   .board-n b{font-size:132px}.board-n span{font-size:29px}
-  .gets{margin:24px 0 18px}
   .s-doctors .in{display:block}
   .doc-words{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:end}
   .s-doctors .big{margin:0}
@@ -197,7 +192,6 @@ export const HOME_CSS = String.raw`
   .s-safe .more{align-self:center;font-size:20px}
   .safe-art{margin:0;width:100%}
   .room-photo,.said{grid-column:1/-1}.said{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.said h3{grid-column:1/-1}
-  .folds summary{min-height:72px}.folds h3{font-size:21px}
   .s-close .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px}
   .close-words{grid-column:1/-1;display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:34px}
   .close-words .btn{width:auto;flex:none;margin:0 0 6px}
@@ -239,8 +233,7 @@ export const HOME_CSS = String.raw`
   .board{grid-column:1/3;grid-row:2;margin-top:36px;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:30px 32px}
   .board-n b{font-size:150px}.board-n span{font-size:32px}
   .board-t{margin:0;font:800 25px/1.12 var(--big);letter-spacing:-.03em;max-width:14em}.board-t span{display:block}
-  .gets{grid-column:1;margin:34px 0 0;gap:22px}
-  .refund{grid-column:2;margin-top:32px}
+  .refund{grid-column:1/3;grid-row:3;margin-top:22px;max-width:44em}
   .s-doctors .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.05fr);gap:0 clamp(40px,5vw,84px);grid-template-rows:auto auto 1fr}
   .doc-words{display:block}.s-doctors .big{margin-top:22px}
   .faces{grid-column:2;grid-row:1/span 3;margin:0;align-content:start;gap:28px 18px}
@@ -260,7 +253,6 @@ export const HOME_CSS = String.raw`
   .s-safe .more{grid-column:2;grid-row:3;margin:8px 0 84px}
   .safe-art{grid-column:1;grid-row:2/span 2;align-self:end;margin-top:34px}
   .s-ask .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:0 clamp(48px,7vw,110px)}
-  .folds summary{min-height:78px}.folds h3{font-size:23px}.folds details p{font-size:20px;padding-bottom:26px}
   .s-close{padding-bottom:0;overflow:hidden}
   .s-close .in{grid-template-columns:minmax(0,1.45fr) minmax(380px,1fr);gap:0 clamp(40px,5vw,80px)}
   .close-words{grid-column:1;display:block;margin:0}
@@ -276,7 +268,7 @@ export const HOME_CSS = String.raw`
   .s-fees .in{grid-template-rows:auto auto 1fr auto}
   .fee-card{grid-column:2;grid-row:1/span 3}
   .board{grid-column:1;padding:24px;display:block}.board-n b{font-size:112px}.board-n span{font-size:28px}.board-t{font-size:22px;max-width:none;margin-top:18px}
-  .gets{grid-column:1;grid-row:3}.refund{grid-column:1/-1;grid-row:4;max-width:46em}
+  .refund{grid-column:1}
   .faces .face{font-size:52px}
 }
 @media print{.v-bar,.v-stick{display:none}}

@@ -5,6 +5,7 @@
  * the college, the small games of the free page and the private step counts.
  */
 import { wireFee } from "./fee.js";
+import "./nav.js";
 
 const doc = document;
 const root = doc.documentElement;

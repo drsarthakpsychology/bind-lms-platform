@@ -1,5 +1,5 @@
 import {
-  DEFENCES, DISCIPLINES, DISORDERS, DISORDER_FIELDS, DISORDER_FOOT, INTERVIEW, MEDICINES, MIXER, MIXER_NOTE, MODULES, MSE,
+  DEFENCES, DISCIPLINES, DISORDERS, DISORDER_FIELDS, DISORDER_FOOT, INTERVIEW, MEDICINES, MANIFESTO, MIX_EXAMPLE, MIXER, MIXER_NOTE, MODULES, MSE,
   PSYCHOMETRIC, PSYCHOMETRIC_NOTE, RED_FLAGS, RULE_OUT, SCENARIOS, SIDE_OR_SYMPTOM, THERAPIES,
 } from "@/components/home/content";
 import { Frame, type V } from "./frame";
@@ -8,7 +8,7 @@ import { capital, Fold, Head, Part, points } from "./parts";
 type Module = (typeof MODULES)[number];
 type Disorder = (typeof DISORDERS)[number];
 
-const slug = (x: string) => x.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+import { slugOf as slug } from "../slug";
 const and = (x: string) => x.replace(/ & /g, " and ");
 const sentence = (x: string) => capital(points(x).join("; "));
 
@@ -72,7 +72,7 @@ function extras(n: string): React.ReactNode {
       <div className="p-inner">
         <Fold title="The tests">
           <Pairs items={PSYCHOMETRIC.map((p) => ({ k: p.group, v: p.tests.join(", ") }))} />
-          <p className="p-quiet">{PSYCHOMETRIC_NOTE}</p>
+          <p className="p-quiet">{PSYCHOMETRIC_NOTE.replace("cohort", "batch")}</p>
         </Fold>
       </div>
     );
@@ -107,6 +107,10 @@ function extras(n: string): React.ReactNode {
             </Fold>
           ))}
         </div>
+        <Fold title="One plan in full, with the reasons" hint="An example">
+          <p>{MIX_EXAMPLE.patient}</p>
+          <Pairs items={MIX_EXAMPLE.plan.map((p) => ({ k: p.when, v: p.what.map(([name, why]) => `${name}: ${why}`).join(" ") }))} />
+        </Fold>
         <p className="p-quiet">{MIXER_NOTE}</p>
       </>
     );
@@ -137,7 +141,7 @@ function ModuleFold({ m }: { m: Module }) {
 export function SyllabusPage({ v }: V) {
   return (
     <Frame v={v} path="/syllabus">
-      <Head small="Syllabus" title="Everything you will learn" lead="One module a week, in order. Tap a module to see what is in it. Topics may shift a little as the batch runs." />
+      <Head small="Syllabus" title="Everything you will learn" lead="Modules go in order. How far you get depends on your hours. Tap a module to see what is in it." />
 
       <Part title="Find a disorder" tone="tint">
         <nav className="p-chips" aria-label="Disorders">
@@ -147,6 +151,7 @@ export function SyllabusPage({ v }: V) {
       </Part>
 
       <Part id="modules" title="All 18 modules" tone="white">
+        <p className="p-say">{MANIFESTO}</p>
         <div className="p-weeks">
           {GROUPS.map((g) => (
             <div key={g.title} className="p-week">
