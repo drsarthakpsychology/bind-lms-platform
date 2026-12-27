@@ -42,10 +42,10 @@ export const ASK_INSTEAD: Record<string, string> = { Depression: "“What are th
 export const CASE_STEPS = [
   { title: "Your first question", talk: [["You", "Tell me what has brought you here today."], ["He", "I feel tired all the time. Nothing feels interesting any more."]] },
   { title: "You listen", text: "Gradual onset after losing his job. Worse in the mornings. No past episodes of elated mood." },
-  { title: "You look", text: "Affect depressed and restricted. Hopelessness. Insight present." },
+  { title: "You look", text: "Affect depressed and restricted. Insight present." },
   { title: "You check what else it could be", talk: [["You", "Was there a time you needed very little sleep but felt full of energy?"]], text: "Bipolar episodes? Alcohol? Thyroid? Medicines hiding symptoms?" },
   { title: "Your group writes a plan", text: "Diagnose depression. Start CBT for depression." },
-  { title: "The psychiatrist corrects it", text: "Single episode depressive disorder, moderate. Small daily plans first, then CBT for negative thinking. Thyroid problems can look like depression: ask for a medical check. Follow-up in one week." },
+  { title: "The psychiatrist corrects it", text: "Single episode depressive disorder, moderate. Behavioural activation and CBT. Thyroid problems can look like depression: ask for a medical check. Follow-up in one week." },
 ] as const satisfies readonly { title: string; talk?: readonly (readonly [string, string])[]; text?: string }[];
 
 export const APP_SCREENS = [

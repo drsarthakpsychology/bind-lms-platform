@@ -9,7 +9,7 @@ const SHARE = `This is the psychology internship I want to join. This page is fo
 export function ParentsPage({ v }: V) {
   return (
     <Frame v={v} path="/parents" close={false}>
-      <Head
+      <Head scene="parents"
         small="For parents"
         title="What your child wants to join"
         lead="A psychology internship in Ahmedabad and online. In person, students talk to patients in a small group, and a psychiatrist corrects their work. Online, they join live discussions at the weekend."
@@ -34,14 +34,15 @@ export function ParentsPage({ v }: V) {
 
       <Part title="Who leads it?" tone="tint">
         <p className="p-say">Dr. Sarthak Dave, MBBS, MD (Psychiatry), a practising psychiatrist in Ahmedabad.</p>
-        <p>He leads the teaching and supervises the patient sessions. More psychiatrists and specialists teach with him.</p>
+        <p>He leads the teaching and supervises the patient sessions. More psychiatrists teach with him, and a psychologist registered with RCI supervises too.</p>
         <Drawing src="discussion" alt="Drawing: a psychiatrist corrects the plan of two students." />
+        <p>You come from another city? We give you addresses and tips for a room.</p>
         <a className="p-go" href="/doctors">Meet the doctors</a>
       </Part>
 
       <Part title="What does it cost?">
-        <p>The fee depends on the college, the hours, and in person or online. We tell you the exact fee, including GST, before you decide. Paying in parts works only through your bank, if it offers it.</p>
-        <p><b>Fees are not refundable once paid.</b> If we cancel the batch before it starts and offer no other, you get your fee back, less any payment charges.</p>
+        <p>The fee depends on the college, the hours, and in person or online. We tell you the exact fee, including GST, before you decide.</p>
+        <p><b>Fees are not refundable once paid.</b> If we cancel the batch and offer no other, you get the full amount back.</p>
         <a className="p-go" href="/fees">Fees and dates</a>
       </Part>
 
@@ -49,11 +50,10 @@ export function ParentsPage({ v }: V) {
         <Ticks
           items={[
             "In person: practice with real patients, corrected case papers and treatment plans. Online: live discussions and assignments.",
-            "A certificate signed by Dr. Sarthak Dave, for students who attend, finish the work and pass. Everybody can try the last test again; a new try may have a fee.",
-            "An internship letter for the college, based on the student's conduct. It says the name, the dates, the hours and what your child did. Online students get the same, and it says online. So far, our students' colleges have accepted it. Every college has its own rules, so please ask before you pay.",
+            "A certificate signed by Dr. Sarthak Dave, for students who attend, finish the work and pass. Everybody can try the last test again, free.",
+            "An internship letter for the college, with the dates, the hours and what your child did. So far, our students' colleges have accepted it. Every college has its own rules, so please ask before you pay.",
           ]}
         />
-        <p>This is skills training by a private provider. It is not an RCI recognised qualification, a degree or a licence to practise.</p>
         <a className="p-go" href="/certificate">Certificate and letter</a>
       </Part>
 

@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { istDay } from "@/lib/certificates/kinds";
 import { layoutCertificate } from "@/lib/certificates/layout";
 import { previewDoc, previewImages, studioProblems } from "@/lib/certificates/preview";
-import { signatureOptions, siteBase, studioReady } from "@/lib/certificates/server";
+import { joinedOnline, loadCredential, signatureOptions, siteBase, studioReady } from "@/lib/certificates/server";
 import { appRoute } from "@/lib/app-api/route";
 import type { StudioPreview } from "@/lib/app-api/contract-practise-admin";
 import { studioSchema } from "../schema";
@@ -25,11 +25,15 @@ export const POST = appRoute({ auth: "admin" }, async ({ user, body, limitFast }
   const [ready, saved] = await Promise.all([studioReady(admin), signatureOptions(admin).catch(() => [])]);
   const fields = { kind: b.kind, heading: b.heading ?? "", lead: b.lead ?? "", connector: b.connector ?? "", title: b.title, citation: b.citation ?? "", courseLabel: b.courseLabel ?? "", moduleLabel: b.moduleLabel ?? "", issuedOn: b.issuedOn, expiresOn: b.expiresOn ?? "", signatories: b.signatories.map((s) => ({ ...s, signatureFrom: s.signatureFrom ?? null })) };
   const shown = b.recipients[Math.min(b.showing ?? 0, Math.max(0, b.recipients.length - 1))];
-  const layout = layoutCertificate(previewDoc(fields, shown?.name ?? "", siteBase(), shown?.online));
+  // A correction that says nothing about it keeps what the old certificate says (as issueCertificates does).
+  const old = shown?.online === undefined && b.replaces ? await loadCredential(admin, b.replaces) : null;
+  const online = shown?.online ?? (old ? joinedOnline(old) : false);
+  const layout = layoutCertificate(previewDoc(fields, shown?.name ?? "", siteBase(), online));
   return {
     v: 1,
     width: layout.w,
     height: layout.h,
+    online,
     ops: layout.ops as unknown as Record<string, unknown>[],
     images: previewImages(fields.signatories, saved),
     problems: studioProblems({ ...fields, picked: b.recipients, ready, today: istDay(new Date()) }).map((p) => p.text),

@@ -30,6 +30,9 @@ export const HEADLINE = ["Learn Psychology,", "Practically."] as const;
 /** Read as "You ...", "Your child ..." and "A student ...". */
 export const CALL_KAVYA = "can call Kavya from our team, day and night, for something urgent about the internship. This is not crisis help. In danger, call 112.";
 
+/** How long the recordings stay (Kavya, 27 December 2026). The same stands in content/policies/attendance.md, 11.4. */
+export const RECORDINGS = "for 3 months from the first day of your batch";
+
 export const SMALL = "Psychology internship, Ahmedabad and online";
 export const LEAD = "In Ahmedabad you interview real patients, and a psychiatrist corrects you. Online you join the live discussions. Led by Dr. Sarthak Dave, MD Psychiatry.";
 

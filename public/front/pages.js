@@ -33,6 +33,8 @@ if (first && "IntersectionObserver" in window)
   new IntersectionObserver(([x]) => $(".v-top").classList.toggle("down", !x.isIntersecting && x.boundingClientRect.top < 0)).observe(first);
 
 $$("[data-fee]").forEach(wireFee);
+// The picture at the top gets a little depth, after everything else.
+addEventListener("load", () => setTimeout(() => import("./scenes/scene.js").then((m) => m.scenes()).catch(() => {}), 300));
 
 /* a link to a folded part opens it (new browsers do this themselves, older phones do not) */
 function openFromLink() {

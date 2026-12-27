@@ -127,6 +127,9 @@ describe("as a Super Admin", () => {
     expect(screen.getByTestId("anyone-error")).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("anyone-name"), "Dr. Rao");
     await fireEvent.changeText(screen.getByTestId("anyone-email"), "rao@example.com");
+    expect(screen.getByTestId("anyone-online").props.accessibilityState).toMatchObject({ checked: false });
+    await fireEvent.press(screen.getByTestId("anyone-online"));
+    expect(screen.getByTestId("anyone-online").props.accessibilityState).toMatchObject({ checked: true });
     await fireEvent.press(screen.getByTestId("anyone-next"));
     await fireEvent.changeText(screen.getByTestId("anyone-title"), "Guest lecture");
     await fireEvent.changeText(screen.getByTestId("anyone-paragraph"), "Spoke on child assessment.");

@@ -50,7 +50,7 @@ Where you are prevented from attempting an assessment by a documented medical em
 
 ## 4.7 Re-attempts
 
-Every learner who does not meet the passing criteria **can try again**. We give you feedback on what was missing and agree a date for the next attempt with you. A re-attempt fee may apply and will be communicated in advance.
+Every learner who does not meet the passing criteria **can try again**. We give you feedback on what was missing and agree a date for the next attempt with you. A re-attempt is free.
 
 ## 4.8 Results and review
 

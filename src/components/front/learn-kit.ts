@@ -1,7 +1,7 @@
 import { Cast } from "../../../public/front/people.js";
 import { Kit } from "../../../public/front/rooms.js";
 
-/** The pen of the small drawings (./learn-art.ts, ./topic-art.ts): one thick line, flat colours, our own people. */
+/** The pen of the small drawings (./learn-art.ts): one thick line, flat colours, our own people. */
 export const K = Kit;
 export const S = Cast.S as (d: string, fill: string, w?: number) => string;
 export const L = Cast.L as (d: string, color?: string, w?: number, o?: number) => string;

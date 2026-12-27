@@ -13,7 +13,7 @@ const answer = (part: string) => FAQ.find((x) => x.q.includes(part))!.a;
 
 /** The numbers of the old homepage that are still true and not said elsewhere on this page. */
 const NUMBERS = [
-  { n: "5", t: "students in a group" },
+  { n: "5", t: "students in a group, 30 to 60 in a batch" },
   { n: "2", t: "live discussions every weekend" },
   { n: "18", t: "modules, in 7 disciplines" },
   { n: "8", t: "teachers, led by a psychiatrist" },
@@ -25,11 +25,10 @@ export function ClinicPage({ v }: V) {
   const now = v.start;
   return (
     <Frame v={v} path="/psychology-internship">
-      <Head
+      <Head scene="clinic"
         small="Psychology internship, Ahmedabad and online"
         title="A psychology internship with real patients"
         lead="Interview patients yourself in Ahmedabad, under a psychiatrist's supervision. Online, you join the live discussions every weekend. Led by Dr. Sarthak Dave, MBBS, MD (Psychiatry)."
-        picture={{ src: "consulting", alt: "Drawing: a student interviews a patient at a table while another student listens." }}
       >
         <p className="p-facts">
           <span>90 to 400 hours and more. You choose.</span>
@@ -45,7 +44,8 @@ export function ClinicPage({ v }: V) {
       </section>
 
       <Part title="One session with a patient" tone="white">
-        <p>In person, on a weekday, morning or evening. Every patient agrees before students join, and you are never alone with a patient.</p>
+        <p>{v.when} Every patient agrees before students join, and you are never alone with a patient.</p>
+        <div className="p-session">
         <Steps
           items={[
             { title: "You arrive at the clinic", text: "You belong to a group of five." },
@@ -56,6 +56,8 @@ export function ClinicPage({ v }: V) {
             { title: "You swap", text: "The next two take the next patient. Everyone gets equal turns." },
           ]}
         />
+        <Drawing src="consulting" alt="Drawing: a student interviews a patient at a table while another student listens." />
+        </div>
       </Part>
 
       <Part title="One discussion, online or in person" tone="tint">
@@ -65,7 +67,7 @@ export function ClinicPage({ v }: V) {
           />
           <Drawing src="online" alt="Drawing: a student at home with headphones joins the discussion on her laptop." />
         </div>
-        <p>Online, you join these discussions, not the patient room. They count towards your internship hours. Want to visit us in person? Ask, and we try to make it possible.</p>
+        <p>Online, you join these discussions, not the patient room. They count towards your internship hours.</p>
       </Part>
 
       <Part id="week" title="One week">
@@ -73,11 +75,11 @@ export function ClinicPage({ v }: V) {
           {WEEK.map(([d, live]) => (
             <li key={d} className={live ? "p-both" : undefined}>
               <b>{d}</b>
-              <span>{live ? "Live discussion" : "Patients"}<small>{live ? "from 8 am onwards" : "morning or evening"}</small></span>
+              <span>{live ? "Live discussion" : "Patients"}<small>{live ? "from 8 am onwards" : `from ${v.sessions.morning} or ${v.sessions.evening}`}</small></span>
             </li>
           ))}
         </ul>
-        <p className="p-quiet">Blue days are for everyone, online or in person. The other days are for students who come in person.</p>
+        <p className="p-quiet">Blue days are for everyone, online or in person. On the other days you see patients in person: you choose your days.</p>
       </Part>
 
       <Part id="one-case" title="One case, from start to finish" tone="white">
@@ -118,10 +120,12 @@ export function ClinicPage({ v }: V) {
         <div>
           <Fold title="Can I come in person if my college did not send me?"><p>{answer("come in person")}</p></Fold>
           <Fold title="Can I do only the internship?"><p>{answer("only the internship")}</p></Fold>
-          <Fold title="Do I get a certificate?"><p>Yes, when you attend, finish your work and pass. The internship letter is separate: it is based on your conduct through the programme. It is not an RCI recognised qualification. <a href="/certificate">Certificate and letter</a></p></Fold>
+          <Fold title="Do I get a certificate?"><p>Yes, when you attend, finish your work and pass. The internship letter is separate. <a href="/certificate">Certificate and letter</a></p></Fold>
           <Fold title="What does it cost?"><p>Your fee depends on your college, your hours and how you join. You get your exact fee before you decide. Fees are not refundable once paid. <a href="/fees">Fees and dates</a></p></Fold>
           <Fold title="Why learn medicines if I will not prescribe?"><p>{answer("medicines")}</p></Fold>
-          <Fold title="What do I keep afterwards?"><p>Recordings of the discussions for 3 months, your batch&apos;s Discord community, and invitations to later VIBHA discussions.</p></Fold>
+          <Fold title="What do I wear, and which language do I need?"><p>Bring your own white coat. Patients speak English, Hindi or Gujarati. If you speak no Gujarati, your group helps you.</p></Fold>
+          <Fold title="Do you help me find a room?"><p>We give you addresses and tips.</p></Fold>
+          <Fold title="What do I keep afterwards?"><p>Your batch&apos;s Discord community, and invitations to later VIBHA discussions.</p></Fold>
         </div>
       </Part>
 

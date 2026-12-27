@@ -1,7 +1,6 @@
 import { Cast } from "../../../public/front/people.js";
 import { Kit, Scenes } from "../../../public/front/rooms.js";
 import { LEARN_ART, MORE } from "./learn-art";
-import { TOPIC_ART } from "./topic-art";
 
 /**
  * The drawings of the homepage below the first screen, made of the same drawn
@@ -37,7 +36,6 @@ const sheet = (x: number, y: number, w: number) => K.flat(x, y, w, 120, -0.3, K.
 
 const ART: Record<string, { box: string; draw: () => string }> = {
   ...LEARN_ART,
-  ...TOPIC_ART,
   "step-1": {
     box: "0 0 900 560",
     draw: () =>

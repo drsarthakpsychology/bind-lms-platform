@@ -1,7 +1,7 @@
 import { ASSESSMENT } from "@/components/home/content";
 import { CollegeMessage } from "./college-message";
 import { Frame, type V } from "./frame";
-import { capital, GO, Head, Part, points, Steps, Ticks } from "./parts";
+import { capital, Drawing, GO, Head, Part, points, Steps, Ticks } from "./parts";
 
 const NOT_RCI = "This is skills training by a private provider. It is not an RCI recognised qualification, a degree or a licence to practise.";
 const ACCEPTED = "So far, our students' colleges have accepted our internship letter. Every college has its own rules, so ask yours before you pay.";
@@ -9,11 +9,10 @@ const ACCEPTED = "So far, our students' colleges have accepted our internship le
 export function CertificatePage({ v }: V) {
   return (
     <Frame v={v} path="/certificate">
-      <Head
+      <Head scene="certificate"
         small="Certificate and letter"
         title="Something to show your college"
         lead="You can earn two papers: a certificate signed by a psychiatrist, and an internship letter. They are not the same."
-        picture={{ src: "desk", alt: "Drawing: a student is handed her certificate and smiles." }}
       />
 
       <Part title="What does each one say?" tone="tint">
@@ -24,7 +23,7 @@ export function CertificatePage({ v }: V) {
               <div><dt>What it says</dt><dd>You completed the training. In person, it lists the skills you showed: interviewing, mental status examination, assessment, documentation and therapy techniques. Online, it is the same certificate and says that you joined online.</dd></div>
               <div><dt>Signed by</dt><dd>Dr. Sarthak Dave, MBBS, MD (Psychiatry)</dd></div>
               <div><dt>You get it for</dt><dd>Attending, finishing your work and passing the final assessment</dd></div>
-              <div><dt>How it comes</dt><dd>By email, with its own number, usually within thirty days after the results</dd></div>
+              <div><dt>How it comes</dt><dd>With its own number, usually within thirty days after the results. In person on paper, online as a PDF by email</dd></div>
             </dl>
           </article>
           <article className="p-sheet">
@@ -41,7 +40,8 @@ export function CertificatePage({ v }: V) {
 
       <Part title="Will my college accept it?" tone="blue">
         <p className="p-say">{ACCEPTED}</p>
-        <p>{NOT_RCI}</p>
+        <p>An IGNOU study centre has accepted our letter. Ask yours too.</p>
+        <p>{NOT_RCI} A psychologist registered with RCI supervises our students.</p>
       </Part>
 
       <Part id="ask-your-college" title="Ask your college with this message">
@@ -49,6 +49,7 @@ export function CertificatePage({ v }: V) {
       </Part>
 
       <Part title="How do I earn the certificate?" tone="white">
+        <div className="p-session">
         <Steps
           items={[
             { title: "Attend", text: "At least half of the live sessions. Watch the recording of every session you missed." },
@@ -57,7 +58,9 @@ export function CertificatePage({ v }: V) {
             { title: "Finish well", text: "Pay the whole fee and follow the code of conduct." },
           ]}
         />
-        <p>Paying alone is not enough. If you do not pass, you get feedback and extra practice. Everybody can try again. A new try may have a fee; we tell you before.</p>
+        <Drawing src="desk" alt="Drawing: a student is handed her certificate and smiles." />
+        </div>
+        <p>If you do not pass, you get feedback and extra practice. Everybody can try again, and it is free.</p>
         <a className="p-go" href={GO.certificate}>
           Read the certificate policy
         </a>
@@ -71,7 +74,7 @@ export function CertificatePage({ v }: V) {
 
       <Part title="How many hours can I do?" tone="tint">
         <p className="p-big">90 to 400 hours and more</p>
-        <Ticks items={["Ask your college how many you need, then tell us.", "The weekend discussions count towards your hours. If you join online, ask us how many hours you can reach before you pay.", "How many cases you see in person depends on your hours."]} />
+        <Ticks items={["180 hours take about 3 months.", "Online, you can reach 90 hours in three months.", "Ask your college how many you need. You can add more later."]} />
       </Part>
     </Frame>
   );

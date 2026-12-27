@@ -78,7 +78,7 @@ const CASE: Record<string, () => string> = {
   "3": () => two("reading", "down", { gx: 3, nod: 5 }, { gx: -2 }),
   "4": () => two("talk", "listening", {}, {}),
   "5": () => paper(),
-  "6": () => paper(hand("moderate", 198, 72, RED, 0.54, 5, -3) + hand("small plans", 218, 122, RED, 0.42, 4.4, -3) + hand("check the thyroid", 48, 218, RED, 0.6, 5.2, -2) + L("M48,186C90,181 130,188 206,181", RED, 5) + L("M284,196l11,14l26,-38", RED, 8)),
+  "6": () => paper(hand("moderate", 198, 72, RED, 0.54, 5, -3) + hand("activation", 218, 122, RED, 0.42, 4.4, -3) + hand("check the thyroid", 48, 218, RED, 0.6, 5.2, -2) + L("M48,186C90,181 130,188 206,181", RED, 5) + L("M284,196l11,14l26,-38", RED, 8)),
 };
 
 export const LEARN_ART: Record<string, Drawn> = {

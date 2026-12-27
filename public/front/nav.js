@@ -118,6 +118,7 @@ const wireFind = () => fresh($$("[data-find]")).forEach((box) => {
     const got = find(lists(), typed);
     const ask = make("div", "", "n-kavya");
     const to = Object.assign(make("a", "Ask Kavya", "btn btn-lime"), { href: box.dataset.wa + encodeURIComponent(typed), target: "_blank", rel: "noopener" });
+    if (!got.length) ask.append(Object.assign(make("img"), { src: "/front/scenes/objects/bubbles.webp", alt: "", width: 72, height: 72 }));
     ask.append(make("p", got.length ? "Not what you meant?" : "We have no answer to this here yet."), to);
     found.replaceChildren(...got.map((x, i) => fold(x, i === 0)), ask);
     clearTimeout(wait);

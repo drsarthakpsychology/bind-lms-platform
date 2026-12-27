@@ -94,7 +94,7 @@ export const MODULES = [
   { n: "12", title: "Couples, families, addiction, crisis", text: "Couple and family therapy in Indian families\u00a0· grief counselling\u00a0· addiction and de-addiction\u00a0· calming an agitated patient" },
   { n: "13", title: "Body, culture, memory and dementia", text: "Distressing physical symptoms, body and mind together\u00a0· Indian ways of expressing distress\u00a0· delirium, dementia or depression\u00a0· counselling the caregiver" },
   { n: "14", title: "Child and developmental psychology", text: "The parent interview\u00a0· ADHD and parent training\u00a0· autism, from early signs to referral\u00a0· learning disability and school support" },
-  { n: "15", title: "Trauma, PTSD and eating disorders", text: "PTSD and complex trauma\u00a0· grounding\u00a0· stabilise before processing\u00a0· eating disorders: medical red flags, family-based treatment" },
+  { n: "15", title: "Trauma, PTSD and eating disorders", text: "PTSD and complex trauma\u00a0· grounding\u00a0· safety first\u00a0· eating disorders: medical red flags, family-based treatment" },
   { n: "16", title: "Notes, reports and final portfolio", text: "SOAP, DAP and BIRP notes\u00a0· formulation with the five Ps\u00a0· referral letters\u00a0· final project: one patient followed over time" },
   { n: "17", title: "Across the lifespan (throughout)", text: "Medicines in older adults and children\u00a0· group behaviour and conflict\u00a0· matching therapy to the patient" },
   { n: "18", title: "Forensic psychology", text: "Fitness to stand trial\u00a0· involuntary admission under the Mental Healthcare Act 2017\u00a0· risk of violence\u00a0· forensic reports\u00a0· POCSO cases" },
@@ -128,7 +128,7 @@ export const CASE_SHEET = {
     { k: "Chief complaints", v: "Low mood × 3 months\u00a0· poor sleep × 2 months\u00a0· lost interest in work × 2 months", mark: "Low mood × 3 months" },
     { k: "Present illness", v: "Gradual onset after losing his job. Worse in the mornings. No past episodes of elated mood." },
     { k: "Personal\u00a0· family", v: "Father treated for depression. Social drinker; alcohol use asked and noted.", mark: "alcohol use asked and noted" },
-    { k: "MSE", v: "Affect: depressed, restricted. Thought: hopelessness, no suicidal plan. Insight present.", mark: "depressed, restricted" },
+    { k: "MSE", v: "Affect: depressed, restricted. Insight present.", mark: "depressed, restricted" },
     { k: "Provisional diagnosis", v: "Single episode depressive disorder, moderate (ICD-11)", mark: "Single episode depressive disorder, moderate" },
     { k: "Ruled out", v: "Bipolar disorder\u00a0· alcohol-related low mood\u00a0· thyroid problem" },
     { k: "Plan", v: "Psychiatrist review for medicines\u00a0· behavioural activation and CBT\u00a0· follow-up in one week" },
@@ -138,7 +138,7 @@ export const CASE_SHEET = {
 export const MEDICINES = [
   { group: "Antidepressants", names: "Escitalopram, sertraline, fluoxetine", watch: "Nausea, headache, sleep changes, sexual side effects" },
   { group: "Antipsychotics", names: "Olanzapine, risperidone, quetiapine", watch: "Sleepiness, weight gain, stiffness, restlessness" },
-  { group: "Mood stabilisers", names: "Lithium, sodium valproate", watch: "Tremor, thirst, weight gain; lithium needs blood tests" },
+  { group: "Mood stabilisers", names: "Lithium, sodium valproate", watch: "For example tremor, thirst, weight gain; lithium needs blood tests" },
   { group: "Anti-anxiety", names: "Clonazepam, alprazolam, lorazepam", watch: "Drowsiness, slow reactions, dependence with long use, stopping suddenly can cause fits" },
   { group: "Sleep medicines", names: "Zolpidem", watch: "Next-day drowsiness, dizziness" },
   { group: "ADHD medicines", names: "Methylphenidate, atomoxetine", watch: "Less appetite, poor sleep, faster heartbeat" },
@@ -175,7 +175,7 @@ export const THERAPIES = [
   { name: "Mindfulness", text: "Attention to the present, without judging it.", tone: "white" },
   { name: "Couple and family", text: "Work on the relationship, not one person.", tone: "blue" },
   { name: "Grief counselling", text: "Support through loss, at the person's pace.", tone: "lime" },
-  { name: "Trauma-focused work", text: "Stabilise first, process later.", tone: "white" },
+  { name: "Trauma-focused work", text: "Safety first, at the person's pace.", tone: "white" },
   { name: "Positive psychology", text: "Build on strengths, not only problems.", tone: "lime" },
 ] as const;
 
@@ -329,12 +329,12 @@ export const JOURNEY = {
   patient: "A 32-year-old man. Low mood for three months, since losing his job.",
   steps: [
     { k: "Interview", title: "Take the history", text: "In his own words. Onset, triggers, sleep, work, family, alcohol.", icon: "chat" },
-    { k: "MSE", title: "Examine the mind", text: "Affect depressed and restricted. Hopelessness. No suicidal plan. Insight present.", icon: "eye" },
+    { k: "MSE", title: "Examine the mind", text: "Affect depressed and restricted. Insight present.", icon: "eye" },
     { k: "Rule out", title: "Check what else it could be", text: "Bipolar episodes? Alcohol? Thyroid? Medicines hiding symptoms?", icon: "alert" },
     { k: "Diagnosis", title: "Name it, provisionally", text: "Single episode depressive disorder, moderate (ICD-11). Written, not guessed.", icon: "clipboard" },
     { k: "Case sheet", title: "Write it up properly", text: "Every finding in its place, in the format psychiatrists read.", icon: "book" },
     { k: "Treatment plan", title: "Plan with the psychiatrist", text: "Medicines reviewed by the psychiatrist. Your role, their role, clearly split.", icon: "pill" },
-    { k: "Therapy plan", title: "Plan the sessions", text: "Sessions 1 to 2 motivational interviewing\u00a0· 3 to 6 behavioural activation + CBT\u00a0· then relapse prevention.", icon: "puzzle" },
+    { k: "Therapy plan", title: "Plan the sessions", text: "Behavioural activation and CBT\u00a0· then relapse prevention.", icon: "puzzle" },
     { k: "Counselling", title: "Talk to him, and his family", text: "Explain the illness simply. Involve family without breaking confidence.", icon: "family" },
     { k: "Follow-up", title: "Review and adjust", text: "Side effects checked. Progress measured. Plan changed when it isn't working.", icon: "loop" },
   ],
@@ -358,7 +358,7 @@ export const DISORDERS = [
     mse: "Low, restricted affect\u00a0· slow speech\u00a0· hopeless and guilty thoughts",
     ruleOut: "Thyroid problems, anaemia, bipolar disorder, alcohol use",
     meds: "SSRIs such as escitalopram, sertraline, fluoxetine",
-    therapy: "Behavioural activation first, then CBT for negative thinking",
+    therapy: "Behavioural activation, and CBT for negative thinking",
     redFlag: "A suicide plan, or sudden calm after a long low",
   },
   {
@@ -454,7 +454,7 @@ export const DISORDERS = [
     mse: "On guard\u00a0· easily startled\u00a0· numb\u00a0· intrusive memories",
     ruleOut: "Head injury, depression, substance use, acute stress (under a month)",
     meds: "SSRIs such as sertraline; prazosin is sometimes tried for nightmares; the evidence is mixed",
-    therapy: "Stabilise and ground first, then trauma-focused CBT",
+    therapy: "Grounding and safety, then trauma-focused CBT",
     redFlag: "Ongoing danger or abuse. A child's abuse must be reported under POCSO",
   },
   {
@@ -578,7 +578,7 @@ export const MIXER = [
       { when: "Sessions 1 to 2", what: "Psychoeducation: the OCD cycle", tone: "white" },
       { when: "Sessions 3 to 10", what: "Exposure and response prevention", tone: "blue" },
       { when: "Alongside", what: "ACT: making room for the anxious thoughts", tone: "lime" },
-      { when: "With family", what: "Stop joining in the rituals", tone: "ink" },
+      { when: "With family", what: "How the family can help with the rituals", tone: "ink" },
     ],
   },
   {
@@ -603,7 +603,7 @@ export const WHO_FOR = [
 ] satisfies { title: string; text: string; who: CastName }[];
 
 export const BEYOND = [
-  { title: "Recordings for 3 months", text: "Every live discussion, on the VIBHA student platform.", icon: "eye" },
+  { title: "Recordings", text: "Every live discussion, in our app, for 3 months from the first day of your batch.", icon: "eye" },
   { title: "Discord community", text: "Your cohort and the team: questions, resources, future discussions.", icon: "chat" },
   { title: "Internship letter", text: "Based on your conduct through the programme.", icon: "clipboard" },
   { title: "Starting your practice", text: "Fees, records, referral networks, ethical promotion, avoiding burnout.", icon: "clinic" },
@@ -682,5 +682,5 @@ export const ASSESSMENT = [
   { title: "Every week", text: "Assignments\u00a0· reflective portfolio\u00a0· case logs from your patient sessions\u00a0· written feedback" },
   { title: "Timed write-ups", text: "Case formulations against the clock, returned with the faculty's reasoning beside yours" },
   { title: "Final exam", text: "Written exam, the same online and offline, plus your portfolio" },
-  { title: "If you fall short", text: "Targeted feedback, extra practice. Everybody can try again." },
+  { title: "If you fall short", text: "Targeted feedback, extra practice. Everybody can try again, free." },
 ] as const;

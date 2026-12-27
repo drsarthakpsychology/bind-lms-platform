@@ -63,7 +63,7 @@ function PickPeople({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void }) 
   const memberIds = (members.data?.items ?? []).map((r) => r.id).join(",");
   React.useEffect(() => {
     if (mode !== "cohort" || !d.cohortId || !members.data) return;
-    set({ recipients: members.data.items.map((r) => ({ userId: r.id, name: r.name })) });
+    set({ recipients: members.data.items.map((r) => ({ ...d.recipients.find((x) => x.userId === r.id), userId: r.id, name: r.name })) });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the cohort's members change
   }, [mode, d.cohortId, memberIds]);
   const after = (
@@ -72,6 +72,9 @@ function PickPeople({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void }) 
       {from.data === undefined && !d.recipients.length ? null : <T v="small" tone="muted" num accessibilityLiveRegion="polite" testID="issue-count">
         {d.recipients.length ? `${plural(d.recipients.length, "certificate")} to issue` : "Nobody picked yet"}
       </T>}
+      {d.recipients.length > 1 ? (
+        <SwitchRow title="All of them joined online" meta="It stands on each certificate. You can change one person in the preview." value={d.recipients.every((r) => r.online)} onChange={(online) => set({ recipients: d.recipients.map((r) => ({ ...r, online })) })} testID="issue-all-online" />
+      ) : null}
       <LowAttendance d={d} />
     </View>
   );
@@ -147,12 +150,12 @@ function Wording({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void }) {
 }
 
 /** The server's own drawing of the certificate, one person at a time, with what still stops it. */
-function Preview({ d }: { d: Draft }) {
+function Preview({ d, set, replaces }: { d: Draft; set: (p: Partial<Draft>) => void; replaces: string | null }) {
   const c = useTheme();
   const [i, setI] = React.useState(0);
   const at = Math.min(i, Math.max(0, d.recipients.length - 1));
   const who = d.recipients[at];
-  const body = React.useMemo(() => toIssueInput(d), [d]);
+  const body = React.useMemo(() => ({ ...toIssueInput(d), ...(replaces ? { replaces } : {}) }), [d, replaces]);
   const q = useCertDrawing(body, at);
   const nav = (dir: -1 | 1) => {
     setI((x) => Math.max(0, Math.min(d.recipients.length - 1, x + dir)));
@@ -177,6 +180,7 @@ function Preview({ d }: { d: Draft }) {
           </Press>
         </View>
       ) : null}
+      {who ? <SwitchRow title="Joined online" meta={`It stands on the certificate for ${who.name}.`} value={who.online ?? q.data?.online ?? false} onChange={(online) => set({ recipients: d.recipients.map((r) => (r.userId === who.userId ? { ...r, online } : r)) })} testID="issue-online" /> : null}
     </View>
   );
 }
@@ -315,7 +319,7 @@ export function AdminIssueScreen() {
         <Wording d={d} set={set} />
       ) : step === 3 ? (
         <View style={{ gap: space[4] }}>
-          <Preview d={d} />
+          <Preview d={d} set={set} replaces={replaces} />
           {onPicture ? (
             <>
               <LowAttendance d={d} />

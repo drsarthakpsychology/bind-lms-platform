@@ -1,18 +1,21 @@
+import { TopicScene, type SceneId } from "../scene";
+
 /** Addresses inside the app. These pages are plain HTML, so a plain link is right (a Link of Next.js would need its script). */
 export const GO = { home: "/", refund: "/policies/refund", certificate: "/policies/certificate" } as const;
 
-/** The start of a page: what it is, in one look. The picture stands beside the words on a laptop. */
-export function Head({ small, title, lead, picture, children, side }: {
+/** The start of a page: what it is, in one look. */
+export function Head({ scene, small, title, lead, children, side }: {
+  /** The topic: its picture stands beside the words on a laptop. */
+  scene: SceneId;
   small: string;
   title: string;
   lead: React.ReactNode;
-  picture?: { src: string; alt: string };
   children?: React.ReactNode;
-  /** Something to use instead of a picture (the fee helper). */
+  /** Something to use beside the words (the fee helper). The picture then stands under the words, on a phone under the helper. */
   side?: React.ReactNode;
 }) {
   return (
-    <section className={`p-head ${picture || side ? "" : "p-headAlone"}`}>
+    <section className={`p-head p-head-${scene} ${side ? "p-headSide" : ""}`}>
       <div className="p-headWords">
         <p className="p-small">{small}</p>
         <h1>{title}</h1>
@@ -20,15 +23,15 @@ export function Head({ small, title, lead, picture, children, side }: {
         {children}
       </div>
       {side}
-      {picture ? <Drawing {...picture} first /> : null}
+      <TopicScene id={scene} first={!side} />
     </section>
   );
 }
 
 /** A still drawing. A plain picture file: no script, about 5 KB sent. */
-export function Drawing({ src, alt, first }: { src: string; alt: string; first?: boolean }) {
+export function Drawing({ src, alt }: { src: string; alt: string }) {
   // eslint-disable-next-line @next/next/no-img-element -- plain HTML page, and an SVG gains nothing from the picture service
-  return <img className="p-drawing" src={`/front/rooms/${src}.svg`} alt={alt} width={900} height={620} loading={first ? "eager" : "lazy"} decoding="async" />;
+  return <img className="p-drawing" src={`/front/rooms/${src}.svg`} alt={alt} width={900} height={620} loading="lazy" decoding="async" />;
 }
 
 /** One question of the page and its answer: heading at the left on a laptop, above on a phone. */

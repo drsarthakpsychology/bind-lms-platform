@@ -768,7 +768,7 @@ export type StudioIssueBody = {
  * layout the website draws and prints. Images are keys into `images` (signed
  * addresses, or null).
  */
-export type StudioPreview = { v: 1; width: number; height: number; ops: Record<string, unknown>[]; images: Record<string, string | null>; problems: string[] };
+export type StudioPreview = { v: 1; width: number; height: number; /** The person shown joined online. */ online?: boolean; ops: Record<string, unknown>[]; images: Record<string, string | null>; problems: string[] };
 export type StudioIssueResult = { issued: { credentialId: string; userId: string; name: string }[]; skipped: Record<string, unknown>[]; batchId: string | null; delivery: Record<string, unknown> | null };
 /**
  * GET /admin/certificates/issued?q=&type=&status=&cohort=&student=&limit&cursor
@@ -1079,6 +1079,8 @@ export type AnyoneCertificateBody = {
   issuedOn?: string;
   /** A saved signature image's id. */
   signatureFrom?: string | null;
+  /** They joined online: the certificate and its check page say so. */
+  online?: boolean;
   /** Email it with the PDF (issue only). */
   emailIt?: boolean;
 };

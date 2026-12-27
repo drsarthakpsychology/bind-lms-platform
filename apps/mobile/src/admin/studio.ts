@@ -87,7 +87,7 @@ export function toIssueInput(d: Draft): StudioIssueInput {
     issuedOn: d.issuedOn,
     expiresOn: d.expiresOn || null,
     signatories: d.signatories.map((s) => ({ name: cut(s.name, 60), role: cut(s.role, 60), signatureFrom: s.signatureFrom ?? null })).filter((s) => s.name),
-    recipients: d.recipients.map((r) => ({ userId: r.userId, name: cut(r.name, 80) })),
+    recipients: d.recipients.map((r) => ({ userId: r.userId, name: cut(r.name, 80), ...(r.online === undefined ? {} : { online: r.online }) })),
     cohortId: d.cohortId,
     email: d.email,
   };

@@ -186,6 +186,7 @@ export function AdminAnyoneScreen() {
       <Field label="Their name" value={f.name} onChangeText={(name) => set({ name })} maxLength={80} testID="anyone-name" />
       <Field label="Email" value={f.email} onChangeText={(email) => set({ email })} keyboardType="email-address" autoCapitalize="none" maxLength={200} testID="anyone-email" />
       <Field label="Phone (optional)" value={f.phone ?? ""} onChangeText={(phone) => set({ phone })} keyboardType="phone-pad" maxLength={20} />
+      <SwitchRow title="Joined online" meta="It stands on the certificate." value={f.online === true} onChange={(online) => set({ online })} testID="anyone-online" />
         </>
       ) : step === 1 ? (
         <>

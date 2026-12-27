@@ -6,6 +6,7 @@ import { HelpLine } from "./help-line";
 import { HeroPicture } from "./hero-picture";
 import { Chat, Cross } from "./icons";
 import { App, Learn, OneCase, TryOne, Week } from "./learn";
+import { Thing } from "./scene";
 import { artSize } from "./step-art";
 import { CALL, DOCTORS, HEADLINE, INCLUDED, LEAD, LINKS, SAFE, SMALL, STEPS } from "./words";
 
@@ -109,8 +110,7 @@ function How({ v, media }: V & { media: FrontMedia }) {
           <li className="k6">
             <p>
               <strong>Patients are in person only.</strong>{" "}
-              {v.sessions ? `Weekdays, morning from ${v.sessions.morning} onwards or evening from ${v.sessions.evening} onwards.` : "Weekdays, morning or evening."}{" "}
-              There are discussions on weekends too.
+              {v.when} There are discussions on weekends too.
             </p>
             <More href={LINKS.how}>See how the clinic works</More>
           </li>
@@ -129,6 +129,7 @@ function Ways() {
         <div className="ways">
           {([["person", "In person, in Ahmedabad"], ["online", "Online, from anywhere"]] as const).map(([k, title]) => (
             <div key={k}>
+              <Thing id={k === "online" ? "laptop" : "chairs"} />
               <h3>{title}</h3>
               <ul>
                 {INCLUDED[k].map((x) => <li key={x}>{x}</li>)}
@@ -152,8 +153,8 @@ function Fees({ v }: V) {
       <div className="in">
         <div className="fee-words">
           <h2 id="fees-title">What does it cost, and when?</h2>
-          <p className="big">Fees are not the same for everybody: they depend on your college, your hours, and in person or online.</p>
-          <p>Choose three things, and WhatsApp opens with your question. You get your exact fee, including GST, before you decide.</p>
+          <p className="big">Your fee depends on your college, your hours, and in person or online.</p>
+          <p>Choose three things, and WhatsApp opens. You get your exact fee, including GST, before you decide.</p>
         </div>
         <div className="fee-card">
           <h3>Get your exact fee in one message</h3>
@@ -179,7 +180,7 @@ function Fees({ v }: V) {
         ) : null}
         <div className="refund">
           <p>
-            <strong>Fees are not refundable once paid.</strong> You see this again before you pay, and you can ask Kavya anything first. If we cancel the batch before it starts and offer no other, you get your fee back, less any payment charges.
+            <strong>Fees are not refundable once paid.</strong> If we cancel the batch and offer no other, you get the full amount back.
           </p>
           <More href={LINKS.fees}>Fees and dates</More>
         </div>
@@ -267,13 +268,10 @@ function College() {
             <strong>So far, our students&rsquo; colleges have accepted our internship letter. Every college has its own rules, so ask yours before you pay.</strong>
           </p>
           <p>
-            The letter says your name, your dates, your hours and what you did. Tell us what your college needs, and we try to add it. Online students get the same certificate and letter. They say that you joined online.
+            The letter says your name, your dates, your hours and what you did. Online, you get the same letter, and it says that you joined online.
           </p>
           <p>
-            <strong>Your certificate is signed by Dr. Sarthak Dave, MD Psychiatry.</strong> You get it when you attend, finish your work and pass the last test. Everybody can try it again; a new try may have a fee. Paying alone is not enough.
-          </p>
-          <p>
-            <strong>This is skills training by a private provider. It is not an RCI recognised qualification, a degree or a licence to practise.</strong>
+            <strong>Your certificate is signed by Dr. Sarthak Dave, MD Psychiatry.</strong> You get it when you attend, finish your work and pass the last test. Everybody can try again, and it is free.
           </p>
           <More href={LINKS.certificate}>Certificate and letter</More>
         </div>

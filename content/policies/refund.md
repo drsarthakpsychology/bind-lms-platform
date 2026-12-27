@@ -1,7 +1,7 @@
 ---
 title: Refund and Cancellation Policy
 slug: refund
-lastUpdated: "[EFFECTIVE_DATE]"
+lastUpdated: "2026-12-27"
 summary: All fees are non-refundable and non-cancellable, with one narrow written exception.
 order: 2
 ---
@@ -34,7 +34,7 @@ Seats are personal and non-transferable. You may not transfer your enrolment to 
 
 ## 2.5 If we cancel or postpone
 
-If **we** cancel a cohort before it commences and do not offer a replacement cohort, we will refund the fees you have paid for that cohort in full.
+If **we** cancel a cohort before it commences and do not offer a replacement cohort, we will refund the fees you have paid for that cohort in full. Nothing is deducted.
 
 If we postpone a cohort, we will offer you a seat in the rescheduled cohort. If the revised dates do not work for you, you may request a credit towards a future cohort within twelve months. A refund in this situation is at our discretion.
 
@@ -48,7 +48,7 @@ If your enrolment is terminated for breach of the Terms and Conditions or Code o
 
 If you are charged twice for the same enrolment, or a payment is debited without your enrolment being confirmed, write to [CONTACT_EMAIL] within seven days with the transaction reference. Verified duplicate payments are refunded in full.
 
-Approved refunds are processed within **seven to ten business days** to the original payment method. Bank and gateway timelines are outside our control. Payment gateway charges, if any, are deducted from refundable amounts.
+Approved refunds are processed within **seven to ten business days** to the original payment method. Bank and gateway timelines are outside our control. You receive the full amount: we deduct no payment gateway charges.
 
 ## 2.8 Grievances
 

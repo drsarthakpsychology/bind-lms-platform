@@ -179,7 +179,8 @@ export type CertificateList = {
 };
 
 export type StudioSignatory = { name: string; role: string; signatureFrom?: string | null };
-export type StudioRecipient = { userId: string; name: string };
+/** online: the certificate says "Joined online". Not set on a correction: stays as it was. */
+export type StudioRecipient = { userId: string; name: string; online?: boolean };
 /** The website's StudioIssueInput (src/lib/certificates/issue-input.ts). */
 export type StudioIssueInput = {
   kind: CertKind;
@@ -225,7 +226,7 @@ export type SignatureImage = { id: string; label: string; url: string | null };
 /** GET /admin/certificates/settings */
 export type StudioSettings = { signatories: StudioSignatory[]; signatures: SignatureImage[]; email: { configured: boolean; limit: number; sentToday: number; waiting: number }; canWrite: boolean };
 /** A certificate for someone without an account. */
-export type AnyoneInput = { name: string; email: string; phone?: string | null; title: string; paragraph: string; heading?: string; lead?: string; issuedOn?: string; signatureFrom?: string | null; emailIt?: boolean };
+export type AnyoneInput = { name: string; email: string; phone?: string | null; title: string; paragraph: string; heading?: string; lead?: string; issuedOn?: string; signatureFrom?: string | null; online?: boolean; emailIt?: boolean };
 export type AnyoneResult = { credentialId: string; verifyUrl: string; linkedStudent: string | null; emailNote: string | null };
 
 /* ------------------------------------------------------------------ forms */

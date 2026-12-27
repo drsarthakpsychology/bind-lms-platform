@@ -30,7 +30,7 @@ Attendance is recorded through platform and session logs. Attendance means genui
 
 Recordings of live sessions are made available on the learning platform for sessions you miss. Viewing a recording counts towards the **session completion** requirement in clause 11.1(2), but does not count towards the **50% live attendance** requirement in clause 11.1(1).
 
-Recordings are provided for your personal learning during your enrolment period only. Recording, downloading, screen-capturing, or sharing them is prohibited under the Terms and Conditions and will result in termination without refund.
+You can watch recordings for 3 months from the first day of your batch. If you joined before 28 December 2026, you can watch them during your whole enrolment. They are for your personal learning only. Recording, downloading, screen-capturing, or sharing them is prohibited under the Terms and Conditions and will result in termination without refund.
 
 Practical, role-play, and supervised components may not be available as recordings, and may need to be attended live or made up in a manner we specify.
 

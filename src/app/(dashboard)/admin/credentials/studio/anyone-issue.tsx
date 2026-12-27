@@ -26,13 +26,14 @@ export function AnyoneIssue({ canWrite, today, signatures }: { canWrite: boolean
   const [paragraph, setParagraph] = React.useState("");
   const [date, setDate] = React.useState(today);
   const [sig, setSig] = React.useState("");
+  const [online, setOnline] = React.useState(false);
   const [sendIt, setSendIt] = React.useState(true);
   const [preview, setPreview] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState<"preview" | "issue" | null>(null);
   const [confirm, setConfirm] = React.useState(false);
   const [msg, setMsg] = React.useState<{ tone: "ok" | "alert"; text: string; id?: string } | null>(null);
 
-  const input = { name, email: emailAddr, phone, title, paragraph, heading, lead, issuedOn: date, signatureFrom: sig || null };
+  const input = { name, email: emailAddr, phone, title, paragraph, heading, lead, issuedOn: date, signatureFrom: sig || null, online };
   const ready = Boolean(name.trim() && emailAddr.trim() && title.trim() && paragraph.trim());
 
   React.useEffect(() => () => {
@@ -73,6 +74,7 @@ export function AnyoneIssue({ canWrite, today, signatures }: { canWrite: boolean
     setPhone("");
     setTitle("");
     setParagraph("");
+    setOnline(false);
     setPreview(null);
   }
 
@@ -110,6 +112,10 @@ export function AnyoneIssue({ canWrite, today, signatures }: { canWrite: boolean
             <label htmlFor="an-phone" className={label}>Phone <span className="font-normal text-muted-foreground">(optional, kept private)</span></label>
             <input id="an-phone" className={field} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={24} autoComplete="off" placeholder="+91 98765 43210" />
           </div>
+          <label className="flex min-h-11 items-center gap-3 type-small">
+            <input type="checkbox" className="size-5 shrink-0 accent-[var(--link)]" checked={online} onChange={(e) => setOnline(e.target.checked)} />
+            Joined online
+          </label>
         </section>
 
         <section aria-labelledby="an-words" className="flex flex-col gap-4">

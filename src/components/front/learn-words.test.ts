@@ -20,7 +20,6 @@ const JOINED: Record<string, string[]> = {
   "Then small daily plans to restart her routine.": ["small daily plans to restart her routine"],
   "Tell me what has brought you here today.": ["tell me what has brought you here today"],
   "What is fitness to stand trial mainly about?": ["fitness to stand trial is mainly about"],
-  "Small daily plans first, then CBT for negative thinking.": ["small daily plans", "behavioural activation first then cbt for negative thinking"],
   "Thyroid problems can look like depression": ["thyroid problems and other illnesses can look like depression"],
   "ask for a medical check.": ["ask for a medical check"],
 };

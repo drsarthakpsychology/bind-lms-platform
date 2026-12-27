@@ -7,6 +7,9 @@ export const PAGES_CSS = String.raw`
 .p-headWords{display:grid;justify-items:start}
 .p-small{font-weight:600;font-size:16px;line-height:1.3;color:var(--soft)}
 .p-lead{font-size:18px;line-height:1.42;color:var(--soft);max-width:34em}
+.p-scene{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:14px;background:var(--tint)}
+.p-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.p-head-questions .p-scene,.p-head-syllabus .p-scene{aspect-ratio:1.58}
 .p-drawing{display:block;width:100%;height:auto;border-radius:14px}
 .p-facts{margin-top:14px;font-weight:600;display:grid;gap:4px}
 .p-acts{display:none}
@@ -95,7 +98,8 @@ export const PAGES_CSS = String.raw`
 .p-asks .n-find{position:sticky;top:0;z-index:5;background:var(--page);padding:8px 0}
 .p-askTo{margin-top:12px}
 .p-askPart{padding-top:36px}
-.p-askPart h2{font:800 31px/1.04 var(--big);letter-spacing:-.034em;margin-bottom:10px}
+.p-askPart h2 img{width:64px;height:64px;object-fit:contain;flex:none}
+.p-askPart h2{display:flex;align-items:center;gap:12px;font:800 31px/1.04 var(--big);letter-spacing:-.034em;margin-bottom:10px}
 html[data-path="/questions"]{scroll-padding-top:76px}
 @media(min-width:700px){.p-numbers ul{grid-template-columns:repeat(5,1fr)}.p-numbers li:last-child{grid-column:auto}.p-asks .n-find{top:72px}.p-askPart h2{font-size:42px}.p-askPart{padding-top:54px}html[data-path="/questions"]{scroll-padding-top:160px}.p-versus>div{gap:32px}}
 
@@ -174,7 +178,7 @@ html[data-path="/questions"]{scroll-padding-top:76px}
   .p-head h1{font-size:62px;margin:10px 0 14px}
   .p-small{font-size:17px}.p-lead{font-size:20px}
   .p-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-  .p-head .p-drawing{aspect-ratio:16/9;object-fit:cover;object-position:50% 40%}
+  .p-head .p-scene.p-scene{aspect-ratio:16/7}
   .p-part{padding-block:60px}
   .p-part h2{font-size:46px}
   .p-partIn{gap:26px}
@@ -194,10 +198,14 @@ html[data-path="/questions"]{scroll-padding-top:76px}
 }
 /* laptop, and tablet lying down */
 @media(min-width:1024px){
-  .p-head{grid-template-columns:minmax(0,6fr) minmax(0,5.4fr);align-items:center;gap:56px;padding-top:26px;padding-bottom:72px;min-height:min(600px,calc(100svh - 72px))}
-  .p-headAlone{grid-template-columns:minmax(0,900px);min-height:0;padding-bottom:48px}
-  .p-head h1{font-size:clamp(54px,5.1vw,78px)}
-  .p-head .p-drawing{aspect-ratio:900/620}
+  .p-head{grid-template-columns:minmax(0,5fr) minmax(0,6.6fr);align-items:center;gap:56px;padding-top:26px;padding-bottom:72px;min-height:min(600px,calc(100svh - 72px))}
+  .p-headSide{align-content:center;row-gap:28px}
+  .p-headSide>.p-fee{grid-column:2;grid-row:1/3}
+  .p-headSide>.p-scene{grid-column:1}
+  .p-headSide{grid-template-columns:minmax(0,6fr) minmax(0,5.4fr)}
+  .p-headSide .p-scene.p-scene.p-scene{aspect-ratio:16/7}
+  .p-head h1{font-size:clamp(48px,4.6vw,70px)}
+  .p-head .p-scene.p-scene{aspect-ratio:1.64}
   .p-part{padding-block:76px}
   .p-partIn{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:56px}
   .p-part h2{font-size:clamp(40px,3.5vw,52px)}

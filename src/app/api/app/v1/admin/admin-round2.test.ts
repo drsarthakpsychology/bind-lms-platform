@@ -200,7 +200,9 @@ describe("certificate settings and no-account certificates", () => {
     const body = { name: "Guest", email: "g@x.org", title: "Talk", paragraph: "Gave a talk", emailIt: false };
     const r = await read(await anyone(post("/admin/certificates/anyone", body), noParams));
     expect(r.data).toEqual({ credentialId: "VIBHA-A1", verifyUrl: "https://vibhapsychology.com/verify/VIBHA-A1", linkedStudent: null, emailNote: null });
-    expect(h.anyone).toHaveBeenCalledWith(expect.objectContaining({ name: "Guest", email: "g@x.org", email_it: false, phone: "" }));
+    expect(h.anyone).toHaveBeenCalledWith(expect.objectContaining({ name: "Guest", email: "g@x.org", email_it: false, phone: "", online: false }));
+    await anyone(post("/admin/certificates/anyone", { ...body, online: true }), noParams);
+    expect(h.anyone).toHaveBeenLastCalledWith(expect.objectContaining({ online: true }));
     h.anyone.mockResolvedValueOnce({ error: "Type a real email address." });
     expect((await read(await anyone(post("/admin/certificates/anyone", { ...body, email: "nope" }), noParams))).error).toMatchObject({ code: "bad_request", message: "Type a real email address." });
     expect((await read(await anyonePreview(post("/admin/certificates/anyone/preview", body), noParams))).data).toEqual({ pdfBase64: "JVBERi0=", fileName: "certificate-preview.pdf" });

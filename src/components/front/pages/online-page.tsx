@@ -1,3 +1,4 @@
+import { RECORDINGS } from "../words";
 import { Frame, WhatsApp, type V } from "./frame";
 import { Head, Part, Steps, Ticks } from "./parts";
 
@@ -13,11 +14,10 @@ export const DISCUSSION = [
 export function OnlinePage({ v }: V) {
   return (
     <Frame v={v} path="/online">
-      <Head
+      <Head scene="online"
         small="Psychology internship online"
         title="Join from home, live"
-        lead="Every weekend a psychiatrist takes one patient or one disorder in depth, and you ask as many questions as you want. Led by Dr. Sarthak Dave, MD Psychiatry."
-        picture={{ src: "online", alt: "Drawing: a student at home with headphones joins the discussion on her laptop." }}
+        lead="From anywhere, also outside India. Every weekend a psychiatrist takes one patient or one disorder in depth, and you ask as many questions as you want. Led by Dr. Sarthak Dave, MD Psychiatry."
       >
         {v.start ? <p className="p-facts"><span>{v.start}</span></p> : null}
         <div className="p-acts"><WhatsApp v={v} /></div>
@@ -27,12 +27,12 @@ export function OnlinePage({ v }: V) {
         <div className="p-halves">
           <div className="p-half">
             <h3>You get</h3>
-            <Ticks items={["Live discussions with psychiatrists, every weekend", "Assignments, with written feedback", "Our app: 80 invented patients to practise with, and the recordings for 3 months", "The hours: the discussions count towards your internship", "The same certificate and letter, when you earn them"]} />
+            <Ticks items={["Live discussions with psychiatrists, every weekend", "Assignments, with written feedback", `Our app: 80 invented patients to practise with, and the recordings ${RECORDINGS}`, "Internship hours: 90 are possible in three months", "The same certificate and letter, when you earn them"]} />
           </div>
           <div className="p-half">
             <h3>You do not get</h3>
             <p>You do not meet patients online. That is only in person, in Ahmedabad.</p>
-            <p>Want to visit us? Ask, and we try to make it possible.</p>
+            <p>Want to visit us, or change to in person later? Ask. It works if a seat is free.</p>
           </div>
         </div>
       </Part>
@@ -44,7 +44,7 @@ export function OnlinePage({ v }: V) {
 
       <Part title="Will my college accept it?" tone="blue">
         <p className="p-say">So far, colleges have accepted our online letter too.</p>
-        <p>The certificate and the letter say that you joined online. Every college has its own rules, so ask yours before you pay. It is skills training by a private provider, not an RCI recognised qualification, a degree or a licence to practise.</p>
+        <p>The certificate and the letter say that you joined online. Every college has its own rules, so ask yours before you pay.</p>
         <a className="p-go" href="/certificate#ask-your-college">Send your college our message</a>
       </Part>
     </Frame>

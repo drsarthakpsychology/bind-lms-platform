@@ -163,6 +163,8 @@ export type AnyoneCertInput = {
   /** yyyy-mm-dd, defaults to today (IST). */
   issuedOn?: string;
   signatureFrom?: string | null;
+  /** They joined online: the certificate and its check page say so. */
+  online?: boolean;
   /** Email the certificate to them (default on). */
   email_it: boolean;
 };
@@ -212,6 +214,7 @@ export async function issueCertificateToAnyone(input: AnyoneCertInput): Promise<
     heading: input.heading?.trim() || "Certificate of Appreciation",
     lead: input.lead?.trim() || "is recognised for",
     description: v.paragraph,
+    online: input.online === true,
     signatory: CUSTOM_SIGNATORY,
   });
   const key = `certificates/${credentialId}.pdf`;
@@ -239,6 +242,8 @@ export async function issueCertificateToAnyone(input: AnyoneCertInput): Promise<
     issued_by: me.id,
     signature_asset_path: signaturePath,
     pdf_storage_path: key,
+    // Kept where the studio keeps it, so the check page reads one place.
+    ...(input.online ? { wording: { online: true } } : {}),
   });
   if (error) {
     const missing = /recipient_|column|null value in column "user_id"|violates not-null/i.test(error.message);
@@ -280,6 +285,7 @@ export async function previewCertificateToAnyone(input: Omit<AnyoneCertInput, "e
     heading: input.heading?.trim() || "Certificate of Appreciation",
     lead: input.lead?.trim() || "is recognised for",
     description: input.paragraph.trim().slice(0, 600) || null,
+    online: input.online === true,
     signatory: CUSTOM_SIGNATORY,
   });
   return { error: null, dataUrl: `data:application/pdf;base64,${pdf.toString("base64")}` };
