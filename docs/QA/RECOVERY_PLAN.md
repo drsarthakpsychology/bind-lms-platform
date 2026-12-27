@@ -1,5 +1,7 @@
 # Recovery Plan
 
+> **Start with [`RECOVERY.md`](../RECOVERY.md).** It is the page to follow when something breaks.
+
 Procedures for recovering from common production incidents.
 
 ## Incident: Deployment fails to build
@@ -32,7 +34,8 @@ Procedures for recovering from common production incidents.
 3. Verify with a query (e.g., assignment with a comma-separated type).
 
 ## Data loss / corruption (worst case)
-1. Supabase **Database → Backups** → restore a point-in-time snapshot.
+1. Follow `docs/RECOVERY.md`, step 3 (the nightly backup). There is no
+   point-in-time restore.
 2. Re-run any pending migrations after restore.
 3. Audit-log nothing yet — note in TECH_DEBT that immutable audit logs are future work.
 

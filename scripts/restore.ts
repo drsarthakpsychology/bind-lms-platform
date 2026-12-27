@@ -22,6 +22,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
+import { parseRestoreTarget } from "../src/lib/ops/restore-target";
 
 const args = process.argv.slice(2);
 const given = resolve(args.find((a) => !a.startsWith("-")) ?? "");
@@ -36,6 +37,18 @@ if (!given || !existsSync(given)) {
   console.error("Usage: npm run restore -- <dumpfile.dump.gz> [--target <db-url>]");
   process.exit(1);
 }
+if (!target) {
+  console.error("No target database. Pass --target <db-url> or set SUPABASE_DB_URL.");
+  process.exit(1);
+}
+const parts = parseRestoreTarget(target);
+if (!parts) {
+  // Never print the address here: it holds the password.
+  console.error("The target is not a database address (postgresql://user:password@host:5432/postgres). In the password write @ as %40, # as %23, / as %2F and ? as %3F.");
+  process.exit(1);
+}
+const { host, port, user, password: pass, database: db, project } = parts;
+const projectName = project ? `project ${project}` : "no project name in the address";
 // pg_restore cannot read gzip: unpack a .gz backup to a temporary .dump.
 let tmp: string | null = null;
 let dump = given;
@@ -47,19 +60,15 @@ if (given.endsWith(".gz")) {
 const cleanup = () => {
   if (tmp) rmSync(tmp, { recursive: true, force: true });
 };
-if (!target) {
-  console.error("No target database. Pass --target <db-url> or set SUPABASE_DB_URL.");
-  process.exit(1);
-}
 
 // Show which target we're about to wipe (safety).
 console.log("\n" + red("⚠️  DESTRUCTIVE ACTION"));
 console.log(`  Restoring: ${given}`);
-console.log(`  Target DB: ${target.split("@")[1] ?? target}`);
+console.log(`  Target DB: ${host}:${port}/${db} (${projectName})`);
 console.log("  This REPLACES the target database contents.\n");
 
 // Confirmation prompt naming the target.
-console.log(`Type YES to restore into ${target.split("@")[1]?.split("/")[0] ?? "this database"}:`);
+console.log(`Type YES to restore into ${projectName} at ${host}:`);
 process.stdout.write("> ");
 process.stdin.once("data", (buf) => {
   const answer = buf.toString().trim();
@@ -84,14 +93,6 @@ process.stdin.once("data", (buf) => {
   }
 
   console.log("\nRestoring … (this can take a while for large dumps)");
-  // The URL is for the pooler; pg_restore works better on the direct host.
-  const url = new URL(target);
-  const host = url.hostname;
-  const port = url.port || "5432";
-  const user = url.username;
-  const pass = url.password;
-  const db = url.pathname.replace(/^\//, "") || "postgres";
-
   if (useDocker) {
     const r = spawnSync(
       "docker",

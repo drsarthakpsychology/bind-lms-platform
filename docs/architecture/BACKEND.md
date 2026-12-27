@@ -82,7 +82,7 @@ Live flag values are in `docs/FEATURES_STATUS.md`.
 
 All cron endpoints require `Authorization: Bearer $CRON_SECRET` and answer 401 when `CRON_SECRET` is unset.
 
-**Known issue:** `CRON_SECRET` is not set in the Vercel project (checked 2026-11-14), so all endpoint crons above answer 401 and do nothing. The GitHub secret may exist, but the app side cannot match it. Fix: set `CRON_SECRET` in Vercel production (same value as the GitHub secret).
+`CRON_SECRET` is set in Vercel production and in GitHub with the same value (the GitHub jobs that use it succeed, checked 2026-12-28). Change both together, then redeploy.
 
 There is no job queue. Long work runs inside the request (bulk email is chunked and paced in `src/lib/email/pace.ts`).
 

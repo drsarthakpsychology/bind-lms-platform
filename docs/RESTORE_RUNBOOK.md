@@ -1,7 +1,6 @@
-# Restore Runbook — follow this while panicking
+# Restore Runbook: the database restore, for the person at the keyboard
 
-This is the exact sequence to recover if something breaks. Follow it top to
-bottom; each step is short and explains what it's doing.
+> **Start with [`RECOVERY.md`](RECOVERY.md).** It says whether a restore is needed and what to save first. This page is only its step 3, line 5.
 
 ---
 
@@ -9,22 +8,21 @@ bottom; each step is short and explains what it's doing.
 
 | Symptom | Likely fix path |
 |---|---|
-| Site down / 500s on data pages | Restore the database (below) |
+| Site down / 500s on data pages | Not a restore yet: `RECOVERY.md`, steps 1 and 2 |
 | Data corrupted (e.g. someone deleted rows) | Restore the database (below) |
-| Lost a video | Don't restore — videos live on R2 or your laptop, not the DB. See Step 4. |
+| Lost a video | Don't restore: videos are files, not database rows. See Step 4. |
 | Only one student's account broken | Fix the row directly in Supabase, don't restore the whole DB |
 
 ---
 
-## Step 2 — Restore the database (~5–15 min)
+## Step 2 — Restore the database
 
 Backups run nightly and live in the R2 bucket under `db/YYYY-MM-DD.dump.gz`.
-The newest is the safest choice unless the corruption happened recently
-(see Step 3).
+Take the newest one from **before** the damage (see Step 3).
 
 ### 2a. Pick the dump
-1. Go to **Cloudflare dashboard → R2 → `vibha-db-backups` → db/**.
-2. Note the newest file: `db/2026-11-XX.dump.gz` (older backups may end in `.dump`).
+1. Go to **Cloudflare dashboard → R2 → the backups bucket → db/**.
+2. Note the newest file from before the damage: `db/2026-11-XX.dump.gz` (older backups may end in `.dump`).
 
 ### 2b. Download it
 - Download the `.dump.gz` file from the R2 dashboard to your computer. Keep it
@@ -45,14 +43,21 @@ npm run restore -- ./db/2026-11-XX.dump.gz
   ```
 - The script needs PostgreSQL 17 `pg_restore` (the live database is 17) or Docker. If neither is installed, it prints
   the exact command to install one.
-- **Estimated time:** 1–5 minutes for a small DB.
+- With no `--target`, the script uses `SUPABASE_DB_URL`. Read the target and
+  the project name it shows before you type YES.
+- In the address, write signs in the password as codes (`@` is `%40`, `#` is
+  `%23`, `%` is `%25`).
+- The script says "Restore failed" when `pg_restore` reports any error. Parts
+  that belong to Supabase itself can cause that even when the school's tables
+  came back. Read the lines above it, then check the tables before trying again.
 
-### 2d. Verify
+### 2d. Check the file (before 2c when you can)
 ```bash
-npm run verify-backup
+npm run verify-backup -- --file ./db/2026-11-XX.dump.gz
 ```
-This restores the newest backup into a throwaway database and checks row
-counts — it proves the restore worked without touching production.
+This restores the file into a throwaway database on this computer and compares
+the main tables with the file. It needs the PostgreSQL 17 server programs. It
+checks the **file**, not the live database: after 2c, sign in and look.
 
 ---
 
@@ -62,23 +67,20 @@ The nightly backup may not include changes from today. Options:
 - **Replay recent changes** from your admin UI (re-create the student, re-add
   the lesson). For a small cohort this is usually faster and safer than
   hunting in a partial backup.
-- If you need the exact state, you'd need point-in-time recovery — Supabase
-  **Pro** includes PITR (paid). Decide whether that's worth $25/mo for the
-  peace of mind; the nightly dump is the free option.
+- There is no point-in-time restore: the nightly file is the only state to go
+  back to.
 
 ---
 
 ## Step 4 — Recover a lost video (NOT a DB restore)
 
-Videos are **not** in the database — they're objects in storage:
-- **R2:** check the `plms-videos` bucket → the lesson's folder.
-- **Laptop:** the original lecture files live on your computer (that's why
-  re-encoding is always possible). Re-run:
+Videos are **not** in the database, so a database restore does not bring them
+back.
+- Do not delete the lesson or its files while you look.
+- With the original video at hand, upload it again in the lesson, or run:
   ```bash
   npm run publish-lecture -- ./raw/lecture-XX.mp4 --lesson <lessonId>
   ```
-- **Supabase Storage (old):** check the `videos` bucket for the original
-  `.mp4` before it was migrated.
 
 ---
 
@@ -87,37 +89,6 @@ Videos are **not** in the database — they're objects in storage:
 1. Confirm students can log in and see their courses.
 2. Run `npm run doctor` (C2) to check all systems are healthy.
 3. Note what happened in `docs/QA/TEST_LOG.md`.
-
----
-
-## Timings (what to expect)
-
-| Action | Time |
-|---|---|
-| Pick + download dump | 1–2 min |
-| Run restore script | 1–5 min |
-| Verify backup | 2–4 min |
-| Total database recovery | ~5–15 min |
-
----
-
-## Should we also back up the R2 media (videos)?
-
-**Recommendation: no — not the encoded R2 objects.** The source lecture
-masters live on your laptop, and re-encoding with
-`npm run publish-lecture` regenerates every R2 segment from that master.
-Backing up the encoded HLS would:
-- **Cost:** R2 storage for ~50 GB of encoded video at R2 rates (~$0.015/GB/mo)
-  ≈ **$0.75/mo** for a single copy. Egress is zero, so delivery cost is nil.
-- **Value:** ~zero, because the masters are the source of truth and are
-  already on your machine. Re-encoding a lecture takes minutes.
-- **The one thing to protect:** the **masters on your laptop**. If you're
-  worried about losing them, keep a copy of `./raw/` on an external drive or
-  in your existing cloud drive. That's cheaper and safer than an R2 backup
-  of encoded segments.
-
-**If you ever change this:** the weekly job already has the bucket plumbing
-(`R2_BACKUP_BUCKET`); adding media sync is a small extension.
 
 ---
 
@@ -132,7 +103,7 @@ Secrets and variables → Actions**:
 | `R2_ACCESS_KEY_ID` | R2 API token access key (read/write on the backups bucket) |
 | `R2_SECRET_ACCESS_KEY` | The token secret |
 | `R2_ACCOUNT_ID` | Cloudflare account ID |
-| `R2_BACKUP_BUCKET` | The backups bucket name, `vibha-db-backups` |
+| `R2_BACKUP_BUCKET` | The backups bucket name |
 | `RESEND_API_KEY` | Resend API key (for failure emails) |
 | `ALERT_EMAIL` | Where failure alerts go (e.g. your email) |
 
@@ -142,6 +113,6 @@ Never commit any of these to the repo.
 
 ## Backups are verified weekly
 
-The nightly job uploads a dump; the weekly `verify-backup` job proves it
-restores. If a backup is silently broken, you'll get an **email alert**
-(the job fails loudly — see `.github/workflows/backup.yml`).
+The nightly job uploads a dump; the weekly `verify-backup` job checks that it
+restores and that the main tables have every row. A broken backup makes the job
+fail and sends an alert (`.github/workflows/_failure-alert.yml`).

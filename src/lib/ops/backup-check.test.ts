@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MIN_BACKUP_BYTES, backupDay, backupsToDelete, judgeRestore, newestBackup } from "./backup-check";
+import { CHECKED_TABLES, MIN_BACKUP_BYTES, backupDay, backupsToDelete, dumpRowCounter, judgeRestore, newestBackup, type RestoreCounts } from "./backup-check";
 
 describe("backup keys", () => {
   it("reads the day from new and old keys", () => {
@@ -26,19 +26,56 @@ describe("backup keys", () => {
   });
 });
 
+describe("dumpRowCounter", () => {
+  it("counts rows between COPY and the end mark, table by table", () => {
+    const c = dumpRowCounter();
+    const text = [
+      "SET statement_timeout = 0;",
+      "COPY public.profiles (id, name) FROM stdin;",
+      "1\tAsha",
+      "2\tCOPY public.lessons (id) FROM stdin;",
+      "",
+      "\\.",
+      "",
+      "COPY auth.users (id) FROM stdin;",
+      "\\.",
+      'COPY public."lessons" (id, "order") FROM stdin;',
+      "9\t1",
+      "\\.",
+    ];
+    for (const l of text) c.line(l);
+    expect(c.counts).toEqual({ "public.profiles": 3, "auth.users": 0, "public.lessons": 1 });
+  });
+});
+
 describe("judgeRestore", () => {
-  it("fails when profiles has 0 rows", () => {
-    const r = judgeRestore({ "public.profiles": 0, "auth.users": 10 });
-    expect(r.pass).toBe(false);
-    expect(r.reasons[0]).toMatch(/0 rows/);
+  const all = (n: number): RestoreCounts => Object.fromEntries(CHECKED_TABLES.map((t) => [t.table, n]));
+  const wrong = (restored: RestoreCounts, inDump: RestoreCounts, vector = true) => {
+    const r = judgeRestore(restored, inDump, { vector });
+    expect(r.pass).toBe(!r.tables.some((t) => t.verdict === "wrong"));
+    return r.tables.filter((t) => t.verdict === "wrong").map((t) => t.table);
+  };
+
+  it("passes when every table has the rows of the dump", () => {
+    expect(wrong(all(7), all(7))).toEqual([]);
   });
-  it("fails when profiles is missing", () => {
-    expect(judgeRestore({ "public.profiles": null }).pass).toBe(false);
+  it("fails on a table that was not restored, is short, or is missing from the dump", () => {
+    expect(wrong({ ...all(7), "public.lessons": null }, all(7))).toEqual(["public.lessons"]);
+    expect(wrong({ ...all(7), "public.submissions": 6 }, all(7))).toEqual(["public.submissions"]);
+    expect(wrong({ ...all(7), "auth.users": null }, { ...all(7), "auth.users": null })).toEqual(["auth.users"]);
   });
-  it("fails when auth.users restored empty", () => {
-    expect(judgeRestore({ "public.profiles": 5, "auth.users": 0 }).pass).toBe(false);
+  it("fails when a table that always has rows is empty, and allows it for the others", () => {
+    expect(wrong({ ...all(7), "public.profiles": 0 }, { ...all(7), "public.profiles": 0 })).toEqual(["public.profiles"]);
+    expect(wrong({ ...all(7), "public.notifications": 0 }, { ...all(7), "public.notifications": 0 })).toEqual([]);
   });
-  it("passes with accounts present", () => {
-    expect(judgeRestore({ "public.profiles": 120, "auth.users": 118, "public.courses": null }).pass).toBe(true);
+  it("without pgvector its table is named as not checked", () => {
+    const restored = { ...all(7), "public.corpus_chunks": null };
+    expect(wrong(restored, all(7), false)).toEqual([]);
+    expect(judgeRestore(restored, all(7), { vector: false }).tables.find((t) => t.table === "public.corpus_chunks")?.verdict).toBe("not checked");
+    expect(wrong(restored, all(7), true)).toEqual(["public.corpus_chunks"]);
+  });
+  it("never says a number", () => {
+    const words = JSON.stringify(judgeRestore({ ...all(4321), "public.lessons": 12 }, all(4321), { vector: true }));
+    expect(words).not.toMatch(/\d/);
   });
 });

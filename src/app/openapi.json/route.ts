@@ -25,7 +25,7 @@ const spec = {
     "/api/health": {
       get: {
         summary: "Service health",
-        description: "Public dependency health check (database, storage).",
+        description: "Public dependency health check (database, storage). lectureFiles and reminderClock are reported apart and do not change the status.",
         responses: {
           "200": { description: "Healthy" },
           "503": { description: "Degraded" },

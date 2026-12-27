@@ -39,8 +39,10 @@ Code deploys never touch the database. Schema changes are SQL files the owner ru
 
 ## Rollback
 
+When something is broken now, follow `docs/RECOVERY.md`.
+
 - Code: Vercel dashboard, Deployments, pick the last good production deployment, "Instant Rollback" (or "Promote to Production"). Every production deployment is a rollback candidate. This takes seconds and does not rebuild. Then revert the bad commit on `main` so the next push does not bring it back.
-- Database: there is no automatic down migration. Write a new forward SQL file that undoes the change. For data loss, restore from the nightly dump (`docs/RESTORE_RUNBOOK.md`, dumps in R2 `vibha-db-backups`, files `db/<day>.dump.gz`). The Free plan has no point-in-time recovery.
+- Database: there is no automatic down migration. Write a new forward SQL file that undoes the change. For data loss, restore from the nightly dump (`docs/RESTORE_RUNBOOK.md`, dumps in the backups bucket, files `db/<day>.dump.gz`). There is no point-in-time restore.
 - Feature: switch the flag off at `/admin/flags`. This needs no deploy and takes effect within 30 seconds (flag cache).
 
 ## Feature flags
@@ -52,7 +54,7 @@ Code deploys never touch the database. Schema changes are SQL files the owner ru
 
 ## Scheduled jobs
 
-Vercel Cron jobs are declared in `vercel.json` and only run on production. GitHub Actions jobs call the production URL in the `APP_URL` or `SITE_URL` secret. Both need `CRON_SECRET` set in Vercel, which is missing today (see `docs/ENVIRONMENT_VARIABLES.md`). Full list: `docs/architecture/BACKEND.md`.
+Vercel Cron jobs are declared in `vercel.json` and only run on production. GitHub Actions jobs call the production URL in the `APP_URL` or `SITE_URL` secret. Both need `CRON_SECRET` set in Vercel (see `docs/ENVIRONMENT_VARIABLES.md`). Full list: `docs/architecture/BACKEND.md`.
 
 ## Environment variables
 
