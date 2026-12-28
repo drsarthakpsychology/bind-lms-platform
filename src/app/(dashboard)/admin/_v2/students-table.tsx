@@ -10,7 +10,9 @@ import { toast } from "sonner";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { PersonPhoto } from "@/components/person/person-photo";
 import { ACCOUNT_LABEL, ACCOUNT_TONE, type AccountStatus } from "@/lib/people/account-status";
+import { validNumber } from "@/lib/profile-number/rules";
 import { FLAG_LABEL, hasDetailsToFix } from "@/lib/people/attention";
+import type { ParentGap } from "@/lib/parent-yes/rules";
 import type { Presence } from "@/lib/people/presence";
 import { setAccountStatus } from "../students/actions";
 import { sendLoginLink } from "../cohorts/actions";
@@ -75,7 +77,7 @@ export function csv(rows: StudentRowLite[]): string {
  *            student's page
  * One action bar appears at the bottom only while students are ticked.
  */
-export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", initialFilter = "", initial = {} }: { rows: StudentRowLite[]; cohorts: { id: string; name: string }[]; canWrite: boolean; initialCohort?: string; initialFilter?: string; /** The rest of what the address held. */ initial?: { q?: string; account?: string; activity?: string; sort?: string; turn?: string } }) {
+export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", initialFilter = "", initial = {}, parentGaps = null }: { /** Student id to what is missing about a parent's yes. Null: not switched on, or not for this admin. */ parentGaps?: Record<string, ParentGap> | null; rows: StudentRowLite[]; cohorts: { id: string; name: string }[]; canWrite: boolean; initialCohort?: string; initialFilter?: string; /** The rest of what the address held. */ initial?: { q?: string; account?: string; activity?: string; sort?: string; turn?: string } }) {
   const router = useRouter();
   const [q, setQ] = React.useState((initial.q ?? "").slice(0, 80));
   const [cohort, setCohort] = React.useState(initialCohort);
@@ -84,6 +86,10 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
   const [attention, setAttention] = React.useState(initialFilter === "attention" || initialFilter === "details");
   // Opened from the "Details to fix" number: only logins, emails, mobiles and details forms.
   const detailsOnly = initialFilter === "details";
+  // Opened from "No number yet": students who are in, without a usable mobile number.
+  const numberOnly = initialFilter === "number";
+  // "Parent's yes missing" and "not asked yet", from their numbers above the list or from the filter.
+  const [parent, setParent] = React.useState<"" | ParentGap>(!parentGaps ? "" : initialFilter === "parent" ? "missing" : initialFilter === "parent-ask" ? "ask" : "");
   const [sort, setSort] = React.useState<Sort>(isSort(initial.sort) ? initial.sort : "name");
   /** The order turned round, by pressing the same table heading again. */
   const [flip, setFlip] = React.useState(initial.turn === "1");
@@ -100,27 +106,31 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
       if (account && r.account !== account) return false;
       if (activity && r.presence !== activity) return false;
       if (attention && !(detailsOnly ? hasDetailsToFix(r.flags) : r.flags.length)) return false;
+      if (numberOnly && (r.account !== "active" || r.joinsOn || validNumber(r.mobile))) return false;
+      if (parent && parentGaps?.[r.id] !== parent) return false;
       if (!needle) return true;
       return `${r.name} ${r.email} ${r.roll ?? ""} ${r.mobile ?? ""}`.toLowerCase().includes(needle);
     });
     return inOrder(list, sort, flip);
-  }, [rows, cohort, account, activity, attention, detailsOnly, needle, sort, flip]);
+  }, [rows, cohort, account, activity, attention, detailsOnly, numberOnly, parent, parentGaps, needle, sort, flip]);
 
   const pickedRows = rows.filter((r) => picked.has(r.id));
   const allShownPicked = shown.length > 0 && shown.every((r) => picked.has(r.id));
+  const gapCount = (g: ParentGap) => rows.filter((r) => parentGaps?.[r.id] === g).length;
   const groups: FilterGroup[] = [
     { id: "cohort", label: "Batch", options: [{ value: "", label: "All batches" }, ...cohorts.map((c) => ({ value: c.id, label: c.name })), { value: "none", label: "Not in a batch" }] },
     { id: "account", label: "Account", options: [{ value: "", label: "Any" }, ...(Object.keys(ACCOUNT_LABEL) as AccountStatus[]).map((k) => ({ value: k, label: ACCOUNT_LABEL[k] }))] },
     { id: "activity", label: "Last active", options: [{ value: "", label: "Any time" }, ...(Object.keys(PRESENCE_LABEL) as Presence[]).map((k) => ({ value: k, label: PRESENCE_LABEL[k] }))] },
-    { id: "help", label: "Needs", options: [{ value: "", label: "Everyone" }, { value: "1", label: detailsOnly ? "Details to fix" : "Students who need help" }] },
+    { id: "help", label: "Needs", options: [{ value: "", label: "Everyone" }, { value: "1", label: detailsOnly ? "Details to fix" : "Students who need help" }, ...(parentGaps ? [{ value: "missing", label: `Parent's yes missing (${gapCount("missing")})` }, { value: "ask", label: `Under 18 not asked yet (${gapCount("ask")})` }] : [])] },
     { id: "sort", label: "Order", options: [{ value: "name", label: "By name" }, { value: "roll", label: "By roll number" }, { value: "active", label: "Last active first" }, { value: "lectures", label: "Most lectures first" }] },
   ];
-  const values: FilterValues = { cohort, account, activity, help: attention ? "1" : "", sort };
+  const values: FilterValues = { cohort, account, activity, help: parent || (attention ? "1" : ""), sort };
   function apply(v: FilterValues) {
     setCohort(v.cohort);
     setAccount(v.account as "" | AccountStatus);
     setActivity(v.activity as "" | Presence);
     setAttention(v.help === "1");
+    setParent(v.help === "missing" || v.help === "ask" ? v.help : "");
     if (v.sort !== sort) setFlip(false);
     setSort(v.sort as Sort);
   }
@@ -139,13 +149,13 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
       put("activity", activity);
       put("sort", sort === "name" ? "" : sort);
       put("turn", flip ? "1" : "");
-      if (!detailsOnly) put("filter", attention ? "attention" : "");
+      if (!detailsOnly) put("filter", parent === "missing" ? "parent" : parent === "ask" ? "parent-ask" : attention ? "attention" : "");
       const s = p.toString();
       const next = s ? `${window.location.pathname}?${s}` : window.location.pathname;
       if (next !== window.location.pathname + window.location.search) window.history.replaceState(null, "", next);
     }, 250);
     return () => window.clearTimeout(t);
-  }, [q, cohort, account, activity, attention, detailsOnly, sort, flip]);
+  }, [q, cohort, account, activity, attention, detailsOnly, parent, sort, flip]);
   const words = filterLine(groups, values);
   const filtersOn = Boolean(q || words);
   // Shift and click ticks every row between the last tick and this one.

@@ -5,15 +5,10 @@ import { View } from "react-native";
 import { useConfig } from "@/api/queries";
 import { T } from "@/ds";
 import { config } from "@/lib/config";
+import { newerBuild } from "@/lib/newer-build";
 import { openLink } from "@/lib/open";
 import { Press } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
-
-/** The newer build to offer, or null. The number is checked here too: right after an update the saved answer is still the old one. */
-export function newerBuild(update: { build?: unknown; url?: unknown } | null | undefined, mine: string): string | null {
-  const url = update?.url;
-  return typeof update?.build === "number" && update.build > Number(mine) && typeof url === "string" && url.startsWith("https://") ? url : null;
-}
 
 /** One quiet line on Today and Me when a newer version of the app can be downloaded. Nothing otherwise. */
 export function UpdateLine() {

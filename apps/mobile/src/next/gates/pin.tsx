@@ -10,6 +10,7 @@ import { config } from "@/lib/config";
 import { haptic } from "@/lib/haptics";
 import { Above, Icon, Press, Quiet, Round, say, T, useBack, useLook } from "@/next/kit";
 import { font, SPRING } from "@/next/kit/tokens";
+import { readyFingerprintOffer } from "./fingerprint";
 import { Moment } from "./moment";
 
 type PinState = "rest" | "wrong" | "right";
@@ -135,7 +136,7 @@ export function SetPin() {
     setTimeout(() => {
       // This page stays until Today is drawn under it (src/lib/boot.ts, useOpening).
       handoff.set({ opening: true });
-      session.choosePin(pin).catch(() => {
+      void readyFingerprintOffer().then(() => session.choosePin(pin)).catch(() => {
         handoff.set({ opening: false });
         setFirst(null);
         p.no("The PIN could not be saved on this phone. Try again");

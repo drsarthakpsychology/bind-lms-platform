@@ -15,7 +15,7 @@ const PAGE = {
   v: 1, ready: true, updatesReady: true, cohortId: "c1", team: { id: "t1", name: "Team Cortex", batch: "morning", time: "11 am to 2 pm" },
   members: [
     { userId: "a", name: "Asha", lead: true, me: false, phone: "9000000001" },
-    { userId: "b", name: "Bina", lead: false, me: false, phone: null },
+    { userId: "b", name: "Bina", lead: false, me: false, phone: null, number: "waiting" },
     { userId: "c", name: "Chetan", lead: false, me: true, phone: null },
   ],
   share: null, hasNumber: true, canPost: false,
@@ -36,21 +36,18 @@ describe("My team", () => {
     expect(whenLine("2026-12-23T05:35:00Z")).toBe("23 Dec, 11:05 am");
   });
 
-  it("asks the number question, shows Call only where a number was shared, and sends one reply", async () => {
+  it("shows Call only where there is a number and says why not, asks no question about it, and sends one reply", async () => {
     jest.spyOn(api, "get").mockImplementation((async () => PAGE) as never);
-    const put = jest.spyOn(api, "put").mockImplementation((async () => ({ ...PAGE, share: true })) as never);
     const post = jest.spyOn(api, "post").mockImplementation((async () => PAGE) as never);
     await render(<MyTeamScreen />);
     await wf(() => expect(screen.getByTestId("my-team-name")).toBeTruthy());
-    expect(screen.getByText("Show my number to my team?")).toBeTruthy();
+    expect(screen.queryByText("Show my number to my team?")).toBeNull();
     expect(screen.getByTestId("call-a")).toBeTruthy();
     expect(screen.getByTestId("wa-a")).toBeTruthy();
     expect(screen.queryByTestId("call-b")).toBeNull();
-    expect(screen.getByText("Has not shared a number yet")).toBeTruthy();
+    expect(screen.getByText("Has not opened the app yet")).toBeTruthy();
     expect(screen.getByText("Only your lead and the admin see your reply.")).toBeTruthy();
     expect(screen.queryByTestId("team-post")).toBeNull();
-    await fireEvent.press(screen.getByText("Yes"));
-    await wf(() => expect(put).toHaveBeenCalledWith("/clinic/team/share", { share: true }));
     await fireEvent.press(screen.getByTestId("reply-u1"));
     await fireEvent.changeText(screen.getByTestId("team-reply"), "I will");
     await act(async () => {

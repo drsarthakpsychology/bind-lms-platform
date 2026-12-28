@@ -48,4 +48,16 @@ describe("/me/details", () => {
     expect((await post(GOOD)).ok).toBe(false);
     expect((await get()).data).toMatchObject({ needed: true });
   });
+
+  it("the name is given once: the same details sent again are fine, another name is refused until an admin asks again", async () => {
+    const rows = (G.db as unknown as { tables: Record<string, Record<string, unknown>[]> }).tables;
+    expect((await post({ ...GOOD, confirmed: true })).ok).toBe(true);
+    expect((await post({ ...GOOD, city: "Surat", confirmed: true })).ok).toBe(true);
+    const other = await post({ ...GOOD, full_name: "Someone Else", confirmed: true });
+    expect(other).toMatchObject({ ok: false, error: { details: { errors: { full_name: expect.stringContaining("already saved") } } } });
+    expect(rows.profiles[0].name).toBe("Asha Rao");
+    rows.student_details[0].confirmed_at = null;
+    expect((await post({ ...GOOD, full_name: "Asha R Rao", confirmed: true })).ok).toBe(true);
+    expect(rows.profiles[0].name).toBe("Asha R Rao");
+  });
 });

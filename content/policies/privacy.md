@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 slug: privacy
-lastUpdated: "2026-12-23"
+lastUpdated: "2026-12-28"
 summary: What personal data VIBHA collects, why, and your rights under Indian law.
 order: 6
 ---
@@ -13,12 +13,13 @@ For the purposes of the DPDP Act, VIBHA School of Psychology is the **Data Fiduc
 ## 6.1 Data we collect
 
 **You give us directly:**
-- Name, email address, phone or WhatsApp number, city of residence, and a profile photo (every student adds one)
+- Name, email address, mobile number with WhatsApp, city of residence, and a profile photo (every student gives a number and adds a photo)
 - Educational and professional background provided during registration, and anything else you type into our forms
 - Payment records, transaction references, and billing details
 - Assessment submissions, assignments, course work and test answers, including files you choose to upload, voice recordings you make as an answer, and photos of answers you wrote on paper
-- Your OPD work: the number of cases you saw, the case paper PDF you upload (patient details must be removed first), leave and OPD leave requests and the reason you give, and whether you chose to share your phone number with your OPD team
+- Your OPD work: the number of cases you saw, the case paper PDF you upload (patient details must be removed first), leave and OPD leave requests and the reason you give, and when you saw the page that says your OPD team can see your number
 - What you write in the learning tools: notes, highlights, doubts and replies, team updates and messages, and your private journal
+- If you were 16 or 17 when you joined: the month and year you turn 18, and the signed yes of your parent or guardian (their name, relation to you, phone number, the day they signed, how it reached us, a scan or photo of the page, and their separate yes or no to photos and videos of you)
 - Correspondence with us, including support and grievance communications
 
 **We collect automatically:**
@@ -61,7 +62,7 @@ We process your data on the basis of your **consent**, and for **legitimate uses
 
 We do **not** sell your personal data.
 
-Our school's admins can see your account, learning, attendance and OPD records, because they run the course with them. Your journal is shown only to you unless you share an entry.
+Our school's admins can see your account, learning, attendance and OPD records, because they run the course with them. Your journal is shown only to you unless you share an entry. The signed yes of a parent or guardian is open only to full admins.
 
 ## 6.4A Outside AI, voice and error report services
 
@@ -79,7 +80,7 @@ The written text goes only to AI companies that we have marked in our system as 
 ## 6.4 Who we share data with
 
 - **Service providers** who help us operate: hosting, database and storage providers (Vercel, Supabase and Cloudflare), email delivery (Resend), push message delivery (Expo, with Google or Apple), payment services, online meeting services such as Zoom, community platforms, and the AI, voice and error report services described in 6.4A. These parties process data on our instructions under contractual obligations of confidentiality and security. Cloudflare also runs the check on the sign in page that keeps out automated attempts.
-- **Other students**, only for what the features are for: people in your OPD team see your name and profile photo, and your phone number only if you choose to share it; leaderboards show your name or the nickname you pick with your points; doubts and replies are seen by others who can open them.
+- **Other students**, only for what the features are for: people in your OPD team see your name and profile photo, and your mobile number, so that you can reach each other. Only the team you are in now and your team lead see the number, only while that team exists, and only after you have seen a page in VIBHA that tells you so. If there is a reason why your team should not have it, tell us there: it is then hidden from the team at once, and we decide with you. You can also ask later, at any time: write to Kavya in the app or by email to [CONTACT_EMAIL]. Other students do not see it; leaderboards show your name or the nickname you pick with your points; doubts and replies are seen by others who can open them.
 - **Institutional partners**, where you enrolled through a collaboration, limited to enrolment status, attendance, and completion.
 - **Professional advisers** such as accountants and lawyers, where necessary.
 - **Authorities**, where disclosure is required by law, court order, or lawful request, or to establish, exercise or defend legal claims.
@@ -108,7 +109,7 @@ We retain personal data only as long as necessary for the purposes above. These 
 - **Marketing data:** until you withdraw consent.
 - **Backups:** we back up our database every night. Daily copies are kept for 30 days and one copy a month for 12 months, so data deleted from the live system can remain in a private backup copy (kept with our storage provider, readable only by us) for **up to 13 months** before it is gone for good.
 
-When you delete your account, we delete your sign-in, name, email and phone number; your progress, answers, test results, highlights and notes; your doubts, replies and any posts you made on the old class wall; your assignment answers, files and voice recordings; your profile photo, photos of written answers and OPD case paper files; and your phone records and notification settings. We keep payment and invoice records, and any certificate we issued you stays on record, with the name printed on it, so it can still be checked. Your roll number may stay in our records, with no name or contact details linked to it. Where other students replied to something you wrote, the thread stays readable for them with your words removed and no name shown. See [Delete your account](/delete-account).
+When you delete your account, we delete your sign-in, name, email and phone number; your progress, answers, test results, highlights and notes; your doubts, replies and any posts you made on the old class wall; your assignment answers, files and voice recordings; your profile photo, photos of written answers and OPD case paper files; your parent or guardian's signed yes and what we noted about it; and your phone records and notification settings. We keep payment and invoice records, and any certificate we issued you stays on record, with the name printed on it, so it can still be checked. Your roll number may stay in our records, with no name or contact details linked to it. Where other students replied to something you wrote, the thread stays readable for them with your words removed and no name shown. See [Delete your account](/delete-account).
 
 **How long deletion takes.** Ask in the app (Me, Settings, Ask to delete my account) or by email to [CONTACT_EMAIL]. We reply within **7 days** to check the request is really from you, and once it is, we delete your account within **30 days** and write to tell you it is done. Deletion is done by our team, not by a timer, so the 30 days is our promise to you; if anything stops it from finishing, we tell you.
 
@@ -128,7 +129,7 @@ Note that requests to erase data may be limited where we are legally required to
 
 ## 6.9 Children's data
 
-Our Services, including the Vibha Psychology app, are open to people aged **16 years or older**. We do not enrol anyone under 16. Where a learner is 16 or 17, we process their data only with verifiable consent from a parent or legal guardian, and we do not undertake tracking, behavioural monitoring, or targeted advertising directed at them. If you believe someone's data has been collected without proper consent, or that someone under 16 has given us their data, contact [CONTACT_EMAIL] and we will delete it.
+Our Services, including the Vibha Psychology app, are open to people aged **16 years or older**. We do not enrol anyone under 16. Where a learner is 16 or 17, we process their data only with verifiable consent from a parent or legal guardian, and we do not undertake tracking, behavioural monitoring, or targeted advertising directed at them. We ask for this consent on a signed page, and ask separately about photos and videos on our website and social media. The parent or guardian can take back either one at any time: write to [CONTACT_EMAIL]. If you believe someone's data has been collected without proper consent, or that someone under 16 has given us their data, contact [CONTACT_EMAIL] and we will delete it.
 
 ## 6.10 The Vibha Psychology app
 

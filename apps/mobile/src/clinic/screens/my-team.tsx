@@ -8,11 +8,10 @@ import { BackBar, Button, Field, IconButton, Label, OwnHeader, QuietEmpty, Scree
 import { openLink } from "@/lib/open";
 import { AreaProvider, space, useTheme } from "@/theme";
 import { ClinicLoaded } from "../loaded";
-import { teamPageCalls, useTeamAction, useTeamPage, whenLine } from "../team-page";
-import { ShareNumber } from "../team-share";
+import { NO_NUMBER, teamPageCalls, useTeamAction, useTeamPage, whenLine } from "../team-page";
 import { Line, StoneList } from "../ui";
 
-/** My team: everyone in it (lead first), Call and WhatsApp where they chose to show their number, then my lead's updates. */
+/** My team: everyone in it (lead first), Call and WhatsApp, then my lead's updates. */
 export function MyTeamScreen() {
   const q = useTeamPage();
   return (
@@ -22,7 +21,6 @@ export function MyTeamScreen() {
         <ClinicLoaded q={q} what="your team">
           {(d: W.ClinicTeamPage) => (
             <View style={{ gap: space[5] }}>
-              {d.updatesReady ? <ShareNumber share={d.share} hasNumber={d.hasNumber} /> : null}
               {d.team ? (
                 <>
                   <View style={{ gap: space[2] }}>
@@ -32,7 +30,7 @@ export function MyTeamScreen() {
                     </T>
                     <StoneList>
                       {d.members.map((m) => (
-                        <Mate key={m.userId} m={m} numbers={d.updatesReady} />
+                        <Mate key={m.userId} m={m} />
                       ))}
                     </StoneList>
                   </View>
@@ -49,11 +47,11 @@ export function MyTeamScreen() {
   );
 }
 
-function Mate({ m, numbers }: { m: W.ClinicTeamMate; numbers: boolean }) {
+function Mate({ m }: { m: W.ClinicTeamMate }) {
   const c = useTheme();
   const name = m.name ?? "Student";
   const phone = m.phone && waNumber(m.phone) ? m.phone : null;
-  const meta = [m.lead ? "Lead" : null, m.me ? "You" : null, !m.me && !m.phone && numbers ? "Has not shared a number yet" : null].filter(Boolean).join(". ");
+  const meta = [m.lead ? "Lead" : null, m.me ? "You" : null, !m.me && m.number ? NO_NUMBER[m.number] : null].filter(Boolean).join(". ");
   return (
     <Line testID={`mate-${m.userId}`}>
       <View style={{ flex: 1, minWidth: 0 }}>

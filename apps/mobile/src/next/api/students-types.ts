@@ -40,6 +40,8 @@ export type Student = {
   now: boolean;
   reasons: Reason[];
   fixes: Fix[];
+  /** Has a number, but has not seen the page that says who sees it. */
+  numberUnseen?: boolean;
   /** What already happened because of a reason: "Email sent Thursday". */
   already: string | null;
   /** He wrote to them about it lately. */
@@ -61,6 +63,8 @@ export type StudentPage = Student & {
   loginLine: string;
   phone: { name: string; used: number; limit: number; again: string | null } | null;
   about: { city: string; study: string; work: string; changed: string | null } | null;
+  /** Does the OPD team see the number? Null: not switched on yet, or only lectures. */
+  teamNumber: { hidden: boolean; told: boolean; asked?: string | null } | null;
   firstDay: string | null;
   lastDay: string | null;
   lines: { learning: string; messages: string; certificates: string };
@@ -232,6 +236,7 @@ export interface StudentsSource {
   move(ids: string[], to: string | null, from: string | null): Promise<unknown>;
   setPhoto(id: string, dataUrl: string): Promise<unknown>;
   askPhoto(id: string): Promise<unknown>;
+  teamNumber(id: string, hidden: boolean): Promise<unknown>;
   askDetails(id: string): Promise<unknown>;
   setNote(id: string, note: string): Promise<unknown>;
   remind(ids: string[], about: "papers" | "tasks" | "quiet"): Promise<unknown>;

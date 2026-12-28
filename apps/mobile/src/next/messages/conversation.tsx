@@ -12,7 +12,8 @@ import { talkCalls, useAsked, useAudience, useStudentMail, useThread } from "@/n
 import { Avatar, Badge, BlueCard, Button, Beside, Card, Empty, Field, Group, Icon, KeyValue, Load, Notice, open, Options, Panel, Quiet, Round, Row, say, Screen, Segmented, Stack, T, Ticks, useLook } from "@/next/kit";
 import { gutter, radius } from "@/next/kit/tokens";
 import { goBack, leaveTo } from "@/next/nav/open";
-import { answer, archive, callCancel, callDone, callMissed, isAway, leaveReport, removeUpdate, showTalk, typedKey, useReopen, wayStore } from "./act";
+import { adminCalls } from "@/admin/api";
+import { answer, archive, callCancel, callDone, callMissed, isAway, leaveReport, removeUpdate, settle, showTalk, typedKey, useReopen, wayStore } from "./act";
 import { HidePanel } from "./hide-panel";
 import { PutOffPanel } from "./put-off";
 import { TalkRow } from "./talk-row";
@@ -219,6 +220,10 @@ function Reading({ t, left, next, one: alone, all = false, choose }: { t: Talk; 
     answer(t, refs, text, t.kind === "team" && one === 1 ? (lastStudent?.memberId ?? undefined) : undefined, ownTo);
     next();
   };
+  const decide = (keep: boolean) => {
+    settle(t, keep ? "It stays hidden" : `${first(t.who)} sees the page about it first`, () => adminCalls.decideNumber(t.ref, keep));
+    next();
+  };
   const help = async () => {
     setHelping(true);
     try {
@@ -290,6 +295,14 @@ function Reading({ t, left, next, one: alone, all = false, choose }: { t: Talk; 
           {(d) => (
             <>
               {d.body.trim() ? <Written author={t.who} text={d.body} big /> : null}
+              {d.numberAsk && write ? (
+                <Group title="Their number is hidden from the team now">
+                  <Quiet icon="lock" onPress={() => decide(true)} testID="number-keep">
+                    Keep hidden
+                  </Quiet>
+                  <Quiet icon="eye" onPress={() => decide(false)} testID="number-show">{`Show it, after talking with ${first(t.who)}`}</Quiet>
+                </Group>
+              ) : null}
               {t.same.length ? (
                 <Group title={`${names(t.same.map((s) => s.who))} asked the same`}>
                   <Ticks items={t.same.map((s) => ({ id: s.ref, title: s.who, sub: s.title }))} on={to} onChange={setTo} testID="same" />

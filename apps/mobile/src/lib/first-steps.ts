@@ -2,6 +2,7 @@ import { usePathname } from "expo-router";
 import * as React from "react";
 
 import type { Me } from "@/api/contract";
+import { netStore } from "@/api/online";
 import { queryClient } from "@/api/queries";
 import { api, session } from "@/auth";
 import { prefs } from "@/lib/storage";
@@ -33,6 +34,25 @@ export function useDetailsStep(active: boolean, me: Me | null): boolean {
     setAskedOn(ask ? path : null);
   }
   return ask && !photoWaits(path, askedOn);
+}
+
+/** The first pages after opening: the page about the number may stand over these at once. */
+const HOME = /^\/(home|lo\/home)?$/;
+/**
+ * Must the page about the number stand over the app? It never cuts in: where it is asked for while a page is open, that
+ * page stays until the student leaves it. Without internet nobody is kept out, because Continue could not work either.
+ */
+export function useNumberStep(active: boolean, me: Me | null): boolean {
+  const path = usePathname();
+  const offline = netStore.use((s) => s.offline);
+  const ask = active && me?.role === "student" && !!me.numberAsk;
+  const [had, setHad] = React.useState(ask);
+  const [askedOn, setAskedOn] = React.useState<string | null>(null);
+  if (ask !== had) {
+    setHad(ask);
+    setAskedOn(ask && !HOME.test(path) ? path : null);
+  }
+  return ask && !offline && path !== askedOn && !FREE.some((r) => r.test(path));
 }
 
 /** Is the photo step on screen? (Nothing else is asked over it.) */

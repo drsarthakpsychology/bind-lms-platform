@@ -11,7 +11,7 @@ export const DETAILS_WORDS = {
   title: "Tell us about you",
   lead: "Once, before you start. It takes about a minute.",
   confirm: "I have checked these details and they are correct.",
-  private: "Only VIBHA staff can see these details.",
+  private: "Only VIBHA staff can see these details. Your OPD team can see your number.",
   saved: "Saved. You won't be asked again.",
 } as const;
 

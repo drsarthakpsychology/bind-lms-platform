@@ -34,6 +34,8 @@ import { BootVeil, BootWait, hideSplash, useSplashHandoff } from "@/screens/auth
 import { FirstRun } from "@/screens/auth/first-run";
 import { NoticeAsk } from "@/screens/notice-ask";
 import { DetailsStep, useDetailsStep } from "@/details/step";
+import { useNumberStep } from "@/lib/first-steps";
+import { NumberStep } from "@/screens/number/step";
 import { PhotoStep, usePhotoStep } from "@/screens/photo/step";
 import { ThemeProvider, fixed, fonts, useTheme } from "@/theme";
 
@@ -204,16 +206,18 @@ const Navigator = React.memo(function Navigator() {
   );
 });
 
-/** Over the open app, one at a time: the first details, the profile photo, then the tab tour. Notices are asked for later, after something useful. */
+/** Over the open app, one at a time: the first details, the page about the number, the profile photo, then the tab tour. Notices are asked for later, after something useful. */
 function AfterSignIn({ active, me }: { active: boolean; me: Me | null }) {
   const details = useDetailsStep(active, me);
-  const photo = usePhotoStep(active && !details, me);
+  const number = useNumberStep(active && !details, me);
+  const photo = usePhotoStep(active && !details && !number, me);
   return (
     <>
       {details && me ? <DetailsStep me={me} /> : null}
+      {number && me ? <NumberStep me={me} /> : null}
       {photo.show && me ? <PhotoStep me={me} onLater={photo.later} /> : null}
-      <FirstRun active={active && !details && !photo.show} me={me} />
-      <NoticeAsk active={active && !details && !photo.show} />
+      <FirstRun active={active && !details && !number && !photo.show} me={me} />
+      <NoticeAsk active={active && !details && !number && !photo.show} />
     </>
   );
 }

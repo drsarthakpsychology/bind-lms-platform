@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { arr, bool, num, obj, str, strOr } from "@/admin/safe";
 import type * as C from "@/api/contract";
 import { api } from "@/auth";
+import { todayIST } from "@/clinic/logic";
 import { CHARACTERS, GROUNDS, type GroundId } from "@/next/me/character-art";
 
 const MOCK = process.env.EXPO_PUBLIC_API_MODE === "mock";
@@ -26,8 +27,8 @@ export const can = {
   sunday: MOCK,
   /** GET, PUT /me/character. */
   character: MOCK,
-  /** GET, DELETE /me/deletion-request: the student sees that it is asked and can take it back. */
-  deletionState: MOCK,
+  /** DELETE /me/deletion-request: the student can take it back. That it is asked is always shown. */
+  deletionBack: MOCK,
   /** POST /me/problems: a report with the picture of the page. Without it a report is a message to Kavya. */
   problemPicture: MOCK,
   /** DELETE /journal/:id. */
@@ -102,7 +103,9 @@ export function readCharacter(v: unknown): Character | null {
 
 /* ------------------------------------------------- asking for deletion */
 
-export type DeletionState = { askedOn: string | null; /** Kavya kept the account, and why. */ kept: string | null };
+/** The day in India of a time from the server. */
+const dayOf = (at: string | null): string | null => (at && Number.isFinite(Date.parse(at)) ? todayIST(Date.parse(at)) : null);
+export type DeletionState = { /** yyyy-mm-dd in India, or null. */ askedOn: string | null; /** Kavya kept the account, and why. */ kept: string | null };
 
 export type ProblemBody = { topic: C.CallTopic; body: string; /** The page they were on. */ page: string; picture: boolean };
 
@@ -122,9 +125,8 @@ export const useDeletion = () =>
     queryKey: meKeys.deletion,
     queryFn: async (): Promise<DeletionState> => {
       const r = obj(await api.get<unknown>("/me/deletion-request"));
-      return { askedOn: strOr(r.askedOn), kept: strOr(r.kept) };
+      return { askedOn: dayOf(strOr(r.askedAt)), kept: strOr(r.kept) };
     },
-    enabled: can.deletionState,
   });
 
 export const meCalls = {

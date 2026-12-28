@@ -1,4 +1,5 @@
 import { Page, expect } from "@playwright/test";
+import { testLogin } from "./test-login";
 
 /**
  * Navigate to a path as an authenticated user, re-logging-in if the shared
@@ -9,8 +10,9 @@ import { Page, expect } from "@playwright/test";
 export async function go(page: Page, path: string) {
   await page.goto(path, { waitUntil: "networkidle" });
   if (/\/login/.test(page.url())) {
-    await page.fill("#email", process.env.E2E_EMAIL ?? "Test@vibha.test");
-    await page.fill("#password", process.env.E2E_PASSWORD ?? "K#test");
+    const login = testLogin();
+    await page.fill("#email", login.email);
+    await page.fill("#password", login.password);
     await page.getByRole("button", { name: /sign in|log in/i }).click();
     await page.waitForURL(/dashboard|practice|today|admin/, { timeout: 15000 });
     await page.goto(path, { waitUntil: "networkidle" });

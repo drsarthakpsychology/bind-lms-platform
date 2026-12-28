@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cleanStudentText } from "@/lib/ai/student-text";
 import { z } from "zod";
 import { requireStudentApi } from "@/lib/auth/api-guard";
+import { isSupportVisit, JOURNAL_PRIVATE } from "@/lib/auth/support-visit";
 import { createClient } from "@/lib/supabase/server";
 import { aiChat } from "@/lib/ai/client";
 import { guardStudentCall } from "@/lib/ai/guards";
@@ -24,6 +25,7 @@ export async function POST(req: Request) {
   const supabase = await createClient();
   const access = await requireStudentApi({ path: "/reflect", flag: "journal" });
   if (!access.ok) return access.response;
+  if (await isSupportVisit()) return NextResponse.json({ error: JOURNAL_PRIVATE }, { status: 403 });
   const profile = access.profile;
   const user = profile;
 

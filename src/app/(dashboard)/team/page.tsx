@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { PageFrame } from "@/components/ds";
 import { MyTeamView } from "@/components/clinic/team/my-team";
-import { teamDeleteAction, teamEditAction, teamPageAction, teamPostAction, teamReplyAction, teamShareAction } from "@/lib/clinic/team-update-actions";
+import { teamDeleteAction, teamEditAction, teamPageAction, teamPostAction, teamReplyAction } from "@/lib/clinic/team-update-actions";
 
 export const metadata: Metadata = { title: "My team" };
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ export default async function MyTeamPage() {
   return (
     <PageFrame title="My team" back={{ href: "/clinic", label: "Clinic" }} width="reading">
       {r.ok ? (
-        <MyTeamView data={r.data} actions={{ share: teamShareAction, post: teamPostAction, edit: teamEditAction, remove: teamDeleteAction, reply: teamReplyAction }} />
+        <MyTeamView data={r.data} actions={{ post: teamPostAction, edit: teamEditAction, remove: teamDeleteAction, reply: teamReplyAction }} />
       ) : (
         <p role="alert" className="type-small text-muted-foreground">
           {r.error}

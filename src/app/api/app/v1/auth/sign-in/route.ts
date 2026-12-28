@@ -2,6 +2,7 @@ import { appSignIn } from "@/lib/app-api/auth";
 import { ApiFail } from "@/lib/app-api/respond";
 import { appRoute } from "@/lib/app-api/route";
 import { signInSchema } from "@/lib/app-api/schemas";
+import { emailKey, pairKey, SIGN_IN_PER_EMAIL, SIGN_IN_PER_NETWORK } from "@/lib/auth/sign-in-limits";
 import { createAdminClient } from "@/lib/supabase/server";
 import { rateLimitResult } from "@/lib/rate-limit";
 
@@ -44,11 +45,13 @@ async function failsUsedUp(email: string, ip: string): Promise<boolean> {
 export const POST = appRoute({ auth: "public" }, async ({ body, ip, limitStrict }) => {
   const input = await body(signInSchema);
   const email = input.email.toLowerCase();
-  // 10 tries a minute per email (lower-cased), and per network a number a
+  // Per email and network, then per email alone (the website's own counters),
+  // and per network a number a
   // whole cohort on one wifi signing in at the start of a session never
   // reaches (about 150 students in a minute or two). Both on the shared
   // counter (one count over every server).
-  await limitStrict(`login:${email}`, 10);
+  await limitStrict(pairKey(email, ip), SIGN_IN_PER_NETWORK);
+  await limitStrict(emailKey(email), SIGN_IN_PER_EMAIL);
   await limitStrict(`login:ip:${ip}`, NETWORK_SIGN_INS_PER_MINUTE);
   if (await failsUsedUp(email, ip)) throw new ApiFail("rate_limited", "Too many wrong passwords for this account. Try again in an hour.");
   try {

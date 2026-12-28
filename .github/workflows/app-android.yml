@@ -25,12 +25,19 @@
 # as a GitHub release (tag android-<run number>, with android-latest.json).
 # The website copies it to its own storage within about 10 minutes and serves
 # it at /app. Push builds and mock builds publish nothing.
+# Only from the main branch, and only when it is signed with the same key as the app
+# students have. Otherwise the publish job stops with the reason, and the APK is still on
+# the run's page.
 # How it works: docs/app/ANDROID_DOWNLOAD.md
 #
-# The new app (look = next): only by hand. It becomes an app of its own
-# (com.vibhapsychology.app.next), that stands beside today's on the same phone. It is
-# only ever a download on the run's page: the publish job below never runs for it, so
-# it can not reach the website or replace the live app.
+# The new app (look = next): only by hand. Two choices:
+#   place = beside (the default)  an app of its own (com.vibhapsychology.app.next), next to
+#                                 today's on the same phone. Only ever a download on the
+#                                 run's page: the publish job never runs for it.
+#   place = instead               the real id: installed by hand it updates today's app and
+#                                 keeps the sign-in. The website gets it only after
+#                                 NEW_APP_MAY_GO_LIVE (publish job, below) is changed to
+#                                 "yes", which waits for the owner's word.
 #
 # For Google Play use "App Android release" (app-android-release.yml): it makes
 # the signed .aab bundle Play needs, with the real server by default.
@@ -54,6 +61,12 @@ on:
         default: "today"
         type: choice
         options: ["today", "next"]
+      place:
+        description: "Only for look = next: beside today's app, or instead of it (installs over the app students have)"
+        required: false
+        default: "beside"
+        type: choice
+        options: ["beside", "instead"]
   push:
     paths:
       - "apps/mobile/**"
@@ -70,8 +83,10 @@ permissions:
 env:
   # Empty for every push and for today's app: only a run by hand can choose the new one.
   VIBHA_LOOK: ${{ github.event_name == 'workflow_dispatch' && inputs.look == 'next' && 'next' || '' }}
-  # The download's name. The publish job looks for vibha-psychology, so it could not even find the new app.
-  FILE_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.look == 'next' && 'vibha-new' || 'vibha-psychology' }}
+  # Empty unless a run by hand asks for the new app in place of today's.
+  VIBHA_PLACE: ${{ github.event_name == 'workflow_dispatch' && inputs.look == 'next' && inputs.place == 'instead' && 'instead' || '' }}
+  # The download's name. The publish job never looks for vibha-new, so it could not even find the new app beside today's.
+  FILE_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.look == 'next' && (inputs.place == 'instead' && 'vibha-psychology-new' || 'vibha-new') || 'vibha-psychology' }}
 
 jobs:
   build:
@@ -106,7 +121,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
       - name: Install the app's packages
         run: npm ci
@@ -124,7 +139,7 @@ jobs:
         run: |
           # Pasted as it is (starts with "{"), or base64 encoded.
           if printf '%s' "$GOOGLE_SERVICES_JSON" | head -c 200 | grep -q '{'; then printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json; else echo "$GOOGLE_SERVICES_JSON" | base64 -d > google-services.json; fi
-          if [ "$VIBHA_LOOK" = "next" ] && ! grep -q '"com.vibhapsychology.app.next"' google-services.json; then echo "::warning::Firebase does not know com.vibhapsychology.app.next: the new app is built without push notifications."; fi
+          if [ "$VIBHA_LOOK" = "next" ] && [ "$VIBHA_PLACE" != "instead" ] && ! grep -q '"com.vibhapsychology.app.next"' google-services.json; then echo "::warning::Firebase does not know com.vibhapsychology.app.next: the new app is built without push notifications."; fi
           grep -q '"com.vibhapsychology.app"' google-services.json || echo "::warning::google-services.json is not for com.vibhapsychology.app: push will not work."
 
       - name: Say if push can work in this build
@@ -136,9 +151,13 @@ jobs:
 
       - name: Work out the build number (live builds run by hand, and the new app)
         # Each website version gets a higher Android version code, so phones
-        # accept it as an update over the one before.
-        if: github.event_name == 'workflow_dispatch' && inputs.api_mode == 'live' || env.VIBHA_LOOK == 'next'
-        run: echo "APP_BUILD_NUMBER=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+        # accept it as an update over the one before. The new app in place of today's gets
+        # one only with the real server: sample data must never install over the live app.
+        if: github.event_name == 'workflow_dispatch' && inputs.api_mode == 'live' || env.VIBHA_LOOK == 'next' && env.VIBHA_PLACE != 'instead'
+        # From 10000 on the numbers belong to Google Play builds (app-android-release.yml).
+        run: |
+          [ "$GITHUB_RUN_NUMBER" -lt 10000 ] || { echo "::error::Website builds must stay below 10000."; exit 1; }
+          echo "APP_BUILD_NUMBER=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
 
       - name: Note the version
         id: version
@@ -226,8 +245,8 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-  # Only a live build of today's app run by hand goes to the website. The publish job
-  # alone may write to the repository (to make the release); the others may not.
+  # Only a live build run by hand goes to the website. The publish job alone may write
+  # to the repository (to make the release); the others may not.
   opens:
     name: Open the app on Android 14
     needs: build
@@ -245,7 +264,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: It must open and stay open
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
           arch: x86_64
@@ -255,7 +274,8 @@ jobs:
   publish:
     name: Publish the APK for the website
     needs: [build, opens]
-    if: github.event_name == 'workflow_dispatch' && inputs.api_mode == 'live' && inputs.look != 'next'
+    # The new app beside today's never comes here. In place of today's it is stopped at the first step.
+    if: github.event_name == 'workflow_dispatch' && inputs.api_mode == 'live' && (inputs.look != 'next' || inputs.place == 'instead')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -263,11 +283,47 @@ jobs:
     concurrency:
       group: app-android-publish
       cancel-in-progress: false
+    env:
+      # The switch day. "no": the new app never reaches students' download page, whoever presses the button.
+      # Change it to "yes" only after the owner has said "launch app live".
+      NEW_APP_MAY_GO_LIVE: "no"
+      # Which key signed the app students have. Public information, printed by
+      #   keytool -printcert -jarfile vibha-psychology.apk   (the line SHA256)
+      # A file signed with another key can not be installed over theirs.
+      LIVE_CERT_SHA256: "9A:5D:53:61:E1:F9:AA:4A:48:67:8E:09:CA:8D:C9:48:44:C7:38:11:4D:62:A0:B8:39:B7:D4:62:4C:AE:92:34"
+      APK_NAME: ${{ inputs.look == 'next' && 'vibha-psychology-new' || 'vibha-psychology' }}
     steps:
+      - name: Only from the main branch
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] && exit 0
+          echo "::error::Not put on the website: this run is from $GITHUB_REF, and students get only what is on main. The app itself is ready on this page, under Artifacts."
+          exit 1
+
+      - name: The new app waits for the owner's word
+        if: inputs.look == 'next'
+        run: |
+          [ "$NEW_APP_MAY_GO_LIVE" = "yes" ] && exit 0
+          echo "::error::Not put on the website: the new app is not live yet (NEW_APP_MAY_GO_LIVE in app-android.yml). The app itself is ready on this page, under Artifacts."
+          exit 1
+
       - uses: actions/download-artifact@v5
         with:
-          name: vibha-psychology-android-${{ github.run_number }}
+          name: ${{ env.APK_NAME }}-android-${{ github.run_number }}
           path: out
+
+      - name: Name it as the website knows it
+        if: env.APK_NAME != 'vibha-psychology'
+        run: mv "out/${APK_NAME}-live-${GITHUB_RUN_NUMBER}.apk" "out/vibha-psychology-live-${GITHUB_RUN_NUMBER}.apk"
+
+      - name: Signed with the key of the app students have
+        run: |
+          set -euo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          printed=$("$BT/apksigner" verify --print-certs "out/vibha-psychology-live-${GITHUB_RUN_NUMBER}.apk")
+          found=$(printf '%s\n' "$printed" | sed -n 's/.*certificate SHA-256 digest: *//p' | tr -d ': ' | tr 'A-F' 'a-f' | sort -u)
+          want=$(printf '%s' "$LIVE_CERT_SHA256" | tr -d ':' | tr 'A-F' 'a-f')
+          echo "Signed with: ${found:-nothing}"
+          [ "$found" = "$want" ] || { echo "::error::Not put on the website: this file is not signed with the key of the app students have ($LIVE_CERT_SHA256), so it would not install over it."; exit 1; }
 
       - name: Make the release (android-${{ github.run_number }})
         env:

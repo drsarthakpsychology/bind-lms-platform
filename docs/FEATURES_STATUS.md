@@ -1,6 +1,6 @@
 # Features and status
 
-Status on 2026-11-14, from the code, the live `feature_flags` table, the Vercel variables and the reports in `docs/releases`, `docs/qa`, `docs/security` and `docs/design`.
+Status on 2026-11-14, from the code, the live `feature_flags` table, the Vercel variables and the reports in `docs/releases`, `docs/qa` and `docs/design`.
 
 Status words:
 

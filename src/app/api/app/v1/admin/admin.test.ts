@@ -318,4 +318,25 @@ describe("certificate studio", () => {
     expect((await read(await resend(appReq("/admin/certificates/VIBHA-1/resend", { ...asAdmin, body: { email: true } }), params({ id: "VIBHA-1" })))).data).toEqual({ notified: true, delivery: null });
     expect(h.resend).toHaveBeenCalledWith("VIBHA-1", true);
   });
+
+  it("the same issue sent again with its key gives the first answer and issues nothing; a refused one can be sent again", async () => {
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test");
+    try {
+      G.db.tables.idempotency_keys = [];
+      G.db.unique.idempotency_keys = [["user_id", "scope", "key"]];
+      const send = async (key?: string) => read(await issue(appReq("/admin/certificates/issue", { ...asAdmin, body: certBody, headers: key ? { "idempotency-key": key } : {} }), noParams));
+      h.issue.mockClear();
+      h.issue.mockResolvedValueOnce({ error: "Try again.", issued: [], skipped: [], delivery: null, batchId: null });
+      expect((await send("issue-key-1")).status).toBe(400);
+      const first = await send("issue-key-1");
+      expect(first.data.issued[0].credentialId).toBe("VIBHA-1");
+      expect((await send("issue-key-1")).data).toEqual(first.data);
+      expect(h.issue).toHaveBeenCalledTimes(2);
+      await send("issue-key-2");
+      await send();
+      expect(h.issue).toHaveBeenCalledTimes(4);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

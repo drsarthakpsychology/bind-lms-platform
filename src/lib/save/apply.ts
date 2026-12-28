@@ -1,4 +1,6 @@
+import { createHash } from "node:crypto";
 import { z } from "zod";
+import { once } from "@/lib/idempotency";
 import { SAVE_KINDS } from "@/lib/save/outbox";
 import { learnEventsSchema, storeLearnEvents } from "@/lib/learn/events-store";
 import { markLessonComplete, pingProgress } from "@/app/(dashboard)/courses/[courseId]/lessons/[lessonId]/actions";
@@ -45,6 +47,26 @@ type Result = SaveItemResult;
 
 const fromAction = (r: { ok: boolean; retry?: boolean }): Status => (r.ok ? "ok" : r.retry === false ? "drop" : "retry");
 
+class NotKept extends Error {}
+/**
+ * A history save whose answer was lost comes again with the same id, and must not count as seen twice. The key is the
+ * id with what it holds: a waiting save can take in newer answers under its old id, and those must never be lost.
+ */
+async function historyOnce(userId: string, id: string, p: z.infer<typeof payloads.history>): Promise<{ ok: boolean }> {
+  const key = createHash("sha256").update(JSON.stringify([id, p])).digest("hex");
+  try {
+    return await once({ key, userId, scope: "save-history" }, async () => {
+      const r = await recordMyAnswers(p.tool, p.answers);
+      // Not stored: the key is freed, so the next try writes.
+      if (!r.ok) throw new NotKept();
+      return { ok: true };
+    });
+  } catch (e) {
+    if (e instanceof NotKept) return { ok: false };
+    throw e;
+  }
+}
+
 export async function applySaves(profile: { id: string; role: string }, items: readonly SaveItemInput[]): Promise<SaveItemResult[]> {
   const learner = profile.role === "student" || profile.role === "alumni";
   const results: Result[] = [];
@@ -82,7 +104,7 @@ export async function applySaves(profile: { id: string; role: string }, items: r
             results.push({ id: item.id, status: "drop" });
             break;
           }
-          const r = await recordMyAnswers(p.tool, p.answers);
+          const r = await historyOnce(profile.id, item.id, p);
           results.push({ id: item.id, status: r.ok ? "ok" : "retry" });
           break;
         }

@@ -146,6 +146,8 @@ export function AdminStudentsScreen() {
   const shown = React.useMemo(() => filterStudents(rows, f).filter((r) => !flag || r.flags.includes(flag)), [rows, f, flag]);
   const pickedRows = rows.filter((r) => picked.has(r.id));
   const allPicked = shown.length > 0 && shown.every((r) => picked.has(r.id));
+  const unseen = rows.filter((r) => r.numberUnseen).length;
+  const noNumber = rows.filter((r) => r.account === "active" && !r.joinsOn && (!r.mobileNumber || r.flags.includes("no-mobile"))).length;
   const groups = studentGroups(f, (p) => setF((x) => ({ ...x, ...p })), flag, setFlag, last?.cohorts ?? []);
   const toggle = (id: string) =>
     setPicked((p) => {
@@ -262,6 +264,8 @@ export function AdminStudentsScreen() {
               </T>
               {shown.length ? <Button kind="text" label={selecting ? "Done" : "Select"} onPress={() => (selecting ? stopSelecting() : setSelecting(true))} testID="students-select" /> : null}
             </View>
+            {!flag && !selecting && noNumber ? <Button kind="text" full={false} label={`${noNumber} without a mobile number`} onPress={() => setFlag("no-mobile")} testID="students-no-number" /> : null}
+            {!flag && !selecting && unseen ? <T v="small" tone="muted" testID="students-unseen">{`${unseen} have not seen the page about their number yet, so their team does not see it`}</T> : null}
             {shown.length === 0 ? (
               <EmptyState mood={rows.length ? "missing" : "empty"} title={rows.length ? "No one matches" : "No students yet"} body={rows.length ? "Try fewer filters." : "Press the person with a plus at the top to add one."} />
             ) : null}

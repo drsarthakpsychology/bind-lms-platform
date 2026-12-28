@@ -127,7 +127,8 @@ describe("POST /auth/sign-in", () => {
     expect(h.counted).toContain("login:ip:10.0.0.1");
     // A whole cohort (about 150) on one college wifi signing in within a minute or two never reaches it.
     expect(h.limits["login:ip:10.0.0.1"]).toBeGreaterThanOrEqual(300);
-    expect(h.limits["login:asha@example.com"]).toBe(10);
+    expect(h.limits["login:asha@example.com:10.0.0.1"]).toBe(10);
+    expect(h.limits["login:asha@example.com"]).toBe(40);
     h.limited.add("login:ip:10.0.0.1");
     expect((await read(await signIn(fromNet("10.0.0.1"), noParams))).status).toBe(429);
   });
@@ -177,6 +178,14 @@ describe("POST /auth/sign-in", () => {
     const r = await read(await signIn(appReq("/auth/sign-in", { token: null, body: creds() }), noParams));
     expect(r).toMatchObject({ status: 429, error: { code: "rate_limited" } });
     expect(h.signIn).not.toHaveBeenCalled();
+  });
+
+  it("a network that used up its tries for an email does not count for the email or stop another network", async () => {
+    h.limited.add("login:asha@example.com:10.0.0.1");
+    h.counted.length = 0;
+    expect((await read(await signIn(fromNet("10.0.0.1"), noParams))).status).toBe(429);
+    expect(h.counted).not.toContain("login:asha@example.com");
+    expect((await read(await signIn(fromNet("10.0.0.2"), noParams))).status).toBe(200);
   });
 
   it("refuses a third phone in a month and keeps the phone in use signed in", async () => {
@@ -258,6 +267,28 @@ describe("the bearer guard (requireAppUser) on GET /me", () => {
       expect((await read(await config(new Request("https://x/config")))).data.minSupportedVersion).toBe("2.0.0");
     } finally {
       delete process.env.APP_MIN_VERSION;
+    }
+  });
+
+  it("426 upgrade_required for an Android build below APP_MIN_BUILD, also before signing in, and the next build passes", async () => {
+    const asked = (build: string | null) => me(appReq("/me", { headers: build ? { "x-app-build": build } : {} }), noParams).then(read);
+    expect((await asked("1")).status).toBe(200);
+    process.env.APP_MIN_BUILD = "400";
+    try {
+      expect(await asked("399")).toMatchObject({ status: 426, error: { code: "upgrade_required", details: { storeUrl: { android: expect.stringMatching(/\/app$/) } } } });
+      expect((await read(await signIn(appReq("/auth/sign-in", { token: null, body: creds(), headers: { "x-app-build": "399" } }), noParams))).status).toBe(426);
+      expect((await asked("400")).status).toBe(200);
+      expect((await asked(null)).status).toBe(200);
+      expect((await read(await config(new Request("https://x/config", { headers: { "x-app-build": "399" } })))).status).toBe(200);
+      // From Google Play: another number range, its own setting, and its own place to update.
+      expect((await asked("10001")).status).toBe(200);
+      process.env.APP_MIN_BUILD_PLAY = "10005";
+      expect(await asked("10004")).toMatchObject({ status: 426, error: { details: { storeUrl: { android: expect.stringContaining("play.google.com") } } } });
+      expect((await asked("10005")).status).toBe(200);
+      expect((await asked("400")).status).toBe(200);
+    } finally {
+      delete process.env.APP_MIN_BUILD;
+      delete process.env.APP_MIN_BUILD_PLAY;
     }
   });
 

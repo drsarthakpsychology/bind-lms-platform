@@ -167,7 +167,8 @@ describe("questions to the database for one page", () => {
     const out = { today: await reads(today), learn: await reads(learn), clinic: await reads(clinic) };
     if (process.env.SHOW_READS) process.stdout.write(`${JSON.stringify(out, null, 1)}\n`);
     // 28 Dec 2026, before: 223, 42 and 171, with 5 bundles on Today and 6 on Clinic.
-    expect(out.today.all).toBeLessThanOrEqual(133);
+    // 135 since the OPD team sees the mobile numbers (two reads more).
+    expect(out.today.all).toBeLessThanOrEqual(135);
     expect(out.learn.all).toBeLessThanOrEqual(39);
     expect(out.clinic.all).toBeLessThanOrEqual(77);
     expect([out.today.by[BUNDLE], out.clinic.by[BUNDLE]]).toEqual([1, 1]);

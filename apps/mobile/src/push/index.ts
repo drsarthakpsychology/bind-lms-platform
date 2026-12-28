@@ -2,7 +2,7 @@ import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import * as React from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 
 import { adminHrefFromPush } from "@/admin/push";
 import type { DeviceState, PushData } from "@/api/contract";
@@ -150,18 +150,20 @@ async function enablePushInner(): Promise<PushStatus> {
 /**
  * On each start, when push is on and allowed: hand the server the current token
  * again (tokens can change, and a first save may have failed offline).
+ * True when there is nothing left to do in this run of the app: the server has it, or this build can not have one.
  */
-export async function refreshPushToken(): Promise<void> {
-  if (pushSetupProblem()) return;
+export async function refreshPushToken(): Promise<boolean> {
+  if (pushSetupProblem()) return true;
   try {
     const p = await Notifications.getPermissionsAsync();
     if (!p.granted) {
       if (!p.canAskAgain) setProblem("denied");
-      return;
+      return false;
     }
-    await enablePushInner();
+    return (await enablePushInner()) === "granted";
   } catch {
-    /* tried again next start */
+    /* tried again when the app comes back to the front */
+    return false;
   }
 }
 
@@ -266,15 +268,32 @@ export function usePushRouting(map: (href: string) => string = (h) => h): void {
     };
   }, []);
 
-  // Once signed in: give the server this phone's current push address (once per sign-in).
+  // Once signed in: give the server this phone's current push address (once per sign-in). It counts only when the
+  // server has it: after a weak network, or a yes given in the phone's settings, it is tried when the app comes back.
   // Signed out, it is forgotten: the next sign-in in the same run (same or another person)
   // used to skip it, so that account got no notifications on this phone.
-  const refreshed = React.useRef(false);
+  const refreshed = React.useRef<"no" | "trying" | "yes">("no");
+  const signIn = React.useRef(0);
   React.useEffect(() => {
-    if (phase === "visitor") refreshed.current = false;
-    if (phase !== "ready" || refreshed.current || Platform.OS === "web") return;
-    refreshed.current = true;
-    void refreshPushToken();
+    if (phase === "visitor") {
+      refreshed.current = "no";
+      signIn.current += 1;
+    }
+    if (phase !== "ready" || Platform.OS === "web") return;
+    const give = () => {
+      if (refreshed.current !== "no" || session.store.get().phase !== "ready") return;
+      refreshed.current = "trying";
+      const mine = signIn.current;
+      // An answer that comes after a sign-out says nothing about the next account.
+      void refreshPushToken().then((done) => {
+        if (signIn.current === mine) refreshed.current = done ? "yes" : "no";
+      });
+    };
+    give();
+    const sub = AppState.addEventListener("change", (s) => {
+      if (s === "active") give();
+    });
+    return () => sub.remove();
   }, [phase]);
 
   // A tap that arrived while the app was locked opens once the PIN is in.

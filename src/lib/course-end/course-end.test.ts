@@ -52,6 +52,11 @@ describe("the letter", () => {
 });
 
 describe("the data copy covers what is kept", () => {
+  it("leaves out the parent's name, phone number and scan", () => {
+    const only = DATA_GROUPS.flatMap((g) => g.tables).find((t) => t.table === "parent_consents")!.only!;
+    expect(only).toContain("signed_on");
+    expect(only.filter((c) => /name|phone|file/.test(c))).toEqual([]);
+  });
   it("every table that an account delete clears is in the file, or named as left out", () => {
     const inFile = new Set(DATA_GROUPS.flatMap((g) => g.tables.map((t) => t.table)));
     const missing = [...new Set(DELETE_PLAN.map((s) => s.table))].filter((t) => !inFile.has(t) && !LEFT_OUT_TABLES.includes(t));

@@ -128,6 +128,7 @@ export function OverviewV2({
   xp,
   details,
   editDetails,
+  parentYes,
 }: {
   doubts: DoubtRow[];
   progress: { done: number; available: number; pct: number };
@@ -136,6 +137,8 @@ export function OverviewV2({
   xp: number;
   details: { label: string; value: string }[] | null;
   editDetails?: React.ReactNode;
+  /** The card for a parent's yes, for full admins. */
+  parentYes?: React.ReactNode;
 }) {
   return (
     <Split
@@ -186,6 +189,7 @@ export function OverviewV2({
             {details ? <Facts items={details} /> : <Empty>Not filled yet. They&apos;ll be asked the next time they open VIBHA.</Empty>}
             {editDetails}
           </Block>
+          {parentYes}
         </>
       }
     />

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { KeyRound } from "lucide-react";
-import { requireAdmin, isSuperAdmin } from "@/lib/auth/guards";
+import { requireAdmin, isSuperAdmin, requireSuperAdmin } from "@/lib/auth/guards";
 import { loadRoster } from "@/lib/people/roster-data";
 import { AddPeopleButton } from "@/components/admin/add-people-panel";
 import { PageHeader } from "@/components/design-system/page-header";
@@ -10,6 +10,9 @@ import { StudentTable } from "./student-table";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { StudentsTableV2 } from "../_v2/students-table";
+import { validNumber } from "@/lib/profile-number/rules";
+import { numbersSettled, unseen } from "@/lib/profile-number/store";
+import { loadParentGaps } from "@/lib/parent-yes/store";
 import { hasDetailsToFix } from "@/lib/people/attention";
 import { StudentNumbers, StudentNumbersLine } from "../_v2/student-numbers";
 import { AdminPage, btn } from "../_v2/kit";
@@ -23,6 +26,14 @@ export const dynamic = "force-dynamic";
  * no sideways scrolling. Each student opens a profile with tabs for access,
  * activity, credentials and messages.
  */
+/** Of the students who are in: who has no number yet, and who has one but has not seen the page that says who sees it. */
+async function numberCounts(rows: Awaited<ReturnType<typeof loadRoster>>["rows"]) {
+  const here = rows.filter((r) => r.account === "active" && !r.joinsOn);
+  const settled = await numbersSettled().catch(() => null);
+  const noNumber = here.filter((r) => !validNumber(r.mobile)).length;
+  return { noNumber, notSeen: settled && rows.filter((r) => unseen(r, settled)).length };
+}
+
 export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ cohort?: string; filter?: string; q?: string; account?: string; activity?: string; sort?: string; turn?: string }> }) {
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
@@ -34,7 +45,10 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   const attention = rows.filter((r) => r.flags.length).length;
 
   if (uiV2For(await readFlags(), me.role)) {
-    const numbers = { details: rows.filter((r) => hasDetailsToFix(r.flags)).length, neverIn: rows.filter((r) => r.account !== "active" && r.account !== "locked").length, filtered: sp.filter === "details" };
+    const gaps = (await requireSuperAdmin()) ? await loadParentGaps(rows.map((r) => r.id)) : null;
+    const gapCount = (g: string) => Object.values(gaps ?? {}).filter((x) => x === g).length;
+    const parent = gaps ? { missing: gapCount("missing"), ask: gapCount("ask"), only: sp.filter === "parent" || sp.filter === "parent-ask" ? (sp.filter as "parent" | "parent-ask") : null } : null;
+    const numbers = { details: rows.filter((r) => hasDetailsToFix(r.flags)).length, neverIn: rows.filter((r) => r.account !== "active" && r.account !== "locked").length, filtered: sp.filter === "details", ...(await numberCounts(rows)), onlyNumber: sp.filter === "number", parent };
     return (
       <AdminPage
         title="Students"
@@ -53,6 +67,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
         <StudentNumbers {...numbers} />
         <StudentsTableV2
           key={sp.filter ?? "all"}
+          parentGaps={gaps}
           rows={rows.map((r) => ({
             id: r.id,
             name: r.name,

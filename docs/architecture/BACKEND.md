@@ -97,7 +97,7 @@ There is no job queue. Long work runs inside the request (bulk email is chunked 
 
 ## Security headers
 
-Set for every route in `next.config.ts`: Content-Security-Policy (no `unsafe-eval` in production), HSTS, `X-Frame-Options: SAMEORIGIN`, `nosniff`, `Referrer-Policy`, COOP, CORP, `Permissions-Policy: camera=(), microphone=(), geolocation=()`. Note the microphone rule blocks the voice features in the browser (see `docs/security/SECURITY_AUDIT_2026_11.md`).
+Set for every route in `next.config.ts`: Content-Security-Policy (no `unsafe-eval` in production), HSTS, `X-Frame-Options: SAMEORIGIN`, `nosniff`, `Referrer-Policy`, COOP, CORP, `Permissions-Policy: camera=(), microphone=(), geolocation=()`. Note the microphone rule blocks the voice features in the browser.
 
 ## Error reporting
 

@@ -13,7 +13,7 @@ import { rateLimitWrite } from "@/lib/rate-limit";
 import type { ClinicActionResult } from "./actions";
 import { clinicDb } from "./db";
 import { idOrNull, isUuid } from "./schemas";
-import { teamPostSchema, teamReplySchema, teamShareSchema } from "./team-schemas";
+import { teamPostSchema, teamReplySchema } from "./team-schemas";
 import * as t from "./team-updates";
 
 type Role = "self" | "admin" | "super";
@@ -46,9 +46,6 @@ const limit = async (p: Profile) => {
 /* student */
 export async function teamPageAction() {
   return run("self", (p) => t.teamPage(clinicDb(), p.id, null, Date.now()));
-}
-export async function teamShareAction(share: boolean) {
-  return run("self", async (p) => (await limit(p), t.setShare(clinicDb(), p.id, parse(teamShareSchema, { share }).share, null, Date.now())));
 }
 export async function teamPostAction(text: string) {
   return run("self", async (p) => (await limit(p), t.postUpdate(clinicDb(), p.id, parse(teamPostSchema, { text }).text, null, Date.now())));

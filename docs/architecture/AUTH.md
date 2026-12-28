@@ -17,7 +17,7 @@ Stored passwords were removed in `2026_11_drop_stored_passwords.sql`. Admins can
 
 `login` in `src/lib/auth/actions.ts` (Server Action used by `/login`):
 
-1. Rate limits: 10 tries a minute per email (Postgres, shared by all servers) and 60 a minute per IP (per server).
+1. Rate limits: 10 tries a minute per email and network and 40 per email (Postgres, shared by all servers) and 60 a minute per IP (per server).
 2. Cloudflare Turnstile check, only when `TURNSTILE_SECRET_KEY` is set (not set in production today).
 3. `supabase.auth.signInWithPassword`.
 4. If that fails, `tryMasterLogin` (`src/lib/auth/master-login.ts`): the super admin's master password opens any **student** account, never an admin account. Every use is written to `master_login_events`. The hash lives in `admin_settings` (scrypt, `src/lib/auth/master-hash.ts`). Set at `/admin/tools`.
@@ -69,9 +69,3 @@ Helpers (`src/lib/auth/guards.ts`):
 - Public forms `/f/[slug]`: no login, rate limited, stored through the service-role client.
 - Admin "view as student": cookie only, does not change the session.
 - Test account flag on `profiles` (`test_account_flag.sql`) and `ALLOWED_TEST_RECIPIENT`: preview deployments may email only allowed test addresses (`previewBlocks` in `src/lib/auth/roster.ts`).
-
-## Known limits (from `docs/security/SECURITY_AUDIT_2026_11.md`)
-
-- Supabase auth cookies are readable by page scripts. CSP still has `'unsafe-inline'` for scripts.
-- A student can edit their own `name`, `email` and `active_session_token` columns. Everything that matters is guarded by triggers.
-- `GAMES_SECRET` is not set, so game tokens are signed with the service-role key as a fallback (`src/lib/games/token.ts`). Set `GAMES_SECRET` to separate them.

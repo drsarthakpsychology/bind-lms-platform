@@ -174,7 +174,7 @@ export async function restoreAccess(db: RemovalDb, actor: Actor & { email?: stri
  */
 export type DeleteGroup = "account" | "learning" | "doubts" | "assignments" | "phone";
 export const DELETE_PROMISE: Record<DeleteGroup, string> = {
-  account: "Your sign-in, name, email, phone number and profile photo",
+  account: "Your sign-in, name, email, phone number, profile photo and your parent's signed yes",
   learning: "Your progress, answers, test results, highlights and notes",
   doubts: "Doubts, replies and class wall posts you wrote",
   assignments: "Assignment answers, files and voice recordings you handed in",
@@ -213,6 +213,9 @@ export const DELETE_PLAN: readonly PlanStep[] = [
   { group: "account", table: "call_bookings", col: "user_id" },
   // Their own words about VIBHA, also those on the website.
   { group: "account", table: "student_words", col: "user_id" },
+  // Under 18 when joining, and the signed yes of a parent (the scans go in deleteFolder).
+  { group: "account", table: "parent_age_answers", col: "user_id" },
+  { group: "account", table: "parent_consents", col: "user_id" },
   // Progress, answers, test results, highlights and notes. Journal shares point at journal entries: they go first.
   { group: "learning", table: "journal_shares", col: "shared_by" },
   { group: "learning", table: "journal_entries", col: "user_id" },
@@ -254,7 +257,7 @@ export const DELETE_PLAN: readonly PlanStep[] = [
 
 /** Steps that need more than one query; listed so the page test can see every group is covered. */
 export const DELETE_SPECIAL: Record<DeleteGroup, readonly string[]> = {
-  account: ["profiles", "profile_photos and their pictures", "admin_audit_log details", "auth sign-in", "crm_contacts", "crm_activities", "link_form_submissions", "credential_invites by email", "email_inbound", "email_sends", "enquiries", "contacts", "clinic_opd_round_invites by email", "rate_limits", "app_deletion_requests"],
+  account: ["profiles", "profile_photos and their pictures", "parent-consents bucket", "admin_audit_log details", "auth sign-in", "crm_contacts", "crm_activities", "link_form_submissions", "credential_invites by email", "email_inbound", "email_sends", "enquiries", "contacts", "clinic_opd_round_invites by email", "rate_limits", "app_deletion_requests"],
   learning: ["sim_sessions", "sim_turns", "sim_branches", "credentials (badges; certificates only when not kept)", "certificate files", "case paper files", "written-photos bucket"],
   doubts: [],
   assignments: ["submissions bucket", "submission_files", "submissions"],
@@ -382,9 +385,9 @@ async function deleteSubmissions(db: RemovalDb, userId: string, failed: string[]
   await step(db.from("submissions").delete().eq("user_id", userId), "submissions", failed);
 }
 
-/** Photos of answers they wrote on paper (bucket `written-photos`, folder `<userId>/`). No bucket yet means no photos. */
-async function deleteWrittenPhotos(db: RemovalDb, userId: string, failed: string[]): Promise<void> {
-  const bucket = db.storage?.from("written-photos");
+/** Every file in their folder `<userId>/` of a private store: photos of answers they wrote on paper, scans of a parent's signed yes. No store yet means no files. */
+async function deleteFolder(db: RemovalDb, store: "written-photos" | "parent-consents", userId: string, failed: string[]): Promise<void> {
+  const bucket = db.storage?.from(store);
   if (!bucket) return;
   try {
     for (let round = 0; round < 50; round++) {
@@ -399,8 +402,8 @@ async function deleteWrittenPhotos(db: RemovalDb, userId: string, failed: string
       if (removed.error) throw new Error(removed.error.message);
     }
   } catch (e) {
-    console.error("account delete: answer photos not removed:", e instanceof Error ? e.message : e);
-    failed.push("written-photos bucket");
+    console.error(`account delete: files in ${store} not removed:`, e instanceof Error ? e.message : e);
+    failed.push(`${store} bucket`);
   }
 }
 
@@ -506,7 +509,10 @@ async function clearRateKeys(db: RemovalDb, email: string, failed: string[]): Pr
   await step(db.from("rate_limits").delete().in("key", [`login:${email}`, `login:app:fail:${email}`]), "rate_limits", failed);
   try {
     const q = db.from("rate_limits").delete();
-    if (typeof q.like === "function") await q.like("key", `login:app:fail:${email.replace(/[\\%_]/g, (c) => `\\${c}`)}:%`);
+    const mine = email.replace(/[\\%_]/g, (c) => `\\${c}`);
+    if (typeof q.like === "function") await q.like("key", `login:app:fail:${mine}:%`);
+    const perNetwork = db.from("rate_limits").delete();
+    if (typeof perNetwork.like === "function") await perNetwork.like("key", `login:${mine}:%`);
   } catch {
     // Best effort: these rows hold the address for at most an hour.
   }
@@ -623,7 +629,8 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
   // Once more: a page made while the rows were still there is made again.
   forgetWords();
   await deleteSubmissions(db, targetId, failed);
-  await deleteWrittenPhotos(db, targetId, failed);
+  await deleteFolder(db, "written-photos", targetId, failed);
+  await deleteFolder(db, "parent-consents", targetId, failed);
   await deleteSimSessions(db, targetId, failed);
   await deletePhoto(db, targetId, failed);
   await scrubLog(db, targetId, failed);

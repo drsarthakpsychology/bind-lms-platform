@@ -7,7 +7,7 @@ import type { LiveNumber } from "@/api/contract";
 import { ApiFailure } from "@/api/errors";
 import { frontKeys } from "@/api/lifecycle";
 import { netStore } from "@/api/online";
-import { keys as K, queryClient } from "@/api/queries";
+import { keys as K, qo, queryClient } from "@/api/queries";
 import { api, session } from "@/auth";
 import { onRealSignOut } from "@/lib/real-sign-out";
 
@@ -38,6 +38,30 @@ let works = false;
 /** The server tells what changed, so a page may ask for the whole answer much less often. */
 export const liveWorks = (): boolean => works;
 
+/**
+ * The number also says whether the app is closed for repairs. When that is not what the phone knows, the settings (GET
+ * /config: his words, when it opens again) are asked for at once, and again with the next numbers until both say the
+ * same. So nobody asks for the settings twice a minute only to learn of it (src/next/api/settings.ts, useClosed).
+ * It is always compared with the settings the phone has now, also when those were read by somebody else meanwhile.
+ * Never for long: for an admin the number says open while the settings say closed for the students.
+ */
+const CLOSED_TRIES = 6;
+/** What the number says against what the phone knows, and how often it was asked about just that. */
+let closedAsked = { what: "", times: 0 };
+function noteClosed(closed: boolean): void {
+  const known = Boolean((queryClient.getQueryData(K.config) as { closed?: unknown } | undefined)?.closed);
+  if (closed === known) {
+    closedAsked = { what: "", times: 0 };
+    return;
+  }
+  const what = `${closed}|${known}`;
+  if (closedAsked.what !== what) closedAsked = { what, times: 0 };
+  if (closedAsked.times >= CLOSED_TRIES) return;
+  const mine = closedAsked;
+  // Only an answer counts: without internet it is asked again.
+  void queryClient.fetchQuery({ ...qo.config(), staleTime: 0 }).then(() => void (mine.times += 1)).catch(() => undefined);
+}
+
 function plan(ms: number): void {
   if (timer) clearTimeout(timer);
   timer = watchers.size && AppState.currentState === "active" ? setTimeout(() => void ask(), ms) : null;
@@ -62,6 +86,7 @@ async function ask(): Promise<void> {
       const a = await api.get<LiveNumber>("/live", cohort ? { query: { cohort } } : undefined);
       wait = Math.max(5, Number(a.every) || 10) * 1000;
       works = a.ready === true;
+      noteClosed(a.closed === true);
       // Two parts of one page may watch the same thing: it is fetched once.
       const moved = new Map<string, QueryKey>();
       const now = `${a.n}${a.closed ? "c" : ""}`;
@@ -91,7 +116,11 @@ async function ask(): Promise<void> {
 }
 
 // Another person on this phone starts from nothing.
-onRealSignOut(() => last.clear());
+export function forgetLive(): void {
+  last.clear();
+  closedAsked = { what: "", times: 0 };
+}
+onRealSignOut(forgetLive);
 
 AppState.addEventListener("change", (s) => {
   if (s === "active") plan(FIRST_MS);

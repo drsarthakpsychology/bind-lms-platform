@@ -12,6 +12,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import type { Access, Me, Watermark } from "./contract";
 import { scopeForProfile } from "@/lib/test-mode/server";
 import { detailsWaiting } from "@/lib/profile-details/ask";
+import { numberAskFor } from "@/lib/profile-number/store";
 import { photoAskFor } from "@/lib/profile-photo/store";
 
 /** "Name · VIBHA-000123" for the moving video watermark. Falls back to the email, then a short id. */
@@ -79,7 +80,7 @@ async function singleLesson(userId: string): Promise<string | null> {
 /** Everything the app needs to know about the signed-in account. */
 export async function buildMe(profile: Profile, name: string | null): Promise<Me> {
   const student = profile.role === "student";
-  const [blocks, flags, cohorts, unread, lessonId, test, ended, photo, startsOn, detailsAsk] = await Promise.all([
+  const [blocks, flags, cohorts, unread, lessonId, test, ended, photo, startsOn, detailsAsk, numberAsk] = await Promise.all([
     student ? loadMyBlocks(profile.id) : Promise.resolve<BlocksRead>({ ready: true, blocked: [] }),
     readFlags(),
     profile.role === "admin" || profile.role === "view_admin" ? Promise.resolve([]) : loadMyCohorts(profile.id),
@@ -90,6 +91,7 @@ export async function buildMe(profile: Profile, name: string | null): Promise<Me
     photoAskFor(profile).catch(() => null),
     student ? waitingUntil(createAdminClient(), profile.id, Date.now()).catch(() => null) : Promise.resolve(null),
     student && !isLecturesOnly(profile) ? detailsWaiting(createAdminClient(), profile.id).catch(() => false) : Promise.resolve(false),
+    numberAskFor(profile).catch(() => null),
   ]);
   return {
     id: profile.id,
@@ -112,5 +114,6 @@ export async function buildMe(profile: Profile, name: string | null): Promise<Me
     photoAsk: photo?.why ?? null,
     startsOn,
     detailsAsk,
+    numberAsk,
   };
 }

@@ -252,7 +252,7 @@ function team(w: World): W.ClinicTeamPage {
   const lead = w.lead ? ME.id : (mates.find((m) => m.id !== partner.id && m.id !== ME.id) ?? partner).id;
   return {
     v: 1, ready: true, updatesReady: true, cohortId: COHORT, team: w.team ? { id: "tm-1", name: ME.team ?? "Team A", batch: half(), time: `Evening, 5 to 7 pm` } : null,
-    members: w.team ? mates.map((m, i) => ({ userId: m.id, name: m.name, lead: m.id === lead, me: m.id === ME.id, phone: m.id === ME.id || i % 4 === 3 ? null : m.mobile })).sort((a, b) => Number(b.lead) - Number(a.lead)) : [],
+    members: w.team ? mates.map((m, i) => ({ userId: m.id, name: m.name, lead: m.id === lead, me: m.id === ME.id, phone: m.id === ME.id || i % 4 === 3 ? null : m.mobile, ...(m.id !== ME.id && i % 4 === 3 ? { number: i % 8 === 3 ? ("waiting" as const) : ("hidden" as const) } : {}) })).sort((a, b) => Number(b.lead) - Number(a.lead)) : [],
     share: w.share, hasNumber: true, canPost: w.lead, updates: w.team ? w.updates : [],
   };
 }
@@ -426,10 +426,6 @@ function answer(ask: MockAsk) {
   if (is("POST", "/clinic/travel")) {
     w.travel[text(b.date)] = { partner: text(b.partner) || null, returnOn: text(b.returnOn) || null, returnTime: text(b.returnTime) || null, guests: Number(b.guests ?? 0), note: text(b.note) || null };
     return ok(travel(w));
-  }
-  if (is("PUT", "/clinic/team/share")) {
-    w.share = b.share === true;
-    return ok(team(w));
   }
   if (is("POST", "/clinic/team/updates")) {
     w.updates.unshift({ id: `up-${w.seq++}`, teamId: "tm-1", teamName: ME.team ?? "Team A", authorName: ME.name, text: text(b.text), at: nowIso(), edited: false, canEdit: true, canDelete: true, removed: false, replies: [] });

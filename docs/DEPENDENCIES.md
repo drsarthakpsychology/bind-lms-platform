@@ -58,7 +58,7 @@ Scripts-only packages (`pg`, `adm-zip`, `@livekit/agents`) could move to `devDep
 
 ## Overrides
 
-`package.json` `overrides` pin safe versions of `sharp`, `dompurify`, `source-map-js`, `fast-uri`, `brace-expansion@5`, and the nested `adm-zip`, `js-yaml` and `fast-copy` used by `onnxruntime-node`, `gray-matter` and `@livekit/rtc-node`. They close npm audit advisories. Remaining moderate advisories wait for a `@livekit/agents` and Sentry upgrade (`docs/security/SECURITY_AUDIT_2026_11.md`).
+`package.json` `overrides` pin safe versions of `sharp`, `dompurify`, `source-map-js`, `fast-uri`, `brace-expansion@5`, and the nested `adm-zip`, `js-yaml` and `fast-copy` used by `onnxruntime-node`, `gray-matter` and `@livekit/rtc-node`. They close npm audit advisories. Remaining moderate advisories wait for a `@livekit/agents` and Sentry upgrade.
 
 ## Python and other runtimes
 

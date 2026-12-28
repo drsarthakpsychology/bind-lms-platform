@@ -121,7 +121,7 @@ order; ignore those numbers for these three.)
 | 73 | `2026_11_14_certificate_studio.sql` | Certificate studio (2026-11-14) | Its tables existed live on 14 Nov. | |
 | 74 | `2026_11_14_data_fixes.sql` | 2026-11-14  Data saving fixes (docs/qa/DATA_SAVING_2026_11.md) | Its tables existed live on 14 Nov. | |
 | 75 | `2026_11_14_scaling_indexes.sql` | Adds missing indexes so student and admin pages that join tables read faster. Only adds. | Was waiting for the owner on 14 Nov. | |
-| 76 | `2026_11_14_security.sql` | Security hardening, 14 Nov 2026 (docs/security/SECURITY_AUDIT_2026_11.md). | Applied (its triggers were live on 14 Nov). | |
+| 76 | `2026_11_14_security.sql` | Security hardening, 14 Nov 2026. | Applied (its triggers were live on 14 Nov). | |
 | 77 | `2026_11_14_ui_v2_flag.sql` | New design (ui_v2) for everyone. Additive and safe to run twice. | Its tables existed live on 14 Nov. | |
 | 78 | `2026_11_15_app_deletion_requests.sql` | Keeps each request, made from the app, to delete an account (Google Play needs this). |  | |
 | 79 | `2026_11_15_app_devices.sql` | Mobile app: phones, phone changes and notification preferences. |  | |
@@ -173,6 +173,10 @@ order; ignore those numbers for these three.)
 | 125 | `2026_12_27_mended_later.sql` | A mistake gives points only when the right answer comes on a later day in India. | New. Any time after `2026_12_27_live.sql`. The site works without it. Adds one empty column and changes no existing row. | |
 | 126 | `2026_12_27_leave_backs.sql` | The admin reads on a person's line when they pressed Leave and came back within 5 minutes. | New. After `2026_12_26_day_life.sql`. The site works without it. Changes no existing row. | |
 | 127 | `2026_12_28_lecture_files.sql` | A list of the uploaded video files, so unfinished, replaced and deleted ones leave the storage. | New. Paste any time. Uploading, opening by itself and replacing work without it; old files then stay in the storage. Changes no existing row. | |
+| 128 | `2026_12_27_team_numbers.sql` | The OPD team sees each other's numbers, after each student saw one page that says so. You can hide one person's number. | New. After `2026_12_23_team_updates.sql`. Until it has run, no team sees any number. Adds five empty columns. | |
+| 128 | `2026_12_28_own_name.sql` | A name is changed by the server: at the first details form, and after that only by an admin. | New. After the website update of 28 December is live. Tried twice on a test database. Changes no existing row. | |
+| 129 | `2026_12_28_journal_own_sign_in.sql` | The journal opens only for the student's own password sign-in (and for an admin's test student). | New. Paste any time. The website and the app, older versions too, work the same before and after. Tried twice on a test database. Changes no row. | |
+| 130 | `2026_12_28_parent_yes.sql` | Who was under 18 when joining, and the signed yes of a parent or guardian with a private scan. | New. Paste any time. The site works without it. Tried twice on a test database. Changes no existing row. | |
 
 ## Files in `src/migrations_pending/` (older practice features)
 
@@ -222,3 +226,7 @@ On 14 Nov every table they make existed live.
 | `2026_12_27_mended_later_UNDO.sql` | `2026_12_27_mended_later.sql`: a mistake counts again on the same day. Points already counted stay. |
 | `2026_12_27_leave_backs_UNDO.sql` | `2026_12_27_leave_backs.sql`: removes the list of Leave presses that were taken back. |
 | `2026_12_28_lecture_files_UNDO.sql` | `2026_12_28_lecture_files.sql`: the list of video files is gone, so old files stay in the storage. No lecture or video is deleted. |
+| `2026_12_27_team_numbers_UNDO.sql` | `2026_12_27_team_numbers.sql`: no team sees any number, and it is forgotten who saw the page and whose number was hidden. |
+| `2026_12_28_own_name_UNDO.sql` | `2026_12_28_own_name.sql`: takes away its two checks. No name is changed. |
+| `2026_12_28_journal_own_sign_in_UNDO.sql` | `2026_12_28_journal_own_sign_in.sql`: only the owner-only rule stays. No entry is changed. |
+| `2026_12_28_parent_yes_UNDO.sql` | `2026_12_28_parent_yes.sql`: every recorded yes of a parent is gone, with its history. The scans stay in the private store until you empty it by hand. |

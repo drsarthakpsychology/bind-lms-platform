@@ -40,6 +40,10 @@ export function meView(raw: unknown): C.Me {
     rollNumber: strOrNull(m.rollNumber),
     mobileNumber: strOrNull(m.mobileNumber),
     askMobileNumber: m.askMobileNumber === true,
+    numberAsk: (() => {
+      const a = obj(m.numberAsk);
+      return a.why === "missing" || a.why === "told" ? { why: a.why, hidden: a.hidden === true } : null;
+    })(),
     testMode: (() => {
       const t = obj(m.testMode);
       return t.as === "admin" || t.as === "student" ? { as: t.as } : null;

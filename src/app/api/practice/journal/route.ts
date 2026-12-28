@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireStudentApi } from "@/lib/auth/api-guard";
+import { isSupportVisit, JOURNAL_PRIVATE } from "@/lib/auth/support-visit";
 import { createClient } from "@/lib/supabase/server";
 import { rateLimitWrite } from "@/lib/rate-limit";
 import { journalEntrySchema, saveJournalEntry } from "@/lib/journal/server";
@@ -14,6 +15,7 @@ export async function POST(req: Request) {
   const supabase = await createClient();
   const access = await requireStudentApi({ path: "/reflect", flag: "journal" });
   if (!access.ok) return access.response;
+  if (await isSupportVisit()) return NextResponse.json({ error: JOURNAL_PRIVATE }, { status: 403 });
   const profile = access.profile;
   const user = profile;
 

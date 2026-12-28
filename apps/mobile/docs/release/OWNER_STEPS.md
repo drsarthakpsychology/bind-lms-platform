@@ -243,7 +243,7 @@ All iPhone steps are in **`docs/app/IPHONE_STEPS.md`** (what to buy, what to cli
 | Variable | `EAS_PROJECT_ID` | Expo project ID (push) |
 | Variable | `APP_API_MODE` | `live` or `mock`, only for the test builds ("App Android build") |
 | Variable | `APP_API_URL` | only if the server address ever changes |
-| Variable | `APP_BUILD_OFFSET` | only if Play says "Version code has already been used": set it to `100` |
+| Variable | `APP_BUILD_OFFSET` | normally not needed: Play builds are numbered 10001, 10002 and so on by themselves, always above the website builds. Only if Play says "Version code has already been used": set it to `100` |
 
 On Vercel (not GitHub): `APP_REVIEW_EMAILS`, the store reviewer logins that may change phones without a limit (step 4.2). Leave it out to give nobody that.
 

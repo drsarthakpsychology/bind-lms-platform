@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Award, CheckCircle2, ChevronLeft, Circle, Clock, Mail, MessageCircleQuestion, MessageSquare, PlayCircle, ShieldAlert, Sparkles, Upload } from "lucide-react";
-import { requireAdmin, isSuperAdmin } from "@/lib/auth/guards";
+import { requireAdmin, isSuperAdmin, requireSuperAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { loadStudentMessages } from "@/lib/people/student-messages";
 import { loadRoster } from "@/lib/people/roster-data";
@@ -21,6 +21,9 @@ import { LockToggle } from "@/components/admin/lock-toggle";
 import { Badge } from "@/components/ui/badge";
 import { StudentActions } from "../student-actions";
 import { EditDetails } from "../edit-details";
+import { TeamNumberSwitch } from "../team-number-switch";
+import { validNumber } from "@/lib/profile-number/rules";
+import { adminTeamNumber } from "@/lib/profile-number/store";
 import { loadEditableDetails } from "@/lib/profile-details/admin-edit";
 import { LoginQuick } from "../login-quick";
 import { AdminPhoto } from "@/components/profile-photo/admin-photo";
@@ -33,7 +36,7 @@ import { progressPct, suggestNextStep } from "./next-step";
 import { cn } from "@/lib/utils";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
-import { Empty, toneOf } from "../../_v2/kit";
+import { Block, Empty, toneOf } from "../../_v2/kit";
 import { loadStudentDetail as loadClinicDetail } from "../../../_clinic/bridge";
 import { ClinicLoadError } from "../../clinic/_ui/load-error";
 import { StudentClinic } from "../../clinic/_ui/student-clinic";
@@ -41,6 +44,10 @@ import { studentHref } from "@/components/admin/student-link";
 import { confirmWord, removalOf } from "@/lib/people/removal-rules";
 import { AccessV2, ActivityV2, CredentialsV2, MessagesV2, OverviewV2, StudentProfileV2 } from "../../_v2/student-profile";
 import { allRows } from "@/lib/db/all-rows";
+import { ParentYesCard } from "@/components/admin/parent-yes-card";
+import { loadParentCard } from "@/lib/parent-yes/store";
+import { localDate } from "@/lib/clinic/time";
+import { nowMs } from "@/lib/crm/stages";
 import { StudentTasks } from "../../submissions/student-tasks";
 
 export const metadata: Metadata = { title: "Student" };
@@ -146,7 +153,20 @@ export default async function StudentProfilePage({ params, searchParams }: { par
     ) : undefined;
 
   const editable = tab === "overview" ? await loadEditableDetails(admin, id) : null;
-  const editDetails = editable ? <EditDetails userId={id} canWrite={canWrite} {...editable} /> : null;
+  const editDetails = editable ? (
+    <>
+      <EditDetails userId={id} canWrite={canWrite} {...editable} />
+      {p.role === "student" && p.scope !== "lectures_only" ? <TeamNumberSwitch userId={id} canWrite={canWrite} hasNumber={validNumber(p.mobile_number as string | null) !== null} {...await adminTeamNumber(id)} /> : null}
+    </>
+  ) : null;
+
+  // Full admins only (and never while testing): nobody else learns that there is something to record.
+  const parentYes =
+    tab === "overview" && p.role === "student" && (await requireSuperAdmin()) ? (
+      <Block id="parent" title="A parent's yes">
+        <ParentYesCard userId={id} card={await loadParentCard(id)} today={localDate(nowMs())} />
+      </Block>
+    ) : null;
 
   const v2 = uiV2For(await readFlags(), me.role);
   const isTest = Boolean(extra?.is_test);
@@ -179,7 +199,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
           ),
         }}
       >
-        {tab === "overview" ? <Overview viewerId={me.id} v2 r={r} details={person.details} doubts={doubts} canWrite={canWrite} editDetails={editDetails} /> : null}
+        {tab === "overview" ? <Overview viewerId={me.id} v2 r={r} details={person.details} doubts={doubts} canWrite={canWrite} editDetails={editDetails} parentYes={parentYes} /> : null}
         {tab === "clinic" ? <ClinicTab id={id} cohorts={r?.cohorts ?? []} cohort={sp.cohort} /> : null}
         {tab === "access" ? <AccessTab v2 id={id} email={email} canWrite={canWrite} person={person} r={r} isTest={isTest} /> : null}
         {tab === "activity" ? (
@@ -244,7 +264,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
         </ul>
       </nav>
 
-      {tab === "overview" ? <Overview viewerId={me.id} r={r} details={person.details} doubts={doubts} canWrite={canWrite} editDetails={editDetails} /> : null}
+      {tab === "overview" ? <Overview viewerId={me.id} r={r} details={person.details} doubts={doubts} canWrite={canWrite} editDetails={editDetails} parentYes={parentYes} /> : null}
       {tab === "clinic" ? <ClinicTab id={id} cohorts={r?.cohorts ?? []} cohort={sp.cohort} /> : null}
       {tab === "access" ? <AccessTab id={id} email={email} canWrite={canWrite} person={person} r={r} isTest={Boolean(extra?.is_test)} /> : null}
       {tab === "activity" ? (
@@ -272,7 +292,7 @@ function Stat({ value, label }: { value: React.ReactNode; label: string }) {
 
 type DoubtLine = { id: string; title: string; kind: "doubt" | "complaint"; status: string; createdAt: string; waiting: InboxThread | null };
 
-function Overview({ r, viewerId, details, doubts, canWrite, v2, editDetails }: { r: Row; viewerId: string; details: Record<string, string | null> | null; doubts: DoubtLine[]; canWrite: boolean; v2?: boolean; editDetails: React.ReactNode }) {
+function Overview({ r, viewerId, details, doubts, canWrite, v2, editDetails, parentYes }: { r: Row; viewerId: string; details: Record<string, string | null> | null; doubts: DoubtLine[]; canWrite: boolean; v2?: boolean; editDetails: React.ReactNode; parentYes: React.ReactNode }) {
   if (v2) {
     return (
       <OverviewV2
@@ -293,6 +313,7 @@ function Overview({ r, viewerId, details, doubts, canWrite, v2, editDetails }: {
         xp={r?.xp ?? 0}
         details={details ? DETAIL_LABELS.map(([k, l]) => ({ label: l, value: details[k] || "Not set" })) : null}
         editDetails={editDetails}
+        parentYes={parentYes}
       />
     );
   }
@@ -345,6 +366,7 @@ function Overview({ r, viewerId, details, doubts, canWrite, v2, editDetails }: {
         )}
         {editDetails}
       </section>
+      {parentYes}
     </div>
   );
 }
