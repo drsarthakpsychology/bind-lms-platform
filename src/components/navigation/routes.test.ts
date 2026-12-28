@@ -57,7 +57,7 @@ function resolves(href: string): boolean {
 
 beforeAll(async () => {
   const rules = (await nextConfig.redirects?.()) ?? [];
-  REDIRECTS = rules.map((r) => new RegExp(`^${r.source.replace(/:(\w+)\(([^)]+)\)/g, "($2)").replace(/:\w+\*/g, ".*").replace(/:\w+/g, "[^/]+")}$`));
+  REDIRECTS = rules.map((r) => new RegExp(`^${r.source.replace(/:(\w+)\(([^)]+)\)/g, "($2)").replace(/:\w+[*+]/g, ".*").replace(/:\w+/g, "[^/]+")}$`));
 });
 
 const missing = (hrefs: string[]) => hrefs.filter((h) => h.startsWith("/") && !resolves(h));
