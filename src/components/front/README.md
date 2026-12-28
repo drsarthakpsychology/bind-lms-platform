@@ -9,7 +9,7 @@ Plain HTML from the server (`src/lib/front/html.ts`), one style set, one small s
 | `parts.tsx` | Parts of a topic page |
 | `photos.ts`, `photo.tsx` | All pictures with their switch; `<Photo>` draws one or nothing |
 | `words.ts`, `questions.ts` | Fixed words; every question once |
-| `home.tsx`, `home-words.ts`, `home-seats.tsx` | The homepage: one story to scroll through. Its words are short on purpose; one big thing on each screen |
+| `home.tsx`, `home-words.ts` | The homepage, in the order people know: picture, four places to go, short answers, class, one session, syllabus, app, two ways, Kavya. Its words are short on purpose; pictures stand in one even grid |
 | `styles/home.ts`, `public/front/home.js` | Its look and movement: each movement once in `MOVES`, run by the browser's own scroll timeline or, on older phones, by the script |
 | `groups.ts` | What one learns, in groups: the homepage and `/syllabus`. Disorders stand only inside a group |
 | `call-form.tsx` | "Ask for a call": name, phone, how. On the homepage and on `/waitlist` |

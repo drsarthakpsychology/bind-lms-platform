@@ -92,11 +92,11 @@ describe("facts", () => {
 
 describe("the homepage", () => {
   // Kavya, 28 December 2026, 22:59: "You could have simply written: Led by Dr. Sarthak Dave", "too many buttons downside in the phone", "short answers".
-  it("says two things on the first screen: the headline and who leads", async () => {
+  it("says on the first screen: the headline, a tagline and what it is", async () => {
     vi.stubEnv("FRONT_PHOTOS", "/front/photos");
     const door = (await draw()).querySelector(".h-door")!;
-    expect(door.textContent!.replace(/\s+/g, " ").trim()).toBe("Learn Psychology, Practically.Led by Dr. Sarthak Dave.Come in");
-    expect(door.querySelectorAll("a")).toHaveLength(1);
+    expect(door.textContent!.replace(/\s+/g, " ").trim()).toBe("Learn Psychology, Practically.Real patients. Real practice.In person in Ahmedabad, with a psychiatrist in the room. Or live online, every weekend.");
+    expect(door.querySelectorAll("a")).toHaveLength(0);
     // The picture everybody waits for comes first; all others wait until one is near them.
     const [first, ...others] = [...(await draw()).querySelectorAll("img")];
     expect([first!.getAttribute("fetchpriority"), first!.getAttribute("loading")]).toEqual(["high", null]);
@@ -122,14 +122,17 @@ describe("the homepage", () => {
   it("tells one session in six steps, and who corrects (Kavya, 28 December 2026, 23:08)", async () => {
     const d = await draw();
     const steps = [...d.querySelectorAll(".h-session li")].map((x) => x.textContent!);
-    expect(steps).toHaveLength(Number(d.querySelector(".h-session")!.getAttribute("data-steps")));
+    expect(steps).toHaveLength(6);
     expect(steps[0]).toContain("The patient agrees.");
     expect(steps[3]).toBe("Then you are corrected.By a psychiatrist or a clinical psychologist.");
-    expect(d.querySelector("#session-title")!.textContent).toContain("in person");
+    // Who is there is written, not drawn (Kavya, 29 December 2026, 03:13).
+    expect(d.querySelector(".h-sessionSay p")!.textContent).toBe("Five of you, one patient, a psychiatrist in the room.");
+    expect(d.querySelector(".h-session svg")).toBeNull();
   });
-  it("asks a question that works without a script: three choices, each with its answer", async () => {
-    const hook = (await draw()).querySelector("#hook")!;
-    expect([hook.querySelectorAll('input[type="radio"]').length, hook.querySelectorAll(".h-back p").length]).toEqual([3, 3]);
+  it("asks the visitor nothing, and offers four places to go right under the first picture", async () => {
+    const d = await draw();
+    expect(d.querySelector(".h-hook, main fieldset:not(form fieldset)")).toBeNull();
+    expect([...d.querySelectorAll(".h-door + .h-start a")].map((x) => x.getAttribute("href"))).toEqual(["/site/psychology-internship", "/certificate", "/fees", "/syllabus"]);
   });
   it("moves only where people want movement and a script runs, and only by transform and opacity", () => {
     const frames = [...HOME_CSS.matchAll(/@keyframes [\w-]+\{((?:[^{}]*\{[^{}]*\})*)\}/g)];

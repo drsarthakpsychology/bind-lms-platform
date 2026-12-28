@@ -3,21 +3,20 @@ import type { FrontMedia, FrontView } from "@/lib/front/facts";
 import { CallForm } from "./call-form";
 import { Frame } from "./frame";
 import { LEARN } from "./groups";
-import { Seats } from "./home-seats";
-import { answers, HOOK, JOIN, LED, SESSION } from "./home-words";
-import { Arrow, Lens } from "./icons";
+import { answers, FIRST, JOIN, LEAD, LED, SESSION } from "./home-words";
+import { Arrow, Lens, Tick } from "./icons";
 import { Kavya } from "./kavya";
 import { Photo } from "./photo";
 import { firstOf, photoBase, PHOTOS, shows, WALL } from "./photos";
 import { HEADLINE } from "./words";
 
 /**
- * The homepage is one story to scroll through, "your first patient": the door,
- * a question to answer, one session step by step, what you learn, the class,
- * short answers, two ways to join, Kavya, the ward again. One big thing on
- * each screen. Server only: drawn to plain HTML in src/lib/front/render.ts.
- * Movement: styles/home.ts (MOVES) and public/front/home.js. Without a script,
- * or for people who want less movement, it is a still and complete page.
+ * The homepage, in the order people know: the picture with the promise, four
+ * places to go, the short answers, the class, one session, what you learn, the
+ * app, two ways to join, Kavya, the address. Server only: drawn to plain HTML
+ * in src/lib/front/render.ts. Movement: styles/home.ts (MOVES) and
+ * public/front/home.js. Without a script, or for people who want less
+ * movement, it is a still and complete page.
  */
 type V = { v: FrontView };
 
@@ -29,7 +28,7 @@ function Door({ v }: V) {
   const say = (
     <div className="h-say">
       <h1 id="title"><span>{HEADLINE[0]}</span> <span>{HEADLINE[1]}</span></h1>
-      <p>{LED}</p>
+      <div><p className="h-tag">{LEAD.tag}</p><p>{LEAD.text}</p></div>
     </div>
   );
   if (!door)
@@ -52,41 +51,30 @@ function Door({ v }: V) {
         </div>
         <div className="h-light" />
         {say}
-        <a className="h-cue" href="#hook">Come in<Arrow /></a>
       </div>
     </section>
   );
 }
 
-/** Something to do. The choice is a plain radio button: styles show the answer, no script needed. Without a script all three answers stand there. */
-function Hook() {
+/** Where most people want to go first, right under the picture. */
+function Start() {
   return (
-    <section className="h-hook" id="hook" aria-labelledby="hook-title">
-      <h2 id="hook-title"><span>{HOOK.first}</span> <b>{HOOK.ask}</b></h2>
-      <div>
-        <fieldset>
-          <legend>{HOOK.note}</legend>
-          {HOOK.ways.map((x, i) => <label key={x.say}><input type="radio" name="ask" value={i} /><span>{x.say}</span></label>)}
-        </fieldset>
-        <div className="h-back" role="status">
-          {HOOK.ways.map((x) => <p key={x.say}><i>{x.say} </i>{x.back}</p>)}
-        </div>
-        <a className="h-now" href="#session">{HOOK.on}<Arrow /></a>
-      </div>
-    </section>
+    <nav className="h-start" id="start" aria-label="Start here">
+      <ul>{FIRST.map((x) => <li key={x.go}><a href={x.go}><b>{x.title}</b><span>{x.text}</span><Arrow /></a></li>)}</ul>
+    </nav>
   );
 }
 
-/** Stands still while one scrolls: six short steps, and the seats change with each. When one is corrected, the room turns blue: the one blue moment of the page. */
+/** One session in six short steps, all of them written. The line beside them fills while one reads down. */
 function Session() {
   return (
-    <section className="h-session" id="session" data-see="pin" data-steps={SESSION.length} data-step="1" aria-labelledby="session-title">
-      <div className="h-pin">
-        <h2 id="session-title">One session, in person</h2>
-        <Seats />
-        <ol>{SESSION.map((x) => <li key={x.title}><h3>{x.title}</h3><p>{x.text}</p></li>)}</ol>
-        <div className="h-count" aria-hidden="true">{SESSION.map((x) => <i key={x.title} />)}</div>
+    <section className="h-session" id="session" aria-labelledby="session-title">
+      <div className="h-sessionSay">
+        <h2 id="session-title">How a session works</h2>
+        <p>Five of you, one patient, a psychiatrist in the room.</p>
+        <Photo id="600" sizes="(min-width:1000px) 44vw, 100vw" />
       </div>
+      <ol>{SESSION.map((x) => <li key={x.title}><h3>{x.title}</h3><p>{x.text}</p></li>)}</ol>
     </section>
   );
 }
@@ -117,9 +105,9 @@ function InClass() {
   return (
     <section className="h-class" aria-labelledby="class-title">
       <h2 id="class-title" data-see=""><span>In class,</span> <span>you speak.</span></h2>
-      <div className="h-deep" data-see=""><Photo id="772" sizes="(max-width:699px) 180vw, 115vw" /></div>
-      {four.length > 1 ? <div className="h-four" data-n={four.length}>{four.map((id) => <div key={id} data-see=""><Photo id={id} sizes="(min-width:1000px) 30vw, 56vw" /></div>)}</div> : null}
-      <a className="h-more" href="/class">See our classes<Arrow /></a>
+      <div className="h-deep" data-see=""><Photo id="772" sizes="110vw" /></div>
+      {four.length > 1 ? <div className="h-four" data-n={four.length} data-see="">{four.map((id) => <Photo key={id} id={id} sizes={`(min-width:700px) ${Math.round(100 / four.length)}vw, 50vw`} />)}</div> : null}
+      <div className="h-led"><p>{LED}</p><a className="h-more" href="/class">See our classes<Arrow /></a></div>
     </section>
   );
 }
@@ -161,7 +149,7 @@ function Students({ media }: { media: FrontMedia }) {
 function Short({ v }: V) {
   return (
     <section className="h-short" id="faq" aria-labelledby="short-title">
-      <h2 id="short-title" className="sr">The short answers</h2>
+      <h2 id="short-title">The short answers</h2>
       <ul>
         {answers(v).map((x) => (
           <li key={x.q}>
@@ -178,13 +166,18 @@ function Short({ v }: V) {
 function Ways() {
   return (
     <section className="h-ways" id="ways" aria-labelledby="ways-title">
-      <h2 id="ways-title" className="sr">Two ways to join</h2>
-      {JOIN.map((x) => (
-        <a key={x.id} href={x.go}>
-          <Photo id={x.photo} sizes="(min-width:700px) 80vw, 120vw" alt="" />
-          <div><h3>{x.title}</h3><p>{x.text}</p><Arrow /></div>
-        </a>
-      ))}
+      <h2 id="ways-title">Two ways to join</h2>
+      <ul>
+        {JOIN.map((x) => (
+          <li key={x.id}>
+            <a href={x.go}>
+              <Photo id={x.photo} sizes="(min-width:700px) 48vw, 100vw" alt="" />
+              <h3>{x.title}<Arrow /></h3>
+            </a>
+            <ul>{x.points.map((t) => <li key={t}><Tick />{t}</li>)}</ul>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -247,12 +240,12 @@ export function Home({ v, media }: V & { media: FrontMedia }) {
   return (
     <Frame v={v} path="/">
       <Door v={v} />
-      <Hook />
-      <Session />
-      <Learn />
+      <Start />
+      <Short v={v} />
       <InClass />
       <Students media={media} />
-      <Short v={v} />
+      <Session />
+      <Learn />
       <Platform />
       <Ways />
       <Call v={v} />

@@ -28,7 +28,7 @@ const FACTS: [old: string, page: Page, ...words: string[]][] = [
   ["Quick answer: real patients", "/", "You interview real patients, in Ahmedabad."],
   ["Quick answer: degree", "/", "No degree needed."],
   ["Quick answer: online or in person", "/", "Yes, live every weekend. Patients are in person."],
-  ["Quick answer: who teaches", "/", "Led by Dr. Sarthak Dave."],
+  ["Quick answer: who teaches", "/", "Dr. Sarthak Dave, MD (Psychiatry), leads the teaching."],
   ["Quick answer: cost", "/", "Tell us your hours. You get your exact fee on WhatsApp."],
   ["3+ months, or a few weeks", Q, "From a few weeks to three months or more"],
   ["7 disciplines", S, "Seven disciplines"],
