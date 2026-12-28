@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 /**
+ * (What cannot be taken back asks first: asks-first.test.tsx.)
  * Single admin actions that are reversed in one step do not ask first: they
  * happen on the tap and offer Undo (owner principle 8, 19 Dec).
  */
@@ -101,6 +102,12 @@ describe("Forms: no dialog before closing a form with answers", () => {
     render(<FormRowActions id="f1" title="Feedback" active responses={0} afterDelete="/admin/forms" />);
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    });
+    // Without answers it would be gone for good, so it asks.
+    expect(forms.removeForm).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog").textContent).toMatch(/Feedback/);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Delete form" }));
     });
     const [line] = lastUndo(toastMock.success);
     expect(line).toMatch(/closed, not deleted/);

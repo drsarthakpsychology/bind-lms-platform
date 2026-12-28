@@ -132,7 +132,6 @@ const KNOWN: string[] = [
   "fetch app/(dashboard)/practice/mse/level-live-mse.tsx",
   "fetch app/(dashboard)/practice/mse/level-observe.tsx",
   "fetch app/(dashboard)/practice/osce/osce-station.tsx",
-  "fetch app/(dashboard)/reflect/journal-view.tsx",
   "fetch components/analytics/visit-tracker.tsx",
   "fetch components/practice/quiz-check.tsx",
   // Loads the page again, or swaps the picture everywhere (photo-index).
@@ -140,6 +139,7 @@ const KNOWN: string[] = [
   "fetch components/psychopharm/editor-pane.tsx",
   "fetch lib/ai/client.ts",
   "fetch lib/ai/diagnostics.ts",
+  "fetch lib/analytics/bare-requests.ts",
   "fetch lib/auth/roster.ts",
   "fetch lib/funnel/client.ts",
   "fetch lib/learn/track.ts",

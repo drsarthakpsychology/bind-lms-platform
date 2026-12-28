@@ -84,7 +84,7 @@ export function CasePicker({ cases, recycled = false }: { cases: CaseCard[]; rec
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
-          c.id ? { caseId: c.id } : { caseTitle: c.title },
+          { ...(c.id ? { caseId: c.id } : { caseTitle: c.title }), graded },
         ),
       });
       if (!res.ok) {

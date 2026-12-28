@@ -40,6 +40,7 @@ export function VoiceConversation({
   onExitVoice,
   onEnd,
   busy,
+  notice,
 }: {
   patientName: string;
   onSend: (text: string) => void;
@@ -48,6 +49,8 @@ export function VoiceConversation({
   onExitVoice: () => void;
   onEnd: () => void;
   busy?: boolean;
+  /** Small notes that must also be seen in voice mode. */
+  notice?: React.ReactNode;
 }) {
   const [phase, setPhase] = React.useState<Phase>(() =>
     typeof window !== "undefined" && sttStatus().supported && ttsSupported() ? "listening" : "error",
@@ -208,6 +211,7 @@ export function VoiceConversation({
 
       {/* Live transcript: the same conversation as text mode. */}
       <div className="w-full max-w-md">
+        {notice}
         <div className="max-h-44 overflow-y-auto rounded-lg border-2 border-border bg-card p-3 text-small leading-relaxed">
           {transcript ? (
             <div className="space-y-1.5 whitespace-pre-wrap">{transcript}</div>

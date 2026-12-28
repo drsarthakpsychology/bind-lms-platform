@@ -29,7 +29,7 @@ Old addresses redirect: `/admin/credentials` (Find & issue, `?student=`,
 | Badge and certificate types, their rules, on/off, course certificate drafts | Types | `listAchievements`, `saveAchievement`, `setAchievementEnabled`, `listCertificateEligible`, `createCertificateDraft`, `saveSignatureAsset` | |
 | Default signatories (up to 3) | Settings | `saveDefaultSignatories(list)` in `admin/credentials/settings/actions.ts` | `cleanDefaultSignatories` in `src/lib/certificates/defaults.ts` (stored in `admin_settings`, key in `SIGNATORIES_KEY`) |
 | Upload a signature image | Settings | `uploadSignatureImage(label, dataUrl)` | `saveSignatureAsset` |
-| Monthly merit certificates | automatic, 1st of the month | `/api/cron/monthly` | `src/lib/achievements/merit.ts` (unchanged) |
+| Monthly merit certificates | drafts from the first Monday of the month, the admin issues them | `/api/cron/monthly` | `src/lib/achievements/merit.ts` |
 
 ## Forms: email the people who filled a form
 

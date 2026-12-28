@@ -11,7 +11,7 @@ import { REPLY_HOURS_FIRST } from "./hours";
 const fact = (value: SiteFactValue, shown = true): SiteFactState => ({ value, shown });
 export const FIRST: Record<SiteFactKey, SiteFactState> = {
   batch: fact({ text: "Batch 3" }),
-  start: fact({ text: "starts from January onwards" }),
+  start: fact({ text: "enrolment starts in January 2027" }),
   date: fact({ day: null }),
   seats: fact({ n: 55 }),
   // No price until he writes one: then visitors read SITE_FEE_WORDS.

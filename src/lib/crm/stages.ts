@@ -23,6 +23,8 @@ export type Person = {
   phone: string | null;
   isStudent: boolean;
   isEnquiry: boolean;
+  /** They asked (or asked again) and nobody has dealt with it yet, whatever the stage says (./new-enquiries). */
+  newEnquiry?: boolean;
   stage: StageId;
   followUpAt: string | null;
   enquiredAt: string | null;

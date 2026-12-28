@@ -4,6 +4,7 @@ import { useEffect, useActionState, useRef, useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import Script from "next/script";
 import { login, type LoginState } from "@/lib/auth/actions";
+import { notSentMessage } from "@/lib/auth/not-sent";
 import { trackEvent } from "@/lib/analytics";
 
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-const initialState: LoginState = { error: null };
+/** `password`: only after a send that did not come back, to put it back in its box. It never leaves this page. */
+type FormState = LoginState & { password?: string };
+const initialState: FormState = { error: null };
+
+async function send(prev: FormState, formData: FormData): Promise<FormState> {
+  try {
+    return await login({ error: prev.error }, formData);
+  } catch (e) {
+    return { error: notSentMessage(e, "Could not sign in."), email: String(formData.get("email") ?? ""), password: String(formData.get("password") ?? "") };
+  }
+}
 
 // Cloudflare Turnstile: renders a "prove you're human" widget on login.
 // The site key is public (safe to expose). Server-side verification happens in
@@ -25,7 +36,7 @@ type TurnstileApi = {
 const turnstileApi = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
 
 export function LoginForm({ defaultEmail, next }: { defaultEmail?: string; /** The page to open after signing in. */ next?: string | null } = {}) {
-  const [state, formAction, pending] = useActionState(login, initialState);
+  const [state, formAction, pending] = useActionState(send, initialState);
   const [showPassword, setShowPassword] = useState(false);
   const turnstileRef = useRef<HTMLInputElement>(null);
   const widgetBox = useRef<HTMLDivElement>(null);
@@ -64,6 +75,11 @@ export function LoginForm({ defaultEmail, next }: { defaultEmail?: string; /** T
       turnstileApi()?.reset(widgetId.current);
     }
   }, [state.error]);
+
+  // React empties a form after its action. Nothing was wrong with this password, so it goes back.
+  useEffect(() => {
+    if (state.password && passwordRef.current) passwordRef.current.value = state.password;
+  }, [state]);
 
   // The server returns a single combined string for credential failures. On
   // mobile we attribute it to the fields (aria-invalid + inline text) instead

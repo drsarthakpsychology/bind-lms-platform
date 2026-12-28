@@ -6,10 +6,11 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { Block, Empty, Field, More, RowItem, Rows, Status, btn, control } from "@/app/(dashboard)/admin/_v2/kit";
+import { chipClass } from "@/components/ds/parts";
 import { StudentLink } from "@/components/admin/student-link";
 import type { Res } from "@/components/clinic/result";
 import type { AdminCourseRequest, AdminCourseRequests, CourseLetter, CourseRequestDecideBody, CourseRequestDecideResult, CourseRequestDecision } from "@/lib/app-api/contract";
-import { askedLine, KIND_TITLE, standingLines, stateWords } from "@/lib/course-end/words";
+import { askedLine, FILL_BLANKS, hasBlank, KIND_TITLE, letterKind, standingLines, stateWords } from "@/lib/course-end/words";
 import { cn } from "@/lib/utils";
 
 /**
@@ -178,6 +179,9 @@ function Letter({ x, canWrite, actions }: { x: AdminCourseRequest; canWrite: boo
   const router = useRouter();
   const [l, setL] = React.useState<CourseLetter | null>(null);
   const [text, setText] = React.useState("");
+  // What was typed in the letter that is not open now, so switching loses nothing.
+  const [other, setOther] = React.useState<string | null>(null);
+  const [picked, setPicked] = React.useState<"internship" | "recommendation" | null>(null);
   const [err, setErr] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const { letter } = actions;
@@ -198,9 +202,25 @@ function Letter({ x, canWrite, actions }: { x: AdminCourseRequest; canWrite: boo
 
   if (!l) return err ? <p role="alert" className="type-small text-status-alert-fg">{err}</p> : <p className="type-small text-muted-foreground">Opening the letter</p>;
   const changed = text !== l.body || !l.saved;
+  const kind = picked ?? letterKind(l.body);
+  const pick = (to: "internship" | "recommendation") => {
+    if (to === kind || !l.drafts) return;
+    setOther(text);
+    setText(other ?? l.drafts[to]);
+    setPicked(to);
+  };
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <Field label="Letter" hint="Made from saved facts. Add what you saw of their work. A blank line to sign is added at the end.">
+      {canWrite && l.drafts ? (
+        <span role="group" aria-label="Which letter" className="flex min-w-0 flex-wrap gap-2">
+          {(["internship", "recommendation"] as const).map((k) => (
+            <button key={k} type="button" aria-pressed={kind === k} disabled={busy} onClick={() => pick(k)} className={chipClass(kind === k)}>
+              {k === "internship" ? "Internship letter" : "Recommendation letter"}
+            </button>
+          ))}
+        </span>
+      ) : null}
+      <Field label="Letter" hint="Made from saved facts. Fill in the parts in square brackets. If they joined online, say so. A blank line to sign is added at the end.">
         <textarea value={text} readOnly={!canWrite} onChange={(e) => setText(e.target.value)} maxLength={6000} rows={16} className={cn(control, "h-auto min-h-72 resize-y py-2 lg:pointer-fine:h-auto")} />
       </Field>
       {err ? (
@@ -229,7 +249,8 @@ function Letter({ x, canWrite, actions }: { x: AdminCourseRequest; canWrite: boo
             {busy ? "Saving" : "Save letter"}
           </button>
         ) : null}
-        {!changed ? (
+        {!changed && hasBlank(text) ? <span className="self-center type-small text-status-alert-fg">{FILL_BLANKS}</span> : null}
+        {!changed && !hasBlank(text) ? (
           <a href={`/api/admin/course-requests/${x.id}/letter`} download className={btn.quiet}>
             Download PDF
           </a>

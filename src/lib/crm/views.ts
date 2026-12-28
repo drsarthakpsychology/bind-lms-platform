@@ -1,6 +1,7 @@
 import type { Person, StageId } from "./people";
 import { isEnrolled, keepEnrol, type EnrolFilter } from "./enrolment";
 import { waDigits } from "@/lib/phone";
+import { firstName } from "@/lib/email/personal-plan";
 
 /**
  * Pipeline quick views and filters. Pure, so the counts on the screen and the
@@ -9,6 +10,7 @@ import { waDigits } from "@/lib/phone";
 
 export const QUICK_VIEWS = [
   { id: "all", label: "Everyone" },
+  { id: "new", label: "New enquiries" },
   { id: "not_paid", label: "Not paid yet" },
   { id: "invited", label: "Invited, not joined" },
   { id: "not_converted", label: "Enquired, not converted" },
@@ -65,13 +67,15 @@ export function inView(p: Person, view: QuickView, now: number, quietDays = 14):
   switch (view) {
     case "all":
       return true;
+    case "new":
+      return Boolean(p.newEnquiry);
     case "not_paid":
       // Expected to pay: the fee was shared, an invite went out, or they joined. Not yet marked paid.
       return !p.paidAt && p.stage !== "not_interested" && (p.stage === "fee_shared" || p.stage === "joined" || p.isStudent || Boolean(p.inviteSentAt));
     case "invited":
       return Boolean(p.inviteSentAt || p.isStudent) && !hasJoined(p);
     case "not_converted":
-      return p.isEnquiry && !p.isStudent && p.stage !== "joined" && p.stage !== "not_interested";
+      return p.isEnquiry && !p.isStudent && p.stage !== "joined" && (p.stage !== "not_interested" || Boolean(p.newEnquiry));
     case "quiet": {
       if (p.stage === "not_interested") return false;
       if (hasJoined(p) && p.paidAt) return false;
@@ -156,6 +160,6 @@ export function mobileDisplay(phone: string | null | undefined): string | null {
 
 /** What to say on WhatsApp, with {first_name} filled in for each person. */
 export function waMessage(template: string, p: Pick<Person, "name" | "email">): string {
-  const first = (p.name.trim().split(/\s+/)[0] || p.email.split("@")[0] || "there").replace(/^./, (c) => c.toUpperCase());
+  const first = firstName(p.name, p.email);
   return template.replace(/\{\s*first_name\s*\}/gi, first).replace(/\{\s*name\s*\}/gi, p.name.trim() || first);
 }

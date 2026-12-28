@@ -146,9 +146,10 @@ export function LectureScreen() {
 
   const save = React.useCallback(
     (t: number, d: number) => {
-      if (!d || t <= 0) return;
+      // Nothing moved since the last save: this phone may be the idle one, and another device further on.
+      if (!d || t <= 0 || t === lastSent.current) return;
       lastSent.current = t;
-      void outbox.add({ kind: "progress", payload: { lessonId, watched: Math.floor(t), duration: Math.floor(d) } });
+      void outbox.add({ kind: "progress", payload: { lessonId, watched: Math.floor(t), duration: Math.floor(d), at: Date.now() } });
     },
     [lessonId],
   );

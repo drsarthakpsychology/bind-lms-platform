@@ -27,11 +27,18 @@ export const cleanEmail = (e: string | null | undefined): string | null => {
   return EMAIL_RE.test(x) && !phoneOnly(x) ? x : null;
 };
 
+const TITLES = new Set(["dr", "mr", "mrs", "ms", "miss", "mx", "prof", "professor", "er", "adv", "shri", "smt", "md", "rev", "capt", "col"]);
+
+/** The first word that is a name: titles and single-letter initials are passed over ("Dr. K. Priya" is Priya). */
+function givenName(name: string): string {
+  const words = name.split(/[\s.]+/).filter(Boolean);
+  return words.find((w) => w.length > 1 && !TITLES.has(w.toLowerCase())) ?? words.find((w) => !TITLES.has(w.toLowerCase())) ?? "";
+}
+
 /** "Aanya" from "aanya rao", or from the email when there is no name. */
 export function firstName(name: string | null | undefined, email?: string | null): string {
-  const n = String(name ?? "").trim().replace(/\s+/g, " ");
-  const word = n.split(" ")[0] ?? "";
-  const fromEmail = String(email ?? "").split("@")[0]?.split(/[._+\-\d]/)[0] ?? "";
+  const word = givenName(String(name ?? ""));
+  const fromEmail = givenName((String(email ?? "").split("@")[0] ?? "").replace(/[_+\-\d]/g, "."));
   const pick = word || fromEmail;
   if (!pick) return "there";
   return pick.charAt(0).toLocaleUpperCase("en-IN") + pick.slice(1);

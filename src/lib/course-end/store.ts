@@ -14,11 +14,11 @@ import { batchIdFor, sendNotifications } from "@/lib/notify/send";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { removalOf } from "@/lib/people/removal-rules";
 import { buildDataCopy } from "./data-copy";
-import { draftLetter } from "./letter";
+import { draftInternshipLetter, draftLetter } from "./letter";
 import { fileName, letterPdf, recordPdf, unprintable } from "./pdf";
-import { loadCourseRecord } from "./record";
+import { loadCourseRecord, loadRecordAndHours } from "./record";
 import { DATA_OPEN_DAYS, isDone, nextState } from "./rules";
-import { KIND_TITLE } from "./words";
+import { FILL_BLANKS, hasBlank, KIND_TITLE } from "./words";
 
 /**
  * Letter, printed certificate and data requests. Every student function takes
@@ -291,9 +291,10 @@ export async function decideRequest(db: Db, body: CourseRequestDecideBody, admin
   const note = body.note?.trim() || null;
   if (body.decision === "decline" && !note) throw new ApiFail("bad_request", "Write the reason for the student.", { fields: ["note"] });
   if (body.decision === "ready") {
-    const l = await db.from("course_request_letters").select("request_id").eq("request_id", row.id).maybeSingle();
+    const l = await db.from("course_request_letters").select("body").eq("request_id", row.id).maybeSingle();
     check(l);
     if (!l.data) throw new ApiFail("conflict", "Save the letter first.");
+    if (hasBlank(String(l.data.body))) throw new ApiFail("conflict", FILL_BLANKS);
   }
   // Approving never gives a certificate: only the admin does, in the studio. Printing needs one that was given.
   let certificate: string | null = null;
@@ -354,9 +355,10 @@ export async function getLetter(db: Db, id: string, now: number): Promise<Course
   const row = await letterRow(db, id);
   const saved = await db.from("course_request_letters").select("body").eq("request_id", id).maybeSingle();
   check(saved);
-  const record = await loadCourseRecord(db, row.user_id, now);
+  const { record, hours } = await loadRecordAndHours(db, row.user_id, now);
   const ask = { purpose: row.purpose ?? "", addressedTo: row.addressed_to ?? "" };
-  return { id, name: record.name, ...ask, neededBy: row.needed_by ?? null, about: row.about ?? "", body: saved.data ? String(saved.data.body) : draftLetter(record, ask), saved: Boolean(saved.data) };
+  const drafts = { internship: draftInternshipLetter(record, ask, hours), recommendation: draftLetter(record, ask) };
+  return { id, name: record.name, ...ask, neededBy: row.needed_by ?? null, about: row.about ?? "", body: saved.data ? String(saved.data.body) : drafts.internship, saved: Boolean(saved.data), drafts };
 }
 
 export async function saveLetter(db: Db, id: string, text: string, admin: { id: string }, now: number): Promise<CourseLetter> {
@@ -375,6 +377,7 @@ export async function letterFile(db: Db, id: string): Promise<CourseFile> {
   const saved = await db.from("course_request_letters").select("body").eq("request_id", id).maybeSingle();
   check(saved);
   if (!saved.data) throw new ApiFail("conflict", "Save the letter first.");
+  if (hasBlank(String(saved.data.body))) throw new ApiFail("conflict", FILL_BLANKS);
   const p = await db.from("profiles").select("name").eq("id", row.user_id).maybeSingle();
   check(p);
   const name = String(p.data?.name ?? "").trim() || "student";

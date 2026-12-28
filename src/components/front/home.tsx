@@ -1,87 +1,104 @@
 import { withText } from "../../../public/front/fee.js";
 import type { FrontMedia, FrontView } from "@/lib/front/facts";
 import { CallForm } from "./call-form";
-import { Frame, MenuButton } from "./frame";
+import { Frame } from "./frame";
+import { LEARN } from "./groups";
+import { Seats } from "./home-seats";
+import { answers, HOOK, JOIN, LED, SESSION } from "./home-words";
 import { Arrow, Lens } from "./icons";
-import { messageOf, page } from "./menu";
+import { Kavya } from "./kavya";
 import { Photo } from "./photo";
 import { firstOf, photoBase, PHOTOS, shows, WALL } from "./photos";
-import { Ticks } from "./parts";
-import { Kavya } from "./kavya";
-import { HEADLINE, LEAD, WAYS } from "./words";
+import { HEADLINE } from "./words";
 
 /**
- * The homepage: door, short answers, students, two ways to join, call form,
- * come and look. Server only: drawn to plain HTML in src/lib/front/render.ts.
+ * The homepage is one story to scroll through, "your first patient": the door,
+ * a question to answer, one session step by step, what you learn, the class,
+ * short answers, two ways to join, Kavya, the ward again. One big thing on
+ * each screen. Server only: drawn to plain HTML in src/lib/front/render.ts.
+ * Movement: styles/home.ts (MOVES) and public/front/home.js. Without a script,
+ * or for people who want less movement, it is a still and complete page.
  */
 type V = { v: FrontView };
-const word = (href: string) => page(href)!.word;
 
-/** One row of the blue sign at the foot of the first picture. */
-const Sign = ({ href, line, door }: { href: string; line: string; door?: boolean }) => (
-  <a href={href} data-door={door ? "" : undefined}><b>{word(href)}</b><span>{line}</span><Arrow /></a>
-);
-
-/** The first screen: the dark corridor, the lit ward. Without a picture the lit doorway holds the first facts. */
+/** The first screen: the dark corridor and the lit ward. Scrolling walks through the door into the light. */
 function Door({ v }: V) {
-  // 350, not 349: the sign stays readable and on a small phone one still sees the class. The styles know where its door is.
+  // The styles know where the door of this very picture is.
   const door = firstOf("350");
   const base = photoBase();
-  return (
-    <section className={`h-door${door ? "" : " h-plain"}`} aria-labelledby="title">
-      <div className="h-say">
-        <h1 id="title"><span>{HEADLINE[0]}</span> <span>{HEADLINE[1]}</span></h1>
-        <p>{LEAD}</p>
-      </div>
-      {door ? (
-        <a className="h-pic" href="/psychology-internship" data-door="" tabIndex={-1}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- plain HTML page, and the files are made in two sizes */}
-          <img src={`${base}/${door}-l.webp`} srcSet={`${base}/${door}-s.webp 800w, ${base}/${door}-l.webp 1600w`} sizes="(min-width:1000px) 72vw, 160vw" width={1600} height={2133} alt={PHOTOS[door].alt} fetchPriority="high" decoding="async" />
-        </a>
-      ) : (
+  const say = (
+    <div className="h-say">
+      <h1 id="title"><span>{HEADLINE[0]}</span> <span>{HEADLINE[1]}</span></h1>
+      <p>{LED}</p>
+    </div>
+  );
+  if (!door)
+    return (
+      <section className="h-door h-plain" aria-labelledby="title">
+        {say}
         <dl className="h-lit">
           <div><dt>Start</dt><dd>{v.start ?? "Ask us for the next start"}</dd></div>
-          <div><dt>In person</dt><dd>Weekdays, from {v.sessions.morning} or from {v.sessions.evening}</dd></div>
+          <div><dt>In person</dt><dd>Real patients, in Ahmedabad</dd></div>
           <div><dt>Online</dt><dd>Live, every Saturday and Sunday</dd></div>
-          <div><dt>Hours</dt><dd>90 to 400 and more. You choose.</dd></div>
         </dl>
-      )}
-      <nav className="h-signs" aria-label="Start here">
-        <Sign href="/psychology-internship" line="In person, you interview them" door />
-        <Sign href="/certificate" line="With a letter for your college" />
-        <Sign href="/fees" line="Your exact fee, before you decide" />
-        <MenuButton><b>Menu</b><span>All pages, with search</span></MenuButton>
-      </nav>
+      </section>
+    );
+  return (
+    <section className="h-door" data-see="pin" aria-labelledby="title">
+      <div className="h-stage">
+        <div className="h-walk">
+          {/* eslint-disable-next-line @next/next/no-img-element -- plain HTML page, and the files are made in two sizes */}
+          <img src={`${base}/${door}-l.webp`} srcSet={`${base}/${door}-s.webp 800w, ${base}/${door}-l.webp 1600w`} sizes="max(75vh, min(100vw, 190vh))" width={1600} height={2133} alt={PHOTOS[door].alt} fetchPriority="high" decoding="async" />
+        </div>
+        <div className="h-light" />
+        {say}
+        <a className="h-cue" href="#hook">Come in<Arrow /></a>
+      </div>
     </section>
   );
 }
 
-/** `ids`: old addresses such as /#faculty still lead to the right answer. */
-const answers = (v: FrontView): { q: string; a: string; href: string; ids: string[] }[] => [
-  { q: "What does it cost?", a: "It depends on your college, your hours, and in person or online. You get your exact fee on WhatsApp before you decide.", href: "/fees", ids: ["fees"] },
-  { q: "Will I only watch?", a: "No. In person, you take turns to interview the patient. All five agree on a draft plan, and a psychiatrist corrects it.", href: "/psychology-internship", ids: ["patients", "programme"] },
-  { q: "Will my college accept it?", a: "So far, our students\u2019 colleges have accepted our letter. Ask yours before you pay.", href: "/certificate", ids: ["college"] },
-  { q: "Can I join online?", a: "Yes, the live discussions every weekend. Patients are in person only.", href: "/online", ids: ["online"] },
-  { q: "When does it start?", a: v.full ? `${v.start}. Ask for the next one.` : `${v.start ? `${v.start}. ` : "Ask us for the next start. "}In person on weekdays, from ${v.sessions.morning} or from ${v.sessions.evening}.${v.seats ? ` ${v.seats}.` : ""}`, href: "/fees#dates", ids: ["week"] },
-  { q: "How many hours?", a: "From 90 to 400 and more. In person, 180 hours take about 3 months. Online, you can reach 90 hours in 3 months.", href: "/certificate", ids: ["hours"] },
-  { q: "Who corrects me?", a: "In person, a psychiatrist. Online, your assignments come back with written feedback. Dr. Sarthak Dave, MD Psychiatry, leads the teaching.", href: "/doctors", ids: ["doctors", "faculty"] },
-  { q: "Is it safe?", a: "In person, you are always in a group, and a psychiatrist is always in the room. There is a page to send to your parents.", href: "/parents", ids: ["safe"] },
-  { q: "What will I learn?", a: "To interview, to examine, to plan the treatment. 18 modules in all.", href: "/syllabus", ids: ["learn", "curriculum", "disorders", "in-depth"] },
-];
-
-function Short({ v }: V) {
+/** Something to do. The choice is a plain radio button: styles show the answer, no script needed. Without a script all three answers stand there. */
+function Hook() {
   return (
-    <section className="h-short in" id="faq" aria-labelledby="short-title">
-      <h2 id="short-title">The short answers</h2>
-      <ul>
-        {answers(v).map((x) => (
-          <li key={x.q}>
-            {x.ids.map((id) => <span key={id} id={id} />)}
-            <a href={x.href}><h3>{x.q}</h3><span>{x.a}</span><em>{word(x.href.split("#")[0]!)}<Arrow /></em></a>
-          </li>
-        ))}
-      </ul>
-      <a className="h-else" href="/questions" data-menu="find"><Lens />Ask something else</a>
+    <section className="h-hook" id="hook" aria-labelledby="hook-title">
+      <h2 id="hook-title"><span>{HOOK.first}</span> <b>{HOOK.ask}</b></h2>
+      <div>
+        <fieldset>
+          <legend>{HOOK.note}</legend>
+          {HOOK.ways.map((x, i) => <label key={x.say}><input type="radio" name="ask" value={i} /><span>{x.say}</span></label>)}
+        </fieldset>
+        <div className="h-back" role="status">
+          {HOOK.ways.map((x) => <p key={x.say}><i>{x.say} </i>{x.back}</p>)}
+        </div>
+        <a className="h-now" href="#session">{HOOK.on}<Arrow /></a>
+      </div>
+    </section>
+  );
+}
+
+/** Stands still while one scrolls: six short steps, and the seats change with each. When one is corrected, the room turns blue: the one blue moment of the page. */
+function Session() {
+  return (
+    <section className="h-session" id="session" data-see="pin" data-steps={SESSION.length} data-step="1" aria-labelledby="session-title">
+      <div className="h-pin">
+        <h2 id="session-title">One session, in person</h2>
+        <Seats />
+        <ol>{SESSION.map((x) => <li key={x.title}><h3>{x.title}</h3><p>{x.text}</p></li>)}</ol>
+        <div className="h-count" aria-hidden="true">{SESSION.map((x) => <i key={x.title} />)}</div>
+      </div>
+    </section>
+  );
+}
+
+/** The big groups of the syllabus; the one in the middle of the screen lights up. Disorders stand only inside them, on /syllabus. */
+function Learn() {
+  return (
+    <section className="h-learn" id="learn" aria-labelledby="learn-title">
+      {["curriculum", "disorders", "in-depth"].map((id) => <span key={id} id={id} />)}
+      <h2 id="learn-title">What you learn</h2>
+      <ul>{LEARN.map((g) => <li key={g.id}><a href={`/syllabus#${g.id}`}><h3><span>{g.title}</span></h3><p>{g.line}</p></a></li>)}</ul>
+      <a className="h-more" href="/syllabus">Open the syllabus<Arrow /></a>
     </section>
   );
 }
@@ -93,19 +110,16 @@ export function columns(n: number, wish: readonly number[]): { cols: number; ove
   return { cols, over: n % cols };
 }
 
-/** What students do, before who they are. Still pictures: nothing to swipe, nobody is hidden. */
+/** What students do, before who they are. Nothing to swipe, nobody is hidden. */
 const SPEAK = ["758", "592", "386", "614"] as const;
 function InClass() {
   const four = SPEAK.filter((id) => shows(id));
   return (
     <section className="h-class" aria-labelledby="class-title">
-      <div className="in"><h2 id="class-title">In class, you speak.</h2></div>
-      <Photo id="772" sizes="(max-width:699px) 83vw, 100vw" caption="A full class." />
-      {four.length > 1 ? <div className="h-four" data-n={four.length}>{four.map((id) => <Photo key={id} id={id} sizes={`(min-width:1000px) ${Math.round(100 / four.length)}vw, 50vw`} />)}</div> : null}
-      <div className="in h-classEnd">
-        <p>The microphone goes round. In person, you also interview patients, in a group of five.</p>
-        <a className="p-go" href="/class">See our classes</a>
-      </div>
+      <h2 id="class-title" data-see=""><span>In class,</span> <span>you speak.</span></h2>
+      <div className="h-deep" data-see=""><Photo id="772" sizes="(max-width:699px) 180vw, 115vw" /></div>
+      {four.length > 1 ? <div className="h-four" data-n={four.length}>{four.map((id) => <div key={id} data-see=""><Photo id={id} sizes="(min-width:1000px) 30vw, 56vw" /></div>)}</div> : null}
+      <a className="h-more" href="/class">See our classes<Arrow /></a>
     </section>
   );
 }
@@ -118,21 +132,19 @@ function Students({ media }: { media: FrontMedia }) {
   const many = columns(wall.length, [8, 7, 5, 6]);
   const at = photoBase();
   return (
-    <section className={`h-students${wall.length ? "" : " h-bare"}`} aria-labelledby="students-title">
-      <div className="in h-studentsSay">
+    <section className="h-students" aria-labelledby="students-title">
+      <div className="h-studentsSay">
         <h2 id="students-title">In person, five in a group. <span>30 to 60 in your batch.</span></h2>
-        <div>
-          <p>Most of our students are women. You need no degree and no experience, and there is no upper age limit. You must be 16 or over.</p>
-        </div>
+        <p>No degree needed. From 16, with no upper age limit.</p>
       </div>
       {wall.length ? (
         <figure className="h-wall" role="img" aria-label="Portraits of students in white coats, all smiling." style={{ "--few": few.cols, "--many": many.cols } as React.CSSProperties}>
           {/* eslint-disable-next-line @next/next/no-img-element -- plain HTML page, and the files are made in two sizes */}
-          {wall.map((id, i) => <img key={id} className={`${i < wall.length - few.over ? "" : "w-few "}${i < wall.length - many.over ? "" : "w-many"}`.trim() || undefined} src={`${at}/${id}-s.webp`} srcSet={`${at}/${id}-s.webp 320w, ${at}/${id}-l.webp 800w`} sizes="(min-width:1000px) 12.500vw, 25vw" width={800} height={1000} alt="" loading="lazy" decoding="async" />)}
+          {wall.map((id, i) => <img key={id} data-see="" className={`${i < wall.length - few.over ? "" : "w-few "}${i < wall.length - many.over ? "" : "w-many"}`.trim() || undefined} style={{ "--a": i % few.cols, "--b": i % many.cols } as React.CSSProperties} src={`${at}/${id}-s.webp`} srcSet={`${at}/${id}-s.webp 320w, ${at}/${id}-l.webp 800w`} sizes="(min-width:1000px) 12.500vw, 25vw" width={800} height={1000} alt="" loading="lazy" decoding="async" />)}
         </figure>
       ) : null}
       {media.words.length ? (
-        <div className="in h-said">
+        <div className="h-said">
           <h3>What students say</h3>
           {media.words.slice(0, 3).map((w) => (
             <figure key={w.id}>
@@ -146,31 +158,43 @@ function Students({ media }: { media: FrontMedia }) {
   );
 }
 
+function Short({ v }: V) {
+  return (
+    <section className="h-short" id="faq" aria-labelledby="short-title">
+      <h2 id="short-title" className="sr">The short answers</h2>
+      <ul>
+        {answers(v).map((x) => (
+          <li key={x.q}>
+            {x.ids.map((id) => <span key={id} id={id} />)}
+            <a href={x.href}><h3>{x.q}</h3><p>{x.a}</p><Arrow /></a>
+          </li>
+        ))}
+      </ul>
+      <a className="h-more h-else" href="/questions" data-menu="find"><Lens />Ask something else</a>
+    </section>
+  );
+}
+
 function Ways() {
   return (
-    <section className="h-ways in" id="ways" aria-labelledby="ways-title">
-      <h2 id="ways-title">Two ways to join</h2>
-      <div>
-        {WAYS.map((x) => (
-          <div key={x.id}>
-            <h3>{x.title}</h3>
-            <Ticks items={x.has} />
-            {x.not ? <p>{x.not}</p> : null}
-            <a className="p-go" href={x.go}>{word(x.go)}</a>
-          </div>
-        ))}
-      </div>
+    <section className="h-ways" id="ways" aria-labelledby="ways-title">
+      <h2 id="ways-title" className="sr">Two ways to join</h2>
+      {JOIN.map((x) => (
+        <a key={x.id} href={x.go}>
+          <Photo id={x.photo} sizes="(min-width:700px) 80vw, 120vw" alt="" />
+          <div><h3>{x.title}</h3><p>{x.text}</p><Arrow /></div>
+        </a>
+      ))}
     </section>
   );
 }
 
 function Call({ v }: V) {
   return (
-    <section className="h-call in" id="call" aria-labelledby="call-title">
+    <section className="h-call" id="call" aria-labelledby="call-title">
       <div className="h-callSay">
         <span id="apply" />
         <h2 id="call-title">Shall we call you?</h2>
-        <p>Leave your number, or <a data-chat="" target="_blank" rel="noopener" href={withText(v.whatsapp, messageOf("/", v))}>write on WhatsApp</a>.</p>
         <Kavya v={v} text="He answers you himself." />
       </div>
       <CallForm v={v} />
@@ -178,23 +202,43 @@ function Call({ v }: V) {
   );
 }
 
+/** The ward once more, from further away: the quiet end. */
 function Come({ v }: V) {
   return (
-    <section className="h-come" id="ask" aria-labelledby="come-title">
-      <div className="in">
-        <div>
-          <h2 id="come-title">Come and look first</h2>
-          <p>See the room before you pay. A short visit is free. Ask Kavya for a day.</p>
-        </div>
-        <div>
-          {v.address ? <address>{v.address}</address> : null}
-          <p className="h-comeGo">
-            <a className="p-go" target="_blank" rel="noopener" href={withText(v.whatsapp, "Hi VIBHA, I want to visit you before I decide. My name is ")}>Ask for a visit</a>
-            {v.address ? <a className="p-go" target="_blank" rel="noopener" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`VIBHA School of Psychology, ${v.address}`)}`}>Open the map</a> : null}
-          </p>
-        </div>
+    <section className="h-come" id="ask" data-see="" aria-labelledby="come-title">
+      <Photo id="562" sizes="max(100vw, 160vh)" />
+      <div>
+        <h2 id="come-title">Come and look first.</h2>
+        <p>A short visit is free.</p>
+        {v.address ? <address>{v.address}</address> : null}
+        <p className="h-comeGo">
+          <a target="_blank" rel="noopener" href={withText(v.whatsapp, "Hi VIBHA, I want to visit you before I decide. My name is ")}>Ask for a visit</a>
+          {v.address ? <a target="_blank" rel="noopener" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`VIBHA School of Psychology, ${v.address}`)}`}>Open the map</a> : null}
+        </p>
       </div>
-      <Photo id="750" sizes="(max-width:699px) 83vw, 100vw" caption="In our ward." />
+    </section>
+  );
+}
+
+/** Three real screens of the platform, with a sample student (src/app/blocks-fixture). Files: public/front/app. */
+const SCREENS = [["today", "Today", "Your next patient day, class and task."], ["clinic", "Clinic", "Your days, your cases, your leave."], ["practise", "Practise", "Cases and quizzes."]] as const;
+function Platform() {
+  return (
+    <section className="h-app" id="app" aria-labelledby="app-title">
+      <div className="in">
+        <h2 id="app-title">Everything in one app</h2>
+        <p>iPhone, Android or laptop.</p>
+      </div>
+      <ul>
+        {SCREENS.map(([file, name, text]) => (
+          <li key={file}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- plain HTML page */}
+            <img src={`/front/app/${file}.webp`} width={585} height={1266} alt={`The screen ${name}, with a sample student.`} loading="lazy" decoding="async" />
+            <h3>{name}</h3>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -203,9 +247,13 @@ export function Home({ v, media }: V & { media: FrontMedia }) {
   return (
     <Frame v={v} path="/">
       <Door v={v} />
-      <Short v={v} />
+      <Hook />
+      <Session />
+      <Learn />
       <InClass />
       <Students media={media} />
+      <Short v={v} />
+      <Platform />
       <Ways />
       <Call v={v} />
       <Come v={v} />

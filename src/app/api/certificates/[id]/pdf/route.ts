@@ -20,7 +20,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   if (!me) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
   const { id } = await ctx.params;
   const admin = createAdminClient();
-  const row = await loadCredential(admin, normaliseCertificateId(id));
+  const row = await loadCredential(admin, normaliseCertificateId(id)).catch(() => "failed" as const);
+  if (row === "failed") return NextResponse.json({ error: "The certificate could not be read just now. Try again in a minute." }, { status: 500 });
   if (!row || row.type !== "certificate") return NextResponse.json({ error: "Not found." }, { status: 404 });
   const staff = isAdminLike(me);
   if (!staff) {

@@ -48,20 +48,22 @@ export async function queueAdminPush(rows: readonly BellRow[], kind: AdminPushKi
     const want = await adminsWanting(createAdminClient(), [...new Set(rows.map((r) => r.user_id))], kind);
     const mine = rows.filter((r) => want.has(r.user_id));
     if (mine.length) queuePush(mine, "messages", { admin: kind, id });
-  } catch {
+  } catch (e) {
     // A missed phone notice is not worth failing the post.
+    console.error(`[admin-push] ${kind} not sent:`, e instanceof Error ? e.message : e);
   }
 }
 
-/** A new enquiry: a phone notice (no bell row, as on the website) to every admin who wants one. Never throws. */
-export async function pushNewEnquiry(input: { name: string; email: string }): Promise<void> {
+/** A new enquiry: a phone notice (no bell row, as on the website) to every admin who wants one. Never throws. `again`: this number asked before. */
+export async function pushNewEnquiry(input: { name: string; email: string; again?: boolean }): Promise<void> {
   try {
     const admin = createAdminClient();
-    const { data } = await admin.from("profiles").select("id").in("role", ["admin", "view_admin"]).neq("status", "blocked");
+    const { data, error } = await admin.from("profiles").select("id").in("role", ["admin", "view_admin"]).neq("status", "blocked");
+    if (error) throw new Error(error.message);
     const key = personKey(input.email);
-    const rows: BellRow[] = (data ?? []).map((p) => ({ user_id: String(p.id), type: "enquiry", title: `New enquiry: ${input.name}`.slice(0, 140), body: "Open their record in People.", href: `/admin/people/${key}` }));
+    const rows: BellRow[] = (data ?? []).map((p) => ({ user_id: String(p.id), type: "enquiry", title: `${input.again ? "Asked again" : "New enquiry"}: ${input.name}`.slice(0, 140), body: "Open their record in People.", href: `/admin/people/${key}` }));
     await queueAdminPush(rows, "new_enquiry", key);
-  } catch {
-    // ignore
+  } catch (e) {
+    console.error("[admin-push] new enquiry not announced:", e instanceof Error ? e.message : e);
   }
 }

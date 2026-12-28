@@ -127,10 +127,13 @@ jobs:
         run: npm ci
 
       - name: Check types, style and tests
+        env:
+          # The machine is small: without this the tests stop with "out of memory".
+          NODE_OPTIONS: --max-old-space-size=4096
         run: |
           npx tsc --noEmit
           npx eslint .
-          npx jest --ci
+          npx jest --ci --maxWorkers=2 --workerIdleMemoryLimit=1200MB
 
       - name: Add google-services.json (push notifications), if given
         env:
@@ -285,8 +288,8 @@ jobs:
       cancel-in-progress: false
     env:
       # The switch day. "no": the new app never reaches students' download page, whoever presses the button.
-      # Change it to "yes" only after the owner has said "launch app live".
-      NEW_APP_MAY_GO_LIVE: "no"
+      # The owner said "launch app live" on 29 December 2026.
+      NEW_APP_MAY_GO_LIVE: "yes"
       # Which key signed the app students have. Public information, printed by
       #   keytool -printcert -jarfile vibha-psychology.apk   (the line SHA256)
       # A file signed with another key can not be installed over theirs.

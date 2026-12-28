@@ -81,7 +81,7 @@ export const GET = {
     { n: "7", t: "disciplines, from psychiatry to counselling" },
     { n: "18", t: "modules, taught in order" },
     { n: "8", t: "specialist faculty, led by a psychiatrist" },
-    { n: "400+", t: "internship hours available, starting at 90" },
+    { n: "400+", t: "internship hours available, starting at 30" },
     { n: "18", t: "therapies, and how to mix them" },
   ],
   certificate: "Issued and signed by Dr. Sarthak Dave, MBBS, MD (Psychiatry). It lists the clinical skills you showed: interviewing, MSE, assessment, documentation and therapy techniques.",

@@ -11,7 +11,7 @@ import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
 import { pushOnce } from "@/api/prefetch";
 import { useQueryClient } from "@/api/queries";
-import { Button, Field, RowsSkeleton, Sheet, T, toast } from "@/ds";
+import { Button, Chips, Field, RowsSkeleton, Sheet, T, toast } from "@/ds";
 import { openLink } from "@/lib/open";
 import { Press } from "@/motion";
 import { layout, space } from "@/theme";
@@ -162,6 +162,15 @@ export function AdminCourseRequestsScreen() {
 
 /* ------------------------------------------------------------ the letter */
 
+type LetterKind = "internship" | "recommendation";
+const LETTERS: { id: LetterKind; name: string }[] = [
+  { id: "internship", name: "Internship letter" },
+  { id: "recommendation", name: "Recommendation letter" },
+];
+/** The same two rules as the website's src/lib/course-end/letter.ts. */
+const letterKind = (body: string): LetterKind => (body.split("\n").some((l) => l.trim() === "Internship letter") ? "internship" : "recommendation");
+const hasBlank = (body: string) => /\[Write [^\]]*\]/.test(body);
+
 function LetterForm({ l }: { l: W.CourseLetter }) {
   const qc = useQueryClient();
   const role = useAdminRole();
@@ -169,6 +178,15 @@ function LetterForm({ l }: { l: W.CourseLetter }) {
   const [text, setText] = React.useState(l.body);
   const [saved, setSaved] = React.useState<string | null>(l.saved ? l.body : null);
   const [opening, setOpening] = React.useState(false);
+  const [kind, setKind] = React.useState<LetterKind>(() => letterKind(l.body));
+  // What was typed in the letter that is not open now, so switching loses nothing.
+  const [other, setOther] = React.useState<string | null>(null);
+  const pick = (to: LetterKind) => {
+    if (to === kind || !l.drafts) return;
+    setOther(text);
+    setText(other ?? l.drafts[to]);
+    setKind(to);
+  };
   const changed = saved === null || text.trim() !== saved.trim();
   const keep = async () => {
     const r = await run("issue-certificate", () => courseEndCalls.keepLetter(l.id, text.trim()), { done: "Letter saved", tag: "letter" });
@@ -189,12 +207,14 @@ function LetterForm({ l }: { l: W.CourseLetter }) {
           </View>
         </Notice>
       ) : null}
+      {role.canWrite && l.drafts ? <Chips label="Which letter" options={LETTERS} value={kind} onChange={pick} testID="letter-kind" /> : null}
       <Field label="Letter" area value={text} onChangeText={setText} maxLength={6000} editable={role.canWrite} scrollEnabled={false} testID="letter-body" />
       <T v="small" tone="muted">
-        Made from saved facts. Add what you saw of their work. A blank line to sign is added at the end.
+        Made from saved facts. Fill in the parts in square brackets. If they joined online, say so. A blank line to sign is added at the end.
       </T>
       {role.canWrite && changed ? <Button label="Save letter" busy={busy === "letter"} disabled={!text.trim()} needsServer onPress={() => void keep()} testID="letter-save" /> : null}
-      {!changed ? (
+      {!changed && hasBlank(text) ? <T v="small">Fill in every part in square brackets, then save the letter.</T> : null}
+      {!changed && !hasBlank(text) ? (
         <Button
           label="Open PDF to print"
           busy={opening}

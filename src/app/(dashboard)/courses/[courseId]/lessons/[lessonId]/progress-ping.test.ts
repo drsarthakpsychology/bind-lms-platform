@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PROGRESS_PING_MS, startProgressPing } from "./progress-ping";
 
-function setup(over: { paused?: boolean; asking?: boolean } = {}) {
+function setup(over: { paused?: boolean; asking?: boolean; saved?: number } = {}) {
   const video = { paused: over.paused ?? false, duration: 600, currentTime: 42 };
   const state = { asking: over.asking ?? false };
-  const save = vi.fn();
+  let saved = over.saved ?? 0;
+  const save = vi.fn((t: number) => void (saved = t));
   const docHandlers: Record<string, () => void> = {};
   const winHandlers: Record<string, () => void> = {};
   const doc = {
@@ -16,7 +17,7 @@ function setup(over: { paused?: boolean; asking?: boolean } = {}) {
     addEventListener: (n: string, f: () => void) => void (winHandlers[n] = f),
     removeEventListener: (n: string) => void delete winHandlers[n],
   };
-  const stop = startProgressPing({ getVideo: () => video, isAsking: () => state.asking, save, doc: doc as never, win: win as never });
+  const stop = startProgressPing({ getVideo: () => video, isAsking: () => state.asking, save, lastSaved: () => saved, doc: doc as never, win: win as never });
   return { video, state, save, doc, docHandlers, winHandlers, stop };
 }
 
@@ -58,13 +59,27 @@ describe("lecture progress ping", () => {
   });
 
   it("saves the last position when the page is closed and when leaving the lecture", () => {
-    const { save, winHandlers, stop } = setup();
+    const { save, video, winHandlers, stop } = setup();
     winHandlers.pagehide();
     expect(save).toHaveBeenLastCalledWith(42, 600, { now: true });
     save.mockClear();
+    video.currentTime = 50;
     stop();
-    expect(save).toHaveBeenCalledWith(42, 600, { now: true });
+    expect(save).toHaveBeenCalledWith(50, 600, { now: true });
     vi.advanceTimersByTime(120_000);
     expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it("an idle tab saves nothing when hidden, closed or left (another device may be further on)", () => {
+    const { save, video, doc, docHandlers, winHandlers, stop } = setup({ paused: true, saved: 42 });
+    doc.hidden = true;
+    docHandlers.visibilitychange();
+    winHandlers.pagehide();
+    expect(save).not.toHaveBeenCalled();
+    // Moved while paused, then left: saved once.
+    video.currentTime = 300;
+    winHandlers.pagehide();
+    stop();
+    expect(save.mock.calls).toEqual([[300, 600, { now: true }]]);
   });
 });

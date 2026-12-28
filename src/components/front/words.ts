@@ -17,20 +17,21 @@ export const LEAD = "A psychology internship with real patients, in person in Ah
 
 /** The two ways to join. Patients and corrected case papers are in person only. */
 export const WAYS = [
-  { id: "person", title: "In person, in Ahmedabad", has: ["Real patients, in a group of five", "Case papers corrected by a psychiatrist", "Live discussions every weekend", "Assignments and our app"], not: null, go: "/psychology-internship" },
-  { id: "online", title: "Online, from anywhere", has: ["Live discussions every weekend", "Assignments with written feedback", "Our app, with the recordings"], not: "You do not meet patients online.", go: "/online" },
+  { id: "person", title: "In person, in Ahmedabad", has: ["You interview real patients", "Case papers corrected by a psychiatrist", "Live discussions every weekend", "Assignments and our app"], note: null, go: "/psychology-internship", say: "See a day with a patient" },
+  { id: "online", title: "Online, from anywhere", has: ["Live discussions every weekend", "Assignments with written feedback", "Our app, with the recordings"], note: "Patient sessions are in person, in Ahmedabad.", go: "/online", say: "See how online works" },
 ] as const;
 
 export const CALL = {
   /** Under the form. */
   promise: "We use your number only to answer you.",
   thanks: "Thank you. Kavya will call you.",
-  /** Our side does not answer. The number follows. */
-  away: "That did not send. Please write on WhatsApp, or call",
-  failed: "We are not sure that it was sent. Your words are still here. Try again, or call",
+  /** After these three stand two links: WhatsApp and the phone number. */
+  away: "That did not send. You can reach us here:",
+  failed: "We are not sure that it was sent. Your words are still here. Try again, or reach us here:",
+  tooMany: "Too many tries, so this one was not saved. You can reach us here:",
 } as const;
 
-/** What the training is not. On Certificate, Online, For parents, For colleges and in the questions; never on Fees (Kavya: do not over explain there). */
-export const NOT_RCI = "It is skills training by a private provider. It is not an RCI recognised qualification, a degree or a licence to practise.";
+/** What the training is not. Only in the answer to "Is it recognised by RCI?" and in the policies (Kavya, 28 December 2026). So no other page may hint at a recognition or a licence. */
+export const NOT_RCI = "It is skills training by a private provider, not an RCI recognised qualification, a degree or a licence to practise.";
 /** Who supervises the patient sessions. */
-export const SUPERVISED = "Dr. Sarthak Dave, MD Psychiatry, and the psychiatrists who teach with him. A psychologist registered with RCI supervises too.";
+export const SUPERVISED = "Dr. Sarthak Dave, MD Psychiatry, and the psychiatrists who teach with him.";

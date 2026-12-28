@@ -11,6 +11,9 @@ import { newCredentialId } from "./storage";
 
 export type MeritInput = { userId: string; name: string; email: string | null; rollNumber: string | null; monthLabel: string; month: string; detail: string };
 
+/** A type made by the monthly job. It has no signature of its own: the default one signs it when the admin issues it. */
+export const isMeritSlug = (slug: unknown): boolean => typeof slug === "string" && slug.startsWith("merit-");
+
 /** The certificate type for a month, created on first use (kept off the automatic badge list). */
 export async function meritAchievement(admin: SupabaseClient, month: string, label: string): Promise<{ id: string | null; error: string | null }> {
   const slug = `merit-${month.slice(0, 7)}`;

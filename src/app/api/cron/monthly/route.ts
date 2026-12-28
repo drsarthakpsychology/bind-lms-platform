@@ -8,9 +8,12 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 /**
- * GET /api/cron/monthly: Vercel Cron on the 1st of each month. Issues the
- * monthly merit certificates (top 3 of each cohort) and the champion titles
- * ("Cortex Champion · Nov 2026") for the month that just ended. Idempotent.
+ * GET /api/cron/monthly: Vercel Cron, once a day from the 1st to the 7th
+ * (06:00 India time). Prepares the merit certificate drafts (top 3 of each
+ * cohort) and gives the "First in Dec 2026" titles for the month that just
+ * ended. The first Monday is always among those days: before it the month's
+ * last week is not over and the job does nothing and says so; the days after
+ * it only finish a run that failed. Safe to run any number of times.
  * Needs `Authorization: Bearer $CRON_SECRET`.
  */
 export async function GET(req: Request) {

@@ -7,12 +7,13 @@ import { useRouter } from "next/navigation";
 
 import { KIND_LABEL, WEEKDAYS, dayLong, dayShort, timeRange } from "@/components/clinic/format";
 import type { Res } from "@/components/clinic/result";
+import type { ClinicSessionSaved } from "@/lib/app-api/contract";
 import type { ClinicKind, ClinicRemoveSessionResult, ClinicSession, ClinicSessionBody, ClinicSessionPatch, ClinicSlot, ClinicStopRepeatBody, ClinicStopRepeatResult } from "@/lib/clinic/types";
 import { CLINIC_KINDS } from "@/lib/clinic/types";
 import { dateChips, nextSessionDraft } from "@/lib/clinic/next-session";
 import { cn } from "@/lib/utils";
 import { Field, btn, control } from "../../_v2/kit";
-import { repeatTag } from "./session-words";
+import { noticeLine, repeatTag } from "./session-words";
 
 /**
  * Sessions are for one day picked on a calendar (website side): the day
@@ -22,9 +23,9 @@ import { repeatTag } from "./session-words";
  */
 
 export type SessionDayActions = {
-  addSession: (body: ClinicSessionBody) => Promise<Res<ClinicSession>>;
+  addSession: (body: ClinicSessionBody) => Promise<Res<ClinicSessionSaved>>;
   removeSession: (id: string) => Promise<Res<ClinicRemoveSessionResult>>;
-  patchSession: (id: string, patch: ClinicSessionPatch) => Promise<Res<ClinicSession>>;
+  patchSession: (id: string, patch: ClinicSessionPatch) => Promise<Res<ClinicSessionSaved>>;
   /** "This and all coming ones" of a weekly session: one notice to students. */
   changeSeries?: (id: string, patch: ClinicSessionPatch) => Promise<Res<ClinicSeriesResult>>;
   stopRepeating: (slotId: string, body: ClinicStopRepeatBody) => Promise<Res<ClinicStopRepeatResult>>;
@@ -47,10 +48,11 @@ export function repeatLine(s: Pick<ClinicSlot, "weekday" | "validTo" | "active">
 }
 
 /** The confirm line for Stop repeating. */
-export function stopLine(title: string, n: { removed: number; kept: number }): string {
+export function stopLine(title: string, n: { removed: number; cancelled?: number; kept: number }): string {
   const go = n.removed === 0 ? "No sessions still to come are removed." : n.removed === 1 ? "1 session still to come is removed." : `${n.removed} sessions still to come are removed.`;
   const kept = n.kept ? ` ${n.kept === 1 ? "1 session with marks stays" : `${n.kept} sessions with marks stay`}.` : "";
-  return `${title} stops repeating. ${go}${kept} Past sessions and every mark stay.`;
+  const off = n.cancelled ? ` ${n.cancelled === 1 ? "1 OPD session with students is" : `${n.cancelled} OPD sessions with students are`} cancelled, not removed.` : "";
+  return `${title} stops repeating. ${go}${off}${kept} Past sessions and every mark stay.`;
 }
 
 /* ------------------------------------------------------------ day control */
@@ -175,7 +177,7 @@ export function NewSession({ cohortId, date, add, startOpen = false, today, last
       if (x.code === "conflict" && x.reason === "overlap") return setOverlap(x.error);
       return setErr(x.error);
     }
-    setDone(d.repeat ? `Added every ${weekday} until ${dayMonth(d.until)}. Students got a notice.` : `Added for ${dayLong(d.date)}. Students got a notice.`);
+    setDone(d.repeat ? `Added every ${weekday} until ${dayMonth(d.until)}.${noticeLine(x.data.told)}` : `Added for ${dayLong(d.date)}.${noticeLine(x.data.told)}`);
     setD(null);
     onClose?.();
     setOverlap(null);

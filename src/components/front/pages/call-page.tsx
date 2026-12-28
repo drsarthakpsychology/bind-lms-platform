@@ -12,16 +12,15 @@ export function CallPage({ v }: V) {
 
       <Part id="call" title="Your name and number" note={<>
         <Note title="Rather talk now?">Call <a className="p-keep" href={v.phone.href}>{v.phone.text}</a> or <a data-chat="" target="_blank" rel="noopener" href={withText(v.whatsapp, messageOf("/waitlist", v))}>write on WhatsApp</a>.</Note>
-        <Note title="Under 18?">You must be 16 or over. Under 18, a parent or guardian must agree before you join.</Note>
       </>}>
         <CallForm v={v} />
       </Part>
 
       <Part title="What happens then">
         <Steps items={[
-          { title: "Talk to Kavya", text: "Kavya Bothra is our Chief Operating Officer. He answers your questions and tells you your exact fee." },
-          { title: "Take your time", text: "You may visit us first, for a short time and free." },
-          { title: "Confirm your seat", text: "You choose online or in person and your hours. The seat is yours when you pay and we confirm it by email." },
+          { title: "Talk to Kavya", text: "He tells you your exact fee." },
+          { title: "Take your time", text: "A short visit first is free." },
+          { title: "Confirm your seat", text: "It is yours when you pay and we confirm it by email." },
         ]} />
         <a className="p-go" href="/fees">Fees and dates</a>
       </Part>

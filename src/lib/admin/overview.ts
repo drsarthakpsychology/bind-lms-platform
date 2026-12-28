@@ -7,6 +7,7 @@ import { latest } from "@/lib/people/presence";
 import { loadOpenFailures } from "@/lib/email/failed";
 import { openComplaintCount } from "@/lib/doubts/data";
 import { followUpsDueNow } from "@/lib/crm/due";
+import { newEnquiryCount } from "@/lib/crm/new-enquiries";
 import { needsReview } from "@/lib/review/triage";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { recentDbSize } from "@/lib/infra/db-size";
@@ -211,7 +212,10 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
   });
   const totalToDo = actions.reduce((n, a) => n + a.count, 0);
   const todo = actions.filter((a) => a.count > 0);
-  const todoWeb = mergeTodo(todo as AdminTodoItem[], await clinicP);
+  // The app's own Home counts new enquiries itself, so this line is for the website only.
+  const fresh = opts.clinic ? await newEnquiryCount() : 0;
+  const asked: AdminTodoItem[] = fresh ? [{ label: "Answer new enquiries", count: fresh, detail: "They asked and nobody has answered yet.", href: "/admin/people?view=new", urgent: true, icon: "phoneCall" }] : [];
+  const todoWeb = mergeTodo([...asked, ...(todo as AdminTodoItem[])], await clinicP);
   const onNow = roster.rows.filter((r) => r.presence === "now").length;
   const neverIn = roster.rows.filter((r) => r.account !== "active" && r.account !== "locked").length;
   const cohortCards = roster.cohorts

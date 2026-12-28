@@ -41,6 +41,17 @@ export function previousMonth(month: string): string {
   return m === 1 ? `${y - 1}-12-01` : `${y}-${String(m - 1).padStart(2, "0")}-01`;
 }
 
+/**
+ * The first day (IST) on which a month can be decided: the Monday after its
+ * last week. A week belongs to the month its Monday is in, so December 2026
+ * runs to Sunday 3 January and is decided from Monday 4 January.
+ */
+export function monthClosesOn(month: string): string {
+  const next = nextMonth(month);
+  const week = weekOf(next);
+  return week === next ? next : addDays(week, 7);
+}
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
 /** "Nov 2026" for 2026-11-01. */

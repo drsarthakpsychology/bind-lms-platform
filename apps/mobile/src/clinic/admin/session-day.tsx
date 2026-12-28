@@ -43,10 +43,17 @@ export function repeatLine(s: Pick<Slot, "weekday" | "validTo">, today: string):
 }
 
 /** The confirm line for Stop repeating. */
-export function stopLine(title: string, n: { removed: number; kept: number }): string {
+export function stopLine(title: string, n: { removed: number; cancelled?: number; kept: number }): string {
   const go = n.removed === 0 ? "No sessions still to come are removed." : n.removed === 1 ? "1 session still to come is removed." : `${n.removed} sessions still to come are removed.`;
   const kept = n.kept ? ` ${n.kept === 1 ? "1 session with marks stays" : `${n.kept} sessions with marks stay`}.` : "";
-  return `${title} stops repeating. ${go}${kept} Past sessions and every mark stay.`;
+  const off = n.cancelled ? ` ${n.cancelled === 1 ? "1 OPD session with students is" : `${n.cancelled} OPD sessions with students are`} cancelled, not removed.` : "";
+  return `${title} stops repeating. ${go}${off}${kept} Past sessions and every mark stay.`;
+}
+
+/** Who really got a notice, from the server's own count (an older server sends none, then nothing is claimed). */
+export function noticeLine(told: number | undefined): string {
+  if (told === undefined) return "";
+  return told ? ` ${told} ${told === 1 ? "student gets" : "students get"} a notification.` : " No notification went out.";
 }
 
 /* ------------------------------------------------------------ time field */
@@ -142,7 +149,7 @@ export function checkDraft(d: Draft): string | null {
   return null;
 }
 
-type Saved = { overlap: string } | { done: true };
+type Saved = { overlap: string } | { done: true; told?: number };
 
 /** "Add next session": the form filled from the cohort's last session (next title, a week later, same times and place, one day). */
 export function nextDraft(last: ClinicSession): Partial<Draft> {
@@ -222,14 +229,13 @@ export function NewSessionSheet({ open, onClose, cohorts, cohortId, date, prefil
         "clinic",
         async () => {
           try {
-            await adminClinicCalls.addSession(draft, check);
-            return { done: true };
+            return { done: true, told: (await adminClinicCalls.addSession(draft, check)).told };
           } catch (e) {
             if (e instanceof ApiFailure && e.code === "conflict" && e.details.reason === "overlap") return { overlap: e.message };
             throw e;
           }
         },
-        { done: (x) => ("overlap" in x ? "" : d.repeat ? `Added every ${weekday} until ${dayMonth(d.until)}. Students get a notification.` : `Added for ${dateLabel(d.date)}. Students get a notification.`) },
+        { done: (x) => ("overlap" in x ? "" : d.repeat ? `Added every ${weekday} until ${dayMonth(d.until)}.${noticeLine(x.told)}` : `Added for ${dateLabel(d.date)}.${noticeLine(x.told)}`) },
       );
       if (!r) return;
       if ("overlap" in r) return setOverlap(r.overlap);
@@ -346,7 +352,7 @@ function useAct(close: () => void) {
  */
 export function StopRepeating({ slotId, title, testID }: { slotId: string; title: string; testID?: string }) {
   const [open, setOpen] = React.useState(false);
-  const [n, setN] = React.useState<{ removed: number; kept: number } | null>(null);
+  const [n, setN] = React.useState<{ removed: number; cancelled: number; kept: number } | null>(null);
   const [counting, setCounting] = React.useState(false);
   const { run, busy } = useAdminAction();
   const once = useOnce();
@@ -438,7 +444,7 @@ export function SessionManage({ s, prefix, extra, hideCancel = false }: { s: Adm
         danger
         busy={!!busy}
         reason={{ label: "Note to students" }}
-        onConfirm={(note) => void act(() => run("clinic", () => adminClinicCalls.cancelSession(s.id, note || null), { done: "Cancelled. Students get a notification." }))}
+        onConfirm={(note) => void act(() => run("clinic", () => adminClinicCalls.cancelSession(s.id, note || null), { done: (r) => `Cancelled.${noticeLine(r.told)}` }))}
         testID="cancel-confirm"
       />
     </Locked>

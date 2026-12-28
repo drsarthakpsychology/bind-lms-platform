@@ -1,4 +1,5 @@
-import { loginHref } from "@/lib/auth/return-path";
+import { busyHref, loginHref } from "@/lib/auth/return-path";
+import { authFailureCode } from "@/lib/app-api/guard-rules";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { DB_TIMEOUT_MS, fetchWithTimeout } from "@/lib/supabase/timeout-fetch";
@@ -154,7 +155,7 @@ async function route(request: NextRequest): Promise<NextResponse> {
   // session first when it has run out (one call to Supabase Auth, about once
   // an hour), then checks the token here with the project's public keys, with
   // no network call. It used to be getUser(), a network call on every request.
-  const { claims } = await verifyClaims(supabase.auth);
+  const { claims, error } = await verifyClaims(supabase.auth);
   const user = claims ? { id: claims.sub } : null;
 
   const isProtectedPath =
@@ -167,7 +168,12 @@ async function route(request: NextRequest): Promise<NextResponse> {
 
   if (!user && isProtectedPath) {
     // Back to this page after signing in.
-    const loginUrl = new URL(loginHref(`${pathname}${request.nextUrl.search}`), request.url);
+    const back = `${pathname}${request.nextUrl.search}`;
+    // "Could not check" still opens nothing (several admin pages rely on this
+    // redirect and their layout), but the sign-in page then says what happened.
+    const why = error ? authFailureCode(error as Parameters<typeof authFailureCode>[0]) : "unauthenticated";
+    const unchecked = why === "server_error" || why === "rate_limited";
+    const loginUrl = new URL(unchecked ? busyHref(back) : loginHref(back), request.url);
     return NextResponse.redirect(loginUrl);
   }
 

@@ -703,7 +703,7 @@ export type CompleteLectureResult = { completed: true; next: { id: string; title
 export type SaveKind = "progress" | "complete" | "learn" | "history" | "events" | "practice" | "written";
 
 export type SaveItem =
-  | { id: string; kind: "progress"; payload: { lessonId: string; watched: number; duration: number } }
+  | { id: string; kind: "progress"; payload: { lessonId: string; watched: number; duration: number; /** Where they really stopped, when that is before `watched` (they went back). */ place?: number; /** When it was made, by the phone's clock (kept on the phone). */ at?: number; /** How old it was when sent (ms), worked out from `at`. */ age?: number } }
   | { id: string; kind: "complete"; payload: { lessonId: string } }
   | { id: string; kind: "learn"; payload: { state: LearnState } }
   | { id: string; kind: "history"; payload: { tool: string; answers: { item: string; correct: boolean | null; pick?: number | null }[] } }
@@ -1925,14 +1925,16 @@ export type ClinicSessionBody = {
 /** PATCH /clinic/admin/sessions/:id: move, edit, cancel or restore, note. */
 /** `cohortIds` (2026-12, optional): move the session to other cohorts. An older server ignores it (the answer's cohortIds show what was kept). */
 export type ClinicSessionPatch = Partial<Omit<ClinicSessionBody, "checkOverlap" | "repeatUntil">> & { status?: "scheduled" | "cancelled"; /** The same change goes to every coming week: students get one notice with the day, time and place from now on. */ weekly?: boolean };
+/** What adding or changing a session answers. `told`: how many students really got a notice (absent on an older server). */
+export type ClinicSessionSaved = ClinicSession & { told?: number };
 /** POST /clinic/admin/sessions/:id/series with a ClinicSessionPatch: "this and all coming ones". `session` is the first one that changed, `from` its day, `told` how many students got the one notice. One that is over or cancelled never changes. */
 export type ClinicSeriesResult = { session: ClinicSession; from: string; changed: number; told: number };
 /** DELETE /clinic/admin/sessions/:id: remove a mistaken session nobody has a mark on (409 otherwise: cancel it instead). */
 /** `cancelled`: kept in the list as Cancelled instead ("open": students can scan for it right now; "repeats": its weekly slot would make it again before the database step). */
 export type ClinicRemoveSessionResult = { removed: boolean; cancelled?: boolean; keptBecause?: "open" | "repeats"; notified: number };
-/** POST /clinic/admin/timetable/:id/stop: end a weekly slot and remove its future sessions nobody has a mark on. dryRun: only count. */
+/** POST /clinic/admin/timetable/:id/stop: end a weekly slot and remove its future sessions nobody has a mark on. `cancelled`: OPD sessions students are given to, kept as Cancelled. dryRun: only count. */
 export type ClinicStopRepeatBody = { dryRun?: boolean };
-export type ClinicStopRepeatResult = { dryRun: boolean; removed: number; kept: number; endsOn: string | null };
+export type ClinicStopRepeatResult = { dryRun: boolean; removed: number; cancelled?: number; kept: number; endsOn: string | null; told?: number };
 
 /** PUT /clinic/admin/notes */
 export type ClinicDayNoteBody = { cohortId: string; date: string; note: string };
@@ -3871,7 +3873,7 @@ export type CourseRequestDecision = "approve" | "decline" | "ready" | "printed" 
 export type CourseRequestDecideBody = { id: string; decision: CourseRequestDecision; note?: string };
 export type CourseRequestDecideResult = { status: CourseRequestStatus; step: CourseRequestStep | null; message: string };
 /** GET and PUT /admin/course-requests/:id/letter. `saved` false: the draft made from the student's record, not saved yet. */
-export type CourseLetter = { id: string; name: string; purpose: string; addressedTo: string; neededBy: string | null; about: string; body: string; saved: boolean };
+export type CourseLetter = { id: string; name: string; purpose: string; addressedTo: string; neededBy: string | null; about: string; body: string; saved: boolean; /** The two letters made from saved facts, to pick from. Absent from older servers. */ drafts?: { internship: string; recommendation: string } };
 
 /* ------------------------------------------------- calls with the admin (25 Dec 2026) */
 

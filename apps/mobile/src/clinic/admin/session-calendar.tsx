@@ -23,7 +23,7 @@ import { addMonths, checkEdit, dayA11y, dayLabel, draftOf, editPatch, editedLine
 import type { AdminSession, Ref, SessionKind } from "../contract";
 import { KIND_NAME, KINDS, isOpd, rangeLabel, sessionTitle } from "../logic";
 import { MultiPills, Pills } from "./kit";
-import { TimeField } from "./session-day";
+import { noticeLine, TimeField } from "./session-day";
 import { useOnce } from "./tracking";
 
 const WEEK = ["M", "T", "W", "T", "F", "S", "S"] as const;
@@ -218,7 +218,7 @@ export function SessionQuick({ s, cohorts, prefix }: { s: AdminSession; cohorts:
       const to = off ? "scheduled" : "cancelled";
       const r = await run("clinic", () => adminClinicCalls.setSessionStatus(s.id, to));
       if (r === undefined) return;
-      toast.show(off ? `${title} is back on. Students get a notification.` : `${title} is cancelled. Students get a notification.`, {
+      toast.show(off ? `${title} is back on.${noticeLine(r.told)}` : `${title} is cancelled.${noticeLine(r.told)}`, {
         action: { label: "Undo", onPress: () => void run("clinic", () => adminClinicCalls.setSessionStatus(s.id, off ? "cancelled" : "scheduled"), { done: "Undone" }) },
       });
     });
@@ -257,7 +257,7 @@ export function EditSessionSheet({ s, cohorts, onClose }: { s: AdminSession; coh
       const r = await run("clinic", () => adminClinicCalls.editSession(s.id, p, notify));
       if (r === undefined) return;
       const keptCohorts = p.cohortIds && [...r.cohortIds].sort().join() !== [...p.cohortIds].sort().join();
-      const line = `${editedLine(p, r)}${notify ? " Students get a notification." : ""}${keptCohorts ? " This server cannot change batches yet." : ""}`;
+      const line = `${editedLine(p, r)}${notify ? noticeLine(r.told) : ""}${keptCohorts ? " This server cannot change batches yet." : ""}`;
       toast.show(line, { action: { label: "Undo", onPress: () => void run("clinic", () => adminClinicCalls.editSession(s.id, undoPatch(before, p), notify), { done: "Undone. It is back as it was." }) } });
       onClose();
     });

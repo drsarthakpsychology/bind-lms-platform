@@ -6,6 +6,7 @@
  * Ticked = never started, or nothing on VIBHA for `days` or more days.
  * Blocked, test/robot and admin accounts never appear.
  */
+import { firstName } from "@/lib/email/personal-plan";
 import { isHiddenAccount } from "@/lib/people/hidden";
 
 const DAY_MS = 86400000;
@@ -78,8 +79,7 @@ export function selectQuietStudents(
 
 /** Put the student's first name into {name}. */
 export function personalise(text: string, name: string): string {
-  const first = name.trim().split(/\s+/)[0] || "there";
-  return text.replace(/\{name\}/g, first);
+  return text.replace(/\{name\}/g, () => firstName(name));
 }
 
 export const DEFAULT_NUDGE_SUBJECT = "Your VIBHA hours are waiting";

@@ -1,6 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
-import { Clock, HelpCircle, ShieldAlert, ShieldCheck, ShieldX } from "lucide-react";
+import { Clock, CloudOff, HelpCircle, ShieldAlert, ShieldCheck, ShieldX } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { longDate, type CertStatus } from "@/lib/certificates/kinds";
 
 /**
@@ -92,6 +93,22 @@ export function VerifyNotFound() {
       </p>
       <h1 className="mt-5 text-h1">We can&apos;t find this certificate</h1>
       <p className="mt-4 max-w-[60ch] text-body text-muted-foreground">Check that the link or the ID was copied in full. If it was, the certificate was not issued by VIBHA School of Psychology.</p>
+      <Button asChild size="lg" className="mt-6">
+        <Link href="/verify">Type the number again</Link>
+      </Button>
+    </div>
+  );
+}
+
+/** The record could not be read: says only that, never whether the certificate is real. */
+export function VerifyFailed() {
+  return (
+    <div className="mx-auto w-full max-w-xl px-5 py-10 sm:py-16" data-status="failed">
+      <p className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-small font-bold">
+        <CloudOff className="size-4" aria-hidden /> Not checked
+      </p>
+      <h1 className="mt-5 text-h1">We could not check just now</h1>
+      <p className="mt-4 max-w-[60ch] text-body text-muted-foreground">This says nothing about the certificate. Wait a minute, then open this page again.</p>
     </div>
   );
 }

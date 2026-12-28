@@ -17,6 +17,8 @@ import { putCredentialAsset, credentialDownloadUrl, newCredentialId } from "@/li
 import { notifyCredential } from "@/lib/achievements/notify";
 import { getObjectBufferR2 } from "@/lib/media/r2";
 import { displayName } from "@/lib/learn/leaderboard";
+import { isMeritSlug } from "@/lib/achievements/merit";
+import { defaultSignature } from "@/lib/certificates/settings-load";
 import { REQUIREMENT_KINDS, type AchievementRequirement } from "@/lib/achievements/rules";
 import { allRows } from "@/lib/db/all-rows";
 
@@ -246,7 +248,11 @@ export async function createCertificateDraft(userId: string, achievementId: stri
   return { error: null, credentialId };
 }
 
-/** Review + issue: requires an authorised signature asset on the achievement. */
+/**
+ * Review + issue: requires an authorised signature. A course type has its own;
+ * a monthly merit type is made by the job and has none, so it is signed with
+ * the default signature (Certificates, Settings).
+ */
 export async function issueCertificate(credentialId: string): Promise<{ error: string | null }> {
   const me = await requireSuperAdmin();
   if (!me) return { error: "Not authorized." };
@@ -256,14 +262,16 @@ export async function issueCertificate(credentialId: string): Promise<{ error: s
   if (!cred) return { error: "Credential not found." };
   if (cred.status !== "draft" && cred.status !== "approved") return { error: `Cannot issue a ${cred.status} credential.` };
 
-  const { data: ach } = await admin.from("achievements").select("title, requirements, signature_asset_path, signature_label").eq("id", cred.achievement_id).maybeSingle();
-  if (!ach?.signature_asset_path) return { error: "Set an authorised signature asset on this certificate first." };
+  const { data: ach } = await admin.from("achievements").select("slug, title, requirements, signature_asset_path, signature_label").eq("id", cred.achievement_id).maybeSingle();
+  const merit = isMeritSlug(ach?.slug);
+  const fallback = ach && !ach.signature_asset_path && merit ? await defaultSignature(admin) : null;
+  const signaturePath = (ach?.signature_asset_path as string | null | undefined) || fallback?.path;
+  if (!ach || !signaturePath) return { error: merit ? "Pick a signature image for who signs, under Certificates, Settings. Then issue this one." : "Set an authorised signature asset on this certificate first." };
 
   // Fetch the signature asset from R2 (never expose the key to the browser).
-  let signaturePng: Buffer | null = null;
-  if (typeof ach.signature_asset_path === "string") {
-    signaturePng = await getObjectBufferR2(process.env.R2_BUCKET_NAME ?? "", ach.signature_asset_path as string);
-  }
+  const signaturePng = await getObjectBufferR2(process.env.R2_BUCKET_NAME ?? "", signaturePath).catch(() => null);
+  // Never issued with an empty line where the signature should be.
+  if (!signaturePng) return { error: "The signature image could not be read just now. Try again in a minute." };
 
   const { data: rollProfile } = await admin.from("profiles").select("roll_number").eq("id", cred.user_id as string).maybeSingle();
 
@@ -273,6 +281,7 @@ export async function issueCertificate(credentialId: string): Promise<{ error: s
     issuedAt: istToday(),
     credentialId: credentialId,
     signaturePng,
+    signatory: fallback ? { name: fallback.name, role: fallback.role } : null,
     rollNumber: (rollProfile?.roll_number as string | null) ?? null,
   });
 
@@ -288,14 +297,14 @@ export async function issueCertificate(credentialId: string): Promise<{ error: s
       approved_at: now,
       approved_by: me.id,
       issued_by: me.id,
-      signature_asset_path: ach.signature_asset_path as string,
+      signature_asset_path: signaturePath,
       pdf_storage_path: key,
       updated_at: now,
     })
     .eq("credential_id", credentialId);
 
   if (error) return { error: error.message };
-  await audit(admin, { action: "certificate.issued", targetType: "credential", targetId: credentialId, details: { signature: ach.signature_asset_path as string }, actor: me });
+  await audit(admin, { action: "certificate.issued", targetType: "credential", targetId: credentialId, details: { signature: signaturePath }, actor: me });
 
   // Notify only on real issuance (never on a draft).
   const { data: profile } = await admin.from("profiles").select("email").eq("id", cred.user_id as string).maybeSingle();

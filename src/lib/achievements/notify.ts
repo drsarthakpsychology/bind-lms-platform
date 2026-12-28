@@ -1,9 +1,10 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
-import { sendResendEmail, logEmailSend } from "@/lib/auth/roster";
+import { sendResendEmail, logEmailSend, type SendResult } from "@/lib/auth/roster";
 import { appUrl as liveAppUrl, cleanAppUrl } from "@/lib/app-url";
 import { CUSTOM_SIGNATORY, linkedInAddToProfileUrl } from "./linkedin";
 import { queuePush } from "@/lib/app-api/push";
+import { SKIPPED_BOUNCED, suppressedAddresses } from "@/lib/email/suppress";
 import { sandboxRecipients } from "@/lib/test-mode/server";
 
 /**
@@ -22,6 +23,10 @@ type NotifyInput = {
   credentialId: string;
   moduleName?: string;
 };
+
+/** An address that bounced or marked us as spam is not emailed again: it is logged with the reason, like every other send. */
+const BOUNCED: SendResult = { ok: false, error: SKIPPED_BOUNCED };
+const bounced = async (admin: ReturnType<typeof createAdminClient>, email: string) => (await suppressedAddresses(admin, [email])).size > 0;
 
 function linkedInUrl(verifyUrl: string, text: string) {
   return `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(verifyUrl)}&summary=${encodeURIComponent(text)}`;
@@ -62,7 +67,7 @@ export async function notifyCredential(input: NotifyInput): Promise<void> {
   }
   const share = linkedInUrl(verifyUrl, `I'm happy to share that I completed "${input.title}" with VIBHA School of Psychology.`);
   const text = `${input.name},\n\n${title}.\n\n${body}\n\nView it here: ${base}/achievements\nVerify it here: ${verifyUrl}\n\nShare your accomplishment: ${share}\n\nWarmly,\nVIBHA School of Psychology`;
-  const res = await sendResendEmail(input.email, title, text);
+  const res = (await bounced(admin, input.email)) ? BOUNCED : await sendResendEmail(input.email, title, text);
   await logEmailSend(admin, {
     recipient: input.email,
     name: input.name,
@@ -145,7 +150,7 @@ ${input.paragraph ? `<p>${esc(input.paragraph)}</p>` : ""}
 <p>Warmly,<br>${esc(CUSTOM_SIGNATORY.name)}, ${esc(CUSTOM_SIGNATORY.role)}<br>VIBHA School of Psychology</p>
 </div>`;
   const filename = `VIBHA-certificate-${input.credentialId.slice(0, 8)}.pdf`;
-  const res = await sendResendEmail(input.email, subject, text, html, [{ filename, content: input.pdf.toString("base64") }]);
+  const res = (await bounced(admin, input.email)) ? BOUNCED : await sendResendEmail(input.email, subject, text, html, [{ filename, content: input.pdf.toString("base64") }]);
   await logEmailSend(admin, {
     recipient: input.email,
     name: input.name,

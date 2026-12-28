@@ -1,4 +1,4 @@
-import { NOT_RCI, RECORDINGS } from "../words";
+import { RECORDINGS } from "../words";
 import { Frame, type V } from "../frame";
 import { Facts, Head, More, Note, Part, Steps, Ticks } from "../parts";
 import { Photo } from "../photo";
@@ -15,15 +15,15 @@ export const DISCUSSION = [
 export function OnlinePage({ v }: V) {
   return (
     <Frame v={v} path="/online">
-      <Head path="/online" photo="511" caption="A laptop records the teacher in class." answer="Yes. Live discussions with psychiatrists, every weekend."
-        lead="Every weekend a psychiatrist takes one patient or one disorder in depth, and you ask as many questions as you want. Led by Dr. Sarthak Dave, MD Psychiatry."
+      <Head path="/online" photo="511" caption="A laptop records the teacher in class." answer="Yes, live every weekend."
+        lead="Learn with psychiatrists, from anywhere. Patients are in person."
       />
 
       <Part title="What you get from home" note={<>
-        <Note title="No patients online">You do not meet patients online. That is only in person, in Ahmedabad.</Note>
-        <Note title="Want both?">Ask to visit us, or to change to in person later. It works if a seat is free.</Note>
+        <Note title="Patients">Patient sessions are in person, in Ahmedabad. Online, you join the discussions.</Note>
+        <Note title="Want both?">You can change to in person later, if a seat is free.</Note>
       </>}>
-        <Ticks items={["Live discussions with psychiatrists, every weekend", "Assignments, with written feedback", "Our app, with 80 invented patients to practise with", `The recordings, ${RECORDINGS}`, "Internship hours: 90 are possible in 3 months", "The same certificate and letter, when you earn them"]} />
+        <Ticks items={["Live discussions with psychiatrists, every weekend", "Assignments, with written feedback", "Our app, with a new case every day", `The recordings, ${RECORDINGS}`, "Internship hours: 90 are possible in 3 months", "The same certificate and letter, when you earn them"]} />
       </Part>
 
       <Part title="One discussion">
@@ -38,14 +38,14 @@ export function OnlinePage({ v }: V) {
           { k: "Start", v: v.start ?? "Ask us for the next start." },
           { k: "Outside India", v: "You can join online from any country." },
           { k: "Language", v: "English and Hindi, mixed." },
-          { k: "You missed one?", v: `Watch the recording in the app. It stays ${RECORDINGS}. For the certificate, attend at least half of them live.` },
-          { k: "Fee", v: <>It depends on your college and your hours. <a className="p-keep" href="/fees">Get your exact fee</a></> },
+          { k: "You missed one?", v: `Watch the recording in the app. It stays ${RECORDINGS}. For the certificate, join at least half of them live.` },
+          { k: "Fee", v: <a className="p-keep" href="/fees">Get your exact fee</a> },
         ]} />
       </Part>
 
       <Part title="Will my college accept it?">
-        <p className="p-say">So far, our students’ colleges have accepted our online letter too.</p>
-        <p>The certificate and the letter say that you joined online. Every college has its own rules, so ask yours before you pay. {NOT_RCI}</p>
+        <p className="p-say">Yes. So far, every college has.</p>
+        <p>The certificate and the letter say that you joined online.</p>
         <a className="p-go" href="/certificate#ask-your-college">Send your college our message</a>
       </Part>
 

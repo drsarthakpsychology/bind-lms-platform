@@ -4,7 +4,7 @@ import { dateLabel } from "@/clinic/logic";
 /** Words for the record and the requests: the same as the website's (src/lib/course-end/words.ts). Pure. */
 
 export const KIND_TITLE: Record<W.CourseRequestKind, string> = {
-  letter: "Letter of recommendation",
+  letter: "Internship or recommendation letter",
   certificate: "Certificate",
   data: "Copy of my data",
 };

@@ -185,13 +185,30 @@ describe("the data copy", () => {
 });
 
 describe("the letter", () => {
+  it("with a blank left in it can be saved, but not printed or marked ready", async () => {
+    const id = (await askFor(LETTER)).data.id as string;
+    await act(id, "approve");
+    const body = (await call(getLetter, T.admin, { id })).data.body as string;
+    expect((await call(putLetter, T.admin, { id, body: { body }, method: "PUT" })).data.saved).toBe(true);
+    expect((await call(letterPdf, T.admin, { id })).error?.message).toContain("square brackets");
+    expect((await act(id, "ready")).status).toBe(409);
+    const full = body.replace(/\[Write the hours[^\]]*\]/, "20 hours.").replace(/\[Write the last day\]/, "20 December 2026");
+    await call(putLetter, T.admin, { id, body: { body: full }, method: "PUT" });
+    expect((await call(letterPdf, T.admin, { id })).status).toBe(200);
+    expect((await act(id, "ready")).data.status).toBe("ready");
+  });
   it("is a draft of real facts, edited and printed by the admin, and never leaves the admin side", async () => {
     const id = (await askFor(LETTER)).data.id as string;
     expect((await call(putLetter, T.admin, { id, body: { body: "Too early" }, method: "PUT" })).status).toBe(409);
     await act(id, "approve");
     const draft = (await call(getLetter, T.view, { id })).data;
     expect(draft.saved).toBe(false);
-    expect(draft.body).toContain("saw 3 OPD cases, attended 50% of the sessions and sent 2 assignments");
+    // The internship letter first; the recommendation is the other choice.
+    expect(draft.body).toBe(draft.drafts.internship);
+    expect(draft.body).toContain("saw 3 OPD cases and sent 2 assignments");
+    // 2 hours of class are recorded; the OPD day with cases has no times, so the admin writes the hours.
+    expect(draft.body).toContain("Hours: [Write the hours. The record has 2 hours, and no times for 1 more day or class]");
+    expect(draft.drafts.recommendation).toContain("saw 3 OPD cases, attended 50% of the sessions and sent 2 assignments");
     expect((await call(letterPdf, T.admin, { id })).status).toBe(409);
     expect((await act(id, "ready")).status).toBe(409);
     expect((await call(putLetter, T.view, { id, body: { body: "No" }, method: "PUT" })).status).toBe(403);

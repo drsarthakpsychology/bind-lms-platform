@@ -3,6 +3,14 @@
 Small issues Kavya noticed, parked here so they don't get lost. Not urgent,
 not yet scheduled.
 
+## To decide
+
+- **No unsubscribe link in group emails (written down 2026-12-29, not built).**
+  Emails sent to form answers and pipeline lists have no "stop these emails"
+  link, so the only way to stop them is to mark them as spam. The fix: a link
+  and the mail program's own Unsubscribe button on group emails only, never on
+  login or clinic emails.
+
 ## Done
 
 - **WhatsApp number box only accepted Indian numbers (website fixed 2026-12-02).**

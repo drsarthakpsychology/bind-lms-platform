@@ -193,3 +193,6 @@ export function isCalmPath(pathname: string): boolean {
     /^\/admin\/clinic\/(?:session|attendance)(?:\/|$)/.test(pathname)
   );
 }
+
+/** The id of the words of a menu count ("3 new enquiries"). Plain, so the server shell and the menu agree. */
+export const navCountId = (href: string): string => `nav-count${href.replace(/\W+/g, "-")}`;

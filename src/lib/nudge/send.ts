@@ -6,6 +6,7 @@ import { dailyEmailLimit } from "@/lib/certificates/email-plan";
 import { emailsSentToday } from "@/lib/certificates/server";
 import { isPreviewSite } from "@/lib/email/drain-gate";
 import { isQuotaStop } from "@/lib/email/pace";
+import { SKIPPED_BOUNCED, isSuppressed, suppressedAddresses } from "@/lib/email/suppress";
 import { saveWaitingEmail } from "@/lib/email/save-waiting";
 import { queuePush } from "@/lib/app-api/push";
 
@@ -58,11 +59,18 @@ export async function sendNudges(
   // The daily allowance every VIBHA email shares. Past it, a nudge waits.
   let left = Math.max(0, dailyEmailLimit() - (await emailsSentToday(admin).catch(() => 0)));
 
+  const bounced = await suppressedAddresses(admin, recipients.map((r) => r.email));
+
   async function worker() {
     while (next < recipients.length) {
       const r = recipients[next++];
       const subject = personalise(draft.subject, r.name);
       const text = personalise(draft.message, r.name);
+      if (isSuppressed(bounced, r.email)) {
+        failed.push({ id: r.id, name: r.name, reason: SKIPPED_BOUNCED });
+        await logEmailSend(admin, { recipient: r.email, name: r.name, subject, templateId: "nudge", status: "failed", errorReason: SKIPPED_BOUNCED, sentAt: null, sentBy, bodyText: text }).catch(() => {});
+        continue;
+      }
       const later = () => saveWaitingEmail(admin, { recipient: r.email, name: r.name, subject, templateId: "nudge", text, sentBy });
       if (left <= 0 && !isPreviewSite()) {
         if (await later()) queued++;

@@ -14,7 +14,7 @@ import { completionBlock } from "@/lib/course/complete";
 import { canSaveLessonProgress } from "@/lib/enrollment";
 import { mayOpenCourseContent } from "@/lib/course/content-access";
 import { DEFAULT_TASK_SETTINGS, isMissingColumn, readQuizKey, readTaskSettings, taskDb, type TaskSettings } from "@/lib/course/assignment";
-import { allowsFor, canSend, kindOf, type CustomPart, type TaskKind } from "@/lib/course/task";
+import { allowsFor, canSend, isClosed, kindOf, type CustomPart, type TaskKind } from "@/lib/course/task";
 import { checkPostLink, looksLikeOnlyLink } from "@/lib/course/post-link";
 import { linkFollowingOn, resolvePostLink } from "@/lib/course/post-link-resolve";
 import { rateLimit } from "@/lib/rate-limit";
@@ -592,11 +592,17 @@ const FILES_NOT_CHECKED = "Your files could not be checked just now. They are ke
  * One submission per student per assignment; it can be changed while the
  * task rules allow (sent and not yet accepted, or asked to do it again).
  * Returns the created/updated submission id.
+ *
+ * `edit` (the website's "Change what you sent"): work that waits for review is
+ * changed in place. `keep` lists the ids of the sent files that stay; the
+ * others go only after the new hand-in is saved, so a send that fails never
+ * loses what was handed in. Without `edit` (the app), files are only added.
  */
 export async function submitWithFiles(
   assignmentId: string,
   note: string,
   filePaths: { path: string; name: string }[],
+  edit?: { keep: string[] },
 ): Promise<SubmissionWithFilesResult & { submissionId?: string }> {
   const gate = await assertCanSubmit(assignmentId);
   if (!gate.profile) return { error: await noSessionMessage(true) };
@@ -608,6 +614,7 @@ export async function submitWithFiles(
   // Only files this student uploaded for this assignment (prepareSubmissionUpload
   // builds `<assignmentId>/<userId>/...`). Checked before anything is written.
   if (!Array.isArray(filePaths) || filePaths.length > 50) return { error: "Too many files." };
+  if (edit && !Array.isArray(edit.keep)) return { error: CHANGED };
   const files: { path: string; name: string }[] = [];
   for (const f of filePaths) {
     if (!f || !isOwnSubmissionPath(f.path, assignmentId, profile.id)) {
@@ -668,16 +675,36 @@ export async function submitWithFiles(
   // file rows go in first (one statement), and the status flips last. If the
   // flip is refused, those rows and the uploads are taken away again, so the
   // hand-in stays exactly as it was.
-  const existing = files.length ? await readExisting(gate.db, assignmentId, profile.id) : null;
+  const existing = files.length || edit ? await readExisting(gate.db, assignmentId, profile.id) : null;
+  // An edit is of work that is still there and waiting: never a new hand-in without the files it meant to keep.
+  if (edit && (!existing || existing.status === "redo")) {
+    await dropUploads();
+    return { error: CHANGED };
+  }
   if (existing) {
     // The same send again (a double tap, or a retry after the answer was lost):
     // every file is already on this hand-in and it waits for review. Answer as
     // the first time. Nothing is written, and it does not count as a change.
     const have = await attachedTo(existing.id);
-    if (have && existing.status === "pending_review" && files.every((f) => have.has(f.path))) return { error: null, submissionId: existing.id };
+    if (files.length && have && existing.status === "pending_review" && files.every((f) => have.has(f.path))) return { error: null, submissionId: existing.id };
     const rules = { kind: gate.task.kind, resubmit: gate.task.settings.resubmit, dueAt: gate.task.dueAt, allowLate: gate.task.allowLate };
     const pre = canSend(rules, { status: existing.status, resends: existing.resends });
-    if (!pre.ok) return { error: pre.message };
+    if (!pre.ok) {
+      if (edit) await dropUploads();
+      return { error: pre.message };
+    }
+    // The sent files this edit takes out, listed before anything is written (a file another tab adds meanwhile stays).
+    let leaving: { id: string; storage_path: string }[] = [];
+    if (edit) {
+      const before = await admin.from("submission_files").select("id, storage_path").eq("submission_id", existing.id);
+      if (before.error) {
+        await dropUploads();
+        return { error: NOT_SAVED };
+      }
+      const old = ((before.data ?? []) as { id: string; storage_path: string }[]).filter((r) => !files.some((f) => f.path === r.storage_path));
+      leaving = old.filter((r) => !edit.keep.includes(r.id));
+      if (!files.length && leaving.length === old.length) return { error: "Add a file before you send." };
+    }
     const fresh = have ? files.filter((f) => !have.has(f.path)) : files;
     const ins = fresh.length ? await admin.from("submission_files").insert(fileRows(existing.id, fresh)).select("id") : { data: [], error: null };
     // The same send, at the same moment, attached them first (the one-file-once rule refused these rows).
@@ -694,6 +721,16 @@ export async function submitWithFiles(
       if (added.length) await admin.from("submission_files").delete().in("id", added);
       await dropUploads();
       return { error: sent.error ?? "Could not save your submission." };
+    }
+    // Saved: only now do the files taken out go, rows first, then the stored files under this student's own prefix.
+    if (leaving.length) {
+      const gone = await admin.from("submission_files").delete().in("id", leaving.map((r) => r.id));
+      if (gone.error) console.error("submitWithFiles: replaced files not removed:", gone.error.message);
+      else {
+        const own = leaving.map((r) => r.storage_path).filter((p) => isOwnSubmissionPath(p, assignmentId, profile.id));
+        const removed = own.length ? await admin.storage.from("submissions").remove(own) : null;
+        if (removed?.error) console.error("submitWithFiles: replaced files not removed from storage:", removed.error.message);
+      }
     }
     return { error: null, submissionId: sent.submissionId };
   }
@@ -731,6 +768,9 @@ export async function submitWithFiles(
  * Unsubmit: clears the student's own sent work back to a blank state so they
  * can send again. Only while it waits for review, and only when the task
  * lets work be changed freely (taking back would otherwise skip the rule).
+ * Never once the due time has passed on a task that takes no late work: it
+ * could not be sent again. The app uses this; the website changes the work in
+ * place instead (submitWithFiles with `edit`).
  */
 export async function unsubmitAssignment(
   assignmentId: string,
@@ -747,6 +787,9 @@ export async function unsubmitAssignment(
   }
   if (task.kind === "quiz" || task.settings.resubmit !== "until_accepted") {
     return { error: "This task can't be taken back once sent." };
+  }
+  if (isClosed(task)) {
+    return { error: "The due time has passed, so this can't be taken back. Your work is still handed in." };
   }
 
   const admin = createAdminClient();

@@ -16,6 +16,17 @@
 import { unstable_isUnrecognizedActionError } from "next/navigation";
 import { createOutbox, type Merge, type Outbox, type OutboxItem, type SaveKind } from "./outbox";
 
+/**
+ * One save as it is sent. A lecture position says how old it is, by this
+ * device's own clock, so one kept back here never beats a newer one from
+ * another device.
+ */
+function wire({ id, kind, payload }: OutboxItem) {
+  if (kind !== "progress" || !payload || typeof payload !== "object") return { id, kind, payload };
+  const { at, ...rest } = payload as { at?: unknown };
+  return { id, kind, payload: typeof at === "number" ? { ...rest, age: Math.max(0, Date.now() - at) } : rest };
+}
+
 /** Browsers refuse keepalive bodies over 64 KB. */
 const KEEPALIVE_MAX = 60_000;
 
@@ -116,7 +127,7 @@ async function sendOnce(keepalive: boolean): Promise<boolean> {
   const batch = outbox.claim(owner, 25);
   if (!batch.length) return false;
   const ids = batch.map((x) => x.id);
-  const body = JSON.stringify({ owner, items: batch.map(({ id, kind, payload }) => ({ id, kind, payload })) });
+  const body = JSON.stringify({ owner, items: batch.map(wire) });
   try {
     const res = await transport(body, keepalive && body.length < KEEPALIVE_MAX);
     if (res.status === 401) {
@@ -209,7 +220,7 @@ export function flushOnExit() {
   if (!owner || typeof window === "undefined") return;
   const batch = outbox.claim(owner, 25);
   if (!batch.length) return;
-  const body = JSON.stringify({ owner, items: batch.map(({ id, kind, payload }) => ({ id, kind, payload })) });
+  const body = JSON.stringify({ owner, items: batch.map(wire) });
   let sent = false;
   try {
     if (body.length < KEEPALIVE_MAX) sent = Boolean(navigator.sendBeacon?.("/api/save", new Blob([body], { type: "application/json" })));

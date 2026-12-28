@@ -12,6 +12,7 @@ import { isFeatureEnabled, requireFeature } from "@/lib/flags";
 import { BackPill } from "@/components/study/back";
 import { arrangeCases } from "@/lib/cases/fresh";
 import { ownerTag } from "@/lib/cases/progress";
+import { starsFor } from "@/lib/practice/sim-session";
 import { requestNow } from "@/lib/cases/server";
 import type { HistoryRow } from "@/lib/history/order";
 
@@ -81,17 +82,10 @@ export default async function ConsultingRoomPage() {
   // merge is gone. It duplicated every title (once id="" from the seed,
   // once from the row). The card hook is the patient's OWN words; the
   // summary is the non-diagnostic clinical line.
-  // Gamification: stars from the best score (>=7/10 = 3, >=5 = 2, >=3 = 1),
+  // Gamification: stars from the score out of 5 (starsFor),
   // and difficulty-gated unlock progression driven by completed-case count.
   const completedCount = Array.from(stateByCase.values()).filter((s) => s.state === "completed").length;
   const UNLOCK_AT: Record<string, number> = { cooperative: 0, guarded: 2, resistant: 5, crisis: 8 };
-  const scoreToStars = (score?: number | null): number => {
-    if (typeof score !== "number") return 0;
-    if (score >= 7) return 3;
-    if (score >= 5) return 2;
-    if (score >= 3) return 1;
-    return 0;
-  };
 
   const merged = dbCases.map((c) => {
     const data = c.case_data as { difficulty?: string; presentation?: string; chief_complaint_in_own_words?: string; identity?: { name?: string } };
@@ -109,7 +103,7 @@ export default async function ConsultingRoomPage() {
       source: (c.source ?? "corpus") === "hand_built" ? ("hand_built" as const) : ("corpus" as const),
       state: (st?.state ?? "not_started") as "not_started" | "in_progress" | "completed",
       score: st?.score ?? null,
-      stars: st?.state === "completed" || st?.score != null ? scoreToStars(st?.score) : 0,
+      stars: st?.state === "completed" || st?.score != null ? starsFor(st?.score) : 0,
       unlocked: completedCount >= (UNLOCK_AT[difficulty] ?? 0) || st?.state !== "not_started",
       unlockAt: UNLOCK_AT[difficulty] ?? 0,
       sessionId: st?.state === "in_progress" ? st.sessionId : undefined,

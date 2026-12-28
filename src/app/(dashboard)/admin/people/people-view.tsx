@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 
 export const VIEWS = [
   { id: "all", label: "Everyone" },
+  { id: "new", label: "New enquiries" },
   { id: "not-contacted", label: "Not contacted" },
   { id: "follow-up", label: "Follow-up due" },
   { id: "no-reply", label: "No reply" },
@@ -26,6 +27,7 @@ export type ViewId = (typeof VIEWS)[number]["id"];
 export function matches(p: Person, v: ViewId): boolean {
   const soon = Date.now() + 86400000;
   switch (v) {
+    case "new": return Boolean(p.newEnquiry);
     case "not-contacted": return !p.contacted && !p.isStudent;
     case "follow-up": return Boolean(p.followUpAt && new Date(p.followUpAt).getTime() <= soon);
     case "no-reply": return p.contacted && !p.replied && !p.isStudent && p.stage !== "not_interested";

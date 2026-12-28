@@ -21,6 +21,24 @@ export async function loadDefaultSignatories(admin: SupabaseClient): Promise<Def
   return startingSignatories(saved.error ? null : saved.data?.value);
 }
 
+/**
+ * The first default signatory with a saved signature image, for a certificate
+ * type that has none of its own (the monthly merit). Null when there is none,
+ * or it could not be read: then nothing is signed.
+ */
+export async function defaultSignature(admin: SupabaseClient): Promise<{ path: string; name: string; role: string } | null> {
+  const signing = (await loadDefaultSignatories(admin)).filter((s) => s.signatureFrom);
+  if (!signing.length) return null;
+  const { data, error } = await admin.from("achievements").select("id, signature_asset_path").in("id", signing.map((s) => s.signatureFrom!));
+  if (error) return null;
+  const paths = new Map((data ?? []).map((a) => [a.id as string, a.signature_asset_path as string | null]));
+  for (const s of signing) {
+    const path = paths.get(s.signatureFrom!);
+    if (path) return { path, name: s.name, role: s.role };
+  }
+  return null;
+}
+
 export async function loadCertificateSettings(admin: SupabaseClient): Promise<CertificateSettings> {
   const configured = emailConfigured();
   const [signatories, signatures, sentToday, queue] = await Promise.all([

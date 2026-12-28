@@ -57,3 +57,11 @@ export function tapAction({
   if (paused) return { kind: "play" };
   return controlsVisible ? { kind: "hide" } : { kind: "show" };
 }
+
+/** Can this browser set a video's volume? iPhone and iPad only have the side buttons (a page can still mute). */
+export function canSetVolume(nav: { userAgent: string; maxTouchPoints?: number } | undefined = typeof navigator === "undefined" ? undefined : navigator): boolean {
+  if (!nav) return true;
+  if (/iPhone|iPad|iPod/.test(nav.userAgent)) return false;
+  // An iPad says it is a Mac; no Mac has a touch screen.
+  return !(/Macintosh/.test(nav.userAgent) && (nav.maxTouchPoints ?? 0) > 1);
+}

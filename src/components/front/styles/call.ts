@@ -9,7 +9,8 @@ export const CALL_CSS = String.raw`
 .c-call fieldset{border:0;margin:0;padding:0;min-width:0}
 .c-call .pick label{flex:1}
 .c-fault{font-weight:600;line-height:1.4;border-left:4px solid var(--ink);padding-left:10px}
-.c-fault a{display:inline-block;padding:8px 0;white-space:nowrap}
+.c-fault a{display:inline-block;padding:11px 0;margin-right:16px;white-space:nowrap}
+.c-fault [data-ways]:not([hidden]){display:block}
 .c-trap{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .c-done{border:1.5px solid var(--deep);border-radius:3px;padding:24px 16px;font-size:22px;font-weight:600;line-height:1.3}
 @media(min-width:1000px){.c-call form{padding:24px;gap:18px}}

@@ -84,7 +84,8 @@ export function readAdmin(v: unknown): W.AdminCourseRequests {
 }
 export function readLetter(v: unknown): W.CourseLetter {
   const r = obj(v);
-  return { id: str(r.id), name: str(r.name, "Student"), purpose: str(r.purpose), addressedTo: str(r.addressedTo), neededBy: strOr(r.neededBy), about: str(r.about), body: str(r.body), saved: bool(r.saved) };
+  const d = r.drafts ? obj(r.drafts) : null;
+  return { id: str(r.id), name: str(r.name, "Student"), purpose: str(r.purpose), addressedTo: str(r.addressedTo), neededBy: strOr(r.neededBy), about: str(r.about), body: str(r.body), saved: bool(r.saved), ...(d ? { drafts: { internship: str(d.internship), recommendation: str(d.recommendation) } } : {}) };
 }
 
 /** An older server has no such page yet: the same calm "not switched on yet". */

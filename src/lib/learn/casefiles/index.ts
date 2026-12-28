@@ -14,6 +14,9 @@ import type { CaseFile } from "./types";
 
 export const CASE_FILES: CaseFile[] = [...CASES_A, ...CASES_B, ...CASES_C, ...CASES_D, ...CASES_E, ...CASES_F, ...CASES_G, ...CASES_H, ...CASES_I, ...CASES_J, ...CASES_K];
 
+/** The case files a student can open: retired ones are never dealt. */
+export const OPEN_CASE_FILES: CaseFile[] = CASE_FILES.filter((f) => !f.retired);
+
 export function caseFileById(id: unknown): CaseFile | undefined {
   return typeof id === "string" ? CASE_FILES.find((f) => f.id === id) : undefined;
 }

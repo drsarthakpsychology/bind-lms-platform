@@ -124,9 +124,10 @@ export function Lecture() {
   const last = React.useRef({ t: 0, d: 0 });
   const save = React.useCallback(
     (t: number, d: number) => {
-      if (!d || t <= 0) return;
+      // Nothing moved since the last save: this phone may be the idle one, and another device further on.
+      if (!d || t <= 0 || t === sent.current) return;
       sent.current = t;
-      void outbox.add({ kind: "progress", payload: { lessonId: id, watched: Math.floor(t), duration: Math.floor(d) } });
+      void outbox.add({ kind: "progress", payload: { lessonId: id, watched: Math.floor(t), duration: Math.floor(d), at: Date.now() } });
     },
     [id],
   );

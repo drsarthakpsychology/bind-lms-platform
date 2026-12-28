@@ -9,6 +9,8 @@ import { KIND_LABEL, dayLong, dayShort, timeRange } from "@/components/clinic/fo
 import type { Res } from "@/components/clinic/result";
 import type { ClinicSeriesResult } from "@/lib/app-api/contract";
 import { addMonths, checkEdit, dayA11y, draftOf, editPatch, editedLine, keyMove, monthGrid, monthLabel, monthOf, summarise, undoPatch, type EditDraft, type EditPatch } from "@/lib/clinic/calendar";
+import { noticeLine } from "./session-words";
+import type { ClinicSessionSaved } from "@/lib/app-api/contract";
 import type { ClinicCohortRef, ClinicKind, ClinicSession, ClinicSessionPatch } from "@/lib/clinic/types";
 import { cohortWords } from "@/lib/clinic/calendar";
 import { CLINIC_KINDS } from "@/lib/clinic/types";
@@ -24,7 +26,7 @@ import { Field, btn, control } from "../../_v2/kit";
  */
 
 export type SeriesFn = (id: string, patch: ClinicSessionPatch) => Promise<Res<ClinicSeriesResult>>;
-export type PatchFn = (id: string, patch: ClinicSessionPatch) => Promise<Res<ClinicSession>>;
+export type PatchFn = (id: string, patch: ClinicSessionPatch) => Promise<Res<ClinicSessionSaved>>;
 const unreachable = { ok: false as const, error: "Could not reach the server. Check the internet and try again." };
 const WEEK_HEAD = [
   ["Mon", "Monday"],
@@ -316,7 +318,7 @@ export function SessionQuickEdit({ s, cohorts, patch, series, dayBase }: { s: Cl
     const r = await patch(s.id, { status: to, notify: true }).catch(() => unreachable);
     setBusy(false);
     if (!r.ok) return setErr(r.error);
-    undo.show({ text: off ? `${title} is back on. Students got a notice.` : `${title} is cancelled. Students got a notice.`, undo: () => patch(s.id, { status: off ? "cancelled" : "scheduled", notify: true }) });
+    undo.show({ text: off ? `${title} is back on.${noticeLine(r.data.told)}` : `${title} is cancelled.${noticeLine(r.data.told)}`, undo: () => patch(s.id, { status: off ? "cancelled" : "scheduled", notify: true }) });
     router.refresh();
   };
   return (
@@ -386,7 +388,7 @@ export function SessionEditor({ id, s, cohorts, patch, series, dayBase, onDone }
     if (p.cohortIds && [...r.data.cohortIds].sort().join() !== [...p.cohortIds].sort().join()) setErr("Saved, but this server cannot change batches yet. The batches stay as they were.");
     const moved = Boolean(p.date && p.date !== s.date);
     undo.show({
-      text: `${editedLine(p, r.data)}${notify ? " Students got a notice." : ""}`,
+      text: `${editedLine(p, r.data)}${notify ? noticeLine(r.data.told) : ""}`,
       undo: () => patch(s.id, { ...(undoPatch(before, p) as ClinicSessionPatch), notify }),
       goTo: moved ? { href: `${dayBase}${r.data.date}`, label: `Open ${dayShort(r.data.date)}` } : undefined,
     });

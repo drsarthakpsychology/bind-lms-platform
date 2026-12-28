@@ -3,7 +3,8 @@ import { z } from "zod";
 import { once } from "@/lib/idempotency";
 import { SAVE_KINDS } from "@/lib/save/outbox";
 import { learnEventsSchema, storeLearnEvents } from "@/lib/learn/events-store";
-import { markLessonComplete, pingProgress } from "@/app/(dashboard)/courses/[courseId]/lessons/[lessonId]/actions";
+import { saveLecturePosition } from "@/lib/course/save-place";
+import { markLessonComplete } from "@/app/(dashboard)/courses/[courseId]/lessons/[lessonId]/actions";
 import { saveLearnState } from "@/app/(dashboard)/study/actions";
 import { answerPractice } from "@/app/(dashboard)/study/map/actions";
 import { bankItem } from "@/lib/learn/model/topics";
@@ -25,7 +26,7 @@ export const MAX_SAVE_BYTES = 256 * 1024;
 const uuid = z.string().uuid();
 const seconds = z.number().finite().min(0).max(24 * 60 * 60);
 const payloads = {
-  progress: z.object({ lessonId: uuid, watched: seconds, duration: seconds }),
+  progress: z.object({ lessonId: uuid, watched: seconds, duration: seconds, /** Where to reopen, when they went back since `watched` (the app). */ place: seconds.optional().catch(undefined), /** How long ago it was made (ms); older app builds send none. */ age: z.number().finite().min(0).optional().catch(undefined) }),
   complete: z.object({ lessonId: uuid }),
   learn: z.object({ state: z.record(z.string(), z.unknown()) }),
   history: z.object({ tool: z.string().min(1).max(40), answers: z.array(z.object({ item: z.string().min(1).max(200), correct: z.boolean().nullable(), pick: z.number().int().min(0).max(19).nullable().optional() })).max(100) }),
@@ -81,7 +82,7 @@ export async function applySaves(profile: { id: string; role: string }, items: r
       switch (item.kind) {
         case "progress": {
           const p = parsed.data as z.infer<typeof payloads.progress>;
-          const r = await pingProgress(p.lessonId, p.watched, p.duration);
+          const r = await saveLecturePosition(profile.id, p.lessonId, p.watched, p.duration, p.age, p.place);
           results.push({ id: item.id, status: fromAction(r), data: r.completed ? { completed: true } : undefined });
           break;
         }

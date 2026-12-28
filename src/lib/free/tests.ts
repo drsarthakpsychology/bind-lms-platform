@@ -319,13 +319,18 @@ export function bandFor(bands: Band[], score: number): Band {
   return bands.find((b) => score >= b.min && score <= b.max) ?? bands[bands.length - 1];
 }
 
+/** Any answer above 0 on PHQ-9 question 9 (thoughts of death or self-harm), also before the test is finished. */
+export function selfHarmAnswered(inst: Instrument, answers: readonly (number | undefined)[]): boolean {
+  return inst.id === "phq-9" && (answers[8] ?? 0) > 0;
+}
+
 /** Score a fully answered instrument. `answers[i]` is the option value picked. */
 export function scoreInstrument(inst: Instrument, answers: number[]): Result {
   if (answers.length !== inst.items.length || answers.some((a) => typeof a !== "number" || Number.isNaN(a))) {
     throw new Error("Every question needs an answer.");
   }
   const flags: string[] = [];
-  if (inst.id === "phq-9" && answers[8] > 0) flags.push("self-harm");
+  if (selfHarmAnswered(inst, answers)) flags.push("self-harm");
 
   switch (inst.kind) {
     case "total": {

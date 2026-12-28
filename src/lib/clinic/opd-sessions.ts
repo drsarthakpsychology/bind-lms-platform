@@ -33,6 +33,16 @@ export async function ensureOpdSession(db: Db, cohortId: string, date: string, b
   return { row: must(r, null as SessionRow | null), made: true };
 }
 
+/** A session for every one of these days, each day and time of day once. Answers how many this call made. */
+export async function ensureOpdSessions(db: Db, cohortId: string, days: readonly { date: string; batch: ClinicBatch }[], times: ClinicBatchTimes, actor: string | null): Promise<number> {
+  let made = 0;
+  for (const k of [...new Set(days.map((d) => `${d.date}|${d.batch}`))].sort()) {
+    const [date, batch] = k.split("|") as [string, ClinicBatch];
+    if ((await ensureOpdSession(db, cohortId, date, batch, times, actor)).made) made++;
+  }
+  return made;
+}
+
 /** Takes away a session `ensureOpdSession` made, only while nobody is marked on it and nothing asks about it. */
 export async function dropUnusedSession(db: Db, id: string): Promise<boolean> {
   const some = async (table: string, find: (q: ReturnType<ReturnType<Db["from"]>["select"]>) => PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>) => {
