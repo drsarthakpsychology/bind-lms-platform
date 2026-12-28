@@ -173,9 +173,10 @@ jobs:
         working-directory: apps/mobile/android
         run: |
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          # x86_64 stays in: the test phone below is a computer, and Chromebooks use it too.
           # One after the other: both at once need more memory than the machine has.
           for task in assembleRelease bundleRelease; do
-            ./gradlew "$task" --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a \
+            ./gradlew "$task" --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86_64 \
               -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.jks" \
               -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
               -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
