@@ -1,7 +1,7 @@
 import { FreeShell } from "@/components/free/free-shell";
-import { SiteMenu } from "@/components/front/site-menu";
 import { FRONT_LIVE } from "@/lib/front/live";
 
+/** On the new website every page brings its own frame (src/components/front/pages/free-tools.tsx). */
 export default function FreeLayout({ children }: { children: React.ReactNode }) {
-  return <FreeShell menu={FRONT_LIVE ? <SiteMenu path="/free" /> : undefined}>{children}</FreeShell>;
+  return FRONT_LIVE ? children : <FreeShell>{children}</FreeShell>;
 }

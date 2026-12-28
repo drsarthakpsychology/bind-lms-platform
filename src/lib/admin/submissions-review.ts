@@ -3,6 +3,7 @@ import { adminSight } from "@/lib/people/sight";
 import { loadRemovedIds } from "@/lib/people/hidden-ids";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
+import { mapLimit } from "@/lib/map-limit";
 import { loadTaskRosterAll, type RosterStudent } from "@/lib/admin/task-roster";
 import { isMissingColumn, readTaskSettings, DEFAULT_TASK_SETTINGS } from "@/lib/course/assignment";
 import { checkPostLink } from "@/lib/course/post-link";
@@ -509,20 +510,6 @@ export async function loadCourseTaskStats(courseId: string, opts: { withRows?: b
     if (opts.withRows) for (const row of b.rows) rows.push({ lessonId: String(l.id), lectureTitle: String(l.title ?? "Lecture"), task: b.task, row });
   });
   return { course: { id: String((course as Row).id), title: String((course as Row).title ?? "") }, lectures, totals: addStats(lectures.map((x) => x.stats), students.size), rows };
-}
-
-/** Run `fn` over `items`, at most `limit` at a time, answers in the items' order. */
-export async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
-  const out = new Array<R>(items.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < items.length) {
-      const i = next++;
-      out[i] = await fn(items[i]);
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(Math.max(1, limit), items.length) }, worker));
-  return out;
 }
 
 /**

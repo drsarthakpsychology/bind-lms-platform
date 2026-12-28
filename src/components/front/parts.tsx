@@ -20,7 +20,7 @@ export const GO = { home: "/", refund: "/policies/refund", certificate: "/polici
 export function Head({ path, word, photo, title, answer, lead, caption, children }: {
   path: string;
   /** The small word above the title, when the page is not in the menu. */
-  word?: string;
+  word?: React.ReactNode;
   photo?: PhotoId | null;
   title?: string;
   answer?: React.ReactNode;
@@ -32,15 +32,14 @@ export function Head({ path, word, photo, title, answer, lead, caption, children
   const pic = photo && shows(photo) ? photo : null;
   return (
     <header className={`p-head${pic ? " p-pic" : ""}`}>
-      {pic ? <Photo id={pic} first sizes="(min-width:1000px) 58vw, 100vw" /> : null}
+      {pic ? <Photo id={pic} first sizes="(max-width:699px) 83vw, (min-width:1000px) 58vw, 100vw" caption={caption} /> : null}
       <div className="p-sign">
         <p>{at?.word ?? word}</p>
         <h1>{title ?? at?.ask}</h1>
         {answer ? <p className="p-answer">{answer}</p> : null}
       </div>
-      {lead || children || (pic && caption) ? (
+      {lead || children ? (
         <div className="p-intro">
-          {pic && caption ? <p className="p-caption">{caption}</p> : null}
           {lead ? <p className="p-lead">{lead}</p> : null}
           {children}
         </div>

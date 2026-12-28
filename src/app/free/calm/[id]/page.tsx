@@ -4,8 +4,10 @@ import { publicPageMeta } from "@/lib/seo/page-meta";
 import { breadcrumbNode } from "@/lib/seo/structured-data";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Breathing, Bubbles, Grounding, Muscles, WorrySorter } from "@/components/free/calm-tools";
+import { CalmTool } from "@/components/free/calm-tools";
 import { CrisisLine } from "@/components/free/free-shell";
+import { FreeCalm } from "@/components/front/pages/free-tools";
+import { FRONT_LIVE } from "@/lib/front/live";
 import { CALM_TOOLS, getCalmTool } from "@/lib/free/calm";
 import s from "@/components/free/free.module.css";
 
@@ -20,13 +22,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return publicPageMeta({ title: `${tool.title}: free calm exercise`, description: tool.text, path: `/free/calm/${tool.id}` });
 }
 
-const TOOL = { breathing: Breathing, grounding: Grounding, muscles: Muscles, worry: WorrySorter, bubbles: Bubbles } as const;
-
 export default async function CalmPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const tool = getCalmTool(id);
   if (!tool) notFound();
-  const Tool = TOOL[tool.id];
+  if (FRONT_LIVE) return <FreeCalm id={tool.id} live />;
   const others = CALM_TOOLS.filter((t) => t.id !== tool.id);
   return (
     <>
@@ -51,7 +51,7 @@ export default async function CalmPage({ params }: { params: Promise<{ id: strin
       </section>
       <section className={s.section}>
         <div className={`${s.wrap} ${s.narrow}`}>
-          <Tool />
+          <CalmTool id={tool.id} />
           <div className={s.box} style={{ marginTop: 24 }}>
             <h3>Why it works</h3>
             <p>{tool.why}</p>

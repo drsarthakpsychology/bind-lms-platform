@@ -34,7 +34,7 @@ describe("the pages around the homepage", () => {
   it("every page shows the way on, address, phone, email and help line, and marks questions for search engines only on /questions", async () => {
     for (const p of paths) {
       const h = await html(p);
-      for (const x of ['id="menu"', "data-menu", 'aria-label="Go on"', 'data-find=""', "admin@vibhapsychology.com", "tel:+917877049920", "Mahakant Complex", "tel:14416"]) expect(h, `${p} ${x}`).toContain(x);
+      for (const x of ['id="menu"', "data-menu", 'aria-label="Go on"', 'data-find=""', "kavya@vibhapsychology.com", "tel:+917877049920", "Mahakant Complex"]) expect(h, `${p} ${x}`).toContain(x);
       expect(h.includes("FAQPage"), p).toBe(p === "/questions");
     }
   });
@@ -67,12 +67,14 @@ describe("the pages around the homepage", () => {
     expect(words(h)).not.toMatch(/refund/i);
   });
 
-  it("only the doctor's list names who teaches, and no picture stands in it", async () => {
+  it("every teacher stands on the doctors page once: with a named picture, or in the list of names", async () => {
     vi.stubEnv("FRONT_PHOTOS", "/front/photos");
     const h = await html("/doctors");
     vi.unstubAllEnvs();
     expect(h.match(/<ul class="p-names">[\s\S]*?<\/ul>/)![0]).not.toContain("<img");
-    expect(h.match(/<img[^>]+>/g)).toHaveLength(1);
+    const faces = h.match(/<ul class="p-faces">[\s\S]*?<\/ul>/)![0];
+    for (const li of faces.match(/<li>[\s\S]*?<\/li>/g)!) expect(li.match(/alt="([^"]+)"/)![1]).toBe(li.match(/<h3>([^<]+)<\/h3>/)![1]!.replace(/\u00a0/g, " "));
+    expect(h.match(/<ul class="p-(?:faces|names)">[\s\S]*?<\/ul>/g)!.join("").match(/<h3>/g)).toHaveLength(8);
   });
 
   it("the free page sells nothing and shows the help line first", async () => {

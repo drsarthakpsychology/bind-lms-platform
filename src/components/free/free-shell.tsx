@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { archivo, pixel, pixelDigits } from "@/components/home/fonts";
 import { CRISIS } from "./crisis";
-import s from "./free.module.css";
+import old from "./free.module.css";
 
 export { CRISIS };
 
 /** The crisis line, shown on every free page. `urgent` = red, for risk answers. */
-export function CrisisLine({ urgent = false }: { urgent?: boolean }) {
+export function CrisisLine({ urgent = false, look: s = old }: { urgent?: boolean; /** The style set of the new website (./site.module.css). */ look?: typeof old }) {
   return (
     <aside className={`${s.crisis} ${urgent ? s.crisisUrgent : ""}`} aria-label="Help right now">
       <span className={s.crisisIcon} aria-hidden>
@@ -32,7 +32,8 @@ const LINKS = [
 ] as const;
 
 /** Header + footer for /free, in the homepage's four colours and fonts. */
-export function FreeShell({ children, menu }: { children: React.ReactNode; /** The menu of the new website, from the layout: this file is also read by the browser. */ menu?: React.ReactNode }) {
+export function FreeShell({ children }: { children: React.ReactNode }) {
+  const s = old;
   return (
     <div className={`${s.root} ${archivo.variable} ${pixel.variable} ${pixelDigits.variable}`}>
       <a href="#main" className={s.skip}>
@@ -51,11 +52,9 @@ export function FreeShell({ children, menu }: { children: React.ReactNode; /** T
               </Link>
             ))}
           </nav>
-          {menu ?? (
-            <Link href="/free" className={`${s.btn} ${s.btnLime} ${s.btnSm} ${s.mobileOnly}`}>
-              Free tools
-            </Link>
-          )}
+          <Link href="/free" className={`${s.btn} ${s.btnLime} ${s.btnSm} ${s.mobileOnly}`}>
+            Free tools
+          </Link>
         </div>
       </header>
       <main id="main">{children}</main>

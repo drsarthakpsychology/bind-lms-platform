@@ -1,19 +1,16 @@
 import { existsSync, readdirSync } from "node:fs";
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
-import { missingPictures } from "./src/components/front/photos";
-import { FRONT_LIVE, frontRoutes } from "./src/lib/front/live";
+import { frontRoutes } from "./src/lib/front/live";
 
-/** The pictures of the public website that are really there (src/components/front/photos.ts). They are not in git. */
+/** The pictures of the public website on a developer's computer. The real website takes them from the storage (src/lib/site-photos), never from here. */
 function photosHere(dir = "public/front/photos"): string {
   const files = new Set(existsSync(dir) ? readdirSync(dir) : []);
-  return [...files].filter((f) => f.endsWith("-s.webp") && files.has(f.replace("-s.webp", "-l.webp"))).map((f) => f.slice(0, -7)).sort().join(",");
+  const whole = [...files].filter((f) => f.endsWith("-s.webp") && files.has(f.replace("-s.webp", "-l.webp"))).map((f) => f.slice(0, -7));
+  return whole.flatMap((id) => (files.has(`${id}-m.webp`) ? [id, `${id}-m`] : [id])).sort().join(",");
 }
 
-const PHOTOS_HERE = photosHere();
-// Only when building: on the developer's computer the pages are complete without pictures.
-const noPictures = process.env.NODE_ENV === "production" ? missingPictures(FRONT_LIVE, PHOTOS_HERE) : null;
-if (noPictures) throw new Error(noPictures);
+const PHOTOS_HERE = process.env.NODE_ENV === "production" ? "" : photosHere();
 
 const nextConfig: NextConfig = {
   // Looked up once, when building: afterwards the server does not have the public folder.

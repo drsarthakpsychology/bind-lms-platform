@@ -69,7 +69,7 @@ export const PATIENT_FACTS = [
 ] as const;
 
 export const SCENARIOS = [
-  { when: "A patient says they want to die", icon: "alert", tone: "ink", learn: ["Ask about suicide directly and calmly", "Judge how serious the risk is", "Make a safety plan together", "Bring in the psychiatrist the same day"] },
+  { when: "A patient says they want to die", icon: "alert", tone: "ink", learn: ["Ask about suicide directly and calmly", "Judge how serious the risk is", "Stay with the person, and call the psychiatrist at once", "Make a safety plan together"] },
   { when: "A patient has side effects", icon: "pill", tone: "lime", learn: ["Recognise common side effects", "Tell them apart from the illness", "Reassure, and never advise stopping", "Refer to the psychiatrist"] },
   { when: "A patient gets angry or agitated", icon: "bolt", tone: "lime", learn: ["Keep yourself and others safe", "Calm the situation with words", "Know when to call for help"] },
   { when: "The family speaks for the patient", icon: "family", tone: "ink", learn: ["Hear both sides", "Keep the patient at the centre", "Protect what the patient told you in confidence"] },
@@ -302,11 +302,11 @@ export const MANIFESTO =
 
 /** "In most college courses" vs "At VIBHA". Practical, not insulting. */
 export const COLLEGE_VS = [
-  { college: "Read about depression.", vibha: "Interview a patient with depression." },
+  { college: "Read about depression.", vibha: "Practise the interview with a real patient." },
   { college: "Memorise the diagnostic criteria.", vibha: "Write the case sheet, the diagnosis and the plan." },
   { college: "Learn the names of therapies.", vibha: "Plan therapy session by session, and mix approaches." },
-  { college: "Study side effects in a table.", vibha: "Spot them in a real patient, and know when to call the psychiatrist." },
-  { college: "Watch from the back of the room.", vibha: "Take the patient yourself, under supervision." },
+  { college: "Study side effects in a table.", vibha: "Learn what to watch for, and when to call the psychiatrist." },
+  { college: "Watch others.", vibha: "Take the patient yourself, under supervision." },
   { college: "Get marks for an exam answer.", vibha: "Get a psychiatrist's corrections on your own plan." },
 ] as const;
 
@@ -340,7 +340,7 @@ export const JOURNEY = {
   ],
 } satisfies { disorder: string; patient: string; steps: { k: string; title: string; text: string; icon: IconName }[] };
 
-export const JOURNEY_FOOT = "Every disorder in the syllabus is taught this way.";
+export const JOURNEY_FOOT = "Every disorder in the syllabus is studied in these steps.";
 
 /**
  * The disorder picker. Each disorder shows what is specific to it: how it
@@ -455,7 +455,7 @@ export const DISORDERS = [
     ruleOut: "Head injury, depression, substance use, acute stress (under a month)",
     meds: "SSRIs such as sertraline; prazosin is sometimes tried for nightmares; the evidence is mixed",
     therapy: "Grounding and safety, then trauma-focused CBT",
-    redFlag: "Ongoing danger or abuse. A child's abuse must be reported under POCSO",
+    redFlag: "Ongoing danger or abuse. Sexual abuse of a child must be reported under POCSO",
   },
   {
     name: "Eating disorders",
@@ -529,7 +529,7 @@ export const CLINIC_CALL = [
     q: "Mid-session, a patient quietly says: “I don't want to live.”",
     options: ["Change the topic gently", "Ask about suicide directly and calmly", "Wait for the next session"],
     a: 1,
-    why: "Asking directly does not put the idea in their head. You judge the risk, make a safety plan, and bring in the psychiatrist the same day.",
+    why: "Asking directly does not put the idea in their head. You judge the risk, stay with the person, call the psychiatrist at once, and make a safety plan together.",
   },
   {
     q: "A 74-year-old has been suddenly confused for three days.",
@@ -593,10 +593,10 @@ export const MIXER = [
   },
 ] as const;
 
-export const MIXER_NOTE = "Examples only. In the programme you build plans like these for real patients, and a psychiatrist checks them.";
+export const MIXER_NOTE = "Examples only. You learn to build plans like these. In person, a psychiatrist checks your plans.";
 
 export const WHO_FOR = [
-  { title: "Psychology students", text: "BA, MA, MSc. Get the clinical practice your syllabus leaves out.", who: "long" },
+  { title: "Psychology students", text: "BA, MA, MSc. In person, you practise with patients what you study.", who: "long" },
   { title: "Graduates", text: "Finished your degree but never sat with a patient? Start here.", who: "curly" },
   { title: "Working professionals", text: "From any field. No psychology background needed.", who: "beanie" },
   { title: "Doctors and counsellors", text: "Add therapy planning and counselling to what you already know.", who: "doctor3" },

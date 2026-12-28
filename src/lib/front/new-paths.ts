@@ -3,6 +3,7 @@ export const NEW_PATHS = [
   { path: "/fees", updated: "2026-12-28", priority: 0.9 },
   { path: "/certificate", updated: "2026-12-27", priority: 0.8 },
   { path: "/syllabus", updated: "2026-12-27", priority: 0.8 },
+  { path: "/class", updated: "2026-12-28", priority: 0.7 },
   { path: "/doctors", updated: "2026-12-27", priority: 0.7 },
   { path: "/online", updated: "2026-12-27", priority: 0.8 },
   { path: "/questions", updated: "2026-12-27", priority: 0.8 },

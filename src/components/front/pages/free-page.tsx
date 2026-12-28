@@ -3,22 +3,14 @@ import { CLINIC_CALL, DEFENCE_GAME, MEMORY_PAIRS } from "@/components/home/conte
 import { CALM_TOOLS } from "@/lib/free/calm";
 import { INSTRUMENTS } from "@/lib/free/tests";
 import { Frame, type V } from "../frame";
+import { HelpBar } from "../help-line";
 import { MatchGame, QuizGame } from "./games";
 import { Head, Part } from "../parts";
 
 /** The new /free: help first, nothing sold. */
 export function FreePage({ v }: V) {
   return (
-    <Frame
-      v={v}
-      path="/free"
-      bar={
-        <>
-          <a className="btn btn-lime" href={CRISIS.href}>Call {CRISIS.number}</a>
-          <a className="btn btn-line" href="/free/help">Who to see</a>
-        </>
-      }
-    >
+    <Frame v={v} path="/free" bar={<HelpBar path="/free" />}>
       {/* No picture: a face beside these words would look like somebody who is unwell. */}
       <Head path="/free" word="Free self-checks"
         title="Check in with yourself. Then breathe."

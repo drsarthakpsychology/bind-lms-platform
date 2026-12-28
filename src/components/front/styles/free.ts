@@ -1,4 +1,4 @@
-/** The free page: help first, self-checks, calm, three games. */
+/** The free pages: help first, self-checks, calm, three games; the way back in the sign of a page behind them. */
 export const FREE_CSS = String.raw`
 .p-crisis{border:1.5px solid var(--ink);border-radius:3px}
 .p-crisis a{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px;min-height:56px;padding:12px 16px;text-decoration:none;color:var(--ink);line-height:1.4}
@@ -8,8 +8,9 @@ export const FREE_CSS = String.raw`
 .p-tools{border-top:1.5px solid var(--deep)}
 .p-tools a{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:center;min-height:64px;padding:12px 0;border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink);line-height:1.4}
 .p-tools b{display:block;font-size:18px}
-.p-tools span span{display:block;font-size:16px;color:var(--soft)}
+.p-tools span span{display:block;max-width:34em;font-size:16px;color:var(--soft)}
 .p-tools em{font-style:normal;font-weight:650;color:var(--blue)}
+.p-tools a:active,.p-crisis a:active{background:var(--pale)}
 .p-games{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
 .p-game{min-width:0;overflow-wrap:anywhere;border:1.5px solid var(--deep);border-radius:3px;padding:16px;display:grid;gap:14px;align-content:start}
 .p-gameTop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:16px;color:var(--soft)}
@@ -24,5 +25,9 @@ export const FREE_CSS = String.raw`
 .p-match button[data-is=done]{background:none;box-shadow:inset 0 0 0 1px var(--rule);color:var(--soft)}
 .p-match button[data-is=miss]{background:var(--ink);color:#fff}
 .p-why{display:grid;gap:12px;justify-items:start}
-@media(min-width:1000px){.p-crisis a{padding:14px 20px}.p-crisis b{min-width:220px}.p-crisis span{flex-basis:0}.p-games{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr}.p-games>[data-match]{grid-column:2;grid-row:1/3}.p-part.p-gamesPart{display:block}.p-gamesPart>h2{margin-bottom:24px}}
+.p-sign>p a{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0;color:inherit;text-underline-offset:4px}
+.p-head+.p-tool{padding-top:24px}
+.p-sign :focus-visible{outline-color:#fff}
+@media print{.s-foot,.p-sign>p a{display:none!important}}
+@media(min-width:1000px){.p-head+.p-tool{padding-top:44px}.p-crisis a{padding:14px 20px}.p-crisis b{min-width:220px}.p-crisis span{flex-basis:0}.p-games{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr}.p-games>[data-match]{grid-column:2;grid-row:1/3;grid-template-rows:auto auto 1fr}.p-part.p-gamesPart{display:block}.p-gamesPart>h2{margin-bottom:24px}}
 `;

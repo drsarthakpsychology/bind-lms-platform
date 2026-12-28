@@ -32,10 +32,14 @@ Plain HTML from the server (`src/lib/front/html.ts`), one style set, one small s
 
 ## To look at it
 `FRONT_CASE=show npx next dev --webpack`, then `/new-home`, `/site/psychology-internship`, `/site/free`, `/site/waitlist`, `/fees` and the others. `FRONT_PHOTOS=none` shows the pages without pictures.
-The picture files are not in git (public repository). Put them into `public/front/photos` before the website is built and they are shown, nothing else to set; a number whose files are missing is left out. The folder stands in `.gitignore` until switch day. With `FRONT_LIVE` on, the build stops and names the missing pictures, unless `FRONT_PHOTOS` says otherwise. If they stand on another host, `FRONT_PHOTOS` is its address and the host must be in `img-src` in `next.config.ts`.
+The picture files are never in git (public repository: a face would stay in its history). On the real website they come from the storage: Kavya sends one zip on the dashboard under "Your website", "Photos", and hides a picture or a person there (`src/lib/site-photos`). The same page says which pictures are still missing; the build does not stop for them. On your computer put the files into `public/front/photos`; with `next dev` they are shown, a number without both files is left out.
+**The zip**: files directly in it, no folder. `<number>-s.webp` and `<number>-l.webp`, `<number>-m.webp` when there is a middle size (a page names it only when it was sent), `share-home.jpg`, and `people.json` with codes, never names: an example is `docs/website-people.example.json`. A number that is left out keeps the people it had. `share-home` is made of 350: give both the same codes; they are hidden and shown together. Notes of the camera (place, time, phone) are taken out of every file on the way in.
+**When something is hidden** no page keeps a hole: `closeUp` (rows of /class), `columns` (wall), `.h-four` (homepage), the list of names on Teachers. A new row of pictures needs the same care. New kinds of names: `idOfFile` in `src/lib/site-photos/rules.ts`.
 
 ## Pages that take the place of older ones
 `/psychology-internship`, `/free` and `/waitlist` exist already. Their new versions wait at `/site/<name>` and take the old address with `FRONT_LIVE` (`src/lib/front/live.ts`). Parts of the old homepage such as `/#curriculum` lead to their new page (`public/front/site.js`). Requests from `/waitlist` reach the admin's enquiries like those of the homepage; the app keeps its own way (`request-invitation`).
+
+The pages behind `/free` (self-checks, calm exercises, who to see) need React in the browser: `pages/free-tools.tsx` puts the same frame, parts and styles around the tools of `src/components/free`, which wear `site.module.css` here and `free.module.css` in today's look and in the app's Me. Trial: `/site/free/tests/phq-9`, `/site/free/calm/breathing`, `/site/free/help`.
 
 ## The search
 `public/front/find.js`: all words together first, then each word they missed. Add other words to `say` of a question, never a second question. How people really type stands in `find.test.ts`.

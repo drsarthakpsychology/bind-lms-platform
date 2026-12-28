@@ -177,6 +177,7 @@ order; ignore those numbers for these three.)
 | 128 | `2026_12_28_own_name.sql` | A name is changed by the server: at the first details form, and after that only by an admin. | New. After the website update of 28 December is live. Tried twice on a test database. Changes no existing row. | |
 | 129 | `2026_12_28_journal_own_sign_in.sql` | The journal opens only for the student's own password sign-in (and for an admin's test student). | New. Paste any time. The website and the app, older versions too, work the same before and after. Tried twice on a test database. Changes no row. | |
 | 130 | `2026_12_28_parent_yes.sql` | Who was under 18 when joining, and the signed yes of a parent or guardian with a private scan. | New. Paste any time. The site works without it. Tried twice on a test database. Changes no existing row. | |
+| 131 | `2026_12_28_site_photos.sql` | The pictures of the public website: a public place for the shown ones, a private place for the hidden ones, one row per picture with codes instead of names. | New. Paste any time. The website works without it and then shows no pictures. Tried twice on a test database. Changes no existing row. | |
 
 ## Files in `src/migrations_pending/` (older practice features)
 
@@ -230,3 +231,4 @@ On 14 Nov every table they make existed live.
 | `2026_12_28_own_name_UNDO.sql` | `2026_12_28_own_name.sql`: takes away its two checks. No name is changed. |
 | `2026_12_28_journal_own_sign_in_UNDO.sql` | `2026_12_28_journal_own_sign_in.sql`: only the owner-only rule stays. No entry is changed. |
 | `2026_12_28_parent_yes_UNDO.sql` | `2026_12_28_parent_yes.sql`: every recorded yes of a parent is gone, with its history. The scans stay in the private store until you empty it by hand. |
+| `2026_12_28_site_photos_UNDO.sql` | `2026_12_28_site_photos.sql`: the website shows no pictures and their addresses stop working. Which pictures were hidden is forgotten. The files stay in Storage; empty the two places by hand. |

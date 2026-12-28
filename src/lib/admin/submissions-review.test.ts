@@ -40,7 +40,8 @@ vi.mock("@/lib/people/sight", () => ({ adminSight: async () => ({ batches: [], h
 vi.mock("@/lib/people/hidden-ids", () => ({ loadHiddenIds: async () => h.hidden, loadRemovedIds: async () => h.removed }));
 vi.mock("@/lib/cohorts/access", () => ({ loadStudentAccess: async (id: string) => ({ cohortIds: id === "asha" ? ["c1"] : [], cohortLessonIds: new Set(id === "asha" ? ["L1"] : []), grantedLessonIds: new Set<string>() }) }));
 
-import { filterRows, flagsFor, linkOf, loadCourseTaskStats, mapLimit, loadLectureReview, loadStudentTasks, pageOf, statsOf, taskCountsByLesson, type LinkFacts, type ReviewRow } from "./submissions-review";
+import { mapLimit } from "@/lib/map-limit";
+import { filterRows, flagsFor, linkOf, loadCourseTaskStats, loadLectureReview, loadStudentTasks, pageOf, statsOf, taskCountsByLesson, type LinkFacts, type ReviewRow } from "./submissions-review";
 
 const POST = (handle: string, id: string) => `https://www.linkedin.com/posts/${handle}_what-i-learned-activity-${id}-AbCd`;
 const FEED = (id: string) => `https://www.linkedin.com/feed/update/urn:li:activity:${id}`;

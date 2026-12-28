@@ -5,7 +5,7 @@ describe("legal constants — the single source of truth for policy pages", () =
   it("holds the fixed identity values from the brief", () => {
     expect(LEGAL.operatingName).toBe("VIBHA School of Psychology");
     expect(LEGAL.entityType).toBe("sole proprietorship");
-    expect(LEGAL.contactEmail).toBe("admin@vibhapsychology.com");
+    expect(LEGAL.contactEmail).toBe("kavya@vibhapsychology.com");
     expect(LEGAL.phone).toBe("+91 78770 49920");
     expect(LEGAL.grievanceOfficer).toBe("Kavya Bothra, Chief Operating Officer (COO)");
     expect(LEGAL.minimumAge).toBe(16);

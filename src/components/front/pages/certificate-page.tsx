@@ -2,7 +2,7 @@ import { CollegeMessage } from "./college-message";
 import { Frame, type V } from "../frame";
 import { Facts, GO, Head, More, Note, Part, Steps } from "../parts";
 import { Photo } from "../photo";
-import { NOT_RCI, SUPERVISED } from "../words";
+import { NOT_RCI, RECORDINGS, SUPERVISED } from "../words";
 
 /** The two papers side by side, line by line: what one of them does not have is said, not left empty. */
 const PAPERS = [
@@ -23,7 +23,7 @@ const BETTER = [
 export function CertificatePage({ v }: V) {
   return (
     <Frame v={v} path="/certificate">
-      <Head path="/certificate" photo="4" caption="Students write in class." answer="So far, our students' colleges have. Ask yours before you pay."
+      <Head path="/certificate" photo="510" caption="A student in class." answer="So far, our students' colleges have. Ask yours before you pay."
         lead="You can earn two papers: a certificate and an internship letter. They are not the same."
       />
 
@@ -40,9 +40,9 @@ export function CertificatePage({ v }: V) {
 
       <Part id="college-asks" title="What your college will ask">
         <Facts items={[
-          { k: "How many hours?", v: "90 to 400 hours and more. 180 hours take about 3 months. Online, you can reach 90 hours in three months. You can add more later." },
+          { k: "How many hours?", v: "90 to 400 hours and more. In person, 180 hours take about 3 months. Online, you can reach 90 hours in 3 months. You can add more later." },
           { k: "Who supervises, in person?", v: SUPERVISED },
-          { k: "Does IGNOU accept it?", v: "An IGNOU study centre has accepted our letter. Ask yours too." },
+          { k: "Does IGNOU accept it?", v: "One IGNOU study centre has accepted our letter. Yours may say no, so ask before you pay." },
           { k: "Special words in the letter?", v: "Tell us what your college needs. We try to add it." },
           { k: "Can they check it?", v: "Yes. Every certificate has its own number, and we can confirm it." },
         ]} />
@@ -52,12 +52,12 @@ export function CertificatePage({ v }: V) {
         <CollegeMessage />
       </Part>
 
-      <Photo id="704" className="p-wide" sizes="100vw" caption="In class, by the window." />
+      <Photo id="564" className="p-wide" sizes="(max-width:699px) 83vw, 100vw" caption="Students in class." />
 
       <Part title="How do I earn the certificate?">
         <Steps
           items={[
-            { title: "Attend", text: "At least half of the live sessions. Watch the recording of every session you missed." },
+            { title: "Attend", text: `At least half of the live sessions. Watch the recording of every session you missed, soon: the recordings stay ${RECORDINGS}.` },
             { title: "Do the work", text: "Hand in every assignment on time: weekly tasks, case logs and timed write-ups." },
             { title: "Pass", text: "A written final exam and your portfolio. The exam is the same online and in person." },
             { title: "Finish well", text: "Pay the whole fee and follow the code of conduct." },

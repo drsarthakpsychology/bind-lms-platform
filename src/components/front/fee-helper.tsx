@@ -29,7 +29,7 @@ export function FeeHelper({ cohort, whatsapp, hours, id = "fee" }: { cohort: str
       <div className="f-chat">
         <p className="f-chat-to">Kavya reads this on WhatsApp</p>
         <p className="f-said" data-fee-said="">{first.trim()} ...</p>
-        <a className="btn btn-lime" data-fee-go="" target="_blank" rel="noopener" href={withText(whatsapp, first)}>Write on WhatsApp</a>
+        <a className="btn btn-lime" data-fee-go="" target="_blank" rel="noopener" href={withText(whatsapp, first)}>Get my fee on WhatsApp</a>
       </div>
     </form>
   );

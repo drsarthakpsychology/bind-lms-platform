@@ -3,8 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useReducedMotion } from "motion/react";
-import s from "./free.module.css";
-import { useFreeHref } from "./links";
+import type { CalmId } from "@/lib/free/calm";
+import { useFree } from "./look";
 
 /* ------------------------------------------------------------- breathing */
 const PATTERNS = {
@@ -19,6 +19,7 @@ function nowMs() {
 }
 
 export function Breathing() {
+  const { s } = useFree();
   const reduce = useReducedMotion();
   const [pattern, setPattern] = React.useState<PatternId>("box");
   const [minutes, setMinutes] = React.useState(3);
@@ -145,7 +146,7 @@ const SENSES = [
 ] as const;
 
 export function Grounding() {
-  const at = useFreeHref();
+  const { s, at } = useFree();
   const [step, setStep] = React.useState(0);
   const done = step >= SENSES.length;
   const sense = SENSES[Math.min(step, SENSES.length - 1)];
@@ -226,6 +227,7 @@ const TENSE = 5;
 const RELEASE = 15;
 
 export function Muscles() {
+  const { s } = useFree();
   const [running, setRunning] = React.useState(false);
   const [t, setT] = React.useState(0);
   const total = GROUPS.length * (TENSE + RELEASE);
@@ -314,7 +316,7 @@ export function Muscles() {
 
 /* ------------------------------------------------------------ worry sorter */
 export function WorrySorter() {
-  const at = useFreeHref();
+  const { s, at } = useFree();
   const [worry, setWorry] = React.useState("");
   const [stage, setStage] = React.useState<"write" | "sort" | "act" | "plan" | "release">("write");
   const [step, setStep] = React.useState("");
@@ -425,6 +427,7 @@ export function WorrySorter() {
 type Bubble = { id: number; x: number; size: number; dur: number; popped: boolean };
 
 export function Bubbles() {
+  const { s } = useFree();
   const reduce = useReducedMotion();
   const stage = React.useRef<HTMLDivElement>(null);
   const [bubbles, setBubbles] = React.useState<Bubble[]>([]);
@@ -486,4 +489,11 @@ export function Bubbles() {
       <p className={s.note}>No score, no timer. Stay as long as you like.</p>
     </div>
   );
+}
+
+/* ------------------------------------------------------- one of the five */
+const TOOLS: Record<CalmId, React.ComponentType> = { breathing: Breathing, grounding: Grounding, muscles: Muscles, worry: WorrySorter, bubbles: Bubbles };
+export function CalmTool({ id }: { id: CalmId }) {
+  const Tool = TOOLS[id];
+  return <Tool />;
 }

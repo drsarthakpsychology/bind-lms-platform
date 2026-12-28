@@ -48,7 +48,7 @@ export async function POST(request: Request) {
   // The database does not answer: say so at once, and the way that still works.
   const away = () => answer(503, { ok: false, away: true, error: CALL.away });
   if (free === "unavailable") return away();
-  if (free === "limited") return answer(429, { ok: false, error: `We could not take this now. Please call ${await phone()}.` });
+  if (free === "limited") return answer(429, { ok: false, error: `Too many tries, so this one was not saved. Please call ${await phone()}.` });
   return (await saveCallRequest(r.input)) === "saved" ? answer(200, { ok: true }) : away();
 }
 

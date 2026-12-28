@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { PageFrame } from "@/components/ds";
 import { Breathing, Bubbles, Grounding, Muscles, WorrySorter } from "@/components/free/calm-tools";
 import { CrisisLine } from "@/components/free/free-shell";
-import { CareLinks } from "@/components/free/links";
+import { CareLinks } from "@/components/free/look";
 import { TestRunner } from "@/components/free/test-runner";
 import free from "@/components/free/free.module.css";
 import { getCalmTool } from "@/lib/free/calm";

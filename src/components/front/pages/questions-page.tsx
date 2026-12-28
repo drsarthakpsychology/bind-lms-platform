@@ -8,7 +8,7 @@ export function QuestionsPage({ v }: V) {
   const groups = questionGroups(v);
   return (
     <Frame v={v} path="/questions">
-      <Head path="/questions" photo="181" caption="A question at a talk." answer="Type a word. Small spelling mistakes are fine." lead={shows("181") ? undefined : "Or choose a topic."} />
+      <Head path="/questions" photo="652w" caption="A question in class." answer="Type a word. Small spelling mistakes are fine." lead={shows("652w") ? undefined : "Or choose a topic."} />
       <div className="p-asks" data-ask="">
         <Find v={v} id="all-find" />
         <div data-rest="">

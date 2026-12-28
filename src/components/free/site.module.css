@@ -1,0 +1,510 @@
+/* The free tools on the new website. The same class names as free.module.css
+   (./look.test.ts); colours, letters and buttons come from the website itself
+   (src/components/front/styles/site.ts), which stands on the same page.
+   Space 4 8 12 16 24 32 44. Boxes 3, buttons 10. Lime stays with the help line. */
+
+/* ------------------------------------------------------------- buttons */
+.btn {
+  composes: btn from global;
+  gap: 8px;
+}
+.btnLime {
+  composes: btn-blue from global;
+}
+.btnWhite,
+.btnInk {
+  composes: btn-line from global;
+}
+.btn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.btnSm {
+  min-width: 96px;
+}
+.btnRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------------------------------------------------------- self-check */
+.runner {
+  border: 1.5px solid var(--deep);
+  border-radius: 3px;
+}
+.runTop {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 12px 16px;
+  font-size: 1rem;
+  color: var(--soft);
+}
+.bar {
+  height: 4px;
+  background: var(--rule);
+}
+.barFill {
+  height: 100%;
+  background: var(--blue);
+  transition: width 0.2s var(--out);
+}
+.runBody {
+  padding: 12px 16px 16px;
+}
+.runTop + .runBody {
+  padding-top: 4px;
+}
+.stem {
+  font-size: 1rem;
+  color: var(--soft);
+}
+.question.question {
+  margin-top: 4px;
+  font: 650 1.375rem/1.28 var(--text);
+  font-stretch: 92%;
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+.opts {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--pale);
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.opt:active,
+.chip:active {
+  background: #dde1fd;
+}
+.optKey {
+  flex: none;
+  min-width: 1em;
+  color: var(--blue);
+}
+.opt[aria-checked="true"],
+.chip[aria-pressed="true"] {
+  background: var(--blue);
+  color: #fff;
+}
+.opt[aria-checked="true"] .optKey {
+  color: inherit;
+}
+.runNav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+}
+.note {
+  margin-top: 12px;
+  font-size: 1rem;
+  color: var(--soft);
+}
+.intro {
+  margin-top: 8px;
+}
+.small,
+.source {
+  font-size: 1rem;
+  color: var(--soft);
+}
+.ticks {
+  line-height: 1.42;
+}
+.ticks li {
+  position: relative;
+  padding-left: 20px;
+}
+.ticks li + li {
+  margin-top: 6px;
+}
+.ticks li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.52em;
+  width: 7px;
+  height: 7px;
+  background: var(--blue);
+}
+
+/* -------------------------------------------------------------- result */
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+.h2 {
+  margin: 0;
+}
+.scoreCard {
+  display: grid;
+  gap: 12px;
+  margin-top: -16px;
+  padding: 16px;
+  border: 1.5px solid var(--deep);
+  border-radius: 3px;
+}
+.label {
+  font-weight: 650;
+}
+.scoreBig,
+.bigNum {
+  font: 750 4.5rem/1 var(--title);
+  font-stretch: 84%;
+  letter-spacing: -0.018em;
+  color: var(--blue);
+}
+.scoreBig small {
+  font-size: 1.375rem;
+  letter-spacing: 0;
+  color: var(--soft);
+}
+.scoreLabel {
+  font: 750 1.75rem/1.08 var(--title);
+  font-stretch: 84%;
+}
+.scale {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin: 8px 0;
+}
+.scale span {
+  background: var(--rule);
+}
+.scaleMark {
+  position: absolute;
+  top: -6px;
+  width: 6px;
+  height: 24px;
+  margin-left: -3px;
+  background: var(--blue);
+}
+.traits,
+.cards {
+  border-top: 1.5px solid var(--deep);
+}
+.trait {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.traitHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  font-weight: 700;
+}
+.traitHead span {
+  font-weight: 600;
+  color: var(--deep);
+}
+.traitBar {
+  height: 8px;
+  margin: 8px 0;
+  background: var(--rule);
+}
+.traitBar i {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+}
+.traitText {
+  line-height: 1.42;
+}
+.box {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--deep);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 64px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+  line-height: 1.4;
+  color: var(--ink);
+  text-decoration: none;
+}
+.card:active {
+  background: var(--pale);
+}
+.cardTitle {
+  order: -1;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--blue);
+}
+.cardMeta {
+  font-size: 1rem;
+  color: var(--soft);
+}
+
+/* ----------------------------------------------------------- help line */
+.crisis {
+  padding: 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+}
+.crisisUrgent {
+  background: var(--ink);
+  color: #fff;
+}
+.crisisIcon {
+  display: none;
+}
+.crisis strong {
+  display: block;
+  font: 750 1.75rem/1.08 var(--title);
+  font-stretch: 84%;
+}
+.crisis p {
+  margin-top: 8px;
+}
+.crisis a {
+  display: inline-block;
+  padding: 10px 0;
+  margin: -10px 0;
+  font-weight: 700;
+}
+.crisisUrgent a {
+  color: #fff;
+}
+.crisis a:active {
+  opacity: 0.6;
+}
+
+/* ---------------------------------------------------------------- calm */
+.calmStage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-height: 300px;
+  padding: 16px;
+  border: 1.5px solid var(--deep);
+  border-radius: 3px;
+  overflow: hidden;
+  text-align: center;
+}
+.calmStage > div:not(.bubbles) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+.orb {
+  display: grid;
+  place-items: center;
+  width: 168px;
+  height: 168px;
+  margin: 16px 0;
+  border: 16px solid var(--pale);
+  border-radius: 50%;
+  background: var(--blue);
+  background-clip: padding-box;
+  color: #fff;
+}
+.orb b {
+  font: 750 1.75rem/1 var(--title);
+}
+.phase {
+  margin-top: 12px;
+  font: 750 1.75rem/1.12 var(--title);
+  font-stretch: 84%;
+}
+.stepCount {
+  font-size: 1rem;
+  color: var(--soft);
+}
+.calmText {
+  justify-self: center;
+  max-width: 32em;
+  margin-top: 12px;
+  line-height: 1.42;
+}
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+.controls .label {
+  margin-bottom: 8px;
+}
+.controls .note {
+  margin-top: 0;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--pale);
+  color: var(--deep);
+  font-weight: 600;
+  cursor: pointer;
+}
+.chip:disabled {
+  cursor: default;
+}
+.chip:disabled:not([aria-pressed="true"]) {
+  color: var(--soft);
+}
+.input,
+.textarea {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  padding: 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+.worryCard {
+  width: fit-content;
+  max-width: min(100%, 34ch);
+  padding: 12px 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: #fff;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.floatAway {
+  animation: floatAway 2.6s ease-in forwards;
+}
+.bubbles {
+  position: absolute;
+  inset: 0;
+}
+.bubble {
+  position: absolute;
+  bottom: -100px;
+  animation: rise linear forwards;
+  pointer-events: none;
+}
+.bubbleIn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1.5px solid var(--blue);
+  border-radius: 50%;
+  background: rgb(236 238 254 / 0.75);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.bubbleIn[data-popped="true"] {
+  animation: pop 260ms ease-out forwards;
+  pointer-events: none;
+}
+@keyframes rise {
+  to {
+    transform: translateY(calc(-1 * var(--h, 560px)));
+  }
+}
+@keyframes pop {
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@keyframes floatAway {
+  to {
+    transform: translateY(-220px) scale(0.6) rotate(-6deg);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 62.5em) {
+  .runTop {
+    padding: 16px 24px;
+  }
+  .runBody {
+    padding: 16px 24px 24px;
+  }
+  .question.question {
+    font-size: 1.625rem;
+  }
+  .scoreCard,
+  .crisis {
+    padding: 24px;
+  }
+  .calmStage {
+    min-height: 360px;
+  }
+  .orb {
+    width: 200px;
+    height: 200px;
+    margin: 16px 0;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .opt:not([aria-checked="true"]):hover,
+  .chip:not(:disabled, [aria-pressed="true"]):hover {
+    background: #dde1fd;
+  }
+  .card:hover .cardTitle {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+/* Every movement stops here (globals.css, in its layer "base"); the bubbles still
+   have to come, slowly. Among rules marked important the earlier layer wins. */
+@layer theme {
+  @media (prefers-reduced-motion: reduce) {
+    .bubble {
+      animation: rise 30s linear forwards !important;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubbleIn[data-popped="true"],
+  .floatAway {
+    opacity: 0;
+  }
+}
+@media print {
+  .noPrint {
+    display: none !important;
+  }
+}

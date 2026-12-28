@@ -226,6 +226,13 @@ export const STEPS: readonly Step[] = [
     ],
   },
   {
+    id: "site-photos",
+    title: "Pictures of your website",
+    turnsOn: "You send the pictures of the website as one zip file, and hide one picture or every picture of a person yourself.",
+    file: "2026_12_28_site_photos.sql",
+    probes: [{ table: "site_photos", columns: "id, people, shown, hidden_at, hidden_for" }],
+  },
+  {
     id: "mended-later",
     title: "Points for a repaired mistake, from the next day",
     turnsOn: "A question answered wrong gives the points for a repaired mistake only when the right answer comes on a later day.",

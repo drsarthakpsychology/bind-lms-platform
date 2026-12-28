@@ -45,7 +45,7 @@ form?.addEventListener("submit", async (e) => {
   $$("[data-note],[data-fault]", form).forEach((x) => (x.hidden = true));
   $$("[aria-invalid]", form).forEach((x) => ["aria-invalid", "aria-describedby"].forEach((a) => x.removeAttribute(a)));
   form.dataset.busy = "1";
-  button.disabled = true;
+  button.setAttribute("aria-disabled", "true"); // not "disabled": that would throw away the place of the keyboard
   button.textContent = "Sending";
   let r = null;
   try {
@@ -55,7 +55,7 @@ form?.addEventListener("submit", async (e) => {
     /* no internet, or no answer in time */
   }
   delete form.dataset.busy;
-  button.disabled = false;
+  button.removeAttribute("aria-disabled");
   button.textContent = button.dataset.label;
   if (r?.ok) {
     count("form_sent");
