@@ -16,7 +16,7 @@ export function PolicyToc({ headings }: { headings: Heading[] }) {
           <li key={h.id}>
             <a
               href={`#${h.id}`}
-              className="flex min-h-9 items-center gap-2 rounded-md px-2 text-small text-muted-foreground transition-colors hover:bg-surface-2 hover:text-link"
+              className="flex min-h-11 items-center gap-2 rounded-md px-2 text-small text-muted-foreground transition-colors hover:bg-surface-2 hover:text-link"
             >
               <span
                 aria-hidden

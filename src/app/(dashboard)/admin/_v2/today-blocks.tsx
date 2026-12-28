@@ -8,6 +8,7 @@ import { BlockMeter, EmptyLine, Fold, PageFrame, Row, RowList, Section, Tile, Ti
 import { waitingTotal, type TodayWaiting } from "@/lib/admin/today-rows";
 import type { AdminToday, TodaySession } from "@/lib/admin/today";
 import { isOpdKind } from "@/lib/clinic/scannable";
+import type { ClockState } from "@/lib/ops/clock";
 import type { HomeTodo } from "./home";
 
 /**
@@ -52,7 +53,7 @@ export function AdminTodayBlocks({
   today,
   also,
   dbPct,
-  clockStopped,
+  clock,
   needHelp,
   actions,
 }: {
@@ -60,8 +61,8 @@ export function AdminTodayBlocks({
   /** Slower jobs (logins to fix, quiet students, case counts owed). */
   also: HomeTodo[];
   dbPct: number;
-  /** The exact clock for reminders called before and has now been quiet for 30 minutes. */
-  clockStopped?: boolean;
+  /** The exact clock for reminders (src/lib/ops/clock.ts): late means it stopped, off means it was never switched on. */
+  clock?: ClockState["state"];
   /** How many are on the Students who need help page, left out when it could not be read. Never another number: this tile is read as that count. */
   needHelp?: number;
   /** Super Admin: message, add people. */
@@ -134,10 +135,10 @@ export function AdminTodayBlocks({
         </Fold>
       ) : null}
 
-      {clockStopped ? (
+      {clock === "late" || clock === "off" ? (
         <p className="type-small">
           <Link href="/admin/infra#reminder-clock" className="inline-flex min-h-11 items-center font-semibold text-status-alert-fg underline">
-            Reminders stopped. See the last check
+            {clock === "late" ? "Reminders stopped. See the last check" : "Reminders can come late. The clock is off"}
           </Link>
         </p>
       ) : null}

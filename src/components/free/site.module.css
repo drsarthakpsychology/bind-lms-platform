@@ -288,6 +288,7 @@
   display: inline-block;
   padding: 10px 0;
   margin: -10px 0;
+  min-width: 44px;
   font-weight: 700;
 }
 .crisisUrgent a {
@@ -488,15 +489,6 @@
     text-underline-offset: 4px;
   }
 }
-/* Every movement stops here (globals.css, in its layer "base"); the bubbles still
-   have to come, slowly. Among rules marked important the earlier layer wins. */
-@layer theme {
-  @media (prefers-reduced-motion: reduce) {
-    .bubble {
-      animation: rise 30s linear forwards !important;
-    }
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .bubbleIn[data-popped="true"],
   .floatAway {
@@ -518,4 +510,13 @@
   .noPrint {
     display: none !important;
   }
+}
+/* Read out, not seen. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

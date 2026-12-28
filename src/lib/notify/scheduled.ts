@@ -82,10 +82,11 @@ export async function sendDue(now: number, deps: { db?: Db; notify?: (i: NotifyI
       const n = await (deps.notify ?? sendNotifications)({ userIds: ids, title: r.title, html: textToHtml(r.body), alsoEmail: r.also_email, askRead: r.ask_read, sentBy: r.created_by, batchId: r.id });
       if (n.error) throw new Error(n.error);
       out.sent += n.created;
-      // The notices went. Emails that did not are said on the line, which stays in the list until it is put away.
-      // (An address known to bounce is listed by itself in Messages. Emails that wait for tomorrow are not failures.)
+      // The notices went, so the message counts as sent: "failed" reads as "It did not go" in the phone app, and an
+      // admin would send it to everyone a second time. Emails that did not go are listed in Messages, Failed.
+      // (An address known to bounce is listed by itself there. Emails that wait for tomorrow are not failures.)
       const lost = n.emailFailed - (n.emailBounced ?? 0);
-      await end(lost > 0 ? { status: "failed", error: `${lost} ${lost === 1 ? "email" : "emails"} did not go out. The message in the app did. See Messages, Failed.` } : { status: "sent", error: null });
+      await end({ status: "sent", error: lost > 0 ? `${lost} ${lost === 1 ? "email" : "emails"} did not go out. The message in the app did. See Messages, Failed.` : null });
     } catch (e) {
       const why = e instanceof Error ? e.message : "failed";
       out.errors.push(`message ${r.id}: ${why}`);

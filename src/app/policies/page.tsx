@@ -77,6 +77,7 @@ export default function PoliciesIndexPage() {
                   <li key={p.meta.slug}>
                     <Link
                       href={`/policies/${p.meta.slug}`}
+                      prefetch={false}
                       className="group flex min-h-16 items-center gap-4 px-4 py-3.5 transition-colors duration-150 hover:bg-accent focus-visible:bg-accent sm:px-5"
                     >
                       <span className="min-w-0 flex-1">

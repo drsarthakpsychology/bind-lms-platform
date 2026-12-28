@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { trackJob } from "@/lib/jobs/runs";
-import { cronCrash, cronResponse, cronAuthorized } from "../respond";
+import { cronCrash, cronResponse, cronAuthorized, vercelJob } from "../respond";
 import { runStandingJob } from "@/lib/leagues/jobs";
 
 export const runtime = "nodejs";
@@ -17,8 +16,8 @@ export async function GET(req: Request) {
   if (!cronAuthorized(req.headers.get("authorization"))) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  // Recorded in job_runs (start, end, result, error).
-  return trackJob("standing", async () => {
+  // Recorded in job_runs (start, end, result, error). A failed run is told to the admins.
+  return vercelJob("standing", "The weekly points job", async () => {
     try {
       // Any error inside the job answers 500 (shown as a failed run) and goes to Sentry.
       return cronResponse("standing", await runStandingJob(new Date()));

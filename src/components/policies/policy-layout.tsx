@@ -32,7 +32,7 @@ export function PolicyLayout({
       {/* Slim top bar: policy pages are hit directly from links/emails, so a
           visitor always has a way back to the site. */}
       <div className="mb-8 flex min-w-0 items-center justify-between border-b-2 border-border pb-4 print:hidden">
-        <Link href="/go/home" aria-label="VIBHA School of Psychology: home">
+        <Link href="/go/home" prefetch={false} aria-label="VIBHA School of Psychology: home" className="inline-flex min-h-11 items-center">
           <VibhaWordmark size={28} />
         </Link>
         <nav
@@ -41,13 +41,15 @@ export function PolicyLayout({
         >
           <Link
             href="/login"
-            className={`${FRONT_LIVE ? "hidden sm:inline-flex" : "inline-flex"} min-h-11 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground`}
+            prefetch={false}
+            className={`${FRONT_LIVE ? "hidden sm:inline-flex" : "inline-flex"} min-h-11 min-w-11 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground`}
           >
             Sign in
           </Link>
           <Link
             href="/waitlist"
-            className={`${FRONT_LIVE ? "hidden sm:inline-flex" : "inline-flex"} min-h-11 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground`}
+            prefetch={false}
+            className={`${FRONT_LIVE ? "hidden sm:inline-flex" : "inline-flex"} min-h-11 min-w-11 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground`}
           >
             Request an invitation
           </Link>
@@ -75,7 +77,7 @@ export function PolicyLayout({
             <p className="text-eyebrow text-link">
               <Link
                 href="/policies"
-                className="transition-colors hover:text-foreground"
+                className="-my-3 inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-foreground"
               >
                 Policies
               </Link>

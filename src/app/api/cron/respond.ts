@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { trackJob } from "@/lib/jobs/runs";
 
 /**
  * True when the request carries `Authorization: Bearer $CRON_SECRET`.
@@ -46,4 +47,29 @@ export function cronCrash(task: string, e: unknown): NextResponse {
     /* ignore */
   }
   return NextResponse.json({ ok: false, task, error: e instanceof Error ? e.message : "failed" }, { status: 500 });
+}
+
+/**
+ * A job that Vercel starts: recorded in job_runs, and when it fails the admins
+ * get a notice. Jobs from GitHub have their own alarm (_failure-alert.yml);
+ * without this nobody would hear of these. The notice never changes the answer.
+ */
+export async function vercelJob(job: string, name: string, run: () => Promise<Response>): Promise<Response> {
+  const tell = async () => {
+    try {
+      const { reportJobFailed } = await import("@/lib/ops/alerts");
+      const r = await reportJobFailed(`${name} did not finish.`);
+      if (r.error) console.error("job notice not sent:", job, r.error);
+    } catch (e) {
+      console.error("job notice not sent:", job, e instanceof Error ? e.message : e);
+    }
+  };
+  try {
+    const res = await trackJob(job, run);
+    if (res.status >= 400) await tell();
+    return res;
+  } catch (e) {
+    await tell();
+    throw e;
+  }
 }

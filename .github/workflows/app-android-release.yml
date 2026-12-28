@@ -58,7 +58,7 @@ jobs:
   release:
     name: Build the Play bundle and APK
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 170
     outputs:
       build_number: ${{ steps.number.outputs.build_number }}
     defaults:
@@ -71,7 +71,7 @@ jobs:
       EXPO_PUBLIC_API_URL: ${{ vars.APP_API_URL || 'https://vibhapsychology.com/api/app/v1' }}
       EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID || secrets.EAS_PROJECT_ID }}
       FACEBOOK_APP_ID: ${{ vars.FACEBOOK_APP_ID }}
-      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false"
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g -Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2 -Dkotlin.compiler.execution.strategy=in-process"
     steps:
       - name: Check the signing secrets are there
         working-directory: .
@@ -148,6 +148,19 @@ jobs:
           fi
           if [ -z "$EAS_PROJECT_ID" ]; then echo "::warning::No EAS_PROJECT_ID variable: this build cannot receive push messages."; fi
 
+      - name: More room and memory for the build
+        working-directory: .
+        run: |
+          # The machine is small: tools this build never uses go away (about 25 GB), then swap is added. Without both
+          # the disk fills up, or the machine is shut down, in the middle of the build.
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift \
+            /usr/local/share/boost /usr/local/share/powershell /usr/local/share/chromium /opt/microsoft /opt/google \
+            /usr/local/julia* /opt/az /usr/lib/google-cloud-sdk
+          sudo docker image prune --all --force > /dev/null 2>&1 || true
+          sudo fallocate -l 8G /swap-build && sudo chmod 600 /swap-build && sudo mkswap /swap-build && sudo swapon /swap-build
+          free -g; df -h / | tail -1
+
       - name: Make the Android project
         run: npx expo prebuild --platform android --no-install --clean
 
@@ -160,11 +173,14 @@ jobs:
         working-directory: apps/mobile/android
         run: |
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
-          ./gradlew bundleRelease assembleRelease --no-daemon \
-            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.jks" \
-            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          # One after the other: both at once need more memory than the machine has.
+          for task in assembleRelease bundleRelease; do
+            ./gradlew "$task" --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a \
+              -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.jks" \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          done
 
       - name: Check the files are signed with the upload key and target the right Android
         working-directory: apps/mobile/android/app/build/outputs

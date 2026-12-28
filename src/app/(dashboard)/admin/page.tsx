@@ -270,7 +270,7 @@ async function TodayPage({ me }: { me: NonNullable<Awaited<ReturnType<typeof req
       today={today}
       also={also.map((a) => ({ label: a.label, count: a.count, detail: a.detail, href: a.href }))}
       dbPct={o.dbPct}
-      clockStopped={clock.state === "late"}
+      clock={clock.state}
       needHelp={needHelp ?? undefined}
       actions={
         // Messaging and adding people are Super Admin only.

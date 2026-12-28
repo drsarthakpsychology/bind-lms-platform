@@ -28,24 +28,27 @@ export function SiteFooter() {
     <footer className="relative border-t-2 border-foreground bg-surface-2 print:hidden">
       <div className="rail flex flex-col gap-6 py-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <Link href="/go/home" aria-label="VIBHA home" className="inline-flex min-h-11 min-w-11 items-center self-start"><VibhaWordmark size={32} /></Link>
+          <Link prefetch={false} href="/go/home" className="inline-flex min-h-11 min-w-11 items-center self-start"><VibhaWordmark size={32} /><span className="sr-only">, home</span></Link>
           <nav
             className="flex flex-wrap items-center gap-x-5 text-caption text-muted-foreground"
             aria-label="Footer"
           >
             <Link
+              prefetch={false}
               href="/"
               className="inline-flex min-h-11 min-w-11 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground"
             >
               Homepage
             </Link>
             <Link
+              prefetch={false}
               href="/login"
               className="inline-flex min-h-11 min-w-11 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground"
             >
               Login
             </Link>
             <Link
+              prefetch={false}
               href="/waitlist"
               className="inline-flex min-h-11 min-w-11 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground"
             >
@@ -64,6 +67,7 @@ export function SiteFooter() {
               {LEGAL_LINKS.map((l) => (
                 <li key={l.href}>
                   <Link
+                    prefetch={false}
                     href={l.href}
                     className="inline-flex min-h-11 min-w-11 items-center text-caption text-muted-foreground transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-link"
                   >
@@ -76,6 +80,7 @@ export function SiteFooter() {
           <p className="mt-3 max-w-xl text-caption text-muted-foreground">
             Cookies: only what’s needed to run the site. See the{" "}
             <Link
+              prefetch={false}
               href="/policies/cookies"
               className="text-link underline underline-offset-4 hover:text-foreground"
             >

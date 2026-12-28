@@ -18,9 +18,16 @@ function nowMs() {
   return Date.now();
 }
 
+const never = () => () => {};
+/** Less movement asked for? The first drawing says no, as the server did, so that both are the same page. */
+function useStill(): boolean {
+  const here = React.useSyncExternalStore(never, () => true, () => false);
+  return Boolean(useReducedMotion()) && here;
+}
+
 export function Breathing() {
   const { s } = useFree();
-  const reduce = useReducedMotion();
+  const reduce = useStill();
   const [pattern, setPattern] = React.useState<PatternId>("box");
   const [minutes, setMinutes] = React.useState(3);
   const [running, setRunning] = React.useState(false);
@@ -62,7 +69,11 @@ export function Breathing() {
 
   return (
     <div>
-      <div className={s.calmStage} aria-live="polite">
+      {/* Only the step is read out. The seconds are not: they would talk over it. */}
+      <p className={s.srOnly} role="status">
+        {running ? label : done ? "Well done." : ""}
+      </p>
+      <div className={s.calmStage}>
         <div>
           <div
             className={s.orb}
@@ -255,7 +266,11 @@ export function Muscles() {
 
   return (
     <div>
-      <div className={s.calmStage} aria-live="polite">
+      {/* Only the step is read out. The seconds are not: they would talk over it. */}
+      <p className={s.srOnly} role="status">
+        {done ? "Finished. Stay still for a few breaths." : !running ? "" : tensing ? `${GROUPS[g][0]}. ${GROUPS[g][1]}` : "Let go."}
+      </p>
+      <div className={s.calmStage}>
         {done ? (
           <div>
             <p className={s.bigNum}>✓</p>
@@ -425,18 +440,21 @@ export function WorrySorter() {
 
 /* --------------------------------------------------------------- bubbles */
 type Bubble = { id: number; x: number; size: number; dur: number; popped: boolean };
+/** For people who asked for less movement: these stand still (left and top in percent, size in pixels), beside the words. */
+const STILL = [[6, 6, 72], [34, 9, 52], [62, 5, 84], [84, 20, 48], [10, 27, 56], [5, 66, 84], [34, 74, 60], [58, 68, 76], [82, 62, 52], [20, 86, 48], [76, 82, 64]] as const;
 
 export function Bubbles() {
   const { s } = useFree();
-  const reduce = useReducedMotion();
+  const reduce = useStill();
   const stage = React.useRef<HTMLDivElement>(null);
   const [bubbles, setBubbles] = React.useState<Bubble[]>([]);
   const [h, setH] = React.useState(560);
+  const [gone, setGone] = React.useState<readonly number[]>([]);
   const nextId = React.useRef(0);
 
   React.useEffect(() => {
     const el = stage.current;
-    if (!el) return;
+    if (!el || reduce) return;
     const ro = new ResizeObserver(() => setH(el.clientHeight + 140));
     ro.observe(el);
     const id = setInterval(
@@ -445,12 +463,12 @@ export function Bubbles() {
           id: nextId.current++,
           x: 4 + Math.random() * 84,
           size: 44 + Math.random() * 56,
-          dur: reduce ? 30 : 9 + Math.random() * 7,
+          dur: 9 + Math.random() * 7,
           popped: false,
         };
         setBubbles((list) => [...list.filter((x) => !x.popped).slice(-18), b]);
       },
-      reduce ? 2400 : 900,
+      900,
     );
     return () => {
       clearInterval(id);
@@ -458,14 +476,27 @@ export function Bubbles() {
     };
   }, [reduce]);
 
+  const pop = (id: number) => setBubbles((list) => list.map((x) => (x.id === id ? { ...x, popped: true } : x)));
+  // When the last still bubble is popped, all of them are back.
+  const popStill = (i: number) => setGone((list) => (list.length + 1 >= STILL.length ? [] : [...list, i]));
+  const popOne = () => {
+    if (reduce) return popStill(STILL.findIndex((_, i) => !gone.includes(i)));
+    const oldest = bubbles.find((b) => !b.popped);
+    if (oldest) pop(oldest.id);
+  };
+
   return (
     <div>
       <div ref={stage} className={s.calmStage} style={{ minHeight: "clamp(380px, 62vh, 560px)" }}>
         <p className={s.calmText} style={{ position: "relative", zIndex: 0, opacity: 0.85 }}>
-          Breathe slowly. Pop a bubble, or just watch them go.
+          {reduce ? "Breathe slowly. Pop a bubble." : "Breathe slowly. Pop a bubble, or just watch them go."}
         </p>
         <div className={s.bubbles} style={{ ["--h" as string]: `${h}px` }}>
-          {bubbles.map((b) => (
+          {reduce ? STILL.map(([x, y, size], i) => gone.includes(i) ? null : (
+            <span key={`still-${i}`} className={s.bubble} style={{ left: `${x}%`, top: `${y}%`, bottom: "auto", width: size, height: size, animation: "none" }}>
+              <button type="button" className={s.bubbleIn} aria-label="Pop bubble" tabIndex={-1} onClick={() => popStill(i)} />
+            </span>
+          )) : bubbles.map((b) => (
             <span
               key={b.id}
               className={s.bubble}
@@ -480,13 +511,20 @@ export function Bubbles() {
                 data-popped={b.popped}
                 aria-label="Pop bubble"
                 tabIndex={-1}
-                onClick={() => setBubbles((list) => list.map((x) => (x.id === b.id ? { ...x, popped: true } : x)))}
+                onClick={() => pop(b.id)}
               />
             </span>
           ))}
         </div>
       </div>
-      <p className={s.note}>No score, no timer. Stay as long as you like.</p>
+      <div className={s.controls}>
+        <div className={s.btnRow}>
+          <button type="button" className={`${s.btn} ${s.btnWhite}`} onClick={popOne}>
+            Pop a bubble
+          </button>
+        </div>
+        <p className={s.note}>No score, no timer. Stay as long as you like.</p>
+      </div>
     </div>
   );
 }

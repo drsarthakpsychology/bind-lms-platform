@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { trackJob } from "@/lib/jobs/runs";
 import { runDoubtFollowups } from "./followup";
-import { cronResponse, cronAuthorized } from "../respond";
+import { cronResponse, cronAuthorized, vercelJob } from "../respond";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -16,6 +15,6 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   // A crash inside the sweep answers 500 (a failed run) and goes to Sentry.
-  // Recorded in job_runs (start, end, result, error). A throw is recorded, then passed on as before.
-  return trackJob("doubt-followup", async () => cronResponse("doubt-followup", await runDoubtFollowups()));
+  // Recorded in job_runs (start, end, result, error). A failed run is told to the admins. A throw is recorded, then passed on as before.
+  return vercelJob("doubt-followup", "The reminder about answered doubts", async () => cronResponse("doubt-followup", await runDoubtFollowups()));
 }
