@@ -10,7 +10,9 @@ import { Above, Card, Group, Press, Row, Screen, T, useBack, useLook } from "@/n
 import { AskSheet, NoticesPage, PhotosSheet } from "./ask";
 import { ClosedPage } from "./closed";
 import { Form } from "./details";
+import { FingerprintOffer } from "./fingerprint";
 import { Forgot } from "./forgot";
+import { NumberStep } from "./number";
 import { PhotoStep } from "./photo";
 import { ChangePin, Lock, SetPin } from "./pin";
 import { BadLink, ChoosePassword } from "./setup";
@@ -43,9 +45,12 @@ const LIST: { title: string; items: One[] }[] = [
     items: [
       { id: "details", title: "Missing details", sub: "Four small steps", page: (_c, me) => <Form me={me} start={EMPTY_DETAILS} /> },
       { id: "details-check", title: "Missing details, the last look", sub: "", page: (_c, me) => <Form me={me} start={FILLED} at={3} /> },
+      { id: "number", title: "Your number, and who sees it", sub: "Once, for everybody", page: (_c, me) => <NumberStep me={{ ...me, numberAsk: { why: "told", hidden: false } }} /> },
+      { id: "number-missing", title: "No number yet", sub: "", page: (_c, me) => <NumberStep me={{ ...me, mobileNumber: null, numberAsk: { why: "missing", hidden: false } }} /> },
       { id: "photo", title: "Your photo", sub: "", page: (c, me) => <PhotoStep me={{ ...me, photoAsk: "first" }} onLater={async () => c()} /> },
       { id: "photo-again", title: "A clearer photo, please", sub: "When you asked for a better one", page: (c, me) => <PhotoStep me={{ ...me, photoAsk: "clearer" }} onLater={async () => c()} /> },
       { id: "set-pin", title: "Choose a PIN", sub: "", page: () => <SetPin /> },
+      { id: "fingerprint", title: "Open with your fingerprint?", sub: "Once, right after the PIN", page: (c) => <FingerprintOffer kind="fingerprint" onDone={c} /> },
     ],
   },
   {

@@ -5,6 +5,7 @@ import { BRAND } from "@/lib/brand";
 import { openLink } from "@/lib/open";
 import { hrefFor } from "@/nav/targets";
 import { nextHref } from "@/next/nav/links";
+import { useUpdateNotice } from "@/next/frame/update";
 import { Badge, BlueCard, Button, Card, Empty, Group, Load, open, openTab, Quiet, Row, Screen, T } from "@/next/kit";
 import { Who } from "./home";
 import { Bar } from "./parts";
@@ -17,8 +18,10 @@ export function LoHome() {
   const answered = doubts.filter((d) => d.status === "solved" || d.lastReplyBy === "faculty");
   const step = q.data?.step;
   const to = step ? hrefFor(step.target) : null;
+  const update = useUpdateNotice();
   return (
     <Screen title={q.data?.allDone ? "Everything is watched" : step ? "Carry on here" : "Today"} onRefresh={() => q.refetch()} testID="lo-home">
+      {update}
       <Load q={q} skeleton="blue" what="your lectures">
         {(d) => (
           <>
@@ -56,9 +59,11 @@ export function LoHome() {
 export function LoMe() {
   const q = useMe();
   const me = q.data;
+  const update = useUpdateNotice();
   const ask = `${BRAND.whatsapp}?text=${encodeURIComponent("Hi, my VIBHA account is for lectures only. I would like to know about the full programme.")}`;
   return (
     <Screen title="Me" onRefresh={() => q.refetch()} testID="lo-me">
+      {update}
       <Who me={me} />
       <Row icon="book" title="What I watched" sub="Every course, and the last two weeks" to="/progress" testID="lo-progress" />
       {me?.access?.can?.achievements ? <Row icon="certificate" title="Certificates" to="/certificates" /> : null}

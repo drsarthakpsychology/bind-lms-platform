@@ -117,10 +117,11 @@ function partHtml(p: Part, names: Map<string, string>): string {
 const CSS =
   "body{font:16px/1.5 system-ui,sans-serif;color:#111;background:#fff;max-width:960px;margin:0 auto;padding:24px 16px}h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:32px 0 8px}details{border-top:1px solid #d9d9d9;padding:4px 0}summary{cursor:pointer;font-weight:600;padding:10px 0}.t{overflow-x:auto}table{border-collapse:collapse;font-size:14px}th,td{text-align:left;vertical-align:top;padding:6px 12px 6px 0;border-bottom:1px solid #eee;min-width:80px;max-width:420px;overflow-wrap:anywhere}dl{display:grid;grid-template-columns:minmax(120px,1fr) 2fr;gap:6px 16px;margin:0 0 12px}dt{color:#4d4d4d}dd{margin:0;overflow-wrap:anywhere}pre{white-space:pre-wrap;max-height:320px;overflow:auto;margin:0;font-size:13px}";
 
-export async function buildDataCopy(db: Db, who: { id: string; email: string | null; name: string }, now: number): Promise<string> {
+/** `without`: tables to leave out of this copy, each with the line that says so. */
+export async function buildDataCopy(db: Db, who: { id: string; email: string | null; name: string }, now: number, without: Readonly<Record<string, string>> = {}): Promise<string> {
   const failed: string[] = [];
   const parts = new Map<string, Part>();
-  const all = DATA_GROUPS.flatMap((g) => g.tables);
+  const all = DATA_GROUPS.flatMap((g) => g.tables).filter((t) => !(t.table in without));
   // A few at a time, so one download never fills the database's connections.
   for (let i = 0; i < all.length; i += 8) {
     await Promise.all(
@@ -160,5 +161,5 @@ export async function buildDataCopy(db: Db, who: { id: string; email: string | n
   const list = (xs: readonly string[]) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>My VIBHA data</title><style>${CSS}</style></head><body><h1>My VIBHA data</h1><p>${esc(who.name)}, ${longDate(istDay(new Date(now)))}. Times are in India time.</p>${body}${
     failed.length ? `<h2>Could not be read</h2><p>Download again, or ask us for these parts.</p>${list(failed)}` : ""
-  }<h2>Not in this file</h2>${list(LEFT_OUT)}</body></html>`;
+  }<h2>Not in this file</h2>${list([...Object.values(without), ...LEFT_OUT])}</body></html>`;
 }

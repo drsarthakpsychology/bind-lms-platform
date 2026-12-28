@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/design-system/page-header";
 import { PageFrame } from "@/components/ds";
 import { requireSession } from "@/lib/auth/guards";
 import { uiV2Role } from "@/lib/ui/v2-server";
+import { isSupportVisit, JOURNAL_PRIVATE } from "@/lib/auth/support-visit";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,15 @@ export default async function ReflectPage() {
   // The signed-in profile getSession already read for this request (no extra sign-in check).
   const user = await requireSession();
   if (!user) return null;
+
+  // A support visit: nothing is read.
+  if (await isSupportVisit()) {
+    return (
+      <PageFrame title="Journal" back={{ href: "/me", label: "Me" }}>
+        <p className="max-w-[60ch] type-body">{JOURNAL_PRIVATE}</p>
+      </PageFrame>
+    );
+  }
 
   const entries = ((await listJournal(supabase, user.id)) ?? []).map((e) => ({ ...e, moodTag: e.moodTag ?? undefined }));
 

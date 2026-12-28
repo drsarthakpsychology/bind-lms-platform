@@ -27,7 +27,7 @@ export const APP_HEADERS = {
   appBuild: "X-App-Build",
   /** "android" | "ios". */
   platform: "X-App-Platform",
-  /** What this build can show, comma separated ("photo": the profile photo step). Older builds send nothing. */
+  /** What this build can show, comma separated ("photo": the profile photo step, "number": the page about the number). Older builds send nothing. */
   can: "X-App-Can",
 } as const;
 
@@ -73,6 +73,8 @@ export type ApiErrorCode =
   | "feature_off"
   /** 403: a profile photo is needed first. Only sent to builds whose X-App-Can says "photo". Show the photo step. */
   | "photo_needed"
+  /** 403: the page about their number comes first. Only sent to builds whose X-App-Can says "number". `details` is Me["numberAsk"]. */
+  | "number_needed"
   /** 403: anything else the caller may not do (not enrolled, not the owner, not an admin). */
   | "forbidden"
   /** 403: the phone was changed too many times this month. `details.nextChangeAt` says when it frees up. */
@@ -408,6 +410,8 @@ export type Me = {
   batchEnded?: boolean;
   /** The student must add a profile photo now ("first"), or the admin asked for a clearer one. Null or absent: nothing to do. */
   photoAsk?: "first" | "clearer" | null;
+  /** The page about the number comes first (POST /me/number { number, team: the page said that the team sees it }). missing: no usable number. told: they have not seen yet that their team sees it. */
+  numberAsk?: { why: "missing" | "told"; /** The admin hid it from the team. */ hidden: boolean } | null;
   /** The student has not given their first details yet (GET /me/details). Missing on older servers: nobody is asked. */
   detailsAsk?: boolean;
   /** Added ahead: the student's first day, while it is still to come. Nothing counts before it. Null or missing: they have started. */
@@ -443,7 +447,9 @@ export type UpdateMeBody = {
 
 /** POST /me/deletion-request: ask the school to delete the account. A person checks it; nothing is deleted automatically. */
 export type DeletionRequestBody = { reason?: string };
-export type DeletionRequestResult = { received: true; /** ISO time the request was logged. */ at: string };
+export type DeletionRequestResult = { received: true; /** ISO time the request was logged. The first one's, when one is open already. */ at: string };
+/** GET /me/deletion-request. */
+export type DeletionRequestState = { /** ISO time of the request nobody answered yet, or null. */ askedAt: string | null };
 
 export type Watermark = { name: string; rollNumber: string | null; /** Ready-made line: "Name · VIBHA-000123". */ text: string };
 
@@ -1287,7 +1293,7 @@ export type DoubtList = Page<DoubtRow> & { cohorts: { id: string; name: string }
 export type DoubtReply = { id: string; author: string; mine: boolean; body: string; votes: number; youVoted: boolean; isSolution: boolean; createdAt: string };
 
 /** GET /doubts/:id */
-export type DoubtThread = Omit<DoubtRow, "replies"> & { body: string; replies: DoubtReply[] };
+export type DoubtThread = Omit<DoubtRow, "replies"> & { body: string; replies: DoubtReply[]; /** For the admin only: a reason why the team should not have their number. Decide with POST /admin/doubts/:id/number { keep }. */ numberAsk?: true };
 
 /** Where a doubt was asked from (src/lib/doubts/place.ts). */
 export type DoubtPlace = {
@@ -3729,7 +3735,7 @@ export type ClinicVisitDecideResult = { state: ClinicVisitCaseState; message: st
 /* ------------------------------------------------------------ OPD team: numbers and lead updates */
 
 /** One teammate. `phone` is sent only when that student said yes to showing it. */
-export type ClinicTeamMate = { userId: string; name: string | null; lead: boolean; me: boolean; phone: string | null };
+export type ClinicTeamMate = { userId: string; name: string | null; lead: boolean; me: boolean; phone: string | null; /** Why there is no number: not seen the page yet, an app too old to show it, or hidden. Absent when it is shown, for oneself, before the database step and from older servers. */ number?: "waiting" | "older" | "hidden" };
 export type ClinicTeamReply = {
   id: string;
   authorName: string | null;
@@ -3766,7 +3772,7 @@ export type ClinicTeamPage = {
   cohortId: string | null;
   team: { id: string; name: string; batch: ClinicBatch; time: string } | null;
   members: ClinicTeamMate[];
-  /** My answer to "Show my number to my team?"; null until I answer. */
+  /** My team sees my number. (Older apps drew a Yes or No from it.) */
   share: boolean | null;
   /** The school has a number for me. */
   hasNumber: boolean;
@@ -3774,7 +3780,7 @@ export type ClinicTeamPage = {
   canPost: boolean;
   updates: ClinicTeamUpdate[];
 };
-/** PUT /clinic/team/share */
+/** PUT /clinic/team/share: only older apps. It answers that the team always sees it now. */
 export type ClinicTeamShareBody = { share: boolean };
 /** POST /clinic/team/updates and PATCH /clinic/team/updates/[id] */
 export type ClinicTeamPostBody = { text: string };

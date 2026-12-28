@@ -100,7 +100,7 @@ export function Form({ me, start, at = 0 }: { me: Me; start: Details; at?: numbe
     occupation: <Picker key="occupation" label="Right now you are" value={v.occupation || null} options={opts(OCCUPATIONS)} onChange={set("occupation")} error={errors.occupation} testID="d-occupation" />,
   };
   return (
-    <FormPage testID="details-step" title={last ? "Is this right?" : p!.title} lead={last ? "Only the VIBHA team sees it." : p!.lead} step={{ on: page + 1, of: PAGES.length + 1, word: last ? "Check" : p!.title }} onBack={page ? () => setPage(page - 1) : undefined} foot={<Aside />}>
+    <FormPage testID="details-step" title={last ? "Is this right?" : p!.title} lead={last ? "Only the VIBHA team sees it. Your OPD team can see your number." : p!.lead} step={{ on: page + 1, of: PAGES.length + 1, word: last ? "Check" : p!.title }} onBack={page ? () => setPage(page - 1) : undefined} foot={<Aside />}>
       {fault ? <Notice tone="problem">{fault}</Notice> : null}
       {last ? (
         <>

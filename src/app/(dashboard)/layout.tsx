@@ -15,7 +15,7 @@ import { AppShell } from "@/components/app-shell";
 import { blocksFor } from "@/lib/ui/look";
 import { uiV2For } from "@/lib/ui/v2";
 import { ViewModeToggle } from "./view-mode-toggle";
-import { DetailsGate, PhotoAfterThis, PhotoGate } from "@/components/navigation/shell-lazy";
+import { DetailsGate, NumberGate, PhotoAfterThis, PhotoGate } from "@/components/navigation/shell-lazy";
 import { BlocksProvider, UiV2Provider } from "@/components/ds/v2";
 import { FreshDay } from "@/components/navigation/fresh-day";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
@@ -39,6 +39,7 @@ import { TestModeBar, TestModeSwitch } from "@/components/test-mode/test-mode-ba
 import { Suspense } from "react";
 import { OpdMustFillGate } from "./_clinic/opd-must-fill-gate";
 import { STEP_COOKIE } from "@/lib/profile-photo/rules";
+import { numberForPage } from "@/lib/profile-number/store";
 import { photoForPage } from "@/lib/profile-photo/store";
 import { LEGAL } from "@/lib/legal-constants";
 
@@ -103,8 +104,9 @@ export default async function DashboardLayout({
   // Where Lectures opens (the one course, when there is exactly one) is read
   // beside them, only for the student side.
   const [h, jarNow] = await Promise.all([headers(), cookies()]);
+  const opened = { pathname: h.get("x-pathname") ?? "", dest: h.get("sec-fetch-dest"), referer: h.get("referer"), stepShown: jarNow.has(STEP_COOKIE) };
   // Added ahead: until their first day a student sees "You start on ...", with only their own details and settings beside it.
-  const [startsOn, { blocked: switchedOff, blocksReady, details, unread, flags, testScope }, [cookieStore, lecturesHref], photoAsk] = await Promise.all([
+  const [startsOn, { blocked: switchedOff, blocksReady, details, unread, flags, testScope }, [cookieStore, lecturesHref], photoAsk, numberAsk] = await Promise.all([
     session.profile.role === "student" ? waitingUntil(createAdminClient(), session.profile.id, nowMs()).catch(() => null) : null,
     loadShellData(session.profile),
     cookies().then(async (jar) => {
@@ -112,7 +114,8 @@ export default async function DashboardLayout({
       const studentSide = !((r === "admin" || r === "view_admin") && jar.get(VIEW_MODE_COOKIE)?.value !== "student");
       return [jar, studentSide ? await myLecturesHref(session.profile.id, r, session.profile.scope) : "/courses"] as const;
     }),
-    photoForPage(session.profile, { pathname: h.get("x-pathname") ?? "", dest: h.get("sec-fetch-dest"), referer: h.get("referer"), stepShown: jarNow.has(STEP_COOKIE) }).catch(() => null),
+    photoForPage(session.profile, opened).catch(() => null),
+    numberForPage(session.profile, opened).catch(() => null),
   ]);
 
   const blocked = startsOn ? FEATURES.map((f) => f.key) : switchedOff;
@@ -156,9 +159,13 @@ export default async function DashboardLayout({
   // their details sees the form over every page until they do (once only).
   // If the table isn't there yet (database file not run), nobody is asked.
   const gate: React.ReactNode = details ? <DetailsGate opd={effectiveScope !== "lectures_only"} initial={details} draftKey={`details:${session.profile.id}`} /> : null;
+  // Then their number: every student has one, and sees once that their OPD team can see it (src/lib/profile-number).
+  // The page itself is not sent until Continue. Not for the admin who opened the account, as with the photo.
+  const number = gate || testScope || cookieStore.get(MASTER_COOKIE) ? null : numberAsk;
   // Then the profile photo. The page itself is not sent until it is in (src/lib/profile-photo/rules.ts says when a page may
   // stay open). Never for an admin who opened the student's account with the master password.
-  const photo = gate || testScope || cookieStore.get(MASTER_COOKIE) ? null : photoAsk;
+  const photo = gate || number || testScope || cookieStore.get(MASTER_COOKIE) ? null : photoAsk;
+  const whatsappHref = `https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`;
   return (
     <AppShell
       lecturesHref={lecturesHref}
@@ -196,7 +203,7 @@ export default async function DashboardLayout({
         {testScope ? <TestModeBar as={testScope.as} /> : null}
         {gate}
         {/* OPD preferences missing: the student's form over every page until saved (after the first-login details). */}
-        {!gate && !photo && !startsOn && !closed && role === "student" ? (
+        {!gate && !number && !photo && !startsOn && !closed && role === "student" ? (
           <Suspense fallback={null}>
             <OpdMustFillGate userId={session.profile.id} role={role} />
           </Suspense>
@@ -208,8 +215,8 @@ export default async function DashboardLayout({
         {isStaff(role) ? null : <KeptWordsCard owner={session.profile.id} />}
         {/* Sends queued work to the server and says so when a save keeps failing. */}
         <SaveStatus owner={ownerTag(session.profile.id)} />
-        {photo?.wait ? <PhotoAfterThis /> : null}
-        {closed ? <ClosedPage closed={closed} nextOpd={closedOpd} /> : photo && !photo.wait ? <PhotoGate opd={effectiveScope !== "lectures_only"} userId={session.profile.id} why={photo.ask.why} whatsappHref={`https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`} /> : startsHere ? <StartsOnPage day={startsHere} /> : children}
+        {photo?.wait || number?.wait ? <PhotoAfterThis /> : null}
+        {closed ? <ClosedPage closed={closed} nextOpd={closedOpd} /> : number && !number.wait ? <NumberGate why={number.why} hidden={number.hidden} number={session.profile.mobile_number} opd={effectiveScope !== "lectures_only"} whatsappHref={whatsappHref} /> : photo && !photo.wait ? <PhotoGate opd={effectiveScope !== "lectures_only"} userId={session.profile.id} why={photo.ask.why} whatsappHref={whatsappHref} /> : startsHere ? <StartsOnPage day={startsHere} /> : children}
       </UiV2Provider>
       </BlocksProvider>
     </AppShell>

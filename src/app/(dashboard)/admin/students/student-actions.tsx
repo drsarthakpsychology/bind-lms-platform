@@ -12,7 +12,7 @@ import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import { SaveError } from "@/components/ds/save";
 import { useOptimisticSave } from "@/components/admin/optimistic";
 
-type Mode = "menu" | "delete" | "block";
+type Mode = "menu" | "delete" | "block" | "password";
 
 /**
  * Per-student actions in the admin list. One ⋯ trigger reveals a contextual
@@ -45,6 +45,8 @@ export function StudentActions({
   const [mode, setMode] = useState<Mode>("menu");
   const [blockReason, setBlockReason] = useState("");
   const [error, setError] = useState<string | null>(null);
+  /** The new test password, on screen until the sheet closes. */
+  const [newPassword, setNewPassword] = useState<string | null>(null);
   // Block and unblock answer on the tap: the sheet closes, the menu shows the new state; a failure comes back as a line beside the button.
   const lock = useOptimisticSave(status);
 
@@ -53,14 +55,16 @@ export function StudentActions({
     setMode("menu");
     setBlockReason("");
     setError(null);
+    setNewPassword(null);
   }
 
   function handleReset() {
     setError(null);
     startTransition(async () => {
-      const result = await resetStudentPassword(userId);
-      if (result.error) setError(result.error);
-      else close();
+      const result = await resetStudentPassword(userId).catch(() => ({ error: "Could not reset the password.", password: undefined }));
+      if (result.error || !result.password) return setError(result.error ?? "Could not reset the password.");
+      setNewPassword(result.password);
+      setMode("password");
     });
   }
 
@@ -108,14 +112,16 @@ export function StudentActions({
         open={open}
         onOpenChange={(next) => !next && close()}
         title={
-          mode === "delete" ? "Delete this test account?" : mode === "block" ? "Pause sign in" : "Student actions"
+          mode === "delete" ? "Delete this test account?" : mode === "block" ? "Pause sign in" : mode === "password" ? "New test password" : "Student actions"
         }
         description={
           mode === "delete"
             ? "Test accounts only. This permanently deletes the account and everything in it. It cannot be undone."
             : mode === "block"
               ? "The account is cut off immediately, even if they're logged in right now. The note is for you only; the student just sees \"your access is paused\"."
-              : undefined
+              : mode === "password"
+                ? "Copy it now. It is not shown again."
+                : undefined
         }
         footer={
           mode === "delete" ? (
@@ -147,7 +153,11 @@ export function StudentActions({
           </p>
         )}
 
-        {mode === "block" ? (
+        {mode === "password" ? (
+          <p data-testid="new-test-password" className="select-all break-all rounded-md border border-border bg-background p-3 text-small font-medium">
+            {newPassword}
+          </p>
+        ) : mode === "block" ? (
           <div className="space-y-1.5">
             <label htmlFor="block-reason" className="text-small font-medium">
               Why? (internal only)
@@ -166,7 +176,6 @@ export function StudentActions({
                 type="button"
                 onClick={handleReset}
                 disabled={isPending}
-                title="Reset password to K#test"
                 className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-small font-medium transition-colors hover:bg-accent disabled:opacity-50"
               >
                 <KeyRound className="size-4 text-muted-foreground" aria-hidden />

@@ -42,11 +42,17 @@ export const useClosedAdmin = () => useQuery({ queryKey: closedKey, queryFn: asy
 /** `anyway`: he has read what runs now. Without it the server refuses while something runs. */
 export const setClosed = async (b: AdminClosedBody) => closedFrom(await ask<AdminClosed>("PUT", "/admin/closed", b));
 
-/** Is the app closed for students right now? Asked again twice a minute, so a phone left open in a lecture learns it within a minute. */
-const CLOSED_EVERY = 30_000;
+/**
+ * Is the app closed for students right now? The pages that show what others change learn it from the small number they
+ * ask for anyway, and then the settings are read at once (src/lib/live.ts). A page without it, such as a lecture,
+ * learns it here within five minutes.
+ */
+export const CLOSED_EVERY = 5 * 60_000;
+/** The build with invented people has no such number. */
+const MOCK_EVERY = 30_000;
 export function useClosed(signedIn: boolean): { closed: Closed | null; again: () => Promise<unknown> } {
   const cfg = useQuery({ ...qo.config(), refetchInterval: signedIn && !mock ? CLOSED_EVERY : false });
-  const own = useQuery({ queryKey: k("closed", "everybody"), queryFn: () => api.get<{ closed: Closed | null }>("/config/closed"), enabled: mock && signedIn, refetchInterval: CLOSED_EVERY });
+  const own = useQuery({ queryKey: k("closed", "everybody"), queryFn: () => api.get<{ closed: Closed | null }>("/config/closed"), enabled: mock && signedIn, refetchInterval: MOCK_EVERY });
   const live = (cfg.data as (AppConfig & { closed?: Closed | null }) | undefined)?.closed ?? null;
   return mock ? { closed: own.data?.closed ?? null, again: own.refetch } : { closed: live && typeof live.message === "string" ? live : null, again: cfg.refetch };
 }

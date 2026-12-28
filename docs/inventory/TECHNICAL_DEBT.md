@@ -9,13 +9,6 @@
 | D3 | `profiles.cohort_ended_at` referenced (index, triggers, cron) but no `ADD COLUMN` in repo SQL | `perf_indexes.sql`, `profiles_mobile_number.sql`, cron | M |
 | D4 | Leaderboards read up to 2,000 `learn_progress` / 5,000 `profiles` rows in-process | `lib/learn/leaderboard.ts` | L now, M at scale |
 | D5 | Dual visibility paths (cohort vs legacy enrolment) | `lib/cohorts/rules.ts` | M |
-## Security
-| # | Finding | Evidence | Sev |
-|---|---|---|---|
-| S1 | CSP retains `'unsafe-inline'` for scripts/styles | `next.config.ts` | M |
-| S2 | Service-role client used broadly; ownership checks load-bearing | `docs/SECURITY_AUDIT.md` (62 files, 2026-08-14 — stale count) | M |
-| S3 | Support key = intentional admin bypass for student accounts (logged, hashed) | `lib/auth/master*.ts` | policy |
-| S4 | `/openapi.json` static, completeness UNVERIFIED | route | L |
 ## Reliability / correctness
 | # | Finding | Evidence | Sev |
 |---|---|---|---|

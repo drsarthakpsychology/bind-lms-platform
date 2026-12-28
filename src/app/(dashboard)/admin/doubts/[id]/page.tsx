@@ -7,6 +7,8 @@ import { getSession } from "@/lib/auth/session";
 import { byStudent, doubtKindOf, doubtQueue, doubtViewOf, keepQuery, placeIn, rowTitle } from "@/lib/admin/queue";
 import { agoLabel } from "@/lib/analytics/timeline";
 import { loadDoubt, loadDoubts } from "@/lib/doubts/data";
+import { NumberDecision } from "@/components/profile-number/number-decision";
+import { numberAskIn } from "@/lib/profile-number/store";
 import { createAdminClient } from "@/lib/supabase/server";
 import { AdminPage, Status, Tag, link } from "../../_v2/kit";
 import { DoubtAnswer } from "../doubt-answer";
@@ -72,6 +74,7 @@ export default async function AdminDoubtPage({ params, searchParams }: { params:
         </Link>
       }
     >
+      {concern && isSuperAdmin(me) && (await numberAskIn(id)) ? <NumberDecision doubtId={id} name={thread.author.split(/\s+/)[0] || "them"} /> : null}
       <DoubtAnswer
         key={id}
         id={id}

@@ -26,7 +26,7 @@ import { activePushTargets } from "@/lib/app-api/devices";
 import { loadPrefs } from "@/lib/app-api/prefs";
 import { loadMyDevices } from "@/lib/auth/my-devices";
 import { DevicesSection } from "./devices-section";
-import { TeamNumberSetting } from "@/components/clinic/team/number-setting";
+import { NumberSetting } from "@/components/profile-number/number-setting";
 
 /**
  * /settings: grouped progressive account screen (T41).
@@ -60,6 +60,8 @@ export default async function SettingsPage() {
   const myDevices = await loadMyDevices(session.profile).catch(() => null);
   const devices = myDevices ? <DevicesSection lines={myDevices.lines} browsersReady={myDevices.browsersReady} /> : null;
 
+  const ownNumber = role === "student" ? <NumberSetting number={session.profile.mobile_number} opd={session.profile.scope !== "lectures_only"} /> : null;
+
   if (await uiV2Role(role)) {
     const learning = role === "student" && session.profile.scope !== "lectures_only" && (await isFeatureEnabled("learn"));
     return (
@@ -75,7 +77,7 @@ export default async function SettingsPage() {
         study={study}
         goal={learning ? <DailyGoal serverState={await loadLearnState()} save={saveLearnState} /> : null}
         devices={devices}
-        teamNumber={role === "student" ? <TeamNumberSetting /> : null}
+        ownNumber={ownNumber}
       />
     );
   }
@@ -133,7 +135,7 @@ export default async function SettingsPage() {
 
         {devices}
 
-        {role === "student" ? <TeamNumberSetting /> : null}
+        {ownNumber}
 
         <MobileSection title="Notifications">
           <MobileListItem

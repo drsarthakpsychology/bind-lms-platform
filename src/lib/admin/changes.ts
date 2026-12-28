@@ -35,6 +35,8 @@ const WORDS: Record<string, (d: D) => string> = {
   "person.access_restored": (d) => named("Gave access back", d, "email"),
   "person.account_deleted": () => "Deleted an account",
   "person.deletion_declined": () => "Kept an account that was asked to be deleted",
+  // The log is open to admins who only look, so it never says what the record is.
+  "person.private_record": (d) => (d.what === "opened" ? "Opened a private file of a student" : "Changed a private record of a student"),
   "person.photo_set": () => "Set a student's photo",
   "person.photo_asked_again": () => "Asked a student for a new photo",
   "certificate.issued": (d) => named("Gave a certificate", d, "name", "title"),

@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { requireSuperAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { generateCredential, deriveName, issueSetupLink } from "@/lib/auth/roster";
-import { canResetToTestPassword } from "@/lib/auth/test-account";
+import { canResetTestPassword, newTestPassword } from "@/lib/auth/test-account";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { removalOf } from "@/lib/people/removal-rules";
 import { loadRemovedIdsFrom, type RemovalDb } from "@/lib/people/removal";
@@ -134,21 +134,21 @@ export async function deleteStudent(userId: string): Promise<{ error: string | n
 }
 
 /**
- * Reset a test account's password to the default. Admin only.
+ * Give a test account a new random password. Super Admin only. The password is
+ * answered once, for the admin's screen, and is not kept or logged.
  */
-export async function resetStudentPassword(userId: string): Promise<{ error: string | null }> {
+export async function resetStudentPassword(userId: string): Promise<{ error: string | null; password?: string }> {
   if (!(await requireSuperAdmin())) return { error: "Not authorized." };
 
   const admin = createAdminClient();
-  // The default test password is written in the repo and the docs, so it may
-  // only ever be set on a marked test account. A real person gets a new setup
-  // link instead.
+  // Only ever on a marked test account. A real person gets a new setup link instead.
   const { data: target } = await admin.from("profiles").select("is_test, role").eq("id", userId).maybeSingle();
-  if (!canResetToTestPassword(target)) return { error: "Only test accounts can be reset here. Send a new login link instead." };
-  const { error } = await admin.auth.admin.updateUserById(userId, { password: "K#test" });
+  if (!canResetTestPassword(target)) return { error: "Only test accounts can be reset here. Send a new login link instead." };
+  const password = newTestPassword();
+  const { error } = await admin.auth.admin.updateUserById(userId, { password });
   if (error) return { error: "Could not reset the password." };
 
-  return { error: null };
+  return { error: null, password };
 }
 
 /**

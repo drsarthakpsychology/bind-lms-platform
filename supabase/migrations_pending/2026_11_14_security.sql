@@ -1,5 +1,5 @@
 -- =============================================================================
--- Security hardening, 14 Nov 2026 (docs/security/SECURITY_AUDIT_2026_11.md).
+-- Security hardening, 14 Nov 2026.
 --
 -- ORDER: deploy the agent/sec code FIRST, then paste this file into the
 -- Supabase SQL editor. Sections 7 to 9 stop students writing some tables

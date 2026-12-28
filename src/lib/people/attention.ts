@@ -1,3 +1,4 @@
+import { validNumber } from "@/lib/profile-number/rules";
 import type { AccountStatus } from "./account-status";
 import type { Presence } from "./presence";
 
@@ -58,6 +59,6 @@ export function attentionFlags(i: AttentionInput): AttentionFlag[] {
     if (!i.detailsDone) out.push("no-details");
   }
   if (!locked && !i.joinsOn && i.account !== "active" && i.presence === "never" && i.notOpened && !i.needsAction) out.push("never-seen");
-  if (!i.mobile) out.push("no-mobile");
+  if (!validNumber(i.mobile)) out.push("no-mobile");
   return out;
 }

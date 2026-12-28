@@ -189,7 +189,7 @@ export function questionGroups(v: FrontView): Group[] {
         { id: "under-18", q: "I am under 18. What do I need?", a: "A parent or guardian must agree before you join.", say: "minor 16 17 consent guardian" },
         { id: "harassment", q: "What if somebody treats me badly?", a: "Tell Kavya, or write to admin@vibhapsychology.com. We handle it discreetly, and nobody may punish you for reporting it.", say: "harassment bullying complaint report abuse ragging misbehave", go: { href: "/policies/code-of-conduct", label: "The code of conduct" } },
         { id: "complaint", q: "How do I complain?", a: "Write to admin@vibhapsychology.com. You hear from us within 48 hours, and usually have an answer within fifteen days.", say: "grievance problem unhappy consumer", go: { href: "/policies/grievance", label: "How complaints work" } },
-        { id: "data", q: "What happens with my data?", a: "We use your number only to answer you, and we keep your records private. You can ask us to delete your account.", say: "privacy personal information cookies tracking spam", go: GO.privacy },
+        { id: "data", q: "What happens with my data?", a: "We use your number only to answer you, and we keep your records private. Later, as a student, your OPD team can see your number. You can ask us to delete your account.", say: "privacy personal information cookies tracking spam", go: GO.privacy },
         { id: "therapy-for-me", q: "I need help myself. Is this for me?", a: "The course is training, not treatment. To talk to someone now, call Tele-MANAS 14416, free, day and night. In danger, call 112.", say: "depressed anxious counselling therapy session patient appointment treatment helpline sad", go: GO.help },
       ],
     },

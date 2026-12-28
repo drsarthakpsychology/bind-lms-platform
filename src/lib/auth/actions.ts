@@ -10,6 +10,7 @@ import { LOCAL_SIGN_OUT, MASTER_COOKIE, SESSION_COOKIE } from "@/lib/auth/sessio
 import { SIGN_IN_BUSY, signInFailure } from "@/lib/app-api/guard-rules";
 import { rateLimitResult } from "@/lib/rate-limit";
 import { rateLimitFast } from "@/lib/rate-limit-fast";
+import { emailKey, pairKey, SIGN_IN_PER_EMAIL, SIGN_IN_PER_NETWORK } from "@/lib/auth/sign-in-limits";
 import { tryMasterLogin } from "@/lib/auth/master-login";
 import { allowsManyDevices } from "@/lib/auth/admin-browsers-rules";
 import { endThisAdminBrowser } from "@/lib/auth/admin-browsers";
@@ -31,23 +32,19 @@ export async function login(
     return fail("Enter your email and password.");
   }
 
-  // Rate limit login attempts per email (brute-force protection). The key is
-  // LOWERCASED: Supabase matches email case-insensitively, so a case-sprayed
-  // variant (`Admin@x.com`, `ADMIN@x.com`) used to mint its own fresh bucket
-  // against the same account, defeating the cap.
-  // 10 tries a minute per email. If the shared counter can't be read (for
-  // example a test database without the rate_limits step), fall back to this
-  // server's own counter instead of locking everyone out with "Too many
-  // attempts" on their first try.
-  const limit = await rateLimitResult(`login:${email.toLowerCase()}`, 10);
-  if (limit === "limited" || (limit === "unavailable" && !rateLimitFast(`login:email:${email.toLowerCase()}`, 10))) {
-    return fail("Too many attempts. Try again in a minute.");
+  // If the shared counter can't be read (for example a test database without
+  // the rate_limits step), fall back to this server's own counter instead of
+  // locking everyone out with "Too many attempts" on their first try.
+  const ip = ((await headers()).get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "unknown";
+  for (const [key, max] of [[pairKey(email, ip), SIGN_IN_PER_NETWORK], [emailKey(email), SIGN_IN_PER_EMAIL]] as const) {
+    const limit = await rateLimitResult(key, max);
+    if (limit === "limited" || (limit === "unavailable" && !rateLimitFast(key, max))) {
+      return fail("Too many attempts. Try again in a minute.");
+    }
   }
 
-  // Per-IP limiter in parallel: the per-email cap alone is bypassable from a
-  // botnet of addresses against many accounts. In-process and generous; it's a
-  // coarse abuse throttle, not a hard boundary.
-  const ip = ((await headers()).get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "unknown";
+  // Per network over all emails. In-process and generous; it's a coarse abuse
+  // throttle, not a hard boundary.
   if (!rateLimitFast(`login:ip:${ip}`, 60)) {
     return fail("Too many attempts from this network. Try again in a minute.");
   }

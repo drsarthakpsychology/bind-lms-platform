@@ -11,6 +11,8 @@ import { backLinkClass } from "@/components/design-system/back-link";
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 import { uiV2Role } from "@/lib/ui/v2-server";
 import { DoubtThreadV2 } from "../doubts-v2";
+import { NumberDecision } from "@/components/profile-number/number-decision";
+import { numberAskIn } from "@/lib/profile-number/store";
 import { adminDetailsLine, findPatientDetailsBy } from "@/lib/privacy/patient-details";
 
 export const metadata: Metadata = { title: "Doubt" };
@@ -36,13 +38,23 @@ export default async function DoubtPage({ params }: { params: Promise<{ id: stri
     }
   }
 
-  if (await uiV2Role(session.profile.role)) return <DoubtThreadV2 thread={thread} cohortId={cohorts[0]?.id ?? null} viewerId={session.profile.id} look={look} />;
+  // The notice about a hidden number leads here: he decides under the message.
+  const decide = session.profile.role === "admin" && thread.kind === "complaint" && (await numberAskIn(id)) ? <NumberDecision doubtId={id} name={thread.author.split(/\s+/)[0] || "them"} /> : null;
+
+  if (await uiV2Role(session.profile.role))
+    return (
+      <>
+        {decide}
+        <DoubtThreadV2 thread={thread} cohortId={cohorts[0]?.id ?? null} viewerId={session.profile.id} look={look} />
+      </>
+    );
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <Link href="/doubts" className={backLinkClass}>
         <ArrowLeft className="size-4" aria-hidden /> Back to Doubts
       </Link>
+      {decide}
       <DoubtThreadView thread={thread} cohortId={cohorts[0]?.id ?? null} viewerId={session.profile.id} />
     </div>
   );

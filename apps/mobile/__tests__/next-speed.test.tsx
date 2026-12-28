@@ -13,7 +13,8 @@ import * as F from "@/api/mock/fixtures";
 import { netStore } from "@/api/online";
 import { queryClient } from "@/api/queries";
 import { api, session } from "@/auth";
-import { liveWorks, useLive } from "@/lib/live";
+import { forgetLive, liveWorks, useLive } from "@/lib/live";
+import { CLOSED_EVERY } from "@/next/api/settings";
 import { nextTabReads } from "@/next/frame/ahead";
 import { keepAll, medKeys } from "@/next/medicines/data";
 
@@ -101,5 +102,68 @@ describe("the small number", () => {
     await wait(60_000);
     expect(get.mock.calls.length).toBe(asked);
     expect(mockFocus).not.toBeNull();
+  });
+});
+
+describe("closed for repairs", () => {
+  const wait = (ms: number) => act(async () => void (await jest.advanceTimersByTimeAsync(ms)));
+  const server = (o: { live: boolean; config: boolean }) => jest.spyOn(api, "get").mockImplementation((async (path: string) => (path === "/live" ? { v: 1, ready: true, n: "1", every: 10, closed: o.live } : { closed: o.config ? { message: "Back soon", backAt: null } : null })) as never);
+  const asked = (get: jest.SpyInstance) => get.mock.calls.filter((c) => c[0] === "/config").length;
+
+  it("asks for the settings at once when the number says it changed, until both say the same, and not otherwise", async () => {
+    const say = { live: false, config: false };
+    const get = server(say);
+    const page = await renderHook(() => useLive([["x"]]));
+    await wait(60_000);
+    expect(asked(get)).toBe(0);
+    // Closed: the first settings still come from a server that remembers "open" for some seconds.
+    say.live = true;
+    await wait(10_000);
+    expect(asked(get)).toBe(1);
+    say.config = true;
+    await wait(10_000);
+    expect(asked(get)).toBe(2);
+    expect(queryClient.getQueryData(["config"])).toMatchObject({ closed: { message: "Back soon" } });
+    await wait(60_000);
+    expect(asked(get)).toBe(2);
+    // Open again.
+    Object.assign(say, { live: false, config: false });
+    await wait(10_000);
+    expect(asked(get)).toBe(3);
+    await wait(60_000);
+    expect(asked(get)).toBe(3);
+    await page.unmount();
+  });
+
+  it("a second closing is learned at once, also when only the settings saw that it opened in between", async () => {
+    forgetLive();
+    const say = { live: true, config: true };
+    const get = server(say);
+    const first = await renderHook(() => useLive([["x"]]));
+    await wait(1_000);
+    expect(queryClient.getQueryData(["config"])).toMatchObject({ closed: { message: "Back soon" } });
+    await first.unmount();
+    // A lecture, without the number: the five minute question brings "open".
+    queryClient.setQueryData(["config"], { closed: null });
+    const before = asked(get);
+    const second = await renderHook(() => useLive([["x"]]));
+    await wait(1_000);
+    expect(asked(get)).toBe(before + 1);
+    expect(queryClient.getQueryData(["config"])).toMatchObject({ closed: { message: "Back soon" } });
+    await second.unmount();
+  });
+
+  it("does not go on asking for an admin, whose number says open while it is closed for students", async () => {
+    forgetLive();
+    const get = server({ live: false, config: true });
+    queryClient.setQueryData(["config"], { closed: { message: "Back soon", backAt: null } });
+    const page = await renderHook(() => useLive([["x"]]));
+    await wait(10 * 60_000);
+    expect(asked(get)).toBe(6);
+    await page.unmount();
+  });
+
+  it("a page without the number asks for the settings every five minutes: 2 in ten minutes, not 20", () => {
+    expect((10 * 60_000) / CLOSED_EVERY).toBe(2);
   });
 });

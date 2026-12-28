@@ -41,6 +41,16 @@ describe("Me (new design)", () => {
     expect(right.className).toMatch(/@3xl:sticky/);
   });
 
+  it("says in one calm row what a student under 18 still owes, and that it is over at 18", () => {
+    const { rerender } = render(<MeView {...base} parent="ask" />);
+    expect(screen.getByRole("link", { name: /We need a signed yes from your parent/ })).toHaveAttribute("href", "/me/parents-yes");
+    rerender(<MeView {...base} parent="turned_18" />);
+    expect(screen.getByText("You are 18 now")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /signed yes/ })).toBeNull();
+    rerender(<MeView {...base} />);
+    expect(screen.queryByText(/signed yes/)).toBeNull();
+  });
+
   it("a lecture-only account with no name still gets a title and its account rows", () => {
     const lite = visibleGroups(ME_GROUPS, { scope: "lectures_only", showStudy: false, blocked: [], flags: {} });
     render(<MeView {...base} name={null} rollNumber={null} groups={lite} student />);

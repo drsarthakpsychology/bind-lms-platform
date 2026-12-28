@@ -102,6 +102,8 @@ Legend: **Req** = the app or a core feature breaks without it. **Opt** = a featu
 | `SITE_URL`, `APP_URL` | Uptime and cron workflows |
 | `ICD_CLIENT_ID`, `ICD_CLIENT_SECRET`, `PMC_CASE_LIMIT`, `ACQUIRE_DROP_FOLDER` | Corpus fetch scripts |
 | `SIM_ENV_FILE`, `SIM_EVAL_LIVE` | Simulation evaluation scripts |
+| `TEST_ACCOUNT_EMAIL`, `TEST_ACCOUNT_PASSWORD` | `scripts/seed-test-account.ts`, `scripts/seed-peer.ts` (password only) |
+| `E2E_EMAIL`, `E2E_PASSWORD` | Playwright shared sign-in (falls back to the student pair below) |
 | `E2E_BASE_URL`, `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`, `E2E_STUDENT_EMAIL`, `E2E_STUDENT_PASSWORD`, `E2E_LESSON_URL`, `E2E_ASSIGNMENT_URL` | Playwright e2e tests |
 
 ## In Vercel but not read by the code

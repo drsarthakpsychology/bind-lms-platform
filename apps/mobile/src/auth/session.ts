@@ -139,6 +139,12 @@ export function createSession(deps: SessionDeps) {
         if (me && !me.photoAsk) store.set({ me: { ...me, photoAsk: "first" } });
         break;
       }
+      case "number_needed": {
+        // The page about the number comes first (src/number/own.ts).
+        const me = store.get().me;
+        if (me && !me.numberAsk) store.set({ me: { ...me, numberAsk: { why: e.details.why === "missing" ? "missing" : "told", hidden: e.details.hidden === true } } });
+        break;
+      }
       case "account_blocked":
         store.set({ gate: { kind: "paused", message: e.message } });
         break;

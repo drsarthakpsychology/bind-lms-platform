@@ -6,6 +6,7 @@ import { ME_GROUPS, visibleGroups } from "@/components/navigation/v2-config";
 import { blocksMeGroups } from "@/components/navigation/blocks-config";
 import { myBatchEnded } from "@/lib/cohorts/ended-server";
 import { offerScan } from "@/lib/clinic/scannable";
+import { myParentRow } from "@/lib/parent-yes/store";
 import { loadMyWords } from "@/lib/site-facts/actions";
 import { loadToday } from "../_clinic/bridge";
 import { MeView } from "./me-view";
@@ -28,7 +29,7 @@ export default async function MePage() {
   if (!nav) return null;
   const { profile, access, preview, blocks } = nav;
   const supabase = await createClient();
-  const [{ data: me }, noScan, words] = await Promise.all([supabase.from("profiles").select("name").eq("id", profile.id).maybeSingle(), hideScan(profile.role === "student" && !blocks), preview ? null : loadMyWords().catch(() => null)]);
+  const [{ data: me }, noScan, words, parent] = await Promise.all([supabase.from("profiles").select("name").eq("id", profile.id).maybeSingle(), hideScan(profile.role === "student" && !blocks), preview ? null : loadMyWords().catch(() => null), preview ? null : myParentRow(profile)]);
   const w = words?.ok ? words.data : null;
   const name = (me?.name as string | null | undefined)?.trim() || null;
   // Blocks: the clinic has its own place, so Me holds the rest (an ended batch keeps its clinic history here).
@@ -49,6 +50,7 @@ export default async function MePage() {
       blocks={blocks}
       student={profile.role === "student"}
       preview={preview}
+      parent={parent}
       words={!w || !(w.ask || w.open) ? null : w.mine?.pending ? "Read the shorter text and say yes or no" : w.mine ? "Read it, change it, take it back" : "Three questions, when you like"}
     />
   );

@@ -179,6 +179,10 @@ export const adminCalls = {
     const r = obj(await api.post<unknown>(`/admin/students/${enc(id)}/login-link`, {}));
     return { sent: r.sent !== false, emailed: r.emailed !== false, url: (r.url as string | null) ?? null, expiresAt: (r.expiresAt as string | null) ?? null };
   },
+  /** Under a message with a reason why the team should not have the number. */
+  decideNumber: (doubtId: string, keep: boolean) => api.post<unknown>(`/admin/doubts/${enc(doubtId)}/number`, { keep }),
+  /** Hide one person's number from their OPD team, or show it again. */
+  teamNumber: (id: string, hidden: boolean) => api.post<unknown>(`/admin/students/${enc(id)}/team-number`, { hidden }),
   saveStudentDetails: async (id: string, body: A.AdminDetailsValues) => {
     const r = obj(await api.post<unknown>(`/admin/students/${enc(id)}/details`, body));
     return { changed: arr<string>(r.changed), logged: r.logged !== false };

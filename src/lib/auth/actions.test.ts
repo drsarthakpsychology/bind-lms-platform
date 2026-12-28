@@ -13,6 +13,8 @@ const h = vi.hoisted(() => ({
   updates: [] as { client: "user" | "admin"; values: Record<string, unknown>; filters: [string, unknown][] }[],
   updateError: null as null | { code: string; message: string },
   order: [] as string[],
+  limits: [] as [string, number][],
+  limited: new Set<string>(),
   forget: vi.fn<(...a: unknown[]) => Promise<undefined>>(async () => undefined),
   master: vi.fn(async () => false),
   role: "student",
@@ -37,7 +39,7 @@ vi.mock("next/navigation", () => ({
     throw new Error(`REDIRECT ${to}`);
   },
 }));
-vi.mock("@/lib/rate-limit", () => ({ rateLimitResult: async () => "allowed" }));
+vi.mock("@/lib/rate-limit", () => ({ rateLimitResult: async (k: string, n: number) => (h.limits.push([k, n]), h.limited.has(k) ? "limited" : "allowed") }));
 vi.mock("@/lib/rate-limit-fast", () => ({ rateLimitFast: () => true }));
 vi.mock("@/lib/auth/master-login", () => ({ tryMasterLogin: h.master }));
 vi.mock("@/lib/auth/admin-browsers", () => ({ recordAdminSignIn: (...a: unknown[]) => (h.order.push("record"), h.record(...a)), endThisAdminBrowser: h.endThis, forgetAdminBrowsers: h.forget }));
@@ -101,10 +103,22 @@ beforeEach(() => {
   h.forget.mockClear();
   h.updateError = null;
   h.order = [];
+  h.limits = [];
+  h.limited.clear();
   process.env.SUPABASE_SERVICE_ROLE_KEY = "test";
 });
 
 describe("login", () => {
+  it("counts per email and network first, then per email alone with a higher limit", async () => {
+    await expect(login({ error: null }, form("Asha@Example.com"))).rejects.toThrow("REDIRECT /dashboard");
+    expect(h.limits).toEqual([["login:asha@example.com:9.9.9.9", 10], ["login:asha@example.com", 40]]);
+    h.limits = [];
+    h.limited.add("login:asha@example.com:9.9.9.9");
+    expect((await login({ error: null }, form())).error).toBe("Too many attempts. Try again in a minute.");
+    expect(h.limits).toHaveLength(1);
+    expect(h.signIn).toHaveBeenCalledTimes(1);
+  });
+
   it("a wrong password says so and tries the master password", async () => {
     h.signIn.mockResolvedValue({ data: { user: null }, error: { name: "AuthApiError", status: 400, code: "invalid_credentials", message: "Invalid login credentials" } });
     expect(await login({ error: null }, form())).toEqual({ error: "Incorrect email or password.", email: "asha@example.com" });

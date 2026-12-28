@@ -12,12 +12,18 @@ import { AndroidConfig, withAndroidManifest, type ConfigPlugin } from "expo/conf
 const STORE_NAME = "Vibha Psychology";
 const PACKAGE = "com.vibhapsychology.app";
 /**
- * While the new app is being built (VIBHA_LOOK=next) its Android build is an app of its own beside today's: another
- * name, id and link word, and it leaves the website's links to today's app. So both can be on one phone and it can
- * never install over the live one. iPhone has no live app, so the new app keeps the real name and id there.
+ * Two settings. VIBHA_LOOK=next: the pages of app-next/ instead of app/, with the new look's fonts. Without it
+ * everything below is exactly today's app.
+ */
+const NEXT = process.env.VIBHA_LOOK === "next";
+/**
+ * And where the new app stands. Unless VIBHA_PLACE=instead is said, its Android build is an app of its own beside
+ * today's: another id and link word, and it leaves the website's links to today's app. So both can be on one phone and
+ * it can never install over the live one. With `instead` it has the real id and is an update of today's app.
+ * iPhone has no live app, so the new app keeps the real name and id there.
  * When the new app becomes the only one, everything that asks for BESIDE goes.
  */
-const BESIDE = process.env.VIBHA_LOOK === "next";
+const BESIDE = NEXT && process.env.VIBHA_PLACE !== "instead";
 const APP_NAME = STORE_NAME;
 const ANDROID_PACKAGE = BESIDE ? `${PACKAGE}.next` : PACKAGE;
 const SITE = "vibhapsychology.com";
@@ -79,11 +85,6 @@ export const withHandledConfigChanges: ConfigPlugin = (cfg) =>
 
 export default (ctx: ConfigContext): ExpoConfig => withHandledConfigChanges(base(ctx));
 
-/**
- * The new app stands beside today's: VIBHA_LOOK=next builds the pages of app-next/ instead of app/ and adds the
- * new look's fonts. Without it everything below is exactly as it was.
- */
-const NEXT = process.env.VIBHA_LOOK === "next";
 const NEXT_FONTS = ["Text", "Medium", "Bold", "Narrow", "NarrowBold", "Number", "Stamp"].map((n) => `VArchivo-${n}`).concat("VBricolage-Title", "VBricolage-Display", "VLiterata-Text", "VLiterata-Bold", "VLiterata-Italic").map((n) => `./assets/fonts/next/${n}.ttf`);
 
 const base = ({ config }: ConfigContext): ExpoConfig => ({
@@ -302,6 +303,8 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
     // Without it, "Add to Instagram" still opens Instagram, which asks Story, Feed or Chats.
     facebookAppId: /^\d{5,20}$/.test((process.env.FACEBOOK_APP_ID ?? "").trim()) ? (process.env.FACEBOOK_APP_ID ?? "").trim() : undefined,
     cacheShape: cacheShape(),
+    // The new app beside today's: it is not on /app, so it never offers what is there as its own update.
+    ...(BESIDE ? { beside: true } : null),
     eas: { projectId: EAS_PROJECT_ID },
     // What this build has for push, so Settings can say plainly when notifications are not set up.
     push: { projectId: Boolean(EAS_PROJECT_ID), firebase: Boolean(GOOGLE_SERVICES) },

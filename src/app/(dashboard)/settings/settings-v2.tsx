@@ -27,7 +27,7 @@ export function SettingsV2({
   study = null,
   goal = null,
   devices = null,
-  teamNumber = null,
+  ownNumber = null,
 }: {
   userId: string;
   name: string | null;
@@ -43,8 +43,8 @@ export function SettingsV2({
   goal?: React.ReactNode;
   /** Admins: the "Devices signed in" section. */
   devices?: React.ReactNode;
-  /** Students: "Show my number to my team?" (draws nothing when it does not apply). */
-  teamNumber?: React.ReactNode;
+  /** Students: their own number, and who sees it. */
+  ownNumber?: React.ReactNode;
 }) {
   return (
     <PageFrame title="Settings" width="reading">
@@ -74,6 +74,8 @@ export function SettingsV2({
           <MyPhoto id={userId} name={name} />
         </Section>
       ) : null}
+
+      {ownNumber}
 
       <Section id="permissions" title="Permissions">
         <PermissionList />
@@ -108,8 +110,6 @@ export function SettingsV2({
       ) : null}
 
       {devices}
-
-      {teamNumber}
 
       <Section id="updates" title="Updates and help">
         <RowList>

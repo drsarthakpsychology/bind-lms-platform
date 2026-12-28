@@ -1,6 +1,6 @@
 import { MessageCircle } from "lucide-react";
 import type { HubGroup } from "@/components/navigation/v2-config";
-import { MessageCircleQuestion, PhoneCall, Settings } from "lucide-react";
+import { FileSignature, MessageCircleQuestion, PhoneCall, Settings } from "lucide-react";
 import { PageFrame, Row, RowList, Section } from "@/components/ds";
 import { HubGroups, HubTileGrid } from "@/components/ds/hub";
 import { MyOpdTeamRow } from "@/components/clinic/my-schedule";
@@ -25,7 +25,10 @@ export function MeView({
   preview,
   blocks = false,
   words = null,
+  parent = null,
 }: {
+  /** Marked as under 18 when joining: the signed yes is still needed, or no longer because they are 18 now. */
+  parent?: "ask" | "turned_18" | null;
   /** The line under "My words about VIBHA", when this student may write or has written. */
   words?: string | null;
   /** The Blocks look: my OPD team is in the Clinic place, and display switches are in Settings. */
@@ -70,6 +73,16 @@ export function MeView({
           </p>
         </div>
       </header>
+
+      {parent ? (
+        <RowList>
+          {parent === "ask" ? (
+            <Row href="/me/parents-yes" icon={<FileSignature />} title="We need a signed yes from your parent" meta="Print the letter, let them sign it, and give it to us" />
+          ) : (
+            <Row icon={<FileSignature />} title="You are 18 now" meta="We do not need a signed yes from your parent any more" />
+          )}
+        </RowList>
+      ) : null}
 
       <div className="@container min-w-0">
         <div data-me-columns className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-section)] @3xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] @3xl:items-start @3xl:gap-x-12">

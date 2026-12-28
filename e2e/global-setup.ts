@@ -1,4 +1,5 @@
 import { chromium } from "@playwright/test";
+import { testLogin } from "./test-login";
 
 /**
  * Global setup — log in once as the test student and save the session state
@@ -7,13 +8,14 @@ import { chromium } from "@playwright/test";
  * single-active-session check by logging in repeatedly.
  */
 export default async function globalSetup() {
+  const login = testLogin();
   const browser = await chromium.launch();
   const page = await browser.newPage();
 
   const base = process.env.E2E_BASE_URL ?? "http://localhost:3000";
   await page.goto(`${base}/login`);
-  await page.fill("#email", process.env.E2E_EMAIL ?? "Test@vibha.test");
-  await page.fill("#password", process.env.E2E_PASSWORD ?? "K#test");
+  await page.fill("#email", login.email);
+  await page.fill("#password", login.password);
   await page.getByRole("button", { name: /sign in|log in/i }).click();
   // Post-login landing is /today for students (/admin for admins).
   await page.waitForURL(/dashboard|practice|today|admin/, { timeout: 15000 });

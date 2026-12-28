@@ -2,8 +2,9 @@ import * as React from "react";
 
 import { messageOf } from "@/api/errors";
 import { queryClient } from "@/api/queries";
+import { todayIST } from "@/clinic/logic";
 import { can, meCalls, meKeys, useDeletion, type DeletionState } from "@/next/api/me";
-import { Button, Card, changed, Confirm, Facts, Field, goBack, open, Quiet, Row, say, Screen, T } from "@/next/kit";
+import { Button, Card, changed, Confirm, Facts, Field, open, Quiet, Row, say, Screen, T } from "@/next/kit";
 import { Cap, whenWas } from "./words";
 
 /** Asking for my account to be deleted: what goes, a person checks it, and how to take it back. */
@@ -15,12 +16,8 @@ export function DeletePage() {
   const send = async () => {
     try {
       const r = await meCalls.askDelete(why);
-      if (can.deletionState) queryClient.setQueryData<DeletionState>(meKeys.deletion, { askedOn: r.at.slice(0, 10), kept: null });
+      queryClient.setQueryData<DeletionState>(meKeys.deletion, { askedOn: todayIST(Date.parse(r.at)), kept: null });
       changed("account.askDelete");
-      if (!can.deletionState) {
-        goBack("/settings");
-        say("Sent. We write to you within 7 days.");
-      }
       return true;
     } catch (e) {
       say(messageOf(e));
@@ -45,9 +42,15 @@ export function DeletePage() {
         <Card gap={14}>
           <T v="h3">{`${Cap(whenWas(asked))}, you asked us to delete your account.`}</T>
           <Facts items={[{ icon: "clock", text: "Kavya checks that it is really you, within 7 days" }, { icon: "check", text: "Until then everything works as before" }]} />
-          <Button icon="undo" done="It stays" needsNet onPress={keep} testID="delete-keep">
-            Keep my account
-          </Button>
+          {can.deletionBack ? (
+            <Button icon="undo" done="It stays" needsNet onPress={keep} testID="delete-keep">
+              Keep my account
+            </Button>
+          ) : (
+            <Quiet icon="message" onPress={() => open("/help/message")} testID="delete-write">
+              Write to Kavya to keep it
+            </Quiet>
+          )}
         </Card>
       </Screen>
     );
@@ -78,7 +81,7 @@ export function DeletePage() {
         Talk to Kavya instead
       </Quiet>
       <Confirm open={sure} onClose={() => setSure(false)} title="Delete everything?" yes="Yes, ask for it" no="Keep it" tone="problem" onYes={send}>
-        {`Kavya checks that it is you, then it is gone for good.${can.deletionState ? " You can take it back until then." : ""}`}
+        {`Kavya checks that it is you, then it is gone for good.${can.deletionBack ? " You can take it back until then." : ""}`}
       </Confirm>
     </Screen>
   );

@@ -62,11 +62,12 @@ The new app gets the same name, **Vibha Psychology**, but its own id. It install
 1. GitHub > **Actions** > **App Android build** > **Run workflow** (right side).
 2. **Use workflow from**: pick the branch Claude tells you.
 3. api_mode: `live` for your real account, or `mock` for invented people.
-4. look: `next`.
+4. look: `next`. Leave place on `beside`.
 5. Press the green **Run workflow** button. Wait about 40 minutes for the green tick.
 6. Open the run, scroll down to **Artifacts**, click **vibha-new-android-** (and a number). Then do steps 7 to 11 above.
 
 Good to know:
+- `place: instead` builds the new app as an update of today's app: it installs over it on your phone and keeps you signed in. The last step of that run then goes red on purpose: it says the new app is not put on the website yet. The file is still under **Artifacts**.
 - With `live` it is the real school. What you change there is changed for everybody.
 - Try it as admin. A student account is allowed on one phone at a time, and the two apps count as two phones: signing in to one signs the student out of the other.
 - Links from emails and WhatsApp still open today's app.

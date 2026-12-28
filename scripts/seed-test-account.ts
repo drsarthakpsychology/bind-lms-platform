@@ -4,21 +4,17 @@
  *
  *   npm run seed-test -- <courseId>
  *
- * Creates (idempotently) a student with username-style email `Test@vibha.test`
- * and password `K#test`, marks the profile as a test account (`is_test = true`),
- * and enrolls them in the given course.
+ * Creates (idempotently) a student, marks the profile as a test account
+ * (`is_test = true`), and enrolls them in the given course. See
+ * docs/TEST_ACCOUNT.md.
  *
- * ⚠ REMOVE BEFORE COHORT LAUNCH — the password is weak and the account exists
- * only for local/staging checks. See docs/TEST_ACCOUNT.md.
- *
- * Env: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (in .env.local).
+ * Env: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
+ * TEST_ACCOUNT_EMAIL, TEST_ACCOUNT_PASSWORD (environment or .env.local).
  */
 
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync, existsSync } from "node:fs";
-
-const TEST_EMAIL = "Test@vibha.test";
-const TEST_PASSWORD = "K#test";
+import { checkNewPassword } from "../src/lib/auth/password-policy";
 
 function loadEnv(): Record<string, string | undefined> {
   const out: Record<string, string> = {};
@@ -37,6 +33,17 @@ async function main() {
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) {
     console.error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
+    process.exit(1);
+  }
+  const TEST_EMAIL = env.TEST_ACCOUNT_EMAIL;
+  const TEST_PASSWORD = env.TEST_ACCOUNT_PASSWORD;
+  if (!TEST_EMAIL || !TEST_PASSWORD) {
+    console.error("Set TEST_ACCOUNT_EMAIL and TEST_ACCOUNT_PASSWORD first. Nothing was changed.");
+    process.exit(1);
+  }
+  const weak = checkNewPassword(TEST_PASSWORD);
+  if (weak) {
+    console.error(`TEST_ACCOUNT_PASSWORD: ${weak} Nothing was changed.`);
     process.exit(1);
   }
   const courseId = process.argv[2];
@@ -80,7 +87,7 @@ async function main() {
     .upsert({ user_id: userId, course_id: courseId }, { onConflict: "user_id,course_id" });
   if (enrollErr) console.error("Enroll warning:", enrollErr.message);
 
-  console.log("Done. Sign in with:", TEST_EMAIL, "/", TEST_PASSWORD);
+  console.log("Done. Test account:", TEST_EMAIL);
 }
 
 main();

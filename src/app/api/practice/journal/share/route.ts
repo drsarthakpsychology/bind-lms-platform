@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireStudentApi } from "@/lib/auth/api-guard";
+import { isSupportVisit, JOURNAL_PRIVATE } from "@/lib/auth/support-visit";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -17,6 +18,7 @@ const revokeSchema = z.object({
 export async function DELETE(req: Request) {
   const access = await requireStudentApi({ path: "/reflect", flag: "journal" });
   if (!access.ok) return access.response;
+  if (await isSupportVisit()) return NextResponse.json({ error: JOURNAL_PRIVATE }, { status: 403 });
   const profile = access.profile;
   const user = profile;
 

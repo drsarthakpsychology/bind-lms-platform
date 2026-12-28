@@ -1,10 +1,11 @@
 import * as Clipboard from "expo-clipboard";
 import * as React from "react";
 
+import { teamNumberLine } from "@/admin/format";
 import { ApiFailure, messageOf } from "@/api/errors";
 import type * as S from "../api/students";
 import { has, patchStudents, studentsApi, useBatchList, useCanWrite, useStudent } from "../api/students";
-import { Beside, BlueCard, Button, Card, changed, DateField, dayWords, Field, Group, later, Load, Notice, open, Panel, PhotoPicker, Quiet, Round, Row, say, Screen, T, todayIn, type IconName } from "../kit";
+import { Beside, BlueCard, Button, Card, changed, DateField, dayWords, Field, Group, later, Load, Notice, open, Panel, PhotoPicker, Quiet, Round, Row, say, Screen, T, todayIn, Toggle, type IconName } from "../kit";
 import { firstOf, readyWords } from "./logic";
 import { MovePanel } from "./list";
 import { call, mail, write } from "./open";
@@ -44,6 +45,7 @@ export default function DetailsPage() {
               ) : null}
               <Group title="Reach them">
                 <Row icon="phone" title={d.mobile ?? "No mobile number"} sub={d.mobile ? "WhatsApp or call" : "Add it, so you can call"} onPress={d.mobile ? () => setPanel("contact") : may ? () => setEdit("mobile") : undefined} testID="mobile" />
+                {d.teamNumber ? <Row icon="people" title="The OPD team sees the number" sub={teamNumberLine(d.teamNumber, !!d.mobile)} end={<Toggle on={!d.teamNumber.hidden} off={!may} label="The OPD team sees the number" onChange={(on) => void act(() => studentsApi.teamNumber(d.id, !on), { done: on ? `${firstOf(d.name)} sees the page about it first, then the team sees it` : "Hidden from the team", changes: "student.edit" })} testID="team-number" />} /> : null}
                 <Row icon="mail" title={d.email} sub={d.fixes.includes("mail") ? "Emails come back from here" : "They sign in with this"} onPress={may ? () => setEdit("email") : () => mail(d.email)} testID="edit-email" />
               </Group>
               <Group title="Course">

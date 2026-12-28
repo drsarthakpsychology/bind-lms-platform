@@ -6,6 +6,7 @@ import { stateWords, KIND_TITLE } from "@/course-end/words";
 import { addDays, todayIST } from "@/clinic/logic";
 import { journal, journalOpen } from "@/journal/store";
 import { useSunday, can } from "@/next/api/me";
+import { useUpdateNotice } from "@/next/frame/update";
 import { Beside, BlueCard, ErrorBox, Group, Notice, open, Round, Row, Screen, Skeleton, Waiting, type Fact } from "@/next/kit";
 import { MyFace } from "./character";
 import { roadTitle } from "./journey";
@@ -28,6 +29,7 @@ export function MePage() {
   const { me, q, road, stamps, achievements, asks, refresh } = useRoad();
   const again = useMe().refetch;
   const waiting = !!me?.startsOn;
+  const update = useUpdateNotice();
   const sunday = useSunday().data;
   const words = useMyWords().data;
   const writes = journalOpen(me?.access);
@@ -50,6 +52,7 @@ export function MePage() {
   if (waiting)
     return (
       <Screen title={`You start on ${dayMonth(me?.startsOn)}`} onRefresh={() => again()} testID="me">
+        {update}
         <Who me={me} />
         <Row icon="help" title="Help" sub="Write to Kavya, or find an answer" to="/help" testID="me-help" />
         <Row icon="heart" title="Care" sub="Breathe, or check how you are" to="/care" testID="me-care" />
@@ -57,6 +60,7 @@ export function MePage() {
     );
   return (
     <Screen title={road ? roadTitle(road) : "Me"} onRefresh={() => Promise.all([refresh(), again()])} testID="me">
+      {update}
       <Who me={me} />
       {road ? (
         <BlueCard icon="map" kind="My journey" facts={facts} to="/journey" testID="me-journey">

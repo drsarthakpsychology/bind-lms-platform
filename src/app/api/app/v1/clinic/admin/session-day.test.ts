@@ -150,6 +150,30 @@ describe("New session is for one day", () => {
 });
 
 describe("Admin day view", () => {
+  it("sent again with the same key after a lost answer: one session and one notice; another key makes another", async () => {
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test");
+    try {
+      G.db.tables.idempotency_keys = [];
+      G.db.unique.idempotency_keys = [["user_id", "scope", "key"]];
+      const body = { ...NEW, date: "2026-12-22", title: "Once" };
+      const send = async (key?: string) => read(await createRoute(appReq("/clinic/admin/sessions", { token: T.admin, body, headers: key ? { "idempotency-key": key } : {} }), noParams));
+      const made = () => G.db.tables.clinic_sessions.filter((x) => x.title === "Once").length;
+      const told = () => (G.db.tables.notifications ?? []).length;
+      const first = await send("session-key-1");
+      expect(first.status).toBe(200);
+      const notices = told();
+      expect(notices).toBeGreaterThan(0);
+      expect((await send("session-key-1")).data).toEqual(first.data);
+      expect([made(), told()]).toEqual([1, notices]);
+      await send("session-key-2");
+      // An older app sends no key: as before.
+      await send();
+      expect(made()).toBe(3);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("shows today by default and any picked day, with counts, kind of session and the dotted days", async () => {
     const today = await get(overviewRoute, `/clinic/admin/overview?cohort=${COHORT}`);
     expect(today.data.date).toBe("2026-12-13");

@@ -192,7 +192,7 @@ export async function withdrawRequest(db: Db, userId: string, id: string, now: n
 }
 
 /** The student's own data file, while their approved request is open. Someone else's request is "not found". */
-export async function myDataFile(db: Db, me: { id: string; email: string | null; name: string | null }, id: string, now: number): Promise<{ fileName: string; html: string }> {
+export async function myDataFile(db: Db, me: { id: string; email: string | null; name: string | null }, id: string, now: number, without: Readonly<Record<string, string>> = {}): Promise<{ fileName: string; html: string }> {
   const r = await db.from("course_requests").select("*").eq("id", id).eq("user_id", me.id).eq("kind", "data").maybeSingle();
   check(r);
   const row = r.data as Row | null;
@@ -200,7 +200,7 @@ export async function myDataFile(db: Db, me: { id: string; email: string | null;
   if (row.status !== "ready") throw new ApiFail("forbidden", "This is not ready yet.");
   if (!isOpen(row, now)) throw new ApiFail("forbidden", "This download has closed. Ask again for a new copy.");
   const name = me.name?.trim() || "Student";
-  return { fileName: fileName("my-data", name, "html"), html: await buildDataCopy(db, { id: me.id, email: me.email, name }, now) };
+  return { fileName: fileName("my-data", name, "html"), html: await buildDataCopy(db, { id: me.id, email: me.email, name }, now, without) };
 }
 
 export async function recordFile(db: Db, userId: string, now: number): Promise<CourseFile> {

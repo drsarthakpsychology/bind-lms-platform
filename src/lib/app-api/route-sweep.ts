@@ -68,7 +68,6 @@ function dyn(method: Method, p: string, where: string): AppCall {
 export const PENDING: { method: Method; path: string; why: string }[] = [
   { method: "DELETE", path: "/journal/:p", why: "new app: hidden until the server has it" },
   { method: "DELETE", path: "/me/deletion-request", why: "new app: hidden until the server has it" },
-  { method: "GET", path: "/me/deletion-request", why: "new app: hidden until the server has it" },
   { method: "GET", path: "/admin/emails/design", why: "new app: hidden until the server has it" },
   { method: "GET", path: "/admin/lessons/:p/line", why: "new app: hidden until the server has it" },
   { method: "PUT", path: "/admin/lessons/:p/line", why: "new app: hidden until the server has it" },

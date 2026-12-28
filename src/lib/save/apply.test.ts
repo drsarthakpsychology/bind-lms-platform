@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /* The writers applySaves calls: only the history writer and practice answer matter here. */
 const h = vi.hoisted(() => ({
+  db: null as unknown,
+  historyOk: true,
   recorded: [] as { tool: string; answers: unknown[] }[],
   practice: null as null | { saved: boolean; retry?: boolean },
   bank: true,
@@ -25,10 +27,12 @@ vi.mock("@/lib/learn/model/topics", () => ({ bankItem: (id: string) => (h.bank ?
 vi.mock("@/lib/history/actions", () => ({
   recordMyAnswers: async (tool: string, answers: unknown[]) => {
     h.recorded.push({ tool, answers });
-    return { ok: true };
+    return { ok: h.historyOk };
   },
 }));
+vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => h.db }));
 
+import { makeTestDb } from "@/lib/app-api/test-db";
 import { applySaves } from "./apply";
 
 const me = { id: "u1", role: "student" };
@@ -36,6 +40,9 @@ const history = (id: string, tool: string) => ({ id, kind: "history" as const, p
 const practice = (id: string) => ({ id, kind: "practice" as const, payload: { item: "q1", choice: true } });
 
 beforeEach(() => {
+  vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test");
+  h.db = makeTestDb({ idempotency_keys: [] }, [], { idempotency_keys: [["user_id", "scope", "key"]] });
+  h.historyOk = true;
   h.recorded.length = 0;
   h.practice = null;
   h.bank = true;
@@ -56,6 +63,34 @@ describe("save queue: answer history", () => {
       { id: "b", status: "ok" },
     ]);
     expect(h.recorded.map((x) => x.tool)).toEqual(["detective"]);
+  });
+
+  it("counts a save that comes again once, also behind another one; a new save counts", async () => {
+    const two = [history("a1", "detective"), history("a2", "detective")];
+    expect((await applySaves(me, two)).map((x) => x.status)).toEqual(["ok", "ok"]);
+    expect((await applySaves(me, two)).map((x) => x.status)).toEqual(["ok", "ok"]);
+    expect(h.recorded).toHaveLength(2);
+    await applySaves(me, [history("a3", "detective")]);
+    await applySaves({ ...me, id: "u2" }, [history("a1", "detective")]);
+    expect(h.recorded).toHaveLength(4);
+  });
+
+  it("keeps answers that joined a waiting save under its old id, and tries again what was not stored", async () => {
+    await applySaves(me, [history("a", "detective")]);
+    const more = { id: "a", kind: "history" as const, payload: { tool: "detective", answers: [{ item: "phq9-neha:score", correct: true }, { item: "new", correct: false }] } };
+    await applySaves(me, [more]);
+    expect(h.recorded[1]!.answers).toHaveLength(2);
+    h.historyOk = false;
+    expect(await applySaves(me, [history("b", "detective")])).toEqual([{ id: "b", status: "retry" }]);
+    h.historyOk = true;
+    expect(await applySaves(me, [history("b", "detective")])).toEqual([{ id: "b", status: "ok" }]);
+    expect(h.recorded).toHaveLength(4);
+  });
+
+  it("works as before while the table for keys is not there", async () => {
+    h.db = makeTestDb({}, ["idempotency_keys"]);
+    expect(await applySaves(me, [history("a", "detective")])).toEqual([{ id: "a", status: "ok" }]);
+    expect(h.recorded).toHaveLength(1);
   });
 });
 

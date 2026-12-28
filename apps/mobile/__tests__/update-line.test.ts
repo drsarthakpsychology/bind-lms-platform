@@ -1,5 +1,5 @@
 import { storeUrlOf } from "@/lib/store-url";
-import { newerBuild } from "@/screens/update-line";
+import { newerBuild } from "@/lib/newer-build";
 
 describe("New version ready", () => {
   it("only for a build above this one, so the saved answer never shows right after an update", () => {

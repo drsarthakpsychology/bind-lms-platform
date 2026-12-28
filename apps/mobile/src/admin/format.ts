@@ -294,3 +294,6 @@ export function followUpDate(days: number, now = Date.now()): string {
   const t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
 }
+
+/** What stands under "The OPD team sees their number". */
+export const teamNumberLine = (n: { hidden: boolean; told: boolean; asked?: string | null }, has: boolean): string => (n.asked ? "Hidden: they wrote you why. Decide in Messages" : n.hidden ? "Their team reads: Ask Kavya" : !has ? "No number yet. They are asked at the next opening" : n.told ? "Their team can call them" : "Not yet: they have not seen the page about it");

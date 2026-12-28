@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync, existsSync } from "node:fs";
+import { checkNewPassword } from "../src/lib/auth/password-policy";
 function loadEnv(name: string): string | undefined {
   if (process.env[name]) return process.env[name];
   try {
@@ -11,11 +12,16 @@ function loadEnv(name: string): string | undefined {
   } catch {}
   return undefined;
 }
+const EMAIL = "peer@vibha.test";
+const PASS = loadEnv("TEST_ACCOUNT_PASSWORD") ?? "";
+const refused = PASS ? checkNewPassword(PASS) : "It is not set.";
+if (refused) {
+  console.error(`TEST_ACCOUNT_PASSWORD: ${refused} Nothing was changed.`);
+  process.exit(1);
+}
 const url = loadEnv("NEXT_PUBLIC_SUPABASE_URL")!;
 const key = loadEnv("SUPABASE_SERVICE_ROLE_KEY")!;
 const admin = createClient(url, key, { auth: { persistSession: false } });
-const EMAIL = "peer@vibha.test";
-const PASS = "K#test";
 async function main() {
   const { data: existing } = await admin.auth.admin.listUsers();
   const found = existing?.users.find((u) => u.email === EMAIL);

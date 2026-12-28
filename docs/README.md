@@ -36,7 +36,6 @@ Design or screen work: read `VIBHA_BRIEF.md` first, then `FACTS.md`. Nothing els
 | `RESTORE_RUNBOOK.md` | Restoring the database from the nightly dump |
 | `R2_KEY_ROTATION.md` | Rotating R2 keys |
 | `TEST_ACCOUNT.md` | The test account |
-| `security/SECURITY_AUDIT_2026_11.md` | Latest security audit, fixes and open items |
 | `design/*.md` | Design rules and research. Load `.claude/skills/vibha-design/SKILL.md` before UI work |
 
 ## Superseded (kept for history, each has a banner at the top)

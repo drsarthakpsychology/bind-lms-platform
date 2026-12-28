@@ -20,6 +20,7 @@ Last updated: 2026-11-16.
 | `Authorization` | every signed-in route | `Bearer <accessToken>` |
 | `X-App-Device-Id` | every signed-in route, and video requests | The id the app made at first start. 16 to 80 characters: letters, digits, `.`, `-`, `_`. Keep it in secure storage and never change it |
 | `X-App-Version` | every request | e.g. `1.0.0`. Below the server's minimum every route answers 426 `upgrade_required` |
+| `X-App-Build` | every request | the build number, e.g. `394`. An Android build below `APP_MIN_BUILD` (website builds, under 10000) or `APP_MIN_BUILD_PLAY` (Google Play builds, 10000 and above), if set, gets the same 426; a missing number passes |
 | `X-App-Platform` | every request | `android` or `ios` |
 | `X-App-Can` | every request (newer builds) | What the build can show: `photo` (the profile photo step). A build that leaves it out is never answered `photo_needed` |
 | `If-None-Match` | optional, any GET | The `ETag` of the copy the app already holds. Unchanged: the answer is an empty `304` (keep showing the held copy) |
@@ -148,7 +149,8 @@ The one-phone rule:
 |---|---|---|---|---|---|
 | built | `GET /me` | bearer | none | `Me` | `buildMe` (`src/lib/app-api/me.ts`): profile, `loadMyCohorts`, `loadMyBlocks`, `readFlags`, `lectureOnlyAllowed`, `blockedBy` |
 | built | `PATCH /me` | bearer | `UpdateMeBody` | `Me` | `saveMobileNumber`, `skipMobileNumber` (`(dashboard)/dashboard/actions.ts`) |
-| built | `POST /me/deletion-request` | bearer, 3 a minute | `DeletionRequestBody` | `DeletionRequestResult` | `requestDeletion` (`src/lib/app-api/deletion.ts`): stores the request in `app_deletion_requests` and sends the super admin a bell notice and push. Nothing is deleted automatically; a person handles it |
+| built | `POST /me/deletion-request` | bearer, 3 a minute | `DeletionRequestBody` | `DeletionRequestResult` | `requestDeletion` (`src/lib/app-api/deletion.ts`): stores the request in `app_deletion_requests` and sends the super admin a bell notice and push. Nothing is deleted automatically; a person handles it. While a request is open, asking again answers the first one |
+| built | `GET /me/deletion-request` | bearer | | `DeletionRequestState` | `openDeletion` (same file): since when a request is open, or null |
 | built | `GET /test-mode` | bearer | none | `TestModeState` | `testModeState` (`src/lib/test-mode/server.ts`) |
 | built | `PUT /test-mode` | bearer, admins (any), 20 a minute | `TestModeBody` | `TestModeState` | `setTestMode`: makes the admin's hidden test student and test cohort the first time, then switches test mode on or off |
 | built | `POST /test-mode/session` | bearer, admins with test mode on | `TestModeSessionBody` | `TestModeSessionResult` | `appTestStudentSignIn` (`src/lib/app-api/auth.ts`): tokens for the test student, no password. The app keeps the admin's tokens to come back |

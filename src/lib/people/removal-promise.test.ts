@@ -72,6 +72,7 @@ beforeEach(() => {
   tables.link_form_submissions = [{ id: "lf1", email: "asha@x.org", name: "Asha", phone: "98", responses: { why: "x" } }];
   tables.rate_limits = [
     { key: "login:asha@x.org", count: 1 },
+    { key: "login:asha@x.org:10.0.0.1", count: 1 },
     { key: "login:app:fail:asha@x.org", count: 3 },
     { key: "login:app:fail:asha@x.org:10.0.0.1", count: 3 },
     { key: "login:app:fail:ravi@x.org", count: 3 },
@@ -173,6 +174,17 @@ describe("deleteAccount does every step", () => {
     expect(await deleteAccount(client, ME, "s1", "Deleted account", { now: NOW, keepCertificates: true })).toEqual({ error: null });
     expect(db.tables.profile_photos.map((r) => r.user_id)).toEqual(["s2"]);
     expect([...objects]).toEqual(["s2/v1.jpg"]);
+  });
+
+  it("removes the scans of a parent's yes; a storage failure is told and the next run finishes it", async () => {
+    db.tables.submissions = [];
+    objects = new Set(["s1/yes.pdf", "s1/older.jpg", "s2/yes.pdf"]);
+    storageFails = true;
+    expect((await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true })).warning).toBeDefined();
+    expect(JSON.stringify(db.tables.admin_audit_log)).toContain("parent-consents bucket");
+    storageFails = false;
+    expect(await deleteAccount(client, ME, "s1", "Deleted account", { now: NOW, keepCertificates: true })).toEqual({ error: null });
+    expect([...objects]).toEqual(["s2/yes.pdf"]);
   });
 
   it("the log keeps what happened, without the address, name or note from an earlier end", async () => {
