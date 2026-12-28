@@ -389,6 +389,13 @@ describe("setup links (first password for an invited student)", () => {
     expect(r).toMatchObject({ status: 400, error: { code: "bad_request", details: { reason: "policy" } } });
     expect(h.db.tables.account_setup_tokens[0].used_at).toBeNull();
   });
+  it("a database that does not answer is an error to try again, never a bad link", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    h.db.missing.add("account_setup_tokens");
+    const words = "We could not check your link just now. Try again.";
+    expect(await read(await setupCheck(appReq("/auth/setup/check", { token: null, body: { token: TOKEN } }), noParams))).toMatchObject({ status: 500, error: { code: "server_error", message: words } });
+    expect(await read(await setupComplete(appReq("/auth/setup/complete", { token: null, body: { token: TOKEN, password: "mango river lamp" } }), noParams))).toMatchObject({ status: 500, error: { code: "server_error", message: words } });
+  });
 });
 
 describe("devices", () => {

@@ -38,6 +38,8 @@ export const readMedia = async (): Promise<FrontMedia> => mediaOf(await studentW
 export const SEATS_DAYS = 14;
 /** And only when few are left: a big number beside "30 to 60 in a batch" reads as if nobody had joined. */
 export const SEATS_FEW = 15;
+/** One can start with so many hours (Kavya, 28 December 2026): always a choice in the fee helper, also when the saved list does not name it. */
+export const LEAST_HOURS = 30;
 const DAY = 86_400_000;
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -65,7 +67,7 @@ export function frontView(f: FrontFacts, now: number) {
     trained: f.trained?.n || null,
     workshops: f.workshops?.n ?? null,
     /** The hours to choose from in the fee helper. */
-    hours: f.fee.hours,
+    hours: f.fee.hours.length ? [...new Set([LEAST_HOURS, ...f.fee.hours])].sort((a, b) => a - b) : [],
     // A page cannot do without a way to write or call: the school's own number (as in the policies) stands behind both.
     whatsapp: f.whatsapp?.href ?? `https://wa.me/${LEGAL.phone.replace(/\D/g, "")}`,
     phone: f.phone ?? { text: LEGAL.phone, href: `tel:+${LEGAL.phone.replace(/\D/g, "")}` },

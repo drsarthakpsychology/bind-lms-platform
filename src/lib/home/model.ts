@@ -29,7 +29,7 @@ export async function loadHomeModel(profile: Profile, opts: { preview: boolean }
   const courseScope = preview ? "lectures_only" : profile.scope;
 
   const [myCourses, flags, blocks] = await Promise.all([
-    loadMyCourses(profile, courseScope),
+    loadMyCourses(profile, courseScope).catch(() => []), // Today still opens when only the course list cannot be read
     readFlags(),
     profile.role === "student" ? loadMyBlocks(profile.id) : Promise.resolve<BlocksRead>({ ready: true, blocked: [] }),
   ]);

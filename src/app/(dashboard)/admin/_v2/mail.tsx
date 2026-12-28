@@ -4,7 +4,7 @@ import { UpLink } from "@/components/navigation/way-back";
 import { PenSquare } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { AdminPage, Empty, Notice, Status, ViewTabs, btn, link, type Tone } from "./kit";
+import { AdminPage, Empty, LoadError, Notice, Status, ViewTabs, btn, link, type Tone } from "./kit";
 
 /**
  * Messages (v2). Folders are tabs across the top (no second sidebar), the
@@ -50,6 +50,8 @@ export function MailV2({
   filter,
   list,
   emptyText,
+  failed,
+  notes,
   open,
   openId,
   panel,
@@ -63,6 +65,10 @@ export function MailV2({
   filter?: React.ReactNode;
   list?: MailListRow[];
   emptyText?: string;
+  /** The list could not be read: what it is, in words. Never shown as empty. */
+  failed?: string;
+  /** Lines above the list. */
+  notes?: React.ReactNode;
   open?: OpenMail | null;
   openId?: string;
   /** Compose, Notifications or the Failed list: takes the whole body. */
@@ -96,7 +102,10 @@ export function MailV2({
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-6)] xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:gap-[var(--ds-7)]">
           <section aria-label={`${folder} list`} className={cn("flex min-w-0 flex-col gap-3", reading && "hidden xl:flex")}>
             {filter}
-            {list && list.length ? (
+            {notes}
+            {failed ? (
+              <LoadError what={failed} />
+            ) : list && list.length ? (
               <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
                 {list.map((r) => (
                   <li key={r.id} className="min-w-0">

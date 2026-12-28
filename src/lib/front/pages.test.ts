@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { DEFENCES, DISCIPLINES, DISORDERS, INTERVIEW, MEDICINES, MIXER, MODULES, MSE, PSYCHOMETRIC, RULE_OUT, SCENARIOS, SIDE_OR_SYMPTOM, THERAPIES } from "@/components/home/content";
 import { CASE_PAPER_AGREED } from "@/components/front/case-paper";
+import { LEARN } from "@/components/front/groups";
+import { slugOf } from "@/components/front/slug";
 import { FRONT_LIVE } from "./live";
 import { FRONT_PAGES, pageHtml, type FrontPath } from "./pages";
 import { firstFacts } from "./facts";
@@ -62,7 +64,7 @@ describe("the pages around the homepage", () => {
 
   it("the old address of the request form has the short form: name, phone, how; and accepts no terms", async () => {
     const h = await html("/waitlist");
-    expect([...h.matchAll(/<input[^>]* name="(\w+)"/g)].map((m) => m[1])).toEqual(["name", "phone", "website", "how", "how"]);
+    expect([...h.matchAll(/<input[^>]* name="([\w-]+)"/g)].map((m) => m[1])).toEqual(["name", "phone", "leave-empty", "how", "how"]);
     expect(h).toContain('action="/api/front/call" method="post"');
     expect(words(h)).not.toMatch(/refund/i);
   });
@@ -98,9 +100,41 @@ describe("the pages around the homepage", () => {
   it("says the hard things where people decide", async () => {
     expect(words(await html("/fees"))).toMatch(/Fees are not refundable once paid/);
     expect(words(await html("/fees"))).toMatch(/full amount back, nothing taken away/);
-    // What the training is not stands where somebody decides about a college or a child, and never on Fees (Kavya: do not over explain there).
-    for (const p of ["/certificate", "/online", "/parents", "/colleges"] as const) expect(words(await html(p)), p).toMatch(/not an RCI recognised qualification, a degree or a licence to practise/);
-    for (const p of ["/fees", "/psychology-internship", "/waitlist"] as const) expect(words(await html(p))).not.toMatch(/RCI recognised/);
+    expect(words(await html("/questions"))).toMatch(/No\. It is skills training by a private provider, not an RCI recognised qualification, a degree or a licence to practise/);
+  });
+
+  // Kavya, 28 December 2026: what the training is not stands on /questions and in the policies only. So nothing else may hint at the opposite either.
+  it("the selling pages neither say what the training is not, nor hint at a recognition or a licence", async () => {
+    // /certificate has one question about it, which leads to the honest answer.
+    for (const p of paths.filter((x) => x !== "/questions" && x !== "/free")) {
+      const h = (await html(p)).replaceAll('<a href="/questions#q-rci">Is it recognised by RCI?</a>', "");
+      expect(words(h) + h.match(/name="description" content="(.*?)"/)![1]!, p).not.toMatch(/\bRCI\b|recognised|accredited|licen[cs]e|government|not a degree|do not meet patients/i);
+    }
+    expect(await html("/certificate")).toContain('href="/questions#q-rci"');
+    expect(await html("/questions")).toContain('id="q-rci"');
+  });
+
+  it("the syllabus shows the groups first, and every link of a group leads to its place in the folded modules", async () => {
+    const h = await html("/syllabus");
+    expect(h.indexOf('id="clinical-psychology"')).toBeLessThan(h.indexOf('id="modules"'));
+    const inside = h.slice(h.indexOf('<details id="modules"'), h.indexOf('id="what-do-you-do-when"'));
+    for (const id of [...MODULES.map((m) => `module-${Number(m.n)}`), ...[...DISORDERS.map((d) => d.name), ...MEDICINES.map((m) => m.group)].map(slugOf)]) {
+      expect(inside, id).toContain(`<details id="${id}"`);
+      expect(h, id).toContain(`href="#${id}"`);
+    }
+    const said = LEARN.flatMap((g) => g.subs);
+    for (const t of THERAPIES) expect(said.some((x) => `${x.name} ${x.text}`.toLowerCase().includes(t.name.toLowerCase())), t.name).toBe(true);
+  });
+
+  it("no picture stands twice on a page, and the two that were taken out are nowhere", async () => {
+    vi.stubEnv("FRONT_PHOTOS", "/front/photos");
+    for (const p of paths) {
+      const all = [...(await html(p)).matchAll(/<img[^>]* src="\/front\/photos\/([\w-]+)-s\.webp"/g)].map((m) => m[1]);
+      expect(new Set(all).size, p).toBe(all.length);
+      expect(all, p).not.toEqual(expect.arrayContaining(["410"]));
+      expect(all, p).not.toEqual(expect.arrayContaining(["510"]));
+    }
+    vi.unstubAllEnvs();
   });
 
   it("carries the page's own WhatsApp message in its buttons", async () => {

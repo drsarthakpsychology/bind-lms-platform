@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { waitingRows, waitingTotal, whoLine } from "./today-rows";
 
-const none = { submissions: 0, written: 0, doubts: 0, concerns: 0, replies: 0, enquiries: 0, failedEmails: 0 };
+const none = { submissions: 0, written: 0, doubts: 0, concerns: 0, replies: 0, newEnquiries: 0, enquiries: 0, calls: { today: [], toMark: [] }, failedEmails: 0 };
 const c = (id: string, o = {}) => ({ id, name: `Cohort ${id}`, requests: 0, papers: 0, heldUp: 0, ...o });
 
 describe("admin Today, waiting list", () => {
@@ -9,6 +9,18 @@ describe("admin Today, waiting list", () => {
     const rows = waitingRows([c("2", { requests: 3, papers: null })], { ...none, doubts: 4 }, true);
     expect(rows.map((r) => [r.label, r.count])).toEqual([["Requests", 3], ["Papers of offline cases", null], ["Doubts", 4]]);
     expect(waitingTotal(rows)).toBe(7);
+  });
+  it("new enquiries, today's calls and calls to mark are waiting work, and open their own pages", () => {
+    const rows = waitingRows([], { ...none, newEnquiries: 3, enquiries: 1, calls: { today: [{ userId: "a", name: "Asha" }], toMark: [{ userId: "b", name: "Dev" }, { userId: "b", name: "Dev" }] } }, true);
+    expect(rows).toMatchObject([
+      { label: "Calls today", count: 1, who: "Asha", href: "/admin/calls" },
+      { label: "Calls to mark", count: 2, href: "/admin/calls" },
+      { label: "New enquiries", count: 3, href: "/admin/people?view=new" },
+      { label: "Follow-ups", count: 1, href: "/admin/people?view=follow-up" },
+    ]);
+  });
+  it("calls and enquiries that could not be read stay on the list, calls once", () => {
+    expect(waitingRows([], { ...none, newEnquiries: null, enquiries: null, calls: null }, true).map((r) => [r.key, r.count])).toEqual([["calls", null], ["newEnquiries", null], ["enquiries", null]]);
   });
   it("written answers sent for marking are waiting work too", () => {
     expect(waitingRows([], { ...none, written: 2 }, true)).toMatchObject([{ label: "Written answers", count: 2, href: "/admin/submissions/written" }]);

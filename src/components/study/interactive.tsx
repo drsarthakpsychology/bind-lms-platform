@@ -440,7 +440,15 @@ export function TestRunner({
     if (!r.ok || r.right === undefined || !r.total) {
       // Nothing was kept: the student can press Submit again.
       sent.current = false;
-      setFailed(r.limited ? "Too many tries just now. Wait a minute, then press Submit again." : "Couldn't mark your test. Check your connection and press Submit again.");
+      setFailed(
+        r.signedOut
+          ? "You were signed out. Sign in again in a new tab, then come back here and press Submit again."
+          : r.ended
+            ? "Your access is paused or has ended, so this test can't be marked."
+            : r.limited
+              ? "Too many tries just now. Wait a minute, then press Submit again."
+              : "Couldn't mark your test. Check your connection and press Submit again.",
+      );
       return;
     }
     const ok = new Map((r.review ?? []).map((q) => [q.key, q.correct]));

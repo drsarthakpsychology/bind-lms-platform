@@ -3,10 +3,10 @@ import {
   PSYCHOMETRIC, RED_FLAGS, RULE_OUT, SCENARIOS, SIDE_OR_SYMPTOM, THERAPIES,
 } from "@/components/home/content";
 import { Frame, type V } from "../frame";
+import { LEARN, type Sub as Topic } from "../groups";
 import { capital, Fold, Head, Part, points } from "../parts";
 import { Photo } from "../photo";
 import { slugOf as slug } from "../slug";
-import { NOT_RCI } from "../words";
 
 type Module = (typeof MODULES)[number];
 type Disorder = (typeof DISORDERS)[number];
@@ -38,7 +38,7 @@ function Sub({ title, under = 3, children }: { title: string; under?: 2 | 3; chi
   return <div className="p-sub"><H>{title}</H>{children}</div>;
 }
 
-function Pairs({ items }: { items: readonly { k: string; v: string }[] }) {
+function Pairs({ items }: { items: readonly { k: string; v: React.ReactNode }[] }) {
   return <dl className="p-pairs">{items.map((x) => <div key={x.k}><dt>{x.k}</dt><dd>{x.v}</dd></div>)}</dl>;
 }
 
@@ -141,29 +141,47 @@ function ModuleFold({ m }: { m: Module }) {
   );
 }
 
+/** One sub-group: what it is, and the way to its disorders, medicines and modules below. */
+function Ways({ x }: { x: Topic }) {
+  const to = [
+    ...[...(x.disorders ?? []), ...(x.medicines ?? [])].map((name) => ({ href: `#${slug(name)}`, word: and(name) })),
+    ...x.at.map((n) => ({ href: `#module-${n}`, word: `Module ${n}` })),
+    ...(x.subject ? [{ href: "#subjects", word: "The subject" }] : []),
+  ];
+  return <>{x.text}<span className="p-to">{to.map((t) => <a key={t.href} href={t.href}>{t.word}</a>)}</span></>;
+}
+
 export function SyllabusPage({ v }: V) {
   return (
     <Frame v={v} path="/syllabus">
-      <Head path="/syllabus" photo="443" caption="A student writes study notes." answer="To interview, to examine, to plan the treatment." lead="18 modules, from the first interview to your final portfolio. Modules go in order. How far you get depends on your hours."><p>{NOT_RCI}</p></Head>
+      <Head path="/syllabus" photo="443" caption="A student writes study notes." answer="To interview, to examine, to plan the treatment." lead="18 modules, in order, from the first interview to your final portfolio." />
 
-      <Part title="Find a disorder">
-        <nav className="p-chips" aria-label="Disorders">
-          {DISORDERS.map((d) => <a key={d.name} href={`#${slug(d.name)}`}>{and(d.name)}</a>)}
-        </nav>
-        <p>For each one you learn what it looks like in the clinic, what to ask, what to rule out, the medicines, the therapy plan and the red flag.</p>
+      <Part id="learn" title="What you learn">
+        <div className="p-groups">
+          {LEARN.map((g) => (
+            <Fold key={g.id} id={g.id} title={g.title} hint={g.line}>
+              <Pairs items={g.subs.map((x) => ({ k: x.name, v: <Ways x={x} /> }))} />
+            </Fold>
+          ))}
+        </div>
+        <p>For each disorder you learn what it looks like in the clinic, what to ask, what to rule out, the medicines, the therapy plan and the red flag.</p>
       </Part>
 
-            <Photo id="506" className="p-wide" sizes="(max-width:699px) 83vw, 100vw" caption="Dr. Sarthak Dave explains, in class." />
+      <Photo id="506" className="p-wide" sizes="(max-width:699px) 83vw, 100vw" caption="Dr. Sarthak Dave explains, in class." />
 
-      <Part id="modules" title="All 18 modules">
+      <Part title="The 18 modules, in order">
         <p className="p-say">Every disorder ends with the same work: a treatment plan, a therapy plan and counselling. In person, a psychiatrist checks it.</p>
-        <div className="p-weeks">
-          {GROUPS.map((g) => (
-            <div key={g.title} className="p-week">
-              <h3>{g.title}</h3>
-              <div>{g.modules.map((m) => <ModuleFold key={m.n} m={m} />)}</div>
+        <div>
+          <Fold id="modules" title="All 18 modules" hint="Week by week, with every topic">
+            <div className="p-weeks">
+              {GROUPS.map((g) => (
+                <div key={g.title} className="p-week">
+                  <h3>{g.title}</h3>
+                  <div>{g.modules.map((m) => <ModuleFold key={m.n} m={m} />)}</div>
+                </div>
+              ))}
             </div>
-          ))}
+          </Fold>
         </div>
       </Part>
 

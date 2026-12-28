@@ -59,7 +59,7 @@ describe("the facts", () => {
   it("before the database step the first values stand, and a save says why it cannot", async () => {
     seed({}, ["site_facts", "student_words"]);
     const f = await siteFacts(NOW);
-    expect(f.start?.line).toBe("Batch 3 starts from January onwards");
+    expect(f.start?.line).toBe("Batch 3 enrolment starts in January 2027");
     expect(f.seats?.line).toBe("55 seats left in Batch 3");
     expect(f.price).toBeNull();
     expect(f.fee).toEqual({ line: "Your fee depends on your college, your hours and how you join.", hours: [90, 180] });

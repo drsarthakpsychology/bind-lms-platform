@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const unsubmit = vi.fn();
 const submitFiles = vi.fn();
 const prepare = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
-vi.mock("./actions", () => ({ prepareSubmissionUpload: (...a: unknown[]) => prepare(...a), submitWithFiles: (...a: unknown[]) => submitFiles(...a), unsubmitAssignment: (...a: unknown[]) => unsubmit(...a) }));
+vi.mock("./actions", () => ({ prepareSubmissionUpload: (...a: unknown[]) => prepare(...a), submitWithFiles: (...a: unknown[]) => submitFiles(...a) }));
 
 import { SubmissionForm } from "./submission-form";
 
@@ -18,24 +17,53 @@ const submitted = {
   files: [{ id: "f1", originalName: "mse.pdf", storagePath: "x/mse.pdf" }],
 };
 
-function renderIt() {
-  render(<SubmissionForm viewerId="u1" assignmentId="a1" dueAt={null} allowLate maxFiles={3} maxFileMb={25} existing={submitted} />);
-  fireEvent.click(screen.getByRole("button", { name: /Unsubmit and edit/ }));
-}
+const show = () => render(<SubmissionForm viewerId="u1" assignmentId="a1" dueAt={null} allowLate maxFiles={3} maxFileMb={25} existing={submitted} />);
+const note = () => screen.getByLabelText(/Add a note/);
+const pick = (c: HTMLElement, name: string) => fireEvent.change(c.querySelector('input[type="file"]')!, { target: { files: [new File(["x"], name, { type: "application/pdf" })] } });
 
-describe("SubmissionForm, already submitted", () => {
-  it("shows why Unsubmit was refused", async () => {
-    unsubmit.mockResolvedValueOnce({ error: "This assignment is past its due date." });
-    renderIt();
-    expect(await screen.findByRole("alert")).toHaveTextContent("past its due date");
-    expect(screen.getByRole("button", { name: /Unsubmit and edit/ })).not.toBeDisabled();
+beforeEach(() => {
+  localStorage.clear();
+  submitFiles.mockReset();
+  prepare.mockReset();
+});
+
+describe("SubmissionForm, changing sent work", () => {
+  it("opens with the sent note and files, and takes nothing back", () => {
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Change what you sent" }));
+    expect(note()).toHaveValue("My MSE write-up");
+    expect(screen.getByRole("button", { name: "mse.pdf" })).toBeInTheDocument();
+    expect(screen.getByText("What you sent stays handed in until you send your changes.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send changes" })).toBeDisabled();
+    expect(submitFiles).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Remove mse.pdf" }));
+    // No file left: nothing to send.
+    expect(screen.getByRole("button", { name: "Send changes" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Keep what I sent" }));
+    expect(screen.getByText("My MSE write-up")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "mse.pdf" })).toBeInTheDocument();
   });
 
-  it("says so and frees the button when the connection drops", async () => {
-    unsubmit.mockRejectedValueOnce(new TypeError("Failed to fetch"));
-    renderIt();
-    expect(await screen.findByRole("alert")).toHaveTextContent("Check your connection");
-    expect(screen.getByRole("button", { name: /Unsubmit and edit/ })).not.toBeDisabled();
+  it("sends a changed note with the files that stay", async () => {
+    submitFiles.mockResolvedValueOnce({ error: null });
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Change what you sent" }));
+    fireEvent.change(note(), { target: { value: "Better" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send changes" }));
+    expect(await screen.findByRole("button", { name: "Change what you sent" })).toBeInTheDocument();
+    expect(submitFiles).toHaveBeenCalledWith("a1", "Better", [], { keep: ["f1"] });
+  });
+
+  it("a refused change keeps the picked file and the note on the screen", async () => {
+    prepare.mockResolvedValueOnce({ ok: false, error: "The due time has passed." });
+    const { container } = show();
+    fireEvent.click(screen.getByRole("button", { name: "Change what you sent" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove mse.pdf" }));
+    pick(container, "new.pdf");
+    fireEvent.click(screen.getByRole("button", { name: "Send changes" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("The due time has passed.");
+    expect(screen.getByText("new.pdf")).toBeInTheDocument();
+    expect(note()).toHaveValue("My MSE write-up");
   });
 });
 

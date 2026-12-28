@@ -31,6 +31,7 @@ import type {
   ClinicSessionBody,
   ClinicSeriesResult,
   ClinicSessionPatch,
+  ClinicSessionSaved,
   ClinicShowCode,
   ClinicSlot,
   ClinicSlotBody,
@@ -74,7 +75,8 @@ import { generatePlan, opdDays, seatsOn, visitsNeeded } from "./opd";
 import { assertPapersFirst } from "./papers-first";
 import { keepOldMarks } from "./old-marks";
 import { newSecret, showCode as codeNow } from "./qr";
-import { refuseInRoundMode, teamsActive, teamsAfterBatchChange } from "./teams";
+import { ensureOpdSessions } from "./opd-sessions";
+import { refuseInRoundMode, teamsActive, teamsAfterBatchChange, timesOf } from "./teams";
 import { markOpdDirty, refuseInEngineMode, withoutLogged } from "./engine/guard";
 import { withDaysLock } from "./schedule-lock";
 import { type KeptDay, giveBackDays, isEmptyMemory, keepMemory, readMemory, rememberDays, type DayMemory } from "./opd-day-memory";
@@ -323,7 +325,7 @@ export function overlapMessage(rows: readonly Pick<SessionRow, "title" | "date" 
  * With it: "Repeat every week", a weekly slot on the date's weekday from
  * `date` until `repeatUntil`, and its sessions. Answers the first session.
  */
-export async function createSession(db: Db, body: ClinicSessionBody, actor: string, now: number): Promise<ClinicSession> {
+export async function createSession(db: Db, body: ClinicSessionBody, actor: string, now: number): Promise<ClinicSessionSaved> {
   if (hhmm(body.end) <= hhmm(body.start)) throw new ApiFail("bad_request", "End must be after start.", { fields: ["end"] });
   if (body.repeatUntil !== undefined) {
     if (body.repeatUntil < body.date) throw new ApiFail("bad_request", "The last day is before the first day.", { fields: ["repeatUntil"] });
@@ -361,8 +363,8 @@ export async function createSession(db: Db, body: ClinicSessionBody, actor: stri
       .single(),
     null as SessionRow | null,
   )!;
-  if (body.notify !== false && row.date >= todayOf(now)) await notifySession(db, row, `New session: ${row.title}`, `${row.title} added on ${when(row)}${row.place ? `, ${row.place}` : ""}.`, actor);
-  return setSort(db, toSession(row), body.sort);
+  const told = body.notify !== false && row.date >= todayOf(now) ? await notifySession(db, row, `New session: ${row.title}`, `${row.title} added on ${when(row)}${row.place ? `, ${row.place}` : ""}.`, actor) : 0;
+  return { ...(await setSort(db, toSession(row), body.sort)), told };
 }
 
 /** Discussion, Class or Role play, on the session and on the weekly slot that made it. Before the database step it is left out, and nothing fails. */
@@ -377,7 +379,7 @@ async function setSort(db: Db, s: ClinicSession, sort: ClinicSessionBody["sort"]
   return { ...s, sort };
 }
 
-async function createRepeating(db: Db, body: ClinicSessionBody, until: string, actor: string, now: number): Promise<ClinicSession> {
+async function createRepeating(db: Db, body: ClinicSessionBody, until: string, actor: string, now: number): Promise<ClinicSessionSaved> {
   const slot = must(
     await db
       .from("clinic_timetable_slots")
@@ -406,11 +408,12 @@ async function createRepeating(db: Db, body: ClinicSessionBody, until: string, a
   for (const part of chunk(sessions, 500)) must(await db.from("clinic_sessions").insert(part.map((s) => ({ id: crypto.randomUUID(), ...s, note, created_by: actor }))), null);
   const first = must(await db.from("clinic_sessions").select("*").eq("slot_id", slot.id).order("date").limit(1), [] as SessionRow[])[0];
   if (!first) throw new ApiFail("server_error");
+  let told = 0;
   if (body.notify !== false && until >= todayOf(now)) {
     const from = first.date < todayOf(now) ? todayOf(now) : first.date;
-    await notifySession(db, first, `New weekly session: ${first.title}`, `${first.title} every ${WEEKDAYS[slot.weekday]}, ${rangeWords(first.start_time, first.end_time)}, from ${fmtDay(from)} until ${fmtDay(until)}${first.place ? `, ${first.place}` : ""}.`, actor);
+    told = await notifySession(db, first, `New weekly session: ${first.title}`, `${first.title} every ${WEEKDAYS[slot.weekday]}, ${rangeWords(first.start_time, first.end_time)}, from ${fmtDay(from)} until ${fmtDay(until)}${first.place ? `, ${first.place}` : ""}.`, actor);
   }
-  return setSort(db, toSession(first), body.sort, true);
+  return { ...(await setSort(db, toSession(first), body.sort, true)), told };
 }
 
 /** The slot could make a session on this date again: on, inside its dates, that weekday, and the date not skipped. */
@@ -478,11 +481,25 @@ export function removeKeeps(row: SessionRow, slot: SlotRow | null, now: number):
   return null;
 }
 
-/** Students are given to this OPD (their live day is on it). */
-async function studentsOnOpd(db: Db, row: SessionRow): Promise<boolean> {
+/** The students given to this OPD (their live day is on it). None for a class. */
+async function studentsOnOpd(db: Db, row: SessionRow): Promise<string[]> {
   const batch = batchOfKind(row.kind);
-  if (!batch) return false;
-  return must(await db.from("clinic_opd_assignments").select("id").in("cohort_id", row.cohort_ids).eq("date", row.date).eq("batch", batch).eq("state", "published").limit(1), [] as { id: string }[]).length > 0;
+  if (!batch) return [];
+  const rows = must(await db.from("clinic_opd_assignments").select("user_id").in("cohort_id", row.cohort_ids).eq("date", row.date).eq("batch", batch).eq("state", "published"), [] as { user_id: string }[]);
+  return [...new Set(rows.map((r) => r.user_id))];
+}
+
+/**
+ * An OPD that students are given to never changes its date or its time of day (morning, evening): their
+ * OPD days would stay behind on a day with no session. Called before anything is written.
+ */
+async function refuseOpdMove(db: Db, moves: readonly { row: SessionRow; date: string; kind: SessionRow["kind"] }[]): Promise<void> {
+  const leaving = moves.filter((m) => batchOfKind(m.row.kind) && (m.date !== m.row.date || batchOfKind(m.kind) !== batchOfKind(m.row.kind)));
+  const users = new Set<string>();
+  for (const part of chunk(leaving, SERIES_AT_ONCE)) for (const ids of await Promise.all(part.map((m) => studentsOnOpd(db, m.row)))) for (const u of ids) users.add(u);
+  if (!users.size) return;
+  const who = users.size === 1 ? "1 student has an OPD day" : `${users.size} students have an OPD day`;
+  throw new ApiFail("conflict", `${who} on ${leaving.length === 1 ? "this session" : "these sessions"}, so nothing was moved. Move the students in the OPD schedule first, then change the session.`, { reason: "opd_students" });
 }
 
 /**
@@ -505,7 +522,7 @@ export async function removeSession(db: Db, id: string, actor: string, now: numb
   if (!keep && slot && !(await addSkipDates(db, slot, [row.date], now)) && slotRemakes(slot, row.date)) keep = "repeats";
   const upcoming = row.status === "scheduled" && instant(row.date, row.end_time) > now;
   // An OPD students are given to is cancelled, never deleted: they stay listed until they have another day (./needs-day.ts).
-  if (keep || (await studentsOnOpd(db, row))) {
+  if (keep || (await studentsOnOpd(db, row)).length) {
     if (row.status !== "cancelled") must(await db.from("clinic_sessions").update({ status: "cancelled", updated_at: new Date(now).toISOString() }).eq("id", id), null);
     const notified = upcoming ? await notifySession(db, row, `Cancelled: ${row.title}`, `${row.title} on ${when(row)} is cancelled.`, actor) : 0;
     return { removed: false, cancelled: true, ...(keep ? { keptBecause: keep } : {}), notified };
@@ -518,8 +535,10 @@ export async function removeSession(db: Db, id: string, actor: string, now: numb
 /**
  * "Stop repeating": the weekly slot ends, and its sessions still to come that
  * nobody has a mark or leave request on are removed, one at a time, each
- * checked again just before it goes. Past sessions, any with marks, and any
- * open for scans now stay. `dryRun` only counts.
+ * checked again just before it goes. An OPD students are given to is cancelled,
+ * never deleted, as Remove does. Past sessions, any with marks, and any open for
+ * scans now stay. Every student of a cancelled day is told, once, with their own
+ * days. `dryRun` only counts.
  */
 export async function stopRepeating(db: Db, slotId: string, body: { dryRun?: boolean }, actor: string, now: number): Promise<ClinicStopRepeatResult> {
   const slot = await sandboxRow(must(await db.from("clinic_timetable_slots").select("*").eq("id", slotId).maybeSingle(), null as SlotRow | null));
@@ -528,33 +547,61 @@ export async function stopRepeating(db: Db, slotId: string, body: { dryRun?: boo
   const rows = must(await db.from("clinic_sessions").select("*").eq("slot_id", slotId).gte("date", today).order("date"), [] as SessionRow[]);
   const coming = rows.filter((r) => instant(r.date, r.end_time) > now);
   const go: SessionRow[] = [];
-  for (const r of coming) if (!inMarkWindow(r, now) && !(await marksOn(db, r.id))) go.push(r);
+  const off: SessionRow[] = []; // OPD with students: kept as Cancelled
+  for (const r of coming) if (!inMarkWindow(r, now) && !(await marksOn(db, r.id))) ((await studentsOnOpd(db, r)).length ? off : go).push(r);
   const lastPast = must(await db.from("clinic_sessions").select("date").eq("slot_id", slotId).lt("date", today).order("date", { ascending: false }).limit(1), [] as { date: string }[])[0]?.date ?? null;
   const ends = (gone: ReadonlySet<string>) => {
     const stays = rows.filter((r) => !gone.has(r.id)); // today's finished ones count as kept too
     return stays.length ? stays[stays.length - 1]!.date : lastPast;
   };
-  if (body.dryRun) return { dryRun: true, removed: go.length, kept: coming.length - go.length, endsOn: ends(new Set(go.map((r) => r.id))) };
-  const gone = new Set<string>();
-  for (const r of go) if (await deleteIfUnmarked(db, r.id)) gone.add(r.id);
-  const removed = go.filter((r) => gone.has(r.id));
-  // The slot ends the day before its first removed session (so no removed day is ever made again),
+  if (body.dryRun) return { dryRun: true, removed: go.length, cancelled: off.length, kept: coming.length - go.length - off.length, endsOn: ends(new Set([...go, ...off].map((r) => r.id))) };
+  const stamp = new Date(now).toISOString();
+  const gone = new Set<string>(); // deleted or cancelled: no longer on
+  const removed: SessionRow[] = [];
+  const cancelled: SessionRow[] = [];
+  const lost = new Map<string, string[]>(); // the days each student loses now
+  for (const r of [...go, ...off]) {
+    const users = await studentsOnOpd(db, r);
+    if (!users.length) {
+      if (!(await deleteIfUnmarked(db, r.id))) continue;
+      removed.push(r);
+    } else {
+      if (await marksOn(db, r.id)) continue;
+      if (r.status !== "cancelled") {
+        must(await db.from("clinic_sessions").update({ status: "cancelled", updated_at: stamp }).eq("id", r.id), null);
+        for (const u of users) lost.set(u, [...(lost.get(u) ?? []), r.date]);
+      }
+      cancelled.push(r);
+    }
+    gone.add(r.id);
+  }
+  const ended = [...removed, ...cancelled].map((r) => r.date).sort();
+  // The slot ends the day before its first removed or cancelled session (so no such day is ever made again),
   // else on its last session still there, else yesterday; never before it starts.
   const last = ends(gone);
-  const end = removed.length ? addDays(removed[0]!.date, -1) : last && last >= today ? last : addDays(today, -1);
-  await addSkipDates(db, slot, removed.map((r) => r.date), now);
-  const stamp = new Date(now).toISOString();
+  const end = ended.length ? addDays(ended[0]!, -1) : last && last >= today ? last : addDays(today, -1);
+  await addSkipDates(db, slot, ended, now);
   if (slot.valid_from && end < slot.valid_from) must(await db.from("clinic_timetable_slots").update({ active: false, updated_at: stamp }).eq("id", slotId), null);
   else must(await db.from("clinic_timetable_slots").update({ valid_to: slot.valid_to && slot.valid_to < end ? slot.valid_to : end, updated_at: stamp }).eq("id", slotId), null);
-  const shown = removed.filter((r) => r.status === "scheduled");
-  if (shown.length) await notifySession(db, shown[0]!, `Cancelled: ${slot.title}`, `${slot.title} no longer repeats every ${WEEKDAYS[slot.weekday]}. It is cancelled from ${fmtDay(shown[0]!.date)}.`, actor);
-  return { dryRun: false, removed: removed.length, kept: coming.length - removed.length, endsOn: ends(gone) };
+  let told = 0;
+  // An OPD that was deleted had no students, so only the cancelled ones have someone to tell.
+  const shown = removed.filter((r) => r.status === "scheduled" && !batchOfKind(r.kind)).sort((a, b) => a.date.localeCompare(b.date));
+  if (shown.length) told += await notifySession(db, shown[0]!, `Cancelled: ${slot.title}`, `${slot.title} no longer repeats every ${WEEKDAYS[slot.weekday]}. It is cancelled from ${fmtDay(shown[0]!.date)}.`, actor, true);
+  // Students with the same days share one send.
+  const sameDays = new Map<string, string[]>();
+  for (const [u, days] of lost) sameDays.set([...days].sort().join("|"), [...(sameDays.get([...days].sort().join("|")) ?? []), u]);
+  for (const [key, userIds] of sameDays) {
+    const days = key.split("|");
+    const list = days.slice(0, 10).map(fmtDay).join("; ");
+    const more = days.length > 10 ? `; and ${days.length - 10} more` : "";
+    told += await notifyClinic({ userIds, title: `Cancelled: ${slot.title}`, text: `${slot.title} no longer repeats every ${WEEKDAYS[slot.weekday]}. Your OPD is cancelled on: ${list}${more}.`, sentBy: actor });
+  }
+  return { dryRun: false, removed: removed.length, cancelled: cancelled.length, kept: coming.length - gone.size, endsOn: ends(gone), told };
 }
 
-export async function patchSession(db: Db, id: string, patch: ClinicSessionPatch, actor: string, now: number, /** Counts who was told. */ count?: { told: number }): Promise<ClinicSession> {
+export async function patchSession(db: Db, id: string, patch: ClinicSessionPatch, actor: string, now: number, /** Counts who was told. */ count: { told: number } = { told: 0 }): Promise<ClinicSessionSaved> {
   const tell = async (...a: Parameters<typeof notifySession>) => {
-    const n = await notifySession(...a);
-    if (count) count.told += n;
+    count.told += await notifySession(...a);
   };
   const found = await sandboxRow(must(await db.from("clinic_sessions").select("*").eq("id", id).maybeSingle(), null as SessionRow | null));
   if (!found) throw new ApiFail("not_found");
@@ -576,6 +623,7 @@ export async function patchSession(db: Db, id: string, patch: ClinicSessionPatch
   if (patch.status !== undefined) next.status = patch.status;
   const merged = { ...old, ...next } as SessionRow;
   if (hhmm(merged.end_time) <= hhmm(merged.start_time)) throw new ApiFail("bad_request", "End must be after start.", { fields: ["end"] });
+  await refuseOpdMove(db, [{ row: old, date: merged.date, kind: merged.kind }]);
   // A weekly session moved to another day leaves its old day empty: the slot must never make that day again.
   if (merged.date !== old.date && old.slot_id) {
     const slot = must(await db.from("clinic_timetable_slots").select("*").eq("id", old.slot_id).maybeSingle(), null as SlotRow | null);
@@ -608,7 +656,7 @@ export async function patchSession(db: Db, id: string, patch: ClinicSessionPatch
   }
   const touched = old.status !== row.status || moved || dropped.length > 0 || added.length > 0 || old.kind !== row.kind;
   if ((batchOfKind(row.kind) || batchOfKind(old.kind)) && touched) for (const c of new Set([...oldCohorts, ...newCohorts])) await markOpdDirty(db, c, "cancelled", now);
-  return setSort(db, toSession(row), patch.sort);
+  return { ...(await setSort(db, toSession(row), patch.sort)), told: count.told };
 }
 
 /** "Case formulation is every Tuesday from now on, 5 to 7 pm, Room 2. It starts on Tue 5 Jan." */
@@ -653,6 +701,8 @@ export async function changeSeries(db: Db, id: string, patch: ClinicSessionPatch
   const later = live.filter((r) => r.id !== anchor.id);
   if (first < todayOf(now)) throw new ApiFail("bad_request", "That day is over. Pick a day that is still to come.", { fields: ["date"] });
   if (later.some((r) => (shifts(r) ? addDays(r.date, by) : r.date) === first)) throw new ApiFail("conflict", "Another one of these is on that day already. Pick another day, or change only this one.", { reason: "overlap_series" });
+  // Every week is checked before the first write, so a refusal leaves the whole series as it was.
+  await refuseOpdMove(db, live.map((r) => ({ row: r, date: r.id === anchor.id ? first : shifts(r) ? addDays(r.date, by) : r.date, kind: change.kind ?? r.kind })));
 
   const text = (v: string | null | undefined, old: string | null) => (v === undefined ? old : v?.trim() || null);
   must(
@@ -1409,6 +1459,8 @@ export async function moveAssignment(db: Db, body: ClinicMoveBody, actor: string
   if (same.some((r) => r.user_id === a.user_id && r.id !== a.id)) throw new ApiFail("conflict", "This student already has that day.");
   const used = same.filter((r) => r.batch === body.batch && r.id !== a.id).length;
   if (!body.force && used >= seats) throw new ApiFail("conflict", seats ? "That day is full." : "There is no OPD on that day.", { seats, used });
+  // The session first: a student never has a live day with nothing to be marked on or ask leave for.
+  if (a.state === "published") await ensureOpdSessions(db, a.cohort_id, [body], timesOf(settings), actor);
   must(await db.from("clinic_opd_assignments").update({ date: body.date, batch: body.batch, source: "moved" }).eq("id", a.id), null);
   if (a.state === "published" && (a.date !== body.date || a.batch !== body.batch)) {
     await notifyClinic({ userIds: [a.user_id], title: "Your OPD day moved", text: `Your OPD day on ${fmtDay(a.date)} (${a.batch}) moved to ${fmtDay(body.date)} (${body.batch}).`, sentBy: actor });
@@ -1448,6 +1500,7 @@ export async function publishPlan(db: Db, body: { cohortId: string; notify?: boo
   const direct = promote.filter((d) => !liveDay.has(`${d.user_id}|${d.date}`));
   const sameDay = promote.filter((d) => liveDay.has(`${d.user_id}|${d.date}`));
 
+  await ensureOpdSessions(db, cohortId, promote, timesOf(await loadSettings(db, cohortId)), actor);
   // Each write only touches rows still in the state this call read, so a second
   // click (or a second admin) finds nothing left to claim and stops.
   const claimed = new Set<string>();

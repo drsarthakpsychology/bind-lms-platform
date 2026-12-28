@@ -21,11 +21,11 @@ afterEach(() => {
 
 describe("tab prefetch", () => {
   it("hubs with no personal numbers are fetched whole ahead of the tap", () => {
-    for (const href of ["/practise", "/me", "/admin/more"]) expect(tabPrefetch(href)).toBe(true);
+    for (const href of ["/practise", "/me"]) expect(tabPrefetch(href)).toBe(true);
   });
 
   it("Home and pages with progress or counts keep the default (their loading shape first)", () => {
-    for (const href of ["/dashboard", "/learn", "/study", "/courses", "/prep", "/notifications", "/doubts", "/admin", "/admin/students", "/practice"]) {
+    for (const href of ["/dashboard", "/learn", "/study", "/courses", "/prep", "/notifications", "/doubts", "/admin", "/admin/students", "/admin/more", "/practice"]) {
       expect(tabPrefetch(href)).toBeUndefined();
       expect(FULL_PREFETCH.has(href)).toBe(false);
     }

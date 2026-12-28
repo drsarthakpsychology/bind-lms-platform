@@ -4,7 +4,7 @@ import { openSession } from "@/lib/auth/open-session";
 import { createClient } from "@/lib/supabase/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimitResult } from "@/lib/rate-limit";
 import { rateLimitFast } from "@/lib/rate-limit-fast";
 import { finishSetup } from "@/lib/auth/setup";
 import { checkNewPassword } from "@/lib/auth/password-policy";
@@ -39,7 +39,8 @@ export async function completeSetup(_prev: SetupState, formData: FormData): Prom
   // Throttle guessing of setup links per network (each try also costs a
   // password hash and a database read).
   const ip = ((await headers()).get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "unknown";
-  if (!rateLimitFast(`setup:ip:${ip}`, 20) || !(await rateLimit(`setup:ip:${ip}`, 20))) {
+  // This server's own counter always holds; the shared one blocks only on a clear "over the limit".
+  if (!rateLimitFast(`setup:ip:${ip}`, 20) || (await rateLimitResult(`setup:ip:${ip}`, 20)) === "limited") {
     return { error: "Too many tries. Wait a minute and try again." };
   }
   // Same order of messages as before: password rule, then the two boxes, then the link.

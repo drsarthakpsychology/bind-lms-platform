@@ -1,9 +1,8 @@
 /**
  * The one script of the public website. Every page is complete without it: all
  * words and links are there, and the green buttons open WhatsApp. It adds the
- * fee helper, the form "Ask us to call you", the door between the homepage and
- * "Patients", the message to the college, and the private step counts
- * (src/lib/funnel). The menu and the search: ./nav.js.
+ * fee helper, the form "Ask us to call you", the message to the college, and the private step counts
+ * (src/lib/funnel). The menu and the search: ./nav.js. The homepage: ./home.js.
  */
 import { wireFee } from "./fee.js";
 import "./nav.js";
@@ -37,10 +36,10 @@ form?.addEventListener("submit", async (e) => {
   if (form.dataset.busy) return;
   const button = $("button", form);
   const note = $("[data-note]", form);
-  const say = (text, withNumber) => {
+  const say = (text, withWays) => {
     note.hidden = false;
     $("[data-said]", note).textContent = text;
-    $("a", note).hidden = !withNumber;
+    $("[data-ways]", note).hidden = !withWays;
   };
   $$("[data-note],[data-fault]", form).forEach((x) => (x.hidden = true));
   $$("[aria-invalid]", form).forEach((x) => ["aria-invalid", "aria-describedby"].forEach((a) => x.removeAttribute(a)));
@@ -80,34 +79,14 @@ form?.addEventListener("submit", async (e) => {
 form?.addEventListener("input", () => count("form_start"), { once: true });
 
 
-/* ------------------------------------------------------------- the door */
-/**
- * From the first picture of the homepage into "Patients" the door opens: a view
- * transition between two pages, only that way. The page "Patients" allows it in
- * its styles (styles/patients.ts); this one only in the moment of the press, so
- * every other way, and Back, is a plain change. Browsers that cannot, and
- * people who want less movement, get the plain page.
- */
-const door = $(".h-pic");
-if (door && "onpagereveal" in window) {
-  const allow = Object.assign(doc.createElement("style"), { textContent: "@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}" });
-  doc.addEventListener("click", (e) => {
-    const a = e.target.closest?.("a[href]");
-    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !a.pathname.endsWith("/psychology-internship")) return;
-    if (door.getBoundingClientRect().bottom > innerHeight * 0.3) doc.head.append(allow);
-  });
-  addEventListener("pagereveal", (e) => { allow.remove(); plain(e); });
-} else addEventListener("pageswap", (e) => plain(e));
-/** This way there is no movement; that it was left out is no fault to report. */
-function plain({ viewTransition: t }) {
+/* ------------------------------------------------------------ the homepage */
+if ($(".h-door")) import("./home.js");
+/** "Patients" allows a view transition into itself (styles/patients.ts). No page asks for one any more, so every change of page is plain; that it was left out is no fault to report. */
+addEventListener("pageswap", ({ viewTransition: t }) => {
   if (!t) return;
   for (const x of [t.ready, t.finished]) x.catch(() => {});
   t.skipTransition();
-}
-/* On a laptop the top of the homepage turns white once the dark picture is gone. */
-const first = $(".h-door");
-if (first && "IntersectionObserver" in window)
-  new IntersectionObserver(([x]) => $(".s-top").classList.toggle("s-white", !x.isIntersecting), { rootMargin: "-80px 0px 0px" }).observe(first);
+});
 
 /* a link to a folded part opens it (new browsers do this themselves, older phones do not) */
 function openFromLink() {

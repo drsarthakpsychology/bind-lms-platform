@@ -26,7 +26,7 @@ import { adminTravel } from "@/lib/clinic/travel";
 import type { SessionRow } from "@/lib/clinic/types";
 import { adminVisitCases } from "@/lib/clinic/visit-cases";
 import { adminRequests as courseRequests } from "@/lib/course-end/store";
-import { followUpsDueNow } from "@/lib/crm/due";
+import { loadWaitingEnquiries } from "@/lib/crm/new-enquiries";
 import { readOnce } from "@/lib/db/read-once";
 import { openDeletionRequests, type RemovalDb } from "@/lib/people/removal";
 import { adminSight } from "@/lib/people/sight";
@@ -389,9 +389,9 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
       return doneToday(db, me.id, now, (u) => !cohort || batchOf(u) !== null);
     }),
     part(["enquiries"], null, async () => {
-      const r = await followUpsDueNow(admin, new Date(now).toISOString());
-      if (r.error) throw new Error(r.error.message);
-      return r.count ?? 0;
+      // New ones and follow-ups due: a person in both is one.
+      const r = await loadWaitingEnquiries(admin, now);
+      return new Set([...r.fresh, ...r.due]).size;
     }),
   ]);
   if (done?.failed.length) missing.push({ part: "done", batch: null, slow: false });

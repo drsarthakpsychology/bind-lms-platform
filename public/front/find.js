@@ -4,11 +4,11 @@
  * ("certifcate"), half words ("certi") and knows a few words of Hindi written
  * with English letters. Used by nav.js; tested in src/components/front/find.test.ts.
  */
-const STOP = new Set("a an and any are as at be can could did do does for from get got has have how i if in into is it its just me much my need of on or our please should so some tell that the their them then there they this to us want was we what when which who will with would you your hai h ka ki ke ko kya mein me se aur ye yeh hota hoga hain mujhe main milega milegi milta milti lagega lagegi batao bataye chahiye kar karna karne sakte sakta sakti sakti ho gaya gayi liye kaun kon par bhi tha the thi raha rahi".split(" "));
+const STOP = new Set("a an and any are as at be can could did do does for from get got has have how i if in into is it its just me much my need no of on or our please should so some tell that the their them then there they this to us want was we what when which who will with would you your hai h ka ki ke ko kya mein me se aur ye yeh hota hoga hain mujhe main milega milegi milta milti lagega lagegi batao bataye chahiye kar karna karne sakte sakta sakti sakti ho gaya gayi liye kaun kon par bhi tha the thi raha rahi".split(" "));
 /** One word for many: applied to what is typed and to what is written. */
 const SAME = Object.fromEntries(
   [
-    "fee fees price prices pricing cost costs charge charges paisa paise rupee rupees rs amount kitna kitni kitne money",
+    "fee fees fess feez price prices pricing cost costs charge charges paisa paise rupee rupees rs amount kitna kitni kitne money",
     "certificate certificates certi cert certification certificat",
     "internship internships intern interns",
     "refund refunds moneyback refundable",
@@ -20,7 +20,7 @@ const SAME = Object.fromEntries(
     "leave leaves chutti holiday holidays",
     "exam exams test tests",
     "patient patients mareez client clients",
-    "number no nambar contact",
+    "number nambar",
     "real asli genuine sach",
     "valid validity recognised recognized recognition recognise",
     "accept accepted accepts acceptance approve approved",
@@ -32,7 +32,10 @@ const SAME = Object.fromEntries(
   ].flatMap((line) => line.split(" ").map((w) => [w, line.split(" ")[0]])),
 );
 
-const plain = (s) => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u2018\u2019']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+/** The common words in Hindi letters, without the dot below (nukta). */
+const HINDI = { "फीस": "fee", "पैसा": "fee", "पैसे": "fee", "सर्टिफिकेट": "certificate", "इंटर्नशिप": "internship", "ऑनलाइन": "online", "हिंदी": "hindi", "हिन्दी": "hindi", "मरीज": "patient", "डॉक्टर": "doctor", "कॉलेज": "college", "कब": "start", "कहाँ": "where", "कहां": "where", "पता": "address", "छुट्टी": "leave", "रिफंड": "refund", "नौकरी": "job", "सुरक्षित": "safe", "परीक्षा": "exam", "उम्र": "age", "डिग्री": "degree", "लडकी": "girl" };
+const hindi = (s) => s.normalize("NFD").replace(/\u093c/g, "").replace(/[\u0900-\u097f]+/g, (w) => HINDI[w] ?? HINDI[w.normalize("NFC")] ?? w);
+const plain = (s) => hindi(String(s ?? "")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u2018\u2019']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const stem = (w) => SAME[w] ?? (w.length > 4 && w.endsWith("ies") ? `${w.slice(0, -3)}y` : w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? (SAME[w.slice(0, -1)] ?? w.slice(0, -1)) : w);
 const words = (s) => plain(s).split(" ").filter(Boolean).map(stem);
 
@@ -77,7 +80,8 @@ export function ready(items) {
 }
 
 function whole(list, typed, most, slip) {
-  const raw = plain(typed);
+  // "How much" alone asks for the fee; "how much must I attend" does not.
+  const raw = plain(typed).replace(/^how much( is (it|this))?$/, "fee").replace(/\b(phone|mobile|contact|whatsapp) no\b/, "$1 number");
   const all = raw.split(" ").filter(Boolean);
   if (!all.length || raw.length < 2) return [];
   const few = all.filter((w) => !STOP.has(w));

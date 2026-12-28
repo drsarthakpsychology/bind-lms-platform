@@ -26,6 +26,7 @@ import { textToHtml } from "@/lib/email/rich-html";
 import { appUrl } from "@/lib/app-url";
 import { assertSandbox, chunk, cohortStudents, loadBundle, loadSettings, must, namesOf, opdTaking, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
 import { opdDays, seatsOn } from "./opd";
+import { ensureOpdSessions } from "./opd-sessions";
 import { TEAM_RULE, buildTeams, changedUsers, diffPlan, leadsNeeded, nextTeamNames, planTeams, suggestedLeads, type PlanDiff, type RotResult, type RotTeam } from "./team-plan";
 import { addDays, weekday } from "./time";
 import { batchOfKind } from "./timetable";
@@ -684,6 +685,8 @@ export async function syncSchedule(db: Db, cohortId: string, actor: string | nul
   if (!ctx.teams.length) return { added: 0, removed: 0, moved: 0, notified: 0, newTeams };
   const { diff } = compute(ctx, Boolean(opts.fillEmpty), opts.onlyUsers ?? null);
   const stamp = new Date(now).toISOString();
+  // Each new day has a clinic session before any student is on it (marks and leave need one).
+  await ensureOpdSessions(db, cohortId, [...diff.insert, ...diff.rebatch.map((x) => ({ date: x.date, batch: x.to }))], timesOf(ctx.b.settings), actor);
   // New days first, then batch changes, then removals: a failure half way never leaves a student with fewer days.
   for (const part of chunk(diff.insert, 500)) {
     const r = await db.from("clinic_opd_assignments").insert(part.map((x) => ({ cohort_id: cohortId, user_id: x.userId, date: x.date, batch: x.batch, state: "published", source: "new", published_at: stamp, created_by: actor })));

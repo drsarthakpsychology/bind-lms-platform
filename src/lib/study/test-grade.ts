@@ -50,7 +50,7 @@ export function keepServerTests<T extends { best: number; total: number }>(
 export type GradedQuestion = { key: string; answer: number; correct: boolean; why: Mcq["why"] | null };
 
 /** What submitModuleTest and submitCheckpoint answer. `review` carries the answers, sent only after the picks are in. `kept` (checkpoints): the server stored the answers in the history itself. */
-export type ModuleTestGrade = { ok: boolean; kept?: boolean; right?: number; total?: number; review?: GradedQuestion[]; limited?: boolean };
+export type ModuleTestGrade = { ok: boolean; kept?: boolean; right?: number; total?: number; review?: GradedQuestion[]; limited?: boolean; /** The sign-in is gone: sending again cannot work until the student signs in. */ signedOut?: boolean; /** The account is paused or its access ended. */ ended?: boolean };
 
 /**
  * A module test's questions for the browser: no answer and no explanation

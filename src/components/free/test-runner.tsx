@@ -3,25 +3,43 @@
 import * as React from "react";
 import Link from "next/link";
 import { CrisisLine } from "./free-shell";
-import { INSTRUMENTS, TRAITS, getInstrument, scoreInstrument, type Instrument, type Result } from "@/lib/free/tests";
+import { INSTRUMENTS, TRAITS, getInstrument, scoreInstrument, selfHarmAnswered, type Instrument, type Result } from "@/lib/free/tests";
 import { useFree } from "./look";
 
-type Stage = "intro" | "questions" | "extra" | "result";
+/** Steps: 0 the start, 1 to n the questions, n + 1 the extra question, n + 2 the result. */
+type StepState = { selfCheck?: string; step?: number } | null;
 
 /**
  * One questionnaire, one question at a time (tap an answer to move on, like
  * a typeform). Scored in the browser; answers are never stored or sent.
+ * Each step is one entry in the browser history (the step number only, never
+ * an answer), so the phone's Back button goes back one question.
  */
 export function TestRunner({ id }: { id: string }) {
   const { s } = useFree();
   const inst = getInstrument(id) as Instrument;
-  const [stage, setStage] = React.useState<Stage>("intro");
-  const [i, setI] = React.useState(0);
-  const [answers, setAnswers] = React.useState<(number | undefined)[]>(() => Array(inst.items.length).fill(undefined));
+  const total = inst.items.length;
+  const [step, setStep] = React.useState(0);
+  const [answers, setAnswers] = React.useState<(number | undefined)[]>(() => Array(total).fill(undefined));
   const [extra, setExtra] = React.useState<number | null>(null);
-  const [result, setResult] = React.useState<Result | null>(null);
   const headRef = React.useRef<HTMLHeadingElement>(null);
   const firstRender = React.useRef(true);
+  const stage = step === 0 ? "intro" : step <= total ? "questions" : step === total + 1 ? "extra" : "result";
+  const i = Math.min(Math.max(step - 1, 0), total - 1);
+  const urgent = selfHarmAnswered(inst, answers);
+
+  React.useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const state = e.state as StepState;
+      const want = state?.selfCheck === id ? (state.step ?? 0) : 0;
+      // Never past the first question without an answer (Back after "Take it again", or after a reload).
+      const open = answers.findIndex((a) => a === undefined);
+      if (open === 0) setStep(want === 0 ? 0 : Math.min(want, 1));
+      else setStep(open === -1 ? want : Math.min(want, open + 1));
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [id, answers]);
 
   // Move keyboard / screen-reader focus to each new question (not on page load).
   React.useEffect(() => {
@@ -30,39 +48,40 @@ export function TestRunner({ id }: { id: string }) {
       return;
     }
     headRef.current?.focus({ preventScroll: true });
-  }, [stage, i]);
+  }, [step]);
 
-  function finish(final: (number | undefined)[]) {
-    setResult(scoreInstrument(inst, final as number[]));
-    setStage("result");
-    window.scrollTo({ top: 0 });
+  function goTo(next: number) {
+    window.history.pushState({ selfCheck: id, step: next }, "");
+    setStep(next);
+    if (next === total + 2) window.scrollTo({ top: 0 });
   }
 
   function answer(value: number) {
     const next = answers.slice();
     next[i] = value;
     setAnswers(next);
-    if (i < inst.items.length - 1) {
-      setI(i + 1);
-      return;
-    }
-    if (inst.extra && next.some((v) => (v ?? 0) > 0)) setStage("extra");
-    else finish(next);
+    if (i < total - 1) goTo(step + 1);
+    else goTo(inst.extra && next.some((v) => (v ?? 0) > 0) ? total + 1 : total + 2);
+  }
+
+  function answerExtra(value: number) {
+    setExtra(value);
+    goTo(total + 2);
   }
 
   function restart() {
-    setAnswers(Array(inst.items.length).fill(undefined));
+    setAnswers(Array(total).fill(undefined));
     setExtra(null);
-    setResult(null);
-    setI(0);
-    setStage("questions");
+    goTo(1);
   }
 
   const onKey = (e: React.KeyboardEvent) => {
-    if (stage !== "questions") return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const n = Number(e.key);
-    if (n >= 1 && n <= inst.options.length) answer(inst.options[n - 1].value);
-    if (e.key === "Backspace" && i > 0) setI(i - 1);
+    if (stage === "extra") {
+      if (n >= 1 && n <= inst.extra!.options.length) answerExtra(n - 1);
+    } else if (n >= 1 && n <= inst.options.length) answer(inst.options[n - 1].value);
+    if (e.key === "Backspace" && step > 1) window.history.back();
   };
 
   if (stage === "intro") {
@@ -88,7 +107,7 @@ export function TestRunner({ id }: { id: string }) {
             <li>This is a screening tool, not a diagnosis.</li>
           </ul>
           <div className={s.runNav}>
-            <button type="button" className={`${s.btn} ${s.btnLime}`} onClick={() => setStage("questions")}>
+            <button type="button" className={`${s.btn} ${s.btnLime}`} onClick={() => goTo(1)}>
               Start <span aria-hidden>→</span>
             </button>
           </div>
@@ -104,6 +123,11 @@ export function TestRunner({ id }: { id: string }) {
     const options = isExtra ? inst.extra!.options.map((label, v) => ({ label, value: v })) : inst.options;
     const current = isExtra ? extra : answers[i];
     return (
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 16 }}>
+      {/* Thoughts of death or self-harm: help shows at once, not only on the result. */}
+      <div role="alert" style={{ display: urgent ? undefined : "none" }}>
+        {urgent ? <CrisisLine urgent look={s} /> : null}
+      </div>
       <div className={s.runner} onKeyDown={onKey}>
         <div className={s.runTop}>
           <span>{inst.name}</span>
@@ -126,10 +150,8 @@ export function TestRunner({ id }: { id: string }) {
                 aria-checked={current === o.value}
                 className={s.opt}
                 onClick={() => {
-                  if (isExtra) {
-                    setExtra(o.value);
-                    finish(answers);
-                  } else answer(o.value);
+                  if (isExtra) answerExtra(o.value);
+                  else answer(o.value);
                 }}
               >
                 <span className={s.optKey} aria-hidden>
@@ -144,12 +166,12 @@ export function TestRunner({ id }: { id: string }) {
               type="button"
               className={`${s.btn} ${s.btnWhite} ${s.btnSm}`}
               disabled={!isExtra && i === 0}
-              onClick={() => (isExtra ? setStage("questions") : setI(i - 1))}
+              onClick={() => window.history.back()}
             >
               ← Back
             </button>
             {!isExtra && answers[i] !== undefined && i < inst.items.length - 1 ? (
-              <button type="button" className={`${s.btn} ${s.btnWhite} ${s.btnSm}`} onClick={() => setI(i + 1)}>
+              <button type="button" className={`${s.btn} ${s.btnWhite} ${s.btnSm}`} onClick={() => goTo(step + 1)}>
                 Next →
               </button>
             ) : null}
@@ -159,10 +181,11 @@ export function TestRunner({ id }: { id: string }) {
           </p>
         </div>
       </div>
+      </div>
     );
   }
 
-  return <ResultView inst={inst} result={result!} extra={extra} onRestart={restart} headRef={headRef} />;
+  return <ResultView inst={inst} result={scoreInstrument(inst, answers as number[])} extra={extra} onRestart={restart} headRef={headRef} />;
 }
 
 function ScaleBar({ bands, score, max }: { bands: { min: number; max: number }[]; score: number; max: number }) {
@@ -199,7 +222,7 @@ function ResultView({
   if (result.kind === "total" || result.kind === "who5") {
     const higherIsWorse = result.kind === "total" && inst.id !== "self-esteem";
     headline = (
-      <div className={s.scoreCard} data-tone={result.band.tone}>
+      <div className={s.scoreCard} data-tone={urgent ? "high" : result.band.tone}>
         <span className={s.label} style={{ color: "inherit" }}>
           Your {inst.name} score
         </span>
@@ -207,15 +230,22 @@ function ResultView({
           {result.score}
           <small> / {result.max}</small>
         </p>
-        <p className={s.scoreLabel}>{result.band.label}</p>
+        {/* A low total never plays down thoughts of death. */}
+        {!urgent || result.band.tone === "moderate" || result.band.tone === "high" ? <p className={s.scoreLabel}>{result.band.label}</p> : null}
         <ScaleBar bands={inst.bands!} score={result.score} max={result.max} />
-        <p>{result.band.advice}</p>
+        <p>{urgent ? "Your answer to question 9 matters more than this number. Please get help today." : result.band.advice}</p>
         {result.kind === "who5" ? <p className={s.small}>(Raw score {result.raw} of 25, multiplied by 4. Higher is better.)</p> : null}
         {higherIsWorse ? <p className={s.small}>Higher scores mean more symptoms.</p> : null}
       </div>
     );
-    next =
-      result.band.tone === "ok"
+    next = urgent
+      ? [
+          "Call Tele-MANAS on 14416 now. It is free, private, and open day and night.",
+          "Tell someone you trust today, and ask them to stay with you.",
+          "If you might act on these thoughts, call 112 or go to the nearest hospital emergency.",
+          "See a psychiatrist or clinical psychologist as soon as you can. Show them this result.",
+        ]
+      : result.band.tone === "ok"
         ? ["Keep doing what works for you: sleep, movement, people you trust.", "Check in again any time things change."]
         : result.band.tone === "mild"
           ? ["Try a calm exercise below, and take this again in 2 weeks.", "Tell someone you trust how you've been feeling.", "If it's getting worse or not easing, talk to a professional."]
@@ -293,14 +323,13 @@ function ResultView({
           <h3>About question 9</h3>
           <p>
             You said you&apos;ve had thoughts of being better off dead or of hurting yourself. Whatever your total score,
-            that matters. Please tell someone you trust today, and call Tele-MANAS on 14416. If you might act on these
-            thoughts, call 112 or go to the nearest hospital emergency.
+            that matters, and help is there today.
           </p>
         </div>
       ) : null}
 
       <div className={s.box}>
-        <h3>What to do next</h3>
+        <h3>{urgent ? "Get help today" : "What to do next"}</h3>
         <ul className={s.ticks}>
           {next.map((n) => (
             <li key={n}>{n}</li>

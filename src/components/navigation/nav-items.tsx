@@ -6,7 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Home, Play, LayoutDashboard, Users, BookOpen, Inbox, Mail, Wrench, Pill, Stethoscope, Mic, NotebookPen, Gauge, HeartPulse, ClipboardCheck, ClipboardList, Radar, IdCard, Languages, ToggleLeft, Target, Layers, Flag, ShieldCheck, FileCheck, ListFilter, Activity, Copyright, Sparkles, Sun, Gamepad2, Trophy, Route, MessageCircleQuestion, KeyRound, Award, Medal, BarChart3, Bell, Settings, UserRound, Menu, CalendarDays,
   PhoneCall, CalendarX2, ScanLine, FileUp, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { activeNavHref } from "./sections";
+import { activeNavHref, navCountId } from "./sections";
 import { shownPlace, usePendingNav } from "./nav-progress";
 
 /**
@@ -92,7 +92,10 @@ export function NavItems({
   onNavigate,
   className,
   quiet = false,
+  counts,
 }: {
+  /** What waits behind a place, by its address. Its words carry the id `nav-count` plus the address, read out with the name. */
+  counts?: Record<string, React.ReactNode>;
   items: NavItem[];
   onNavigate?: () => void;
   className?: string;
@@ -135,9 +138,10 @@ export function NavItems({
               data-lit={active ? "" : undefined}
               // The name stays readable to screen readers in every sidebar size.
               aria-label={item.label}
+              aria-describedby={counts?.[item.href] ? navCountId(item.href) : undefined}
               title={item.label}
               className={cn(
-                "nav-link group/nav flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border-2 px-3 py-2 text-sm font-bold transition-[color,background-color,box-shadow,transform,translate,scale] duration-fast ease-snappy",
+                "nav-link group/nav relative flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border-2 px-3 py-2 text-sm font-bold transition-[color,background-color,box-shadow,transform,translate,scale] duration-fast ease-snappy",
                 quiet
                   ? active
                     ? "border-transparent bg-[var(--ds-tint)] text-foreground [&_.nav-icon]:text-link"
@@ -160,6 +164,7 @@ export function NavItems({
                   {item.short}
                 </span>
               ) : null}
+              {counts?.[item.href]}
             </Link>
           </React.Fragment>
         );

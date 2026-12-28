@@ -92,7 +92,8 @@ export async function addEmail(email: string, typed: string): Promise<AddEmailRe
   const had = await Promise.all(["profiles", "enquiries", "crm_contacts", "credential_invites"].map((t) => admin.from(t).select("email").ilike("email", escapeLike(to)).limit(1)));
   if (had.some((r) => r.error)) return away;
   if (had.some((r) => r.data?.length)) {
-    const other = (await loadPeople(admin)).find((x) => x.email === to);
+    // Who has it is a help. When the people cannot be read, the refusal still stands.
+    const other = (await loadPeople(admin).catch(() => [])).find((x) => x.email === to);
     return { error: "Another person already has this email.", taken: true, openKey: other?.key ?? null };
   }
 
@@ -219,7 +220,9 @@ export async function emailPeople(input: { emails: string[]; subject: string; bo
   if (want.size > PERSONAL_LIMITS.recipients) return { ...NO_REPORT, error: `${PERSONAL_LIMITS.recipients} people at a time at most.` };
   const admin = createAdminClient();
   const audience = isEnrolFilter(input.audience) ? input.audience : "";
-  const inPipeline = (await loadPeople(admin)).filter((p) => want.has(p.email));
+  const everyone = await loadPeople(admin).catch(() => null);
+  if (!everyone) return { ...NO_REPORT, error: "The people could not be read. Nothing was sent. Try again." };
+  const inPipeline = everyone.filter((p) => want.has(p.email));
   if (!inPipeline.length) return { ...NO_REPORT, error: "None of these people are in the pipeline." };
   // Somebody who asked for a call gave no email: nothing is sent to the address that stands in for one.
   const reachable = inPipeline.filter((p) => !phoneOnly(p.email));
@@ -263,5 +266,6 @@ export async function logWhatsApp(emails: string[], text: string): Promise<Resul
   const { error } = await admin.from("crm_activities").insert(list.map((email) => ({ email, kind: "whatsapp", body, created_by: me.id })));
   if (error) return { error: "Couldn't save that." };
   revalidatePath("/admin/people");
+  revalidatePath("/admin");
   return { error: null };
 }

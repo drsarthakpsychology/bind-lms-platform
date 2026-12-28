@@ -414,7 +414,7 @@ export function LoadError({ what = "this list", href }: { what?: string; href?: 
   return (
     <Notice tone="alert">
       <span>
-        Could not load {what}.{" "}
+        {what.charAt(0).toUpperCase() + what.slice(1)} could not be read.{" "}
         {href ? (
           <Link href={href} className="font-bold underline underline-offset-4">
             Try again

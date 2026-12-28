@@ -58,7 +58,7 @@ describe("session calendar (website)", () => {
 
 describe("edit a session (website)", () => {
   it("saves only what changed, tells students, and Undo sends it back", async () => {
-    const patch = vi.fn(async (_id: string, p: Record<string, unknown>) => ok(session(p as Partial<ClinicSession>)));
+    const patch = vi.fn(async (_id: string, p: Record<string, unknown>) => ok({ ...session(p as Partial<ClinicSession>), told: 2 }));
     const done = vi.fn();
     render(
       <UndoProvider>
@@ -73,7 +73,7 @@ describe("edit a session (website)", () => {
     });
     expect(patch).toHaveBeenCalledWith("s1", { date: "2026-12-23", start: "11:00", cohortIds: ["c1", "c2"], notify: true });
     expect(done).toHaveBeenCalled();
-    expect(screen.getByText("Moved to Wednesday 23 December, 11 am to 12 pm. Students got a notice.")).toBeTruthy();
+    expect(screen.getByText("Moved to Wednesday 23 December, 11 am to 12 pm. 2 students got a notice.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Open Wed 23 Dec" }).getAttribute("href")).toBe("/x?date=2026-12-23");
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Undo" }));
@@ -141,7 +141,7 @@ describe("edit a session (website)", () => {
       fireEvent.click(screen.getByRole("button", { name: "Cancel session" }));
     });
     expect(patch).toHaveBeenCalledWith("s1", { status: "cancelled", notify: true });
-    expect(screen.getByText("DAY 3 is cancelled. Students got a notice.")).toBeTruthy();
+    expect(screen.getByText("DAY 3 is cancelled. No notice went out.")).toBeTruthy();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     });

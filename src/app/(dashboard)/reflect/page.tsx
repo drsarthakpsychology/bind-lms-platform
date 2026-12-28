@@ -33,13 +33,17 @@ export default async function ReflectPage() {
     );
   }
 
-  const entries = ((await listJournal(supabase, user.id)) ?? []).map((e) => ({ ...e, moodTag: e.moodTag ?? undefined }));
+  const read = await listJournal(supabase, user.id);
+  const loadFailed = read === null;
+  const entries = (read ?? []).map((e) => ({ ...e, moodTag: e.moodTag ?? undefined }));
 
   if (await uiV2Role((await requireSession())?.role)) {
     return (
       <PageFrame title="Journal" back={{ href: "/me", label: "Me" }} lead="Private to you. No teacher or admin sees it.">
         <JournalView
           v2
+          key={loadFailed ? "failed" : "read"}
+          loadFailed={loadFailed}
           userId={user.id}
           initialEntries={entries}
         />
@@ -55,6 +59,8 @@ export default async function ReflectPage() {
 
       <Reveal delay={0.15} className="mt-6">
         <JournalView
+          key={loadFailed ? "failed" : "read"}
+          loadFailed={loadFailed}
           userId={user.id}
           initialEntries={entries}
         />

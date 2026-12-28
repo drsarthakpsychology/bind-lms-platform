@@ -12,3 +12,9 @@ export function loginHref(path: string): string {
   const back = returnPath(path);
   return back ? `/login?next=${encodeURIComponent(back)}` : "/login";
 }
+
+/** The sign-in page for someone whose sign-in could not be checked (not: signed out). It says so, and lets them in by itself once the check works again. */
+export function busyHref(path: string | null): string {
+  const back = returnPath(path);
+  return `/login?why=busy${back ? `&next=${encodeURIComponent(back)}` : ""}`;
+}

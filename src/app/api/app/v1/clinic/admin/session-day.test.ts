@@ -290,7 +290,7 @@ describe("Stop repeating", () => {
     const r = await call(stopRoute, `/clinic/admin/timetable/${SLOT}/stop`, T.admin, "POST", { dryRun: true }, SLOT);
     expect(r.status).toBe(200);
     // Today's DAY 1 (not started) and 20 Dec go; 27 Dec (leave asked) and 3 Jan (a mark) stay.
-    expect(r.data).toEqual({ dryRun: true, removed: 2, kept: 2, endsOn: "2027-01-03" });
+    expect(r.data).toEqual({ dryRun: true, removed: 2, cancelled: 0, kept: 2, endsOn: "2027-01-03" });
     expect(sessions()).toHaveLength(6);
   });
 

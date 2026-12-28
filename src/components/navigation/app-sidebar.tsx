@@ -25,8 +25,11 @@ export function AppSidebar({
   studentSide = true,
   adminPreview = false,
   quiet = false,
+  counts,
   className,
 }: {
+  /** What waits behind a place, by its address (admin). */
+  counts?: Record<string, React.ReactNode>;
   /** New design (ui_v2): hairline edge, no hard borders. */
   quiet?: boolean;
   items: NavItem[];
@@ -47,7 +50,7 @@ export function AppSidebar({
     >
       {focus ? <FoldControl quiet={quiet} /> : null}
       <div className="side-scroll flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-4">
-        <NavItems items={items} quiet={quiet} />
+        <NavItems items={items} quiet={quiet} counts={counts} />
         {adminPreview ? (
           <p className="side-wide mt-5 flex items-start gap-2 rounded-xl border-2 border-dashed border-foreground px-3 py-2 text-caption font-semibold">
             <Eye className="mt-0.5 size-4 shrink-0" aria-hidden />

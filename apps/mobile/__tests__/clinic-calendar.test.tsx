@@ -157,7 +157,7 @@ describe("Edit a session", () => {
     await wf(() => expect(clinicMock.state().sessions.find((x) => x.id === c.id)!.place).toBe("Room 9"));
     expect(onClose).toHaveBeenCalled();
     const withUndo = show.mock.calls.find((call) => typeof call[1] === "object" && call[1]?.action);
-    expect(withUndo![0]).toBe("Saved. Students get a notification.");
+    expect(withUndo![0]).toBe("Saved. 3 students get a notification.");
     await act(async () => (withUndo![1] as { action: { onPress: () => void } }).action.onPress());
     await wf(() => expect(clinicMock.state().sessions.find((x) => x.id === c.id)!.place).toBe(editableOf(s).place));
   });

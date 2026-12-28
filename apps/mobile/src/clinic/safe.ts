@@ -68,6 +68,7 @@ export function session(v: unknown): C.ClinicSession {
   const kind = oneOf(r.kind, KINDS, "other");
   return {
     id: str(r.id),
+    ...(typeof r.told === "number" ? { told: r.told } : {}),
     date: str(r.date),
     start: str(r.start, "00:00"),
     end: str(r.end, "00:00"),

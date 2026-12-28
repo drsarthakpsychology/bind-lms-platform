@@ -286,20 +286,20 @@ export const adminClinicCalls = {
   /** Makes the sessions from the timetable for the next 8 weeks (adds only what is missing). */
   apply: (cohortId: string) => api.post<W.ClinicApplyResult>("/clinic/admin/timetable/apply", { cohortId, from: todayIST(), to: addDays(todayIST(), 55) } satisfies W.ClinicApplyBody),
   /** `checkOverlap`: refused (409, reason "overlap") when another session of the cohort is on then; send again without it to add anyway. */
-  addSession: (d: C.OneOffDraft, checkOverlap = false) => api.post<unknown>("/clinic/admin/sessions", { cohortIds: d.cohortIds, date: d.date, start: d.start, end: d.end, kind: d.kind, title: d.title, place: d.place, onlineLink: d.link, compulsory: d.compulsory, note: d.note, notify: true, ...(checkOverlap ? { checkOverlap: true } : {}), ...(d.repeatUntil ? { repeatUntil: d.repeatUntil } : {}) } satisfies W.ClinicSessionBody),
+  addSession: async (d: C.OneOffDraft, checkOverlap = false) => S.session(await api.post<unknown>("/clinic/admin/sessions", { cohortIds: d.cohortIds, date: d.date, start: d.start, end: d.end, kind: d.kind, title: d.title, place: d.place, onlineLink: d.link, compulsory: d.compulsory, note: d.note, notify: true, ...(checkOverlap ? { checkOverlap: true } : {}), ...(d.repeatUntil ? { repeatUntil: d.repeatUntil } : {}) } satisfies W.ClinicSessionBody)),
   /** A mistaken session nobody has a mark on goes for good (409 has_marks otherwise). */
   removeSession: (id: string) => api.del<W.ClinicRemoveSessionResult>(`/clinic/admin/sessions/${enc(id)}`),
   /** Ends a weekly slot and removes its future sessions nobody has a mark on. `dryRun`: only counts. */
   stopRepeating: async (slotId: string, dryRun: boolean): Promise<C.StopRepeat> => {
     const r = (await api.post<unknown>(`/clinic/admin/timetable/${enc(slotId)}/stop`, { dryRun } satisfies W.ClinicStopRepeatBody)) as Partial<W.ClinicStopRepeatResult> | null;
-    return { removed: Number(r?.removed ?? 0), kept: Number(r?.kept ?? 0), endsOn: typeof r?.endsOn === "string" ? r.endsOn : null };
+    return { removed: Number(r?.removed ?? 0), cancelled: Number(r?.cancelled ?? 0), kept: Number(r?.kept ?? 0), endsOn: typeof r?.endsOn === "string" ? r.endsOn : null };
   },
   /** The calendar's Edit: only the fields that changed (cohorts too on a new server; an older one keeps them, see the answer's cohortIds). */
   editSession: async (id: string, patch: EditPatch, notify: boolean) => S.session(await api.patch<unknown>(`/clinic/admin/sessions/${enc(id)}`, { ...(patch as W.ClinicSessionPatch), notify } satisfies W.ClinicSessionPatch)),
   /** Cancel or put back on, at once (the toast has Undo). */
   setSessionStatus: async (id: string, status: "scheduled" | "cancelled") => S.session(await api.patch<unknown>(`/clinic/admin/sessions/${enc(id)}`, { status, notify: true } satisfies W.ClinicSessionPatch)),
-  moveSession: (id: string, b: { date: string; start: string; end: string; note: string | null }) => api.patch<unknown>(`/clinic/admin/sessions/${enc(id)}`, { date: b.date, start: b.start, end: b.end, note: b.note, notify: true } satisfies W.ClinicSessionPatch),
-  cancelSession: (id: string, note: string | null) => api.patch<unknown>(`/clinic/admin/sessions/${enc(id)}`, { status: "cancelled", note, notify: true } satisfies W.ClinicSessionPatch),
+  moveSession: async (id: string, b: { date: string; start: string; end: string; note: string | null }) => S.session(await api.patch<unknown>(`/clinic/admin/sessions/${enc(id)}`, { date: b.date, start: b.start, end: b.end, note: b.note, notify: true } satisfies W.ClinicSessionPatch)),
+  cancelSession: async (id: string, note: string | null) => S.session(await api.patch<unknown>(`/clinic/admin/sessions/${enc(id)}`, { status: "cancelled", note, notify: true } satisfies W.ClinicSessionPatch)),
   dayNote: (cohortId: string, date: string, note: string) => api.put<unknown>("/clinic/admin/notes", { cohortId, date, note } satisfies W.ClinicDayNoteBody),
   saveOpdSettings: (cohortId: string, s: C.OpdSettings) => api.put<unknown>("/clinic/admin/opd/settings", S.settingsBody(cohortId, s)),
   generate: async (cohortId: string) => S.plan(await api.post<unknown>("/clinic/admin/opd/generate", { cohortId } satisfies W.ClinicGenerateBody)),

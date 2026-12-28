@@ -4,12 +4,11 @@ import { CVD_BOOT_SCRIPT } from "@/lib/a11y/colour-blind";
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Geist_Mono, Source_Serif_4 } from "next/font/google";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { appPixel, appPixelDigits, appSans } from "./app-fonts";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { SiteStats } from "@/components/analytics/site-stats";
 import { PageViewTracker } from "@/components/analytics/page-view";
 import { NavProgress } from "@/components/navigation/nav-progress";
 import { BRAND } from "@/lib/brand";
@@ -103,10 +102,8 @@ export default function RootLayout({
               enabled. They auto-detect the Vercel deployment. This is the
               zero-key stats + performance-tracking layer; PostHog adds
               event-level funnel tracking on top (see @/lib/analytics). */}
-          <Analytics />
-          <SpeedInsights />
-          {/* PostHog pageview tracking on route change. useSearchParams needs
-              a Suspense boundary to prerender statically. No-op without a
+          <SiteStats />
+          {/* PostHog pageview tracking on route change. No-op without a
               NEXT_PUBLIC_POSTHOG_KEY. */}
           <Suspense>
             <PageViewTracker />

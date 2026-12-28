@@ -12,7 +12,7 @@ export const POST = appRoute({ auth: "public" }, async ({ body, ip, limitStrict 
   const { token, password } = await body(setupCompleteSchema);
   const done = await finishSetup(token, password);
   if (!done.ok) {
-    throw new ApiFail(done.reason === "save_failed" ? "server_error" : done.reason === "policy" ? "bad_request" : "conflict", done.error, { reason: done.reason });
+    throw new ApiFail(done.reason === "save_failed" || done.reason === "unavailable" ? "server_error" : done.reason === "policy" ? "bad_request" : "conflict", done.error, { reason: done.reason });
   }
   return { email: done.email };
 });

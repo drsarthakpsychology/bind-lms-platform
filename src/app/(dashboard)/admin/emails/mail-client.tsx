@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { useGoUp } from "@/components/navigation/way-back";
 import { SAVE_FAILED } from "@/components/ds/save";
 import { Archive, CheckCheck, Inbox, Loader2, Send } from "lucide-react";
@@ -37,8 +38,8 @@ export function MailKeys({ folder }: { folder: string }) {
   return null;
 }
 
-/** Reading-pane controls for an inbound email: reply box + archive. */
-export function InboundControls({ id, archived, unread }: { id: string; archived: boolean; unread: boolean }) {
+/** Reading-pane controls for an inbound email: reply box, and archive with Undo. `backHref`: the list it was opened from. */
+export function InboundControls({ id, archived, unread, backHref }: { id: string; archived: boolean; unread: boolean; backHref: string }) {
   const router = useRouter();
   const goUp = useGoUp();
   const [text, setText] = React.useState("");
@@ -84,7 +85,21 @@ export function InboundControls({ id, archived, unread }: { id: string; archived
             const r = await setArchived(id, !archived).then((x) => x.error, () => SAVE_FAILED);
             setMoving(false);
             if (r) return setMsg(`Not moved. ${r}`);
-            goUp("/admin/emails?folder=inbox");
+            // The message outlives this email's page, so Undo works from the list too.
+            toast.success(archived ? "Moved to the inbox." : "Archived. It is under Archived.", {
+              duration: 10_000,
+              action: {
+                label: "Undo",
+                onClick: () =>
+                  void setArchived(id, archived)
+                    .then((x) => x.error, () => SAVE_FAILED)
+                    .then((bad) => {
+                      if (bad) toast.error(`Not undone. ${bad}`);
+                      router.refresh();
+                    }),
+              },
+            });
+            goUp(backHref);
             router.refresh();
           }}
         >

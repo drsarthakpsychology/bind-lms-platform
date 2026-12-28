@@ -4,7 +4,7 @@ import { Frame, type V } from "../frame";
 import { messageOf } from "../menu";
 import { Facts, GO, Head, Note, Part, Ticks } from "../parts";
 import { Photo } from "../photo";
-import { CALL_KAVYA, NOT_RCI } from "../words";
+import { CALL_KAVYA } from "../words";
 
 const SHARE = `This is the psychology internship I want to join. This page is for parents: ${CANONICAL_ORIGIN}/parents`;
 
@@ -13,13 +13,13 @@ export function ParentsPage({ v }: V) {
   const map = v.address && `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${v.name}, ${v.address}`)}`;
   return (
     <Frame v={v} path="/parents">
-      <Head path="/parents" photo="group" caption="Students in the classroom." answer="In person, always in a group, never alone with a patient."
-        lead="This is a psychology internship in Ahmedabad and online. In person, students talk to patients in a small group, and a psychiatrist corrects their work. Online, they join live discussions at the weekend."
+      <Head path="/parents" photo="group" caption="Students in the classroom." answer="Yes. In person, a psychiatrist is always in the room."
+        lead="A psychology internship, in Ahmedabad or online."
       />
 
       <Part id="first" title="What you want to know first" note={<>
-        <Note title="Come and look">A short visit is free, before anybody pays. Ask Kavya for a day.</Note>
-        <Note title="Money back?">Fees are not refundable once paid. If we cancel the batch before it starts and offer no other, you get the full amount back, nothing taken away. <a href={GO.refund}>The whole rule</a></Note>
+        <Note title="Come and look">A short visit is free. Ask Kavya for a day.</Note>
+        <Note title="Money back?">Fees are not refundable once paid. If we cancel the batch before it starts and offer no other, you get the full amount back. <a href={GO.refund}>The whole rule</a></Note>
       </>}>
         <Facts items={[
           { k: "Call us", v: <><a className="p-call" href={v.phone.href}>{v.phone.text}</a> Kavya Bothra, Chief Operating Officer, answers you himself.</> },
@@ -32,11 +32,11 @@ export function ParentsPage({ v }: V) {
       <Part id="safe" title="How your child is kept safe">
         <Ticks
           items={[
-            "In person, always in a group, with a psychiatrist in the room. No student is ever alone with a patient.",
-            "In person, a psychiatrist supervises. A psychologist registered with RCI supervises too. The course itself is not RCI recognised.",
+            "In person, always in a group, never alone with a patient.",
+            "In person, Dr. Sarthak Dave, MD Psychiatry, and the psychiatrists who teach with him supervise the patient sessions.",
             `Your child ${CALL_KAVYA}`,
             "In person, every patient agrees before students join.",
-            "What a patient says stays private. Students may never share a name or a detail that shows who it is.",
+            "What a patient says stays private.",
             "Most of our students are women.",
           ]}
         />
@@ -45,18 +45,17 @@ export function ParentsPage({ v }: V) {
             <Photo id="600" className="p-wide" sizes="(max-width:699px) 83vw, 100vw" caption="Students in class." />
 
       <Part title="What does it cost?">
-        <p>The fee depends on the college, the hours, and in person or online. We tell you the exact fee, with GST, before you decide.</p>
+        <p>We tell you the exact fee, with GST, before you decide.</p>
         <a className="p-go" href="/fees">Fees and dates</a>
       </Part>
 
       <Part title="What does my child get?">
         <Facts items={[
           { k: "In person", v: "Practice with real patients, corrected case papers and treatment plans." },
-          { k: "Online", v: "Live discussions and assignments. No patients." },
-          { k: "A certificate", v: "Signed by Dr. Sarthak Dave, for students who attend, finish the work and pass. Everybody can try the last test again, free." },
-          { k: "A letter for the college", v: "With the dates, the hours and what your child did. So far, our students' colleges have accepted it. Every college has its own rules, so please ask before you pay." },
+          { k: "Online", v: "Live discussions and assignments, from home. Patient sessions are in person, in Ahmedabad." },
+          { k: "A certificate", v: "Signed by Dr. Sarthak Dave, for students who finish the work and pass." },
+          { k: "A letter for the college", v: "With the dates, the hours and what your child did. So far, every college has accepted it." },
         ]} />
-        <p>{NOT_RCI}</p>
         <a className="p-go" href="/certificate">Certificate</a>
       </Part>
 

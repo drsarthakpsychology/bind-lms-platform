@@ -6,10 +6,9 @@ export function collegeText(join: Join): string {
     "Dear Sir or Madam,",
     "I am [your name, course and year]. I would like to do my internship with VIBHA School of Psychology, Ahmedabad.",
     join === "person"
-      ? "I would join in person. In a group of five, students interview patients and plan the treatment, and a psychiatrist corrects the plan. At the weekend there are live discussions with psychiatrists. Dr. Sarthak Dave, MBBS, MD (Psychiatry), leads the teaching."
-      : "I would join online. Every weekend there are live discussions with psychiatrists, and there are assignments. I would not meet patients online. Dr. Sarthak Dave, MBBS, MD (Psychiatry), leads the teaching.",
-    "It is skills training by a private provider. It is not an RCI recognised qualification, a degree or a licence to practise.",
-    "Before I pay, please tell me:\n1. Do you accept an internship letter from them?\n2. How many hours do I need?\n3. What must the letter say?",
+      ? "I would join in person. In a group of five, students interview patients and plan the treatment, and a psychiatrist or a clinical psychologist corrects the plan. At the weekend there are live discussions with psychiatrists. Dr. Sarthak Dave, MBBS, MD (Psychiatry), leads the teaching."
+      : "I would join online. Every weekend there are live discussions with psychiatrists, and there are assignments. Their patient sessions are for students who come in person. Dr. Sarthak Dave, MBBS, MD (Psychiatry), leads the teaching.",
+    "Please tell me:\n1. Do you accept an internship letter from them?\n2. How many hours do I need?\n3. What must the letter say?",
     "Thank you.",
   ].join("\n\n");
 }

@@ -9,6 +9,7 @@ import { parseDelivery } from "@/lib/sim/delivery";
 import { initialState, type PatientState } from "@/lib/sim/types";
 import { drawVariant, hashString } from "@/lib/sim/variation";
 import type { DepthCase } from "@/lib/sim/types";
+import { PAUSE_MESSAGE, studentRisk } from "@/lib/sim/student-risk";
 import { parseGate } from "@/lib/sim/gates";
 import { PATIENT_PROMPT_VERSION } from "@/lib/sim/prompt-version";
 import { isEnabled as aiEnabled } from "@/lib/ai/router";
@@ -20,6 +21,8 @@ export const runtime = "nodejs";
 const turnSchema = z.object({
   sessionId: z.string().uuid(),
   message: z.string().min(1).max(4000),
+  /** Made by the browser, one for each message: sending it again never saves it twice. */
+  messageId: z.string().uuid().optional(),
 });
 
 /**
@@ -39,13 +42,19 @@ export async function POST(req: Request) {
   const profile = access.profile;
   const user = profile;
 
-  const allowed = await rateLimit(`sim:${user.id}`, 15);
-  if (!allowed) return NextResponse.json({ error: "slow down" }, { status: 429 });
-
   const body = await req.json().catch(() => null);
   const parsed = turnSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "invalid body" }, { status: 400 });
-  const { sessionId, message } = parsed.data;
+  const { sessionId, message, messageId } = parsed.data;
+
+  // The student about themselves, not to the patient: before anything else can
+  // refuse, no model is called and the words are not saved. `reply` carries the
+  // help text too, for a screen that does not know `support` yet.
+  const support = studentRisk(message);
+  if (support === "pause") return NextResponse.json({ reply: PAUSE_MESSAGE, delivery: [], sessionId, support });
+
+  const allowed = await rateLimit(`sim:${user.id}`, 15);
+  if (!allowed) return NextResponse.json({ error: "slow down" }, { status: 429 });
 
   const admin = createAdminClient();
   const { data: session } = await admin
@@ -55,6 +64,35 @@ export async function POST(req: Request) {
     .maybeSingle();
   if (!session || session.user_id !== user.id) return NextResponse.json({ error: "not found" }, { status: 404 });
   if (session.status !== "active") return NextResponse.json({ error: "session not active" }, { status: 409 });
+
+  // Sent again after a dropped connection: the saved reply comes back.
+  let alreadySaved = false;
+  if (messageId) {
+    const { data: mine } = await admin
+      .from("sim_turns")
+      .select("id, created_at, content")
+      .eq("id", messageId)
+      .eq("session_id", sessionId)
+      .eq("role", "student")
+      .maybeSingle();
+    if (mine) {
+      const { data: answer } = await admin
+        .from("sim_turns")
+        .select("content, delivery, state")
+        .eq("session_id", sessionId)
+        .eq("role", "patient")
+        .gt("created_at", mine.created_at)
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      if (answer) {
+        return NextResponse.json({ reply: String(answer.content), delivery: answer.delivery ?? [], sessionId, fatigue: (answer.state as PatientState | null)?.fatigue, repeat: true, support });
+      }
+      // Still being answered by the first request. After that, the first one is lost: answer it now.
+      if (Date.now() - Date.parse(String(mine.created_at)) < STILL_ANSWERING_MS) return stillAnswering();
+      alreadySaved = true;
+    }
+  }
 
   // Load the case (seed or DB).
   const { data: caseRow } = await admin
@@ -100,12 +138,12 @@ export async function POST(req: Request) {
   // patient "remember" trailing off and the student picking the thread up.
   const { data: historyTurns } = await admin
     .from("sim_turns")
-    .select("role, content")
+    .select("id, role, content")
     .eq("session_id", sessionId)
     .order("created_at", { ascending: false })
     .limit(10);
   const recentTurns: Array<{ role: "student" | "patient"; content: string }> =
-    (historyTurns ?? []).reverse().map((t) => ({
+    (historyTurns ?? []).filter((t) => !messageId || t.id !== messageId).reverse().map((t) => ({
       role: t.role as "student" | "patient",
       content: String(t.content),
     }));
@@ -125,13 +163,13 @@ export async function POST(req: Request) {
   }
 
   // Persist the student turn (drop-safe).
-  await admin.from("sim_turns").insert({
-    session_id: sessionId,
-    user_id: user.id,
-    role: "student",
-    content: message,
-    content_type: "text",
-  });
+  if (!alreadySaved) {
+    const row: { id?: string; session_id: string; user_id: string; role: string; content: string; content_type: string } = { session_id: sessionId, user_id: user.id, role: "student", content: message, content_type: "text" };
+    const { error: saveErr } = await admin.from("sim_turns").insert(messageId ? { ...row, id: messageId } : row);
+    // The same message arrived twice at the same moment.
+    if (saveErr?.code === "23505") return stillAnswering();
+    if (saveErr && messageId) await admin.from("sim_turns").insert(row);
+  }
 
   // Build the fact rules from the case's disclosure data. The authored gate
   // strings ("asked_about_self_harm_clearly", "validation_given",
@@ -213,8 +251,31 @@ export async function POST(req: Request) {
     affect: result.decision.affect,
     fatigue: result.state.fatigue,
     mood: result.state.mood_today,
-    // Phase 1 observability: the client shows an amber "AI fallback" pill in
-    // dev only (NODE_ENV !== 'production') when the scripted engine fired.
-    aiFallback: degraded || Boolean(result.usedFallback),
+    // A pre-written line, not the live patient: the screen says so.
+    aiFallback: !engineEnabled || degraded || Boolean(result.usedFallback),
+    support,
   });
+}
+
+/** Longer than a reply can take. */
+const STILL_ANSWERING_MS = 90_000;
+const stillAnswering = () => NextResponse.json({ error: "The patient is still answering. Send it again in a moment.", pending: true }, { status: 409 });
+
+/** GET /api/practice/sim/turn?sessionId=: the saved conversation, to put the screen right after a dropped connection. */
+export async function GET(req: Request) {
+  const access = await requireStudentApi({ path: "/practice/consulting-room", flag: "consulting_room" });
+  if (!access.ok) return access.response;
+  const sessionId = z.string().uuid().safeParse(new URL(req.url).searchParams.get("sessionId"));
+  if (!sessionId.success) return NextResponse.json({ error: "invalid session" }, { status: 400 });
+
+  const admin = createAdminClient();
+  const { data: session } = await admin.from("sim_sessions").select("user_id").eq("id", sessionId.data).maybeSingle();
+  if (!session || session.user_id !== access.profile.id) return NextResponse.json({ error: "not found" }, { status: 404 });
+  const { data: turns, error } = await admin
+    .from("sim_turns")
+    .select("id, role, content")
+    .eq("session_id", sessionId.data)
+    .order("created_at", { ascending: true });
+  if (error) return NextResponse.json({ error: "Could not load the conversation." }, { status: 503 });
+  return NextResponse.json({ turns: (turns ?? []).map((t) => ({ id: String(t.id), role: t.role, content: String(t.content) })) });
 }

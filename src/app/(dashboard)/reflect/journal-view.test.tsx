@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 import { JournalView } from "./journal-view";
 
 const sent: { id: string; content: string }[] = [];
@@ -19,6 +22,13 @@ const save = () => act(async () => void fireEvent.submit(box().closest("form")!)
 const settle = (ms = 5) => act(async () => void (await new Promise((r) => setTimeout(r, ms))));
 
 describe("journal page", () => {
+  it("entries that could not be read: says so with Try again, never that there are none", () => {
+    render(<JournalView v2 loadFailed userId="u1" initialEntries={[]} />);
+    expect(screen.getByText("Could not load your entries")).toBeInTheDocument();
+    expect(screen.queryByText(/No entries yet/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(refresh).toHaveBeenCalled();
+  });
   it("a lost answer, then the page closed and saved again: the same entry, not a second one", async () => {
     answer = () => Promise.reject(new Error("offline"));
     render(<JournalView v2 userId="u1" initialEntries={[]} />);

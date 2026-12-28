@@ -15,7 +15,7 @@ it("shows the line while he types, never sends an empty box as 0, and saves the 
   const save = vi.fn(async () => ({ ok: true as const, data: data({ seats: { value: { n: 41 }, by: "Owner", at: "2026-12-27T06:00:00Z", rev: 1, before: { value: { n: 55 }, shown: true, by: null, at: null } } }) }));
   const undo = vi.fn(async () => ({ ok: true as const, data: data() }));
   render(<FactsDesk data={data()} actions={{ save, undo }} />);
-  expect(within(screen.getByTestId("visitors-read")).getAllByText(/Batch 3/).map((e) => e.textContent)).toEqual(["55 seats left in Batch 3", "Batch 3 starts from January onwards"]);
+  expect(within(screen.getByTestId("visitors-read")).getAllByText(/Batch 3/).map((e) => e.textContent)).toEqual(["55 seats left in Batch 3", "Batch 3 enrolment starts in January 2027"]);
   fireEvent.click(screen.getByRole("button", { name: "Change: Seats left" }));
   const box = screen.getByLabelText(/How many seats are left/);
   type(box, "");

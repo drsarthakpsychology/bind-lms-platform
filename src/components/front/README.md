@@ -9,6 +9,9 @@ Plain HTML from the server (`src/lib/front/html.ts`), one style set, one small s
 | `parts.tsx` | Parts of a topic page |
 | `photos.ts`, `photo.tsx` | All pictures with their switch; `<Photo>` draws one or nothing |
 | `words.ts`, `questions.ts` | Fixed words; every question once |
+| `home.tsx`, `home-words.ts`, `home-seats.tsx` | The homepage: one story to scroll through. Its words are short on purpose; one big thing on each screen |
+| `styles/home.ts`, `public/front/home.js` | Its look and movement: each movement once in `MOVES`, run by the browser's own scroll timeline or, on older phones, by the script |
+| `groups.ts` | What one learns, in groups: the homepage and `/syllabus`. Disorders stand only inside a group |
 | `call-form.tsx` | "Ask for a call": name, phone, how. On the homepage and on `/waitlist` |
 | `styles/site.ts` | Colours, type, frame, parts. `home`, `fee`, `patients`, `free`, `call` only where they are used |
 | `case-paper.tsx` | The red pen. Waits for the doctor's yes (`CASE_PAPER_AGREED`) |
@@ -22,9 +25,11 @@ Plain HTML from the server (`src/lib/front/html.ts`), one style set, one small s
 6. One wide picture between two parts: `<Photo id className="p-wide" sizes="100vw" caption />`, a landscape one.
 
 ## Rules
+- On the homepage lime is the one lit thing of a screen, and blue one full moment (step four of the session). Nothing may need the script to be read: look at it with less movement, without a script and with letters twice as large.
 - Lime once on a screen: the frame has it. Further WhatsApp links are `btn-line` or words.
 - Red and anything crossed out: only `case-paper.tsx`. Pale blue: only things to choose.
 - "In person" beside every sentence on patients and corrections. No price, no college name.
+- What the training is not (`NOT_RCI`) stands only in the answer on RCI and in the policies (Kavya, 28 December 2026). So nothing else may hint at a recognition, a licence or patients online.
 - Captions say what happens, never who.
 - Everything must read well without a picture and without a script.
 

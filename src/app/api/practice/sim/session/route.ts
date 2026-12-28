@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { SEED_CASES } from "@/lib/psychopharm/sim/cases";
 import { initialState, type DepthCase } from "@/lib/sim/types";
 import { drawVariant, hashString } from "@/lib/sim/variation";
+import { markGraded } from "@/lib/practice/sim-session";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -12,6 +13,7 @@ export const runtime = "nodejs";
 const startSchema = z.object({
   caseId: z.string().uuid().optional(),
   caseTitle: z.string().optional(), // allow starting from a seed case by title
+  graded: z.boolean().optional(), // a graded interview: kept with the session, so Resume stays graded
 });
 
 /**
@@ -107,7 +109,7 @@ export async function POST(req: Request) {
     { mood_today: ["flat"], recent_event: ["a long day"], most_defended_topic: ["the family"], opening_posture: ["came willingly"], somatic_focus: ["head"], trust_start: [3], language_mix: ["Hinglish"] }) as DepthCase["variation"];
   const initVariant = drawVariant(variation, session.id, hashString(session.id));
   // Persist the drawn variant as the session seed so rewinds are reproducible.
-  await admin.from("sim_sessions").update({ seed: JSON.stringify(initVariant) }).eq("id", session.id);
+  await admin.from("sim_sessions").update({ seed: JSON.stringify(parsed.data.graded ? markGraded(initVariant) : initVariant) }).eq("id", session.id);
   await admin.from("sim_turns").insert({
     session_id: session.id,
     user_id: user.id,

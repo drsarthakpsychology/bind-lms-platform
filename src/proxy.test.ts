@@ -12,6 +12,8 @@ const h = vi.hoisted(() => ({
   clients: 0,
   getClaims: 0,
   getUser: 0,
+  /** What the check answers when it finds no user. */
+  error: null as Record<string, unknown> | null,
   /** Cookies the (stand-in) Supabase client writes while renewing the sign-in. */
   renew: [] as { name: string; value: string; options: Record<string, unknown> }[],
 }));
@@ -24,7 +26,7 @@ vi.mock("@supabase/ssr", () => ({
         getClaims: async () => {
           h.getClaims++;
           if (h.renew.length) opts.cookies.setAll(h.renew);
-          return h.claims ? { data: { claims: h.claims }, error: null } : { data: null, error: { name: "AuthSessionMissingError", message: "Auth session missing!" } };
+          return h.claims ? { data: { claims: h.claims }, error: null } : { data: null, error: h.error ?? { name: "AuthSessionMissingError", status: 400, message: "Auth session missing!" } };
         },
         getUser: async () => {
           h.getUser++;
@@ -51,6 +53,7 @@ beforeEach(() => {
   h.clients = 0;
   h.getClaims = 0;
   h.getUser = 0;
+  h.error = null;
   h.renew = [];
 });
 
@@ -121,6 +124,24 @@ describe("proxy", () => {
     h.renew = [{ name: "sb-proj-auth-token", value: "", options: { path: "/", maxAge: 0 } }];
     const res = await proxy(req("/dashboard"));
     expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
+  });
+
+  it("a sign-in that could not be checked opens nothing, and the sign-in page is told why", async () => {
+    for (const error of [{ name: "AuthRetryableFetchError", status: 0, message: "fetch failed" }, { name: "AuthApiError", status: 503, message: "down" }, { name: "AuthApiError", status: 429, message: "busy" }]) {
+      h.error = error;
+      for (const path of ["/dashboard", "/admin/students?tab=a", "/courses/x", "/study"]) {
+        const res = await proxy(req(path));
+        expect(res.status).toBe(307);
+        const to = new URL(res.headers.get("location")!);
+        expect([to.pathname, to.searchParams.get("why"), to.searchParams.get("next")]).toEqual(["/login", "busy", path]);
+      }
+    }
+  });
+
+  it("a refused sign-in is not called an outage", async () => {
+    h.error = { name: "AuthApiError", status: 400, message: "Invalid Refresh Token" };
+    const res = await proxy(req("/dashboard"));
+    expect(new URL(res.headers.get("location")!).searchParams.get("why")).toBeNull();
   });
 
   it("public pages pass while signed out", async () => {

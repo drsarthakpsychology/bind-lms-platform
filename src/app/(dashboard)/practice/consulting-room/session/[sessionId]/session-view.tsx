@@ -15,6 +15,9 @@ import { SimulationHeader } from "@/components/sim/simulation-header";
 import { ChatComposer } from "@/components/sim/chat-composer";
 import { ChatList } from "@/components/sim/chat-list";
 import { NotesSheet } from "@/components/sim/notes-sheet";
+import { BackupRepliesNote, PracticePaused, QuietHelpLine } from "@/components/sim/student-help";
+import { studentRisk } from "@/lib/sim/student-risk";
+import { SESSION_LIMIT_S } from "@/lib/practice/sim-session";
 import { HintSheet } from "@/components/sim/hint-sheet";
 import { DebriefView } from "./debrief-view";
 import { GradedForm, GradedResult } from "./graded-view";
@@ -54,6 +57,16 @@ interface DebriefData {
   hintUsed?: boolean;
 }
 
+/** The conversation as it is saved, or null when that cannot be read now. */
+async function savedTurns(sessionId: string): Promise<Turn[] | null> {
+  try {
+    const res = await fetch(`/api/practice/sim/turn?sessionId=${sessionId}`);
+    return res.ok ? ((await res.json()) as { turns: Turn[] }).turns : null;
+  } catch {
+    return null;
+  }
+}
+
 const DIFFICULTY_HINT: Record<string, string> = {
   cooperative: "This patient is willing to talk. Open questions go far.",
   guarded: "This patient is wary. Validation matters more than questions.",
@@ -79,7 +92,7 @@ export function SimSessionView({
   voicePrefs,
   branchInfo,
   provisionalDims,
-  startedAt,
+  secondsUsed = 0,
   graded = false,
   initialGrade = null,
 }: {
@@ -94,7 +107,8 @@ export function SimSessionView({
   /** Realtime voice over LiveKit when configured (falls back to browser voice). */
   livekitEnabled?: boolean;
   initialTurns: Turn[];
-  startedAt?: string;
+  /** Time already spent in this conversation; time away is not counted. */
+  secondsUsed?: number;
   voicePrefs?: { rate: number; pitch: number; lang?: string; gender?: "male" | "female" };
   branchInfo?: {
     parentSessionId: string;
@@ -115,11 +129,11 @@ export function SimSessionView({
   const hasNotes = Boolean(mseNotesDraft.value.trim() || hypothesesDraft.value.trim());
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  // Elapsed time derives from the server `started_at` so the 12-min limit
-  // survives a resume/interruption instead of resetting to 0 (T47).
-  const [seconds, setSeconds] = React.useState(() =>
-    startedAt ? Math.max(0, Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000)) : 0,
-  );
+  // The 12 minutes go on from where they were left, counting active time only.
+  const [seconds, setSeconds] = React.useState(secondsUsed);
+  // The student spoke about their own safety: the role-play stops for help.
+  const [paused, setPaused] = React.useState(false);
+  const [quietHelp, setQuietHelp] = React.useState(false);
   const [debrief, setDebrief] = React.useState<DebriefData | null>(null);
   const [grade, setGrade] = React.useState<InterviewGrade | null>(initialGrade);
   const [wrapUp, setWrapUp] = React.useState(false);
@@ -131,10 +145,11 @@ export function SimSessionView({
   const [notesOpen, setNotesOpen] = React.useState(false);
   const [hintOpen, setHintOpen] = React.useState(false);
   const [caseInfoOpen, setCaseInfoOpen] = React.useState(false);
-  const [confirmFinish, setConfirmFinish] = React.useState(false);
+  // Reopened with the time already used: ask, never finish by itself.
+  const reopenedLate = secondsUsed >= SESSION_LIMIT_S;
+  const [confirmFinish, setConfirmFinish] = React.useState(reopenedLate && !graded);
   const hintUsedRef = React.useRef(false);
-  // Phase 1 observability: true when the last turn fell back to the scripted
-  // patient engine (dev-only amber pill; never surfaced in production).
+  // True when the last reply was a pre-written line, not the live patient.
   const [aiFallback, setAiFallback] = React.useState(false);
   const [typing, setTyping] = React.useState(false);
   const pendingReply = React.useRef<string | null>(null);
@@ -142,13 +157,17 @@ export function SimSessionView({
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
   const voiceMetrics = useVoiceMetrics();
 
-  const SESSION_LIMIT_S = 12 * 60;
+  /** The message whose fate is unknown after a dropped connection. */
+  const unsure = React.useRef<{ id: string; text: string } | null>(null);
   const typingTimer = React.useRef<ReturnType<typeof setInterval> | null>(null);
 
   React.useEffect(() => {
-    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+    if (paused) return;
+    const id = setInterval(() => {
+      if (document.visibilityState !== "hidden") setSeconds((s) => s + 1);
+    }, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [paused]);
 
   const reduceMotion = useReducedMotion();
 
@@ -161,7 +180,7 @@ export function SimSessionView({
 
   const didAutoFinish = React.useRef(false);
   React.useEffect(() => {
-    if (graded) return; // the time-up hand-in is derived in render below
+    if (graded || reopenedLate) return; // the time-up hand-in is derived in render below
     if (seconds >= SESSION_LIMIT_S && !didAutoFinish.current && !debrief) {
       didAutoFinish.current = true;
       void finishAndDebrief();
@@ -169,23 +188,52 @@ export function SimSessionView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seconds]);
 
+  const stopForHelp = React.useCallback(() => {
+    setVoiceMode(false);
+    setMenuOpen(false);
+    setError(null);
+    setPaused(true);
+  }, []);
+
   const send = React.useCallback(async function send(textParam?: string) {
     const text = (textParam ?? input).trim();
     if (!text || busy || pendingReply.current) return;
-    const studentTurnId = crypto.randomUUID();
+    // Checked here first, so these words never leave the device (the server checks too).
+    const risk = studentRisk(text);
+    if (risk === "pause") {
+      setInput("");
+      stopForHelp();
+      return;
+    }
+    if (risk === "line") setQuietHelp(true);
+    // The same words after a dropped connection are the same message: the server saves it once.
+    const again = unsure.current?.text === text ? unsure.current : null;
+    const studentTurnId = again?.id ?? crypto.randomUUID();
+    const post = () =>
+      fetch("/api/practice/sim/turn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId, message: text, messageId: studentTurnId }),
+      });
     setInput("");
     setTurns((t) => [...t, { id: studentTurnId, role: "student", content: text }]);
     setBusy(true);
     setError(null);
     haptic("tap");
     try {
-      const res = await fetch("/api/practice/sim/turn", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId, message: text }),
-      });
+      // Changed words after a dropped connection: the first ones may be saved, so show what is saved.
+      if (unsure.current && !again) {
+        const saved = await savedTurns(sessionId);
+        if (saved) {
+          unsure.current = null;
+          setTurns([...saved, { id: studentTurnId, role: "student", content: text }]);
+        }
+      }
+      const res = await post();
       if (!res.ok) {
         const j = await res.json().catch(() => null);
+        // Saved, and the reply is on its way: sending the same words again picks it up.
+        if (j?.pending) unsure.current = { id: studentTurnId, text };
         if (res.status === 429) {
           setError("You're moving fast: give the patient a moment to respond.");
         } else {
@@ -202,7 +250,15 @@ export function SimSessionView({
         fatigue?: number;
         mood?: string;
         aiFallback?: boolean;
+        support?: "pause" | "line" | null;
       };
+      unsure.current = null;
+      if (j.support === "pause") {
+        setTurns((t) => t.filter((x) => x.id !== studentTurnId));
+        stopForHelp();
+        return;
+      }
+      if (j.support === "line") setQuietHelp(true);
       if (j.affect) {
         setPatientAffect(j.affect);
         setPatientFatigue(Number(j.fatigue ?? 0));
@@ -253,14 +309,15 @@ export function SimSessionView({
     } catch {
       // Same recovery contract as the !res.ok path: never lose the student's
       // text, never leave a ghost message (T50).
-      setError("Network error. Your message may not have reached the patient.");
+      unsure.current = { id: studentTurnId, text };
+      setError("The connection dropped. Send it again. It will not be saved twice.");
       setTurns((t) => t.filter((x) => x.id !== studentTurnId));
       setInput(text);
     } finally {
       setBusy(false);
       textareaRef.current?.focus();
     }
-  }, [sessionId, input, busy, setInput]);
+  }, [sessionId, input, busy, setInput, stopForHelp]);
 
   const [voiceReport, setVoiceReport] = React.useState<ReturnType<typeof voiceMetrics.report> | null>(null);
 
@@ -314,6 +371,8 @@ export function SimSessionView({
     return { rate: v.rate, pitch: v.pitch, lang: voicePrefs?.lang ?? "en-IN", gender: voicePrefs?.gender };
   }, [patientAffect, patientFatigue, voicePrefs]);
 
+  if (paused) return <PracticePaused onBack={() => setPaused(false)} />;
+
   const timeUp = seconds >= SESSION_LIMIT_S;
   if (graded && grade) {
     return <GradedResult grade={grade} onExit={() => router.push("/practice/consulting-room")} />;
@@ -360,6 +419,7 @@ export function SimSessionView({
           onExitVoice={() => setVoiceMode(false)}
           onEnd={() => setConfirmFinish(true)}
           busy={busy}
+          onStudentRisk={stopForHelp}
         />
         ) : (
         <VoiceConversation
@@ -373,6 +433,12 @@ export function SimSessionView({
           onExitVoice={() => setVoiceMode(false)}
           onEnd={() => setConfirmFinish(true)}
           busy={busy}
+          notice={
+            <>
+              {aiFallback ? <BackupRepliesNote /> : null}
+              {quietHelp ? <QuietHelpLine /> : null}
+            </>
+          }
         />
         )}
         </MicFirst>
@@ -385,18 +451,20 @@ export function SimSessionView({
         seconds={seconds}
         onMore={openMenu}
         notesIndicator={hasNotes}
-        aiFallback={aiFallback}
       />
+      {aiFallback ? <BackupRepliesNote /> : null}
 
       {/* Transcript: owns the viewport. */}
       <ChatList turns={turns} patientName={patientName} typing={typing} scrollRef={scrollRef} />
 
       {/* Error: a single quiet line, not a panel. */}
-      {error ? (
+      {error && !confirmFinish ? (
         <p className="border-t border-border bg-card px-4 py-2 text-small text-status-alert-fg" role="alert">
           {error}
         </p>
       ) : null}
+
+      {quietHelp ? <QuietHelpLine /> : null}
 
       {/* Finish & debrief: a visible affordance above the composer once an
           exchange exists (T45). Secondary outline so send stays the dominant
@@ -480,7 +548,7 @@ export function SimSessionView({
       <MobileBottomSheet
         open={confirmFinish}
         onOpenChange={setConfirmFinish}
-        title={`End the session with ${patientName}?`}
+        title={reopenedLate ? "Finish or continue?" : `End the session with ${patientName}?`}
         description={graded ? "Next you write up the MSE, risk and a short formulation, then get your grade." : "You'll go to the debrief and won't be able to continue this conversation."}
         footer={
           <div className="flex gap-2">
@@ -490,7 +558,7 @@ export function SimSessionView({
               disabled={ending}
               className="flex-1 rounded-md border-2 border-border bg-card px-3 py-2.5 text-small font-medium text-muted-foreground active:translate-y-px"
             >
-              Cancel
+              {reopenedLate ? "Continue" : "Cancel"}
             </button>
             <button
               type="button"
@@ -509,7 +577,13 @@ export function SimSessionView({
             </button>
           </div>
         }
-      />
+      >
+        {error ? (
+          <p className="text-small text-status-alert-fg" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </MobileBottomSheet>
 
       {/* Notes sheet: MSE scratchpad + hypotheses (a bottom sheet, not a sidebar). */}
       <NotesSheet

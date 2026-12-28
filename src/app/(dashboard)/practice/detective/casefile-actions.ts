@@ -6,7 +6,7 @@ import { loadHistory, record, requestRng } from "@/lib/history/server";
 import { cleanItem, mergeHistory, type HistoryRow } from "@/lib/history/order";
 import { arrangeCases, freshRound, type CaseMark } from "@/lib/cases/fresh";
 import { ownerTag } from "@/lib/cases/progress";
-import { CASE_FILES, caseFileById } from "@/lib/learn/casefiles";
+import { OPEN_CASE_FILES, caseFileById } from "@/lib/learn/casefiles";
 import { caseFileXp, closeCase, grade, openGuarded, startToken, tokenExpired, tokenOk, viewOf, type CfStore, type CfToken } from "@/lib/learn/casefiles/engine";
 import { claimStep, oncePerStep, storedStep } from "@/lib/games-sims/server/run-steps";
 import { payXpOnce } from "@/lib/games-sims/server/results";
@@ -41,7 +41,7 @@ export type CaseFileDeal = { ok: true; token: string; file: CaseFileView; mark: 
 export async function dealCaseFile(seen: unknown = []): Promise<CaseFileDeal> {
   const me = await currentPlayer();
   if (!me) return { ok: false, error: "Please sign in again." };
-  const ids = CASE_FILES.filter((f) => !f.retired).map((f) => f.id);
+  const ids = OPEN_CASE_FILES.map((f) => f.id);
   const book = await loadHistory(me.id, "detective", ids).catch(() => ({ ready: false, map: new Map<string, HistoryRow>() }));
   const local = new Map<string, HistoryRow>();
   for (const x of Array.isArray(seen) ? seen.slice(0, 200) : []) {

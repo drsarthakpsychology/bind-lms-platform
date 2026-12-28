@@ -53,11 +53,11 @@ function Pictures({ row: here }: { row: Row }) {
 }
 
 const PARTS: readonly { id: string; title: string; text: string; rows: readonly Row[] }[] = [
-  { id: "ask", title: "Ask.", text: "The microphone goes round. No question is too small.", rows: [["426", "476", "373"], ["412", "99", "653", "758"], ["386", "614", "592"]] },
+  { id: "ask", title: "Ask.", text: "The microphone goes round. No question is too small.", rows: [["426", "684", "373"], ["412", "99", "653", "758"], ["386", "614", "592"]] },
   { id: "present", title: "Present.", text: "You stand in front, with a slide or with your notes.", rows: [["712", "733", "703"], [["731", "Students present to the class."]]] },
   { id: "learn", title: "Learn.", text: "Dr. Sarthak Dave, MD Psychiatry, leads the teaching.", rows: [["628", "745"]] },
-  { id: "discuss", title: "Discuss.", text: "You say what you think, and hear what others saw.", rows: [["620", "433", "410"]] },
-  { id: "write", title: "Listen. Write.", text: "You take your own notes, and keep them.", rows: [["784", "311", "567"], ["460", "399", "684"], ["570", "644"]] },
+  { id: "discuss", title: "Discuss.", text: "You say what you think, and hear what others saw.", rows: [["433", "620", "654"]] },
+  { id: "write", title: "Listen. Write.", text: "You take your own notes, and keep them.", rows: [["784", "311", "567"], ["460", "476", "399", "644"]] },
   { id: "taught", title: "Students we have taught.", text: "In our classroom and in full halls.", rows: [["276", "200", "203"], ["284", "202", "222"], ["212"], ["742"]] },
 ];
 
@@ -65,7 +65,7 @@ const PARTS: readonly { id: string; title: string; text: string; rows: readonly 
 export function ClassPage({ v }: V) {
   return (
     <Frame v={v} path="/class">
-      <Head path="/class" photo="562" caption="A full class." answer="You ask, you present, you discuss." lead="Two discussions every weekend, live, in person or online." />
+      <Head path="/class" photo="562" caption="A full class." answer="You ask, you present, you discuss." lead="Live every weekend, in person or online." />
       {PARTS.map((p) => ({ ...p, rows: closeUp(p.rows) })).map((p) => (
         <section key={p.id} id={p.id} className="c-part" aria-labelledby={`${p.id}-title`}>
           <div className="in"><h2 id={`${p.id}-title`}>{p.title}</h2><p>{p.text}</p></div>

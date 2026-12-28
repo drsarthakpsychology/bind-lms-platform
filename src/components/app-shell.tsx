@@ -13,6 +13,8 @@ import { BLOCKS_ADMIN_ITEMS, blocksStudentItems } from "@/components/navigation/
 import { FeelLayer } from "@/components/ds/feel-layer";
 import { KeysHelp } from "@/components/navigation/keys-help";
 import { PaletteHost } from "@/components/search/palette-host";
+import { EnquiryBadge } from "@/components/admin/enquiry-count";
+import { navCountId } from "@/components/navigation/sections";
 import { InboxBadge } from "@/components/admin/inbox-badge";
 import { InboxLink } from "@/components/navigation/inbox-link";
 import { AddPeopleHost } from "@/components/admin/add-people-host";
@@ -80,6 +82,16 @@ export function AppShell({
       ? BLOCKS_ADMIN_ITEMS
       : withLecturesHref(blocksStudentItems({ scope, showStudy, blocked, flags, clinic }), lecturesHref)
     : isAdminView ? (v2Admin ? adminV2SidebarItems(ADMIN_SECTIONS) : ADMIN_ITEMS) : withLecturesHref(v2Student ? v2SidebarItems({ scope, showStudy, blocked, flags }) : studentItems({ scope, showStudy, blocked, flags }), lecturesHref);
+  // Admissions in the menu says how many enquiries nobody has dealt with.
+  const counts = isAdminView
+    ? {
+        "/admin/people": (
+          <React.Suspense fallback={null}>
+            <EnquiryBadge id={navCountId("/admin/people")} />
+          </React.Suspense>
+        ),
+      }
+    : undefined;
   // The sidebar gate treats "admin previewing as student" like a student on
   // inner pages (they get the drill-down too).
   const gateRole = role === "admin" && mode === "student" ? "admin-preview" : role;
@@ -137,7 +149,7 @@ export function AppShell({
         <SidebarGate role={gateRole} fallback={null}>
           <div className="hidden shrink-0 md:block">
             <div className="sticky top-[var(--top-h)] z-30 h-[calc(100dvh-var(--top-h))]">
-              <AppSidebar items={items} studentSide={!isAdminView} adminPreview={role === "admin" && mode === "student"} quiet={v2Student || v2Admin} />
+              <AppSidebar items={items} studentSide={!isAdminView} adminPreview={role === "admin" && mode === "student"} quiet={v2Student || v2Admin} counts={counts} />
             </div>
           </div>
         </SidebarGate>

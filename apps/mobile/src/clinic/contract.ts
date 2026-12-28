@@ -41,6 +41,8 @@ export type AttendState =
 
 export type ClinicSession = {
   id: string;
+  /** After adding or changing it: how many students really got a notice (absent on an older server). */
+  told?: number;
   date: string;
   start: string;
   end: string;
@@ -302,7 +304,7 @@ export type SlotDraft = Omit<Slot, "id">;
 export type Timetable = { slots: Slot[]; upcoming: AdminSession[] };
 /** `repeatUntil`: "Repeat every week" on the date's weekday until this day; absent for one day. */
 export type OneOffDraft = { date: string; start: string; end: string; kind: SessionKind; title: string; place: string | null; link: string | null; cohortIds: string[]; compulsory: boolean; note: string | null; repeatUntil?: string };
-export type StopRepeat = { removed: number; kept: number; endsOn: string | null };
+export type StopRepeat = { removed: number; /** OPD sessions with students, kept as cancelled. */ cancelled: number; kept: number; endsOn: string | null };
 
 export type OpdSettings = {
   from: string;
