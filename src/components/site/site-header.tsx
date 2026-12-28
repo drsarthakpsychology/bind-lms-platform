@@ -14,7 +14,7 @@ export function SiteHeader({ children, className }: { children?: React.ReactNode
   return (
     <header className={cn("border-b-2 border-foreground bg-background", className)}>
       <div className="rail flex h-16 items-center justify-between gap-3">
-        <Link href="/go/home" className="-ml-1 flex min-h-11 items-center rounded-md px-1">
+        <Link href="/go/home" prefetch={false} className="-ml-1 flex min-h-11 items-center rounded-md px-1">
           <VibhaWordmark size={30} />
           <span className="sr-only">, home</span>
         </Link>

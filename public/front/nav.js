@@ -121,7 +121,8 @@ const wireFind = () => fresh($$("[data-find]")).forEach((box) => {
   input.addEventListener("focus", () => load().then(() => { if (last) { last = ""; show(); } }), { once: true });
   input.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && input.value) { e.preventDefault(); e.stopPropagation(); input.value = ""; show(); }
-    if (e.key === "Enter") input.blur();
+    // On to the first answer (this also shuts the keyboard of the phone).
+    if (e.key === "Enter") { show(); ((found.hidden ? null : $("summary,a", found)) ?? input).focus(); if (found.hidden) input.blur(); }
   });
   show();
 });

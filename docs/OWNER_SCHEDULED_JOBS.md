@@ -1,6 +1,6 @@
 # Switch on the scheduled jobs and the nightly backup (owner steps)
 
-> **Done.** Checked on 2026-12-28: the scheduled jobs and the nightly backup run. Keep this page only for setting them up again, for example after a key change. If something broke, open [`RECOVERY.md`](RECOVERY.md).
+> **Done.** Checked on 2026-12-28: the scheduled jobs and the nightly backup run. **Still open:** `RESEND_API_KEY` and `ALERT_EMAIL` in step 3. Without them no email comes when the website is down. Keep this page only for setting them up again, for example after a key change. If something broke, open [`RECOVERY.md`](RECOVERY.md).
 
 The settings these jobs need:
 
@@ -34,6 +34,8 @@ Takes about 15 minutes. You will make one password yourself and paste it in two 
 |---|---|
 | `APP_URL` | `https://vibhapsychology.com` |
 | `CRON_SECRET` | the job password from step 1 (exactly the same as on Vercel) |
+| `RESEND_API_KEY` | resend.com, **API Keys**, **Create API key**, permission **Sending access**. Copy it (it is shown once only). |
+| `ALERT_EMAIL` | the email address that should get a message when the website is down or a job failed |
 
 ## Step 4. The nightly database backup
 

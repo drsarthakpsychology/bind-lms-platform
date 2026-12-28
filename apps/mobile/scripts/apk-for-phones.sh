@@ -7,7 +7,8 @@ set -euo pipefail
 APK="$1"
 ZIPALIGN="$2"
 before=$(stat -c %s "$APK")
-zip -q -d "$APK" 'lib/x86/*' 'lib/x86_64/*'
+# 12: there was nothing to take out (the build makes only the phone kinds now).
+zip -q -d "$APK" 'lib/x86/*' 'lib/x86_64/*' || [ $? -eq 12 ]
 # Taking files out moves the others: put them back on the borders Android wants (16 KB for processor code).
 "$ZIPALIGN" -f -P 16 4 "$APK" "$APK.aligned"
 mv "$APK.aligned" "$APK"

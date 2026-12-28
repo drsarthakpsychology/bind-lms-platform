@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { lectureFilesWord, reminderClockWord } from "@/lib/ops/service-checks";
+import { kept, lectureFilesWord, reminderClockWord } from "@/lib/ops/service-checks";
 
 /**
  * GET /api/health
@@ -29,9 +29,8 @@ function withTimeout<T>(p: PromiseLike<T>): Promise<T> {
   ]);
 }
 
-export async function GET() {
-  // Started first, so they run beside the two checks below. They never throw.
-  const extras = Promise.all([lectureFilesWord(), reminderClockWord()]);
+/** Kept for a minute: anyone may ask, so many askers cost one question. Never throws. */
+const mainChecks = kept(async () => {
   const checks: Record<string, "ok" | "error"> = {};
 
   // Database reachability.
@@ -52,8 +51,12 @@ export async function GET() {
     checks.storage = "error";
   }
 
+  return checks;
+});
+
+export async function GET() {
+  const [checks, lectureFiles, reminderClock] = await Promise.all([mainChecks(), lectureFilesWord(), reminderClockWord()]);
   const allOk = Object.values(checks).every((s) => s === "ok");
-  const [lectureFiles, reminderClock] = await extras;
   return NextResponse.json(
     { status: allOk ? "ok" : "degraded", checks, lectureFiles, reminderClock, ts: new Date().toISOString() },
     { status: allOk ? 200 : 503 },

@@ -89,7 +89,7 @@ main:focus,[tabindex="-1"]:focus{outline:0}
 .in{padding-left:var(--side);padding-right:var(--side)}
 .soft{color:var(--soft);font-size:16px}
 .p-keep{display:inline-block;max-width:100%}
-a.p-keep{padding:10px 0;margin:-10px 0}
+a.p-keep{padding:10px 0;margin:-10px 0;min-height:44px}
 .skip{position:absolute;left:12px;top:-80px;z-index:40;background:#fff;color:var(--ink);padding:14px 18px}
 .skip:focus{top:12px}
 .s-news{background:var(--ink);color:#fff;padding:10px var(--gut);font-weight:600;text-align:center}
@@ -135,7 +135,7 @@ a.p-keep{padding:10px 0;margin:-10px 0}
   .s-top{position:sticky;top:0;border-bottom:1px solid var(--rule)}
   .s-topIn{min-height:72px;gap:0 clamp(14px,1.4vw,20px)}
   .s-brand{font-size:27px}
-  .s-topMenu,.s-topGo{display:flex}
+  .s-topMenu,.s-topGo{display:flex}.s-topMenu{min-width:44px;justify-content:center}
   .s-topGo{min-height:48px;padding:0 18px;font-size:16px;white-space:nowrap}
   .s-login{padding:0}
   html[data-path="/fees"] .s-topGo{background:none;box-shadow:inset 0 0 0 1.5px var(--ink)}
@@ -180,6 +180,7 @@ const PARTS = String.raw`
 .p-under{max-width:36em}
 .p-go{display:inline-flex;align-items:center;min-height:44px;font-weight:650;justify-self:start}
 .p-say{font-size:22px;line-height:1.3;font-weight:600;font-stretch:92%}
+.p-big a{display:inline-block;padding:6px 0;margin:-6px 0}
 .p-big{font:750 34px/1.04 var(--title);font-stretch:84%;letter-spacing:-.018em;text-wrap:balance}
 .p-note{background:#fff;border:1.5px solid var(--deep);border-radius:3px;margin-top:24px;padding:4px 16px}
 .p-note>div{padding:12px 0}
@@ -249,8 +250,7 @@ const PARTS = String.raw`
 .p-us>div{flex:1 1 9rem;min-width:0;display:grid;gap:4px;line-height:1.4}
 .p-us h3{font:750 24px/1.12 var(--title);font-stretch:84%;letter-spacing:-.012em}
 .p-us p{margin:0!important}
-.p-us a{display:block;padding:10px 0;font-weight:600;width:fit-content}
-.p-us a+a{padding-top:4px}
+.p-us a{display:block;min-height:44px;padding:10px 0;font-weight:600;width:fit-content}
 @media(min-width:1000px){.p-us{--w:220px}}
 .p-names{border-top:1.5px solid var(--deep)}
 .p-names li{padding:12px 0 13px;border-bottom:1px solid var(--rule)}

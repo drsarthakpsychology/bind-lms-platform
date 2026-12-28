@@ -53,8 +53,8 @@ async function askReminderClock(): Promise<ServiceWord> {
 }
 
 /** Keeps an answer for a minute; callers that come together share one question. */
-function kept(ask: () => Promise<ServiceWord>): () => Promise<ServiceWord> {
-  let last: { at: number; word: Promise<ServiceWord> } | null = null;
+export function kept<T>(ask: () => Promise<T>): () => Promise<T> {
+  let last: { at: number; word: Promise<T> } | null = null;
   return () => {
     const now = Date.now();
     if (!last || now - last.at >= CACHE_MS) last = { at: now, word: ask() };

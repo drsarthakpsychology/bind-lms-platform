@@ -11,7 +11,7 @@ vi.mock("@/lib/auth/api-guard", () => ({
       : { ok: true, profile: { id: "student-1", role: "student", scope: "full" } };
   },
 }));
-vi.mock("@/lib/auth/guards", () => ({ requireSession: async () => ({ id: "student-1", role: "student" }), isAdminLike: () => false }));
+vi.mock("@/lib/auth/guards", () => ({ requireSession: async () => ({ id: "student-1", role: "student" }), isAdminLike: () => false, isSuperAdmin: () => false }));
 vi.mock("@/lib/supabase/server", () => {
   const chain: Record<string, unknown> = {};
   Object.assign(chain, { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: null, error: null }) });
@@ -21,6 +21,7 @@ vi.mock("@/lib/supabase/server", () => {
 import { GET as bands } from "./bands/route";
 import { GET as search } from "./search/route";
 import { GET as document } from "./document/route";
+import { POST as review } from "./review/route";
 
 const MEDICINES = { path: "/practice/medicines" };
 
@@ -47,5 +48,10 @@ describe("Medicines API routes", () => {
     // The older library's text stays with the admins.
     expect(await (await bands(new Request("http://x/api/psychopharm/bands?drug=sertraline"))).json()).toEqual([]);
     expect((await document(new Request("http://x/api/psychopharm/document?drug=sertraline"))).status).toBe(404);
+  });
+
+  it("a student cannot approve a dose, and is told so", async () => {
+    const r = await review(new Request("http://x/api/psychopharm/review", { method: "POST", body: JSON.stringify({ action: "approve", table: "psych_dose_bands", id: "1" }) }));
+    expect(r.status).toBe(403);
   });
 });
