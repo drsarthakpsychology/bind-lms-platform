@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -12,7 +13,8 @@ import { pageHtml } from "@/lib/front/pages";
 import { homeHtml } from "@/lib/front/render";
 import { columns } from "./home";
 import { MENU, nextOf } from "./menu";
-import { missingPictures, photoBase, PHOTOS, shows, WALL } from "./photos";
+import { closeUp } from "./pages/class-page";
+import { photoBase, PHOTOS, shows, WALL } from "./photos";
 
 const NOW = Date.parse("2026-12-28T10:00:00+05:30");
 const facts = firstFacts(NOW);
@@ -74,12 +76,13 @@ describe("facts", () => {
     expect(view(0, "2026-12-01").start).toBe("Batch 3 is full");
     expect(text(await draw(seats(0, "2026-12-27")))).toContain("Batch 3 is full. Ask for the next one.");
   });
-  it("leaves out what is not there and keeps the two numbers of students apart", async () => {
+  it("leaves out what is not there and says the number of the workshops only to colleges", async () => {
     const bare = await draw({ ...facts, hours: null, start: null, seats: null, trained: null, workshops: null, whatsapp: null, phone: null, address: null, announcement: null });
     expect(bare.querySelector(".counts")).toBeNull();
     expect(text(bare)).not.toContain("null");
-    const both = await draw({ ...facts, trained: { n: 150, line: "", confirmed: null } });
-    expect([...both.querySelectorAll(".counts")].map((p) => p.textContent)).toEqual(["More than 250 students came to our 4-hour workshops.", "150 students on our platform."]);
+    // The homepage gives no such numbers; the number of the workshops stands once, for colleges.
+    expect((await draw()).querySelector(".counts")).toBeNull();
+    expect(text(doc(await pageHtml("/colleges", facts, NOW)))).toContain("More than 250 students have come.");
   });
   it("shows an announcement on top of the page", async () => {
     expect((await draw({ ...facts, announcement: "We moved." })).querySelector(".s-news")!.textContent).toBe("We moved.");
@@ -166,20 +169,34 @@ describe("pictures", () => {
   it("are served from public/front/photos as soon as they stand there, and nowhere before", async () => {
     // What next.config.ts found there when the website was built.
     expect(photoBase(undefined, "")).toBeNull();
-    expect(photoBase(undefined, "4,358")).toBe("/front/photos");
-    expect([shows("4", undefined, "4,358"), shows("358", undefined, "4,358"), shows("511", undefined, "4,358")]).toEqual([true, true, false]);
-    expect([photoBase("none", "4,358"), shows("4", "none", "4,358")]).toEqual([null, false]);
+    expect(photoBase(undefined, "510,358")).toBe("/front/photos");
+    expect([shows("510", undefined, "510,358"), shows("358", undefined, "510,358"), shows("511", undefined, "510,358")]).toEqual([true, true, false]);
+    expect([photoBase("none", "510,358"), shows("510", "none", "510,358")]).toEqual([null, false]);
     expect([photoBase("https://pictures.example/a/", ""), shows("511", "https://pictures.example/a", "")]).toEqual(["https://pictures.example/a", true]);
     expect(await homeHtml("/new-home", facts, MEDIA, NOW)).not.toMatch(/<img|photo needed/i);
-    vi.stubEnv("FRONT_PHOTOS_HERE", "4");
-    expect(await pageHtml("/certificate", facts, NOW)).toContain('src="/front/photos/4-s.webp"');
+    vi.stubEnv("FRONT_PHOTOS_HERE", "510");
+    expect(await pageHtml("/certificate", facts, NOW)).toContain('src="/front/photos/510-s.webp"');
     expect(await pageHtml("/online", facts, NOW)).not.toContain("<img");
   });
-  it("the switch without the pictures stops the build and says what to do", () => {
-    const all = Object.keys(PHOTOS).join(",");
-    expect(missingPictures(true, "", undefined)).toMatch(/pictures are missing in public\/front\/photos: .*350/);
-    expect(missingPictures(true, all.replace("358,", ""), undefined)).toContain("photos: 358.");
-    for (const x of [missingPictures(false, "", undefined), missingPictures(true, all, undefined), missingPictures(true, "", "none"), missingPictures(true, "", "https://pictures.example")]) expect(x).toBeNull();
+  it("come from the storage on the real website: only what is there and shown", async () => {
+    const base = "https://db.supabase.co/storage/v1/object/public/site-photos";
+    const h = await pageHtml("/certificate", facts, NOW, false, { base, have: ["510"] });
+    expect(h).toContain(`src="${base}/510-s.webp"`);
+    expect(await pageHtml("/certificate", facts, NOW, false, { base, have: [] })).not.toContain("<img");
+    const share = async (have: string[]) => doc(await homeHtml("/new-home", facts, MEDIA, NOW, { base, have })).querySelector('meta[property="og:image"]')!.getAttribute("content");
+    expect(await share(["350", "share-home"])).toBe(`${base}/share-home.jpg`);
+    for (const have of [["350"], ["share-home"], []]) expect(await share(have)).not.toContain("share-home");
+    // The emergency switch wins, and nothing is left over for the next page.
+    vi.stubEnv("FRONT_PHOTOS", "none");
+    expect(await pageHtml("/certificate", facts, NOW, false, { base, have: ["510"] })).not.toContain("<img");
+    vi.unstubAllEnvs();
+    expect(photoBase(undefined, "")).toBeNull();
+    // Hiding would not reach pictures at another address, so the real website knows none.
+    vi.stubEnv("NODE_ENV", "production");
+    expect(photoBase("https://pictures.example", "")).toBeNull();
+  });
+  it("are in no commit: the repository is public", () => {
+    expect(execFileSync("git", ["ls-files", "public/front/photos"], { encoding: "utf8" })).toBe("");
   });
   it("may be shown by the browser: the security header allows our own pictures", () => {
     const csp = readFileSync(join(process.cwd(), "next.config.ts"), "utf8");
@@ -197,7 +214,44 @@ describe("pictures", () => {
     } finally {
       PHOTOS[WALL[2]!].agreed = true;
     }
-    expect([columns(16, [4, 5, 3]), columns(16, [8, 7, 5, 6]), columns(15, [4, 5, 3]), columns(14, [8, 7, 5, 6])]).toEqual([4, 8, 5, 7]);
+    expect([columns(16, [4, 5, 3]), columns(16, [8, 7, 5, 6]), columns(15, [4, 5, 3]), columns(14, [8, 7, 5, 6])].map((c) => c.cols)).toEqual([4, 8, 5, 7]);
+    // Any number that is left fills its rows.
+    for (let n = 3; n <= 16; n++) for (const wish of [[4, 5, 3], [8, 7, 5, 6]]) {
+      const c = columns(n, wish);
+      expect([(n - c.over) % c.cols, c.cols <= n, c.over < c.cols], String(n)).toEqual([0, true, true]);
+    }
+  });
+  it("one hidden picture leaves no hole: tiles, rows and teachers", async () => {
+    const base = "https://x.example";
+    const all = Object.keys(PHOTOS);
+    const without = async (path: "/new-home" | "/class" | "/doctors", ...gone: string[]) => {
+      const have = all.filter((id) => !gone.includes(id));
+      return doc(path === "/new-home" ? await homeHtml(path, facts, MEDIA, NOW, { base, have }) : await pageHtml(path, facts, NOW, false, { base, have }));
+    };
+    const four = async (...gone: string[]) => (await without("/new-home", ...gone)).querySelector(".h-four");
+    expect((await four("758"))!.getAttribute("data-n")).toBe("3");
+    expect((await four("758", "592"))!.querySelectorAll("img")).toHaveLength(2);
+    expect(await four("758", "592", "386")).toBeNull();
+    expect((await without("/new-home", ...WALL.slice(2))).querySelector(".h-wall")).toBeNull();
+    const d = await without("/doctors", "teacher-2");
+    expect([d.querySelectorAll(".p-faces li").length, d.querySelectorAll(".p-names li").length]).toEqual([2, (await without("/doctors")).querySelectorAll(".p-names li").length + 1]);
+    expect((await without("/doctors", "teacher-1", "teacher-2", "teacher-3")).querySelector(".p-faces")).toBeNull();
+    const c = await without("/class", ...all);
+    expect([c.querySelectorAll(".c-rows").length, c.querySelectorAll(".c-part").length > 0]).toEqual([0, true]);
+  });
+  it("a row that has become too short joins its neighbour; whole rows stay as they are", () => {
+    const rows = [["620", "426", "373"], ["412", "99", "653", "758"], ["386", "614"]] as const;
+    const but = (...gone: string[]) => closeUp(rows, (id) => !gone.includes(id));
+    expect(but()).toEqual(rows);
+    expect(but("412", "99")).toEqual([["620", "426", "373", "653", "758"], ["386", "614"]]);
+    expect(but("620")).toEqual([["426", "373", "412", "99", "653", "758"], ["386", "614"]]);
+    expect(but("620", "426", "373")).toEqual(rows.slice(1));
+    expect(closeUp([["620", "426"]], (id) => id === "426")).toEqual([["426"]]);
+  });
+  it("a page names a middle file only when it was sent", async () => {
+    const base = "https://x.example";
+    expect(await pageHtml("/online", facts, NOW, false, { base, have: ["511"] })).not.toContain("-m.webp");
+    expect(await pageHtml("/online", facts, NOW, false, { base, have: ["511", "511-m"] })).toContain(`${base}/511-m.webp 1080w`);
   });
   it("say what happens and never who", () => {
     for (const p of Object.values(PHOTOS)) expect(p.alt).not.toMatch(/\bDr\b|Sarthak|Kavya|psychiatrist\b|college|\bour students/i);

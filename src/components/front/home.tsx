@@ -7,6 +7,7 @@ import { messageOf, page } from "./menu";
 import { Photo } from "./photo";
 import { firstOf, photoBase, PHOTOS, shows, WALL } from "./photos";
 import { Ticks } from "./parts";
+import { Kavya } from "./kavya";
 import { HEADLINE, LEAD, WAYS } from "./words";
 
 /**
@@ -46,9 +47,9 @@ function Door({ v }: V) {
         </dl>
       )}
       <nav className="h-signs" aria-label="Start here">
-        <Sign href="/fees" line="Your exact fee, before you decide" />
         <Sign href="/psychology-internship" line="In person, you interview them" door />
         <Sign href="/certificate" line="With a letter for your college" />
+        <Sign href="/fees" line="Your exact fee, before you decide" />
         <MenuButton><b>Menu</b><span>All pages, with search</span></MenuButton>
       </nav>
     </section>
@@ -58,14 +59,14 @@ function Door({ v }: V) {
 /** `ids`: old addresses such as /#faculty still lead to the right answer. */
 const answers = (v: FrontView): { q: string; a: string; href: string; ids: string[] }[] => [
   { q: "What does it cost?", a: "It depends on your college, your hours, and in person or online. You get your exact fee on WhatsApp before you decide.", href: "/fees", ids: ["fees"] },
-  { q: "Will I only watch?", a: "No. In person, two of you interview the patient, all five agree on a plan, and a psychiatrist corrects it.", href: "/psychology-internship", ids: ["patients", "programme"] },
+  { q: "Will I only watch?", a: "No. In person, you take turns to interview the patient. All five agree on a draft plan, and a psychiatrist corrects it.", href: "/psychology-internship", ids: ["patients", "programme"] },
   { q: "Will my college accept it?", a: "So far, our students\u2019 colleges have accepted our letter. Ask yours before you pay.", href: "/certificate", ids: ["college"] },
   { q: "Can I join online?", a: "Yes, the live discussions every weekend. Patients are in person only.", href: "/online", ids: ["online"] },
   { q: "When does it start?", a: v.full ? `${v.start}. Ask for the next one.` : `${v.start ? `${v.start}. ` : "Ask us for the next start. "}In person on weekdays, from ${v.sessions.morning} or from ${v.sessions.evening}.${v.seats ? ` ${v.seats}.` : ""}`, href: "/fees#dates", ids: ["week"] },
-  { q: "How many hours?", a: "From 90 to 400 and more. 180 hours take about 3 months.", href: "/certificate", ids: ["hours"] },
-  { q: "Who corrects me?", a: "In person, a psychiatrist. Dr. Sarthak Dave, MD Psychiatry, leads the teaching.", href: "/doctors", ids: ["doctors", "faculty"] },
-  { q: "Is it safe?", a: "In person, you are always in a group, never alone with a patient. There is a page to send to your parents.", href: "/parents", ids: ["safe"] },
-  { q: "What will I learn?", a: "18 modules, from the first interview to your final portfolio.", href: "/syllabus", ids: ["learn", "curriculum", "disorders", "in-depth"] },
+  { q: "How many hours?", a: "From 90 to 400 and more. In person, 180 hours take about 3 months. Online, you can reach 90 hours in 3 months.", href: "/certificate", ids: ["hours"] },
+  { q: "Who corrects me?", a: "In person, a psychiatrist. Online, your assignments come back with written feedback. Dr. Sarthak Dave, MD Psychiatry, leads the teaching.", href: "/doctors", ids: ["doctors", "faculty"] },
+  { q: "Is it safe?", a: "In person, you are always in a group, and a psychiatrist is always in the room. There is a page to send to your parents.", href: "/parents", ids: ["safe"] },
+  { q: "What will I learn?", a: "To interview, to examine, to plan the treatment. 18 modules in all.", href: "/syllabus", ids: ["learn", "curriculum", "disorders", "in-depth"] },
 ];
 
 function Short({ v }: V) {
@@ -85,26 +86,49 @@ function Short({ v }: V) {
   );
 }
 
-/** As many columns as fill every row, also when somebody was taken out. */
-export const columns = (n: number, wish: readonly number[]) => wish.find((c) => n % c === 0) ?? wish[0]!;
+/** As many columns as fill every row, also when somebody was taken out. `over`: so many of the last ones are left out where no number of columns fits. */
+export function columns(n: number, wish: readonly number[]): { cols: number; over: number } {
+  const can = wish.filter((c) => c <= n);
+  const cols = can.length ? can.reduce((a, b) => (n % b < n % a ? b : a)) : Math.max(1, n);
+  return { cols, over: n % cols };
+}
 
-function Students({ v, media }: V & { media: FrontMedia }) {
-  const wall = WALL.filter((id) => shows(id));
+/** What students do, before who they are. Still pictures: nothing to swipe, nobody is hidden. */
+const SPEAK = ["758", "592", "386", "614"] as const;
+function InClass() {
+  const four = SPEAK.filter((id) => shows(id));
+  return (
+    <section className="h-class" aria-labelledby="class-title">
+      <div className="in"><h2 id="class-title">In class, you speak.</h2></div>
+      <Photo id="772" sizes="(max-width:699px) 83vw, 100vw" caption="A full class." />
+      {four.length > 1 ? <div className="h-four" data-n={four.length}>{four.map((id) => <Photo key={id} id={id} sizes={`(min-width:1000px) ${Math.round(100 / four.length)}vw, 50vw`} />)}</div> : null}
+      <div className="in h-classEnd">
+        <p>The microphone goes round. In person, you also interview patients, in a group of five.</p>
+        <a className="p-go" href="/class">See our classes</a>
+      </div>
+    </section>
+  );
+}
+
+function Students({ media }: { media: FrontMedia }) {
+  const all = WALL.filter((id) => shows(id));
+  // Two faces are no wall.
+  const wall = all.length > 2 ? all : [];
+  const few = columns(wall.length, [4, 5, 3]);
+  const many = columns(wall.length, [8, 7, 5, 6]);
   const at = photoBase();
   return (
     <section className={`h-students${wall.length ? "" : " h-bare"}`} aria-labelledby="students-title">
       <div className="in h-studentsSay">
-        <h2 id="students-title">Five in your group. <span>30 to 60 in your batch.</span></h2>
+        <h2 id="students-title">In person, five in a group. <span>30 to 60 in your batch.</span></h2>
         <div>
           <p>Most of our students are women. You need no degree and no experience, and there is no upper age limit. You must be 16 or over.</p>
-          {v.workshops ? <p className="counts">More than {v.workshops.toLocaleString("en-IN")} students came to our <span className="p-keep">4-hour</span> workshops.</p> : null}
-          {v.trained ? <p className="counts">{v.trained.toLocaleString("en-IN")} {v.trained === 1 ? "student" : "students"} on our platform.</p> : null}
         </div>
       </div>
       {wall.length ? (
-        <figure className="h-wall" role="img" aria-label="Portraits of students in white coats, all smiling." style={{ "--few": columns(wall.length, [4, 5, 3]), "--many": columns(wall.length, [8, 7, 5, 6]) } as React.CSSProperties}>
+        <figure className="h-wall" role="img" aria-label="Portraits of students in white coats, all smiling." style={{ "--few": few.cols, "--many": many.cols } as React.CSSProperties}>
           {/* eslint-disable-next-line @next/next/no-img-element -- plain HTML page, and the files are made in two sizes */}
-          {wall.map((id) => <img key={id} src={`${at}/${id}-s.webp`} srcSet={`${at}/${id}-s.webp 320w, ${at}/${id}-l.webp 800w`} sizes="(min-width:1000px) 12.500vw, 25vw" width={800} height={1000} alt="" loading="lazy" decoding="async" />)}
+          {wall.map((id, i) => <img key={id} className={`${i < wall.length - few.over ? "" : "w-few "}${i < wall.length - many.over ? "" : "w-many"}`.trim() || undefined} src={`${at}/${id}-s.webp`} srcSet={`${at}/${id}-s.webp 320w, ${at}/${id}-l.webp 800w`} sizes="(min-width:1000px) 12.500vw, 25vw" width={800} height={1000} alt="" loading="lazy" decoding="async" />)}
         </figure>
       ) : null}
       {media.words.length ? (
@@ -146,7 +170,8 @@ function Call({ v }: V) {
       <div className="h-callSay">
         <span id="apply" />
         <h2 id="call-title">Shall we call you?</h2>
-        <p>Kavya answers you himself. You can also <a data-chat="" target="_blank" rel="noopener" href={withText(v.whatsapp, messageOf("/", v))}>write on WhatsApp</a> or call <a className="p-keep" href={v.phone.href}>{v.phone.text}</a> now.</p>
+        <p>Leave your number, or <a data-chat="" target="_blank" rel="noopener" href={withText(v.whatsapp, messageOf("/", v))}>write on WhatsApp</a>.</p>
+        <Kavya v={v} text="He answers you himself." />
       </div>
       <CallForm v={v} />
     </section>
@@ -159,7 +184,7 @@ function Come({ v }: V) {
       <div className="in">
         <div>
           <h2 id="come-title">Come and look first</h2>
-          <p>A short visit is free. Ask Kavya for a day.</p>
+          <p>See the room before you pay. A short visit is free. Ask Kavya for a day.</p>
         </div>
         <div>
           {v.address ? <address>{v.address}</address> : null}
@@ -169,7 +194,7 @@ function Come({ v }: V) {
           </p>
         </div>
       </div>
-      <Photo id="group" sizes="100vw" />
+      <Photo id="750" sizes="(max-width:699px) 83vw, 100vw" caption="In our ward." />
     </section>
   );
 }
@@ -179,7 +204,8 @@ export function Home({ v, media }: V & { media: FrontMedia }) {
     <Frame v={v} path="/">
       <Door v={v} />
       <Short v={v} />
-      <Students v={v} media={media} />
+      <InClass />
+      <Students media={media} />
       <Ways />
       <Call v={v} />
       <Come v={v} />

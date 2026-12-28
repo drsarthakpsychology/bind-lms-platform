@@ -3,7 +3,7 @@
  * render. A move, a new phone number, or a new grievance officer is a one-file
  * edit. Mirrors the `src/lib/brand.ts` pattern (frozen const + helpers).
  *
- * Owner decisions of 15 Dec 2026: contact email admin@vibhapsychology.com,
+ * Owner decisions of 15 Dec 2026: contact email (kavya@ since 28 December 2026, before that admin@),
  * grievance officer Kavya Bothra (COO), the registered address below, open to
  * people aged 16 and over (under 18 with a parent or guardian's consent).
  * EFFECTIVE_DATE was resolved to the go-live date (2026-08-26). It binds the
@@ -19,7 +19,7 @@ export const LEGAL = {
    * Official contact / help / grievance / data-protection email shown to people.
    * Not a sender address: the email system's From addresses live elsewhere.
    */
-  contactEmail: "admin@vibhapsychology.com",
+  contactEmail: "kavya@vibhapsychology.com",
   phone: "+91 78770 49920",
   /** Grievance Officer and data-protection contact. */
   grievanceOfficer: "Kavya Bothra, Chief Operating Officer (COO)",

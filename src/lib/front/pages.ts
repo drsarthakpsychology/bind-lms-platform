@@ -2,6 +2,7 @@ import "server-only";
 import { createElement, type FunctionComponent } from "react";
 import { CallPage } from "@/components/front/pages/call-page";
 import { CertificatePage } from "@/components/front/pages/certificate-page";
+import { ClassPage } from "@/components/front/pages/class-page";
 import { ClinicPage } from "@/components/front/pages/clinic-page";
 import { CollegesPage } from "@/components/front/pages/colleges-page";
 import { DoctorsPage, TEACHERS } from "@/components/front/pages/doctors-page";
@@ -12,6 +13,7 @@ import { ParentsPage } from "@/components/front/pages/parents-page";
 import { QuestionsPage } from "@/components/front/pages/questions-page";
 import { SyllabusPage } from "@/components/front/pages/syllabus-page";
 import { CALL_CSS } from "@/components/front/styles/call";
+import { CLASS_CSS } from "@/components/front/styles/class";
 import { FEE_CSS } from "@/components/front/styles/fee";
 import { FREE_CSS } from "@/components/front/styles/free";
 import { PATIENTS_CSS } from "@/components/front/styles/patients";
@@ -21,6 +23,8 @@ import { BRAND } from "@/lib/brand";
 import { breadcrumbNode, internshipCourseNode, questionsNode, teachersNode, webPageNode } from "@/lib/seo/structured-data";
 import { frontView, readFacts, type FrontFacts, type FrontView } from "./facts";
 import { siteHtml } from "./html";
+import { withPhotos, type PhotoPlace } from "@/components/front/photos";
+import { sitePhotos } from "@/lib/site-photos/server";
 import { FRONT_LIVE } from "./live";
 
 /**
@@ -39,9 +43,9 @@ type Page = {
 };
 
 const INTERNSHIP = {
-  // Title and description stay as they are today: search engines know this page.
+  // The title stays as it is today: search engines know this page.
   title: "Psychology Internship for Students, Ahmedabad and Online",
-  description: "Supervised psychology internship, 90 to 400+ hours. Interview patients in person in Ahmedabad under a psychiatrist, with live online discussions. For students, graduates and anyone curious.",
+  description: "Supervised psychology internship, 90 to 400+ hours. In person in Ahmedabad, you interview patients under a psychiatrist. Live online discussions. For students and graduates.",
 };
 
 export const FRONT_PAGES = {
@@ -61,6 +65,12 @@ export const FRONT_PAGES = {
     title: "Internship Certificate and Letter for Your College",
     description: "What the certificate and the internship letter say, how you earn them, and a ready message to ask your college. 90 to 400 hours and more. Not an RCI recognised qualification.",
     body: CertificatePage,
+  },
+  "/class": {
+    title: "Inside a Psychology Class: Pictures of Our Students",
+    description: "What happens in class at VIBHA School of Psychology, Ahmedabad: students ask, present and discuss, with psychiatrists. Pictures from our classes and talks.",
+    body: ClassPage,
+    css: CLASS_CSS,
   },
   "/doctors": {
     title: "The Doctors Who Teach Psychology",
@@ -92,7 +102,7 @@ export const FRONT_PAGES = {
   },
   "/colleges": {
     title: "For Colleges: Supervised Psychology Internships",
-    description: "Send your psychology students for a supervised clinical internship in Ahmedabad or online: what they get, how we work together, and whom to call.",
+    description: "Send your psychology students: supervised patient interviews in person in Ahmedabad, or live discussions online. What they get and whom to call.",
     body: CollegesPage,
   },
   "/waitlist": {
@@ -114,21 +124,22 @@ export const FRONT_PAGES = {
 export type FrontPath = keyof typeof FRONT_PAGES;
 
 /** One whole page. The facts are given, so a test can draw every state. */
-export async function pageHtml(path: FrontPath, facts: FrontFacts, now = Date.now(), live = FRONT_LIVE): Promise<string> {
+export async function pageHtml(path: FrontPath, facts: FrontFacts, now = Date.now(), live = FRONT_LIVE, photos?: PhotoPlace): Promise<string> {
   // Loaded at call time: Next.js refuses a static react-dom/server import in an App Route.
   const { renderToStaticMarkup } = await import("react-dom/server");
   const p: Page = FRONT_PAGES[path];
   const v = frontView(facts, now);
   const name = "word" in p && p.word ? p.word : page(path)!.word;
-  return siteHtml({
+  return withPhotos(photos, () => siteHtml({
     path, live, css: p.css, title: `${p.title} \u00b7 ${BRAND.shortName}`, description: p.description,
     nodes: [webPageNode({ path, name: p.title, description: p.description }), ...(p.nodes?.(path, v) ?? []), breadcrumbNode([{ name, path }])],
     body: renderToStaticMarkup(createElement(p.body, { v })),
-  });
+  }));
 }
 
 export async function pageResponse(path: FrontPath): Promise<Response> {
-  return new Response(await pageHtml(path, await readFacts()), {
+  const [facts, photos] = await Promise.all([readFacts(), sitePhotos()]);
+  return new Response(await pageHtml(path, facts, Date.now(), FRONT_LIVE, photos), {
     headers: { "Content-Type": "text/html; charset=utf-8", ...(FRONT_LIVE ? {} : { "X-Robots-Tag": "noindex, nofollow" }) },
   });
 }

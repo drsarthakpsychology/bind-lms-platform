@@ -649,6 +649,13 @@ a.card:active {
   background: var(--blue);
   transform: rotate(45deg);
 }
+.intro {
+  margin-top: 14px;
+  font-size: 1rem;
+}
+.small {
+  font-size: 0.88rem;
+}
 .source {
   font-size: 0.8rem;
   color: var(--i60);

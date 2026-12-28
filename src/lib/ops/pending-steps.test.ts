@@ -47,6 +47,7 @@ const SCHEMA: Record<string, string[]> = {
   student_words: ["id"],
   parent_age_answers: ["user_id"],
   parent_consents: ["id"],
+  site_photos: ["id", "people", "shown", "hidden_at", "hidden_for"],
   _migrations_applied: ["name"],
 };
 

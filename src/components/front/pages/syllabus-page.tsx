@@ -4,7 +4,9 @@ import {
 } from "@/components/home/content";
 import { Frame, type V } from "../frame";
 import { capital, Fold, Head, Part, points } from "../parts";
+import { Photo } from "../photo";
 import { slugOf as slug } from "../slug";
+import { NOT_RCI } from "../words";
 
 type Module = (typeof MODULES)[number];
 type Disorder = (typeof DISORDERS)[number];
@@ -142,7 +144,7 @@ function ModuleFold({ m }: { m: Module }) {
 export function SyllabusPage({ v }: V) {
   return (
     <Frame v={v} path="/syllabus">
-      <Head path="/syllabus" photo="443" caption="A student writes study notes." answer="To interview, to examine, to plan the treatment." lead="18 modules, from the first interview to your final portfolio. Modules go in order. How far you get depends on your hours." />
+      <Head path="/syllabus" photo="443" caption="A student writes study notes." answer="To interview, to examine, to plan the treatment." lead="18 modules, from the first interview to your final portfolio. Modules go in order. How far you get depends on your hours."><p>{NOT_RCI}</p></Head>
 
       <Part title="Find a disorder">
         <nav className="p-chips" aria-label="Disorders">
@@ -150,6 +152,8 @@ export function SyllabusPage({ v }: V) {
         </nav>
         <p>For each one you learn what it looks like in the clinic, what to ask, what to rule out, the medicines, the therapy plan and the red flag.</p>
       </Part>
+
+            <Photo id="506" className="p-wide" sizes="(max-width:699px) 83vw, 100vw" caption="Dr. Sarthak Dave explains, in class." />
 
       <Part id="modules" title="All 18 modules">
         <p className="p-say">Every disorder ends with the same work: a treatment plan, a therapy plan and counselling. In person, a psychiatrist checks it.</p>

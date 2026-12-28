@@ -11,8 +11,8 @@ export function CollegesPage({ v }: V) {
   const text = messageOf("/colleges", v);
   return (
     <Frame v={v} path="/colleges">
-      <Head path="/colleges" photo="699" caption="Students speak in class." answer="Yes, one student or a whole group, in person or online."
-        lead="A supervised clinical internship in psychology, in Ahmedabad and online."
+      <Head path="/colleges" photo="358" caption="A full class." answer="Yes, one student or a whole group, in person or online."
+        lead="A psychology internship: supervised work with patients, in person in Ahmedabad, or live discussions online."
       />
 
       <Part id="facts" title="What a college asks" note={<>
@@ -22,7 +22,7 @@ export function CollegesPage({ v }: V) {
         <Facts items={[
           { k: "Supervision, in person", v: SUPERVISED },
           { k: "Groups", v: "In person, five students in a group. No student is ever alone with a patient." },
-          { k: "Hours", v: "90 to 400 and more for each student. 180 hours take about 3 months. You tell us how many you need." },
+          { k: "Hours", v: "90 to 400 and more for each student. In person, 180 hours take about 3 months. Online, your students can reach 90 hours in 3 months. You tell us how many you need." },
           { k: "The letter", v: "Name, dates, hours and what the student did. It depends on the student's conduct. Tell us what your college needs in it, and we try to add it." },
           { k: "The certificate", v: "Signed by Dr. Sarthak Dave, MD Psychiatry, for students who attend, finish the work and pass. It has its own number, and we can confirm it." },
           { k: "The syllabus", v: <>18 modules, to read and to check. <a href="/syllabus">Syllabus</a></> },
@@ -43,7 +43,7 @@ export function CollegesPage({ v }: V) {
         </div>
       </Part>
 
-      <Photo id="668" className="p-wide" sizes="100vw" caption="A full class looks at a slide." />
+      <Photo id="668" className="p-wide" sizes="(max-width:699px) 83vw, 100vw" caption="A full class looks at a slide." />
 
       <Part id="send" title="How to send a group">
         <Steps items={[
@@ -65,7 +65,7 @@ export function CollegesPage({ v }: V) {
           { k: "For permission and questions", v: <>Kavya Bothra, Chief Operating Officer<br /><a className="p-call" href={v.phone.href}>{v.phone.text}</a></> },
           ...(v.address ? [{ k: "Where", v: v.address }] : []),
           { k: "Paying", v: "By UPI, bank transfer, card or cash. A student can pay in parts through the bank (EMI), if the bank offers it." },
-          { k: "At your college", v: "We also give 4-hour workshops at colleges. Ask Kavya." },
+          { k: "At your college", v: `We also give 4-hour workshops at colleges.${v.workshops ? ` More than ${v.workshops.toLocaleString("en-IN")} students have come.` : ""} Ask Kavya.` },
         ]} />
       </Part>
     </Frame>

@@ -32,6 +32,7 @@ describe("the one switch", () => {
     expect(redirects).toEqual([
       { source: "/new-home", destination: "/", permanent: false },
       { source: "/site/:page(psychology-internship|free|waitlist)", destination: "/:page", permanent: false },
+      { source: "/site/free/:path+", destination: "/free/:path+", permanent: false },
     ]);
     const home = await homeHtml("/", f);
     expect(home).toContain('content="index, follow"');

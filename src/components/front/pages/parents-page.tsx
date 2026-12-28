@@ -3,6 +3,7 @@ import { withText } from "../../../../public/front/fee.js";
 import { Frame, type V } from "../frame";
 import { messageOf } from "../menu";
 import { Facts, GO, Head, Note, Part, Ticks } from "../parts";
+import { Photo } from "../photo";
 import { CALL_KAVYA, NOT_RCI } from "../words";
 
 const SHARE = `This is the psychology internship I want to join. This page is for parents: ${CANONICAL_ORIGIN}/parents`;
@@ -31,15 +32,17 @@ export function ParentsPage({ v }: V) {
       <Part id="safe" title="How your child is kept safe">
         <Ticks
           items={[
-            "In person, always in a group. No student is ever alone with a patient.",
-            "In person, a psychiatrist supervises. A psychologist registered with RCI supervises too.",
+            "In person, always in a group, with a psychiatrist in the room. No student is ever alone with a patient.",
+            "In person, a psychiatrist supervises. A psychologist registered with RCI supervises too. The course itself is not RCI recognised.",
             `Your child ${CALL_KAVYA}`,
-            "Every patient agrees before students join.",
-            "What a patient says stays private. Students may never share a name or a detail.",
+            "In person, every patient agrees before students join.",
+            "What a patient says stays private. Students may never share a name or a detail that shows who it is.",
             "Most of our students are women.",
           ]}
         />
       </Part>
+
+            <Photo id="600" className="p-wide" sizes="(max-width:699px) 83vw, 100vw" caption="Students in class." />
 
       <Part title="What does it cost?">
         <p>The fee depends on the college, the hours, and in person or online. We tell you the exact fee, with GST, before you decide.</p>

@@ -13,7 +13,7 @@ export const CALL_KAVYA = "can call Kavya from our team, day and night, for some
 /** How long the recordings stay (Kavya, 27 December 2026). The same stands in content/policies/attendance.md, 11.4. */
 export const RECORDINGS = "for 3 months from the first day of your batch";
 
-export const LEAD = "An internship: interview real patients in Ahmedabad, or join live discussions online. Led by Dr. Sarthak Dave, MD Psychiatry.";
+export const LEAD = "A psychology internship with real patients, in person in Ahmedabad. Or join live discussions, online. Led by Dr. Sarthak Dave, MD Psychiatry.";
 
 /** The two ways to join. Patients and corrected case papers are in person only. */
 export const WAYS = [
@@ -27,7 +27,7 @@ export const CALL = {
   thanks: "Thank you. Kavya will call you.",
   /** Our side does not answer. The number follows. */
   away: "That did not send. Please write on WhatsApp, or call",
-  failed: "That did not send. Your words are still here. Try again, or call",
+  failed: "We are not sure that it was sent. Your words are still here. Try again, or call",
 } as const;
 
 /** What the training is not. On Certificate, Online, For parents, For colleges and in the questions; never on Fees (Kavya: do not over explain there). */

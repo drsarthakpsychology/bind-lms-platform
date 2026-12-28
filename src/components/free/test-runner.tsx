@@ -4,8 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { CrisisLine } from "./free-shell";
 import { INSTRUMENTS, TRAITS, getInstrument, scoreInstrument, type Instrument, type Result } from "@/lib/free/tests";
-import s from "./free.module.css";
-import { useFreeHref } from "./links";
+import { useFree } from "./look";
 
 type Stage = "intro" | "questions" | "extra" | "result";
 
@@ -14,6 +13,7 @@ type Stage = "intro" | "questions" | "extra" | "result";
  * a typeform). Scored in the browser; answers are never stored or sent.
  */
 export function TestRunner({ id }: { id: string }) {
+  const { s } = useFree();
   const inst = getInstrument(id) as Instrument;
   const [stage, setStage] = React.useState<Stage>("intro");
   const [i, setI] = React.useState(0);
@@ -78,7 +78,7 @@ export function TestRunner({ id }: { id: string }) {
           <h2 ref={headRef} tabIndex={-1} className={s.question}>
             {inst.measures}
           </h2>
-          <p className={s.note} style={{ fontSize: "1rem", color: "inherit" }}>
+          <p className={s.intro}>
             {inst.intro}
           </p>
           <ul className={`${s.ticks}`} style={{ marginTop: 14, display: "grid", gap: 6 }}>
@@ -166,6 +166,7 @@ export function TestRunner({ id }: { id: string }) {
 }
 
 function ScaleBar({ bands, score, max }: { bands: { min: number; max: number }[]; score: number; max: number }) {
+  const { s } = useFree();
   return (
     <div className={s.scale} aria-hidden>
       {bands.map((b) => (
@@ -189,7 +190,7 @@ function ResultView({
   onRestart: () => void;
   headRef: React.RefObject<HTMLHeadingElement | null>;
 }) {
-  const at = useFreeHref();
+  const { s, at } = useFree();
   const urgent = result.flags.includes("self-harm");
   const others = INSTRUMENTS.filter((x) => x.id !== inst.id).slice(0, 3);
   let next: string[] = [];
@@ -209,8 +210,8 @@ function ResultView({
         <p className={s.scoreLabel}>{result.band.label}</p>
         <ScaleBar bands={inst.bands!} score={result.score} max={result.max} />
         <p>{result.band.advice}</p>
-        {result.kind === "who5" ? <p style={{ fontSize: "0.88rem" }}>(Raw score {result.raw} of 25, multiplied by 4. Higher is better.)</p> : null}
-        {higherIsWorse ? <p style={{ fontSize: "0.88rem" }}>Higher scores mean more symptoms.</p> : null}
+        {result.kind === "who5" ? <p className={s.small}>(Raw score {result.raw} of 25, multiplied by 4. Higher is better.)</p> : null}
+        {higherIsWorse ? <p className={s.small}>Higher scores mean more symptoms.</p> : null}
       </div>
     );
     next =
@@ -239,7 +240,7 @@ function ResultView({
             ? "4 or more answers in the shaded range means your symptoms are consistent with adult ADHD, and a full assessment by a psychiatrist or clinical psychologist is worth it."
             : "Fewer than 4 answers in the shaded range. This screener doesn't point to adult ADHD, but if attention problems are affecting your life, it's still worth talking to someone."}
         </p>
-        <p style={{ fontSize: "0.88rem" }}>Questions 1 to 3 count from “Sometimes”; questions 4 to 6 count from “Often”.</p>
+        <p className={s.small}>Questions 1 to 3 count from “Sometimes”; questions 4 to 6 count from “Often”.</p>
       </div>
     );
     next = result.positive
@@ -260,7 +261,7 @@ function ResultView({
 
   return (
     <div className={s.result}>
-      {urgent ? <CrisisLine urgent /> : null}
+      {urgent ? <CrisisLine urgent look={s} /> : null}
       <h2 ref={headRef} tabIndex={-1} className={s.h2}>
         Your result
       </h2>
@@ -346,7 +347,7 @@ function ResultView({
           ))}
         </ul>
       </div>
-      {!urgent ? <CrisisLine /> : null}
+      {!urgent ? <CrisisLine look={s} /> : null}
     </div>
   );
 }

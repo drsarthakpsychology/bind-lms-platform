@@ -37,14 +37,17 @@ del path{vector-effect:non-scaling-stroke}
 .x-line+.x-line{border-top:1px solid var(--rule)}
 @media(min-width:1000px){.x-try{padding:16px 24px 24px}.x-try blockquote{font-size:28px;padding:20px 0}.x-says{min-height:116px}.x-boxes{grid-template-columns:repeat(4,auto)}.x-boxes div{border-bottom:0!important;border-right:1px solid var(--rule);padding:10px 24px}.x-boxes div:last-child{border:0}.x-line{padding:16px 24px}.x-blue{font-size:28px}.x-red{font-size:25px}}
 
-/* The door: the corridor grows and goes, the ward stands there. About 450 ms, only on the way in; without support the page simply opens. */
+/* The door: the corridor grows and goes, the ward stands there. About 360 ms, only on the way in; without support the page simply opens. */
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
-.p-head .p-photo{view-transition-name:door}
-::view-transition-group(door){animation-duration:.45s;animation-timing-function:cubic-bezier(.3,0,.1,1);overflow:clip}
-::view-transition-old(door),::view-transition-new(door){height:100%;width:100%;object-fit:cover;mix-blend-mode:normal;animation-duration:.45s;animation-timing-function:cubic-bezier(.3,0,.1,1);animation-fill-mode:both}
+.p-head .p-photo img{view-transition-name:door}
+::view-transition-group(door){animation-duration:.36s;animation-timing-function:cubic-bezier(.3,0,.1,1);overflow:clip}
+::view-transition-old(door),::view-transition-new(door){height:100%;width:100%;object-fit:cover;mix-blend-mode:normal;animation-duration:.36s;animation-timing-function:cubic-bezier(.3,0,.1,1);animation-fill-mode:both}
 ::view-transition-old(door){transform-origin:50% 45%;animation-name:door-go}
 ::view-transition-new(door){animation-name:door-come}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
-@keyframes door-go{40%{opacity:1}to{opacity:0;transform:scale(1.9)}}
+::view-transition-old(root){animation:.12s ease both root-go}
+::view-transition-new(root){animation:.16s ease .08s both root-come}
+@keyframes root-go{to{opacity:0}}
+@keyframes root-come{from{opacity:0}}
+@keyframes door-go{40%{opacity:1}to{opacity:0;transform:scale(1.35)}}
 @keyframes door-come{0%{opacity:0;transform:scale(.72)}35%{opacity:0}to{opacity:1;transform:none}}
 `;

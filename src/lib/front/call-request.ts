@@ -26,6 +26,6 @@ export function readCall(raw: Record<string, unknown>): { robot: true } | { faul
   const name = p.data.name.replace(/\s+/g, " ").trim();
   if (name.length < 2 || /https?:|www\./i.test(name)) return { fault: { field: "name", error: "Write your name." } };
   const phone = tidyPhone(p.data.phone);
-  if (!phone) return { fault: { field: "phone", error: "Check your phone number. It needs 10 digits." } };
+  if (!phone) return { fault: { field: "phone", error: "Check your phone number. In India it has 10 digits. Outside India, start with + and your country code." } };
   return { input: { name, phone, how: p.data.how } };
 }

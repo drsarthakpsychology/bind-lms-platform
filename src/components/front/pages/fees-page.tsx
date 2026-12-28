@@ -29,7 +29,7 @@ export function FeesPage({ v }: V) {
         <Facts items={[
           { k: "Patient sessions, in person", v: v.when },
           { k: "Discussions, for everyone", v: "Saturday and Sunday, from 8 am onwards." },
-          { k: "How long", v: "180 hours take about 3 months. It depends on your hours." },
+          { k: "How long", v: "It depends on your hours. In person, 180 hours take about 3 months. Online, you can reach 90 hours in 3 months." },
         ]} />
       </Part>
 
@@ -45,7 +45,7 @@ export function FeesPage({ v }: V) {
         <Steps items={[
           { title: "Write to us", text: "On WhatsApp, or call. Tell us your college, your hours and how you join." },
           { title: "Talk to Kavya", text: "He answers your questions and tells you your exact fee." },
-          { title: "Decide, then pay", text: "You may visit us first, for a short time and free. Your seat is confirmed when you pay." },
+          { title: "Decide, then pay", text: "You may visit us first, for a short time and free. The seat is yours when you pay and we confirm it by email." },
         ]} />
         <Ticks items={["UPI, bank transfer, card or cash. GST is included.", "Paying in parts works only through your bank (EMI), if your bank offers it."]} />
         {v.gstin ? <p className="soft">GSTIN {v.gstin}</p> : null}
@@ -57,17 +57,17 @@ export function FeesPage({ v }: V) {
         <h3>If we change something</h3>
         <Ticks items={[
           "We cancel the batch before it starts and offer no other: you get the full amount back, nothing taken away.",
-          "We move the start date: you get a seat on the new date. If it does not suit you, you may ask for a credit for a later batch within twelve months.",
-          "You were charged twice: write to us within seven days, and you get the second payment back in full.",
+          "We move the start date: you get a seat on the new date. If it does not suit you, you may ask us to keep your fee for a later batch within twelve months.",
+          "You were charged twice, or charged but got no seat: write to us within seven days with the payment number. We check it and refund a double payment in full.",
         ]} />
         <a className="p-go" href={GO.refund}>Read the full refund policy</a>
       </Part>
 
       <Part title="What if I must miss a day?">
         <Ticks items={[
-          "Patient sessions: up to 2 leaves a month. Ask on WhatsApp.",
+          "Patient sessions, in person: up to 2 leaves a month. Ask on WhatsApp.",
           "Illness: medical leave by email, with a recent medical certificate.",
-          "Discussions: watch the recording in the app. You must still attend at least half of them live to get your certificate.",
+          `Discussions: watch the recording in the app. It stays ${RECORDINGS}. You must still attend at least half of them live to get your certificate.`,
         ]} />
       </Part>
 

@@ -5,6 +5,8 @@ import { breadcrumbNode } from "@/lib/seo/structured-data";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TestRunner } from "@/components/free/test-runner";
+import { FreeTest } from "@/components/front/pages/free-tools";
+import { FRONT_LIVE } from "@/lib/front/live";
 import { INSTRUMENTS, getInstrument } from "@/lib/free/tests";
 import s from "@/components/free/free.module.css";
 
@@ -27,6 +29,7 @@ export default async function TestPage({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const inst = getInstrument(id);
   if (!inst) notFound();
+  if (FRONT_LIVE) return <FreeTest inst={inst} live />;
   return (
     <>
       <JsonLd

@@ -3,6 +3,7 @@
  *
  * false: the present homepage, /psychology-internship, /free and /waitlist stay. The new
  * ones can be seen at /new-home, /site/psychology-internship, /site/free and /site/waitlist;
+ * the free tools at /site/free/tests/..., /site/free/calm/... and /site/free/help;
  * /fees, /certificate, /doctors, /syllabus, /parents, /colleges,
  * /online and /questions
  * open by their address, and links between them stay among the new pages (trial).
@@ -19,7 +20,7 @@ const OLD_PLACES = ["psychology-internship", "free", "waitlist"];
 export function trial(href: string, live: boolean = FRONT_LIVE): string {
   if (live) return href;
   if (/^\/(#.*)?$/.test(href)) return `/new-home${href.slice(1)}`;
-  return OLD_PLACES.reduce((x, p) => (x === `/${p}` || x.startsWith(`/${p}#`) ? `/site${x}` : x), href);
+  return OLD_PLACES.reduce((x, p) => (x === `/${p}` || x.startsWith(`/${p}#`) || x.startsWith(`/${p}/`) ? `/site${x}` : x), href);
 }
 /** The same for a whole page. Addresses for search engines are whole ones (https://...) and stay as they are. */
 export const trialPage = (html: string, live: boolean): string => (live ? html : html.replace(/(<a\b[^>]*? href=")(\/[^"]*)"/g, (_, a: string, href: string) => `${a}${trial(href, false)}"`));
@@ -31,6 +32,7 @@ export function frontRoutes(live: boolean = FRONT_LIVE) {
     redirects: [
       { source: "/new-home", destination: "/", permanent: false },
       { source: `/site/:page(${OLD_PLACES.join("|")})`, destination: "/:page", permanent: false },
+      { source: "/site/free/:path+", destination: "/free/:path+", permanent: false },
     ],
     rewrites: [{ source: "/", destination: "/new-home" }, ...OLD_PLACES.map((p) => ({ source: `/${p}`, destination: `/site/${p}` }))],
   };

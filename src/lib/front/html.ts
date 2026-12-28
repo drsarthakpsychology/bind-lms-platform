@@ -2,6 +2,7 @@ import "server-only";
 import { grows, SITE_CSS } from "@/components/front/styles/site";
 import { BRAND } from "@/lib/brand";
 import { CANONICAL_ORIGIN } from "@/lib/seo/canonical-host";
+import { sharePicture } from "@/components/front/photos";
 import { SHARE_IMAGE } from "@/lib/seo/page-meta";
 import { jsonLdText } from "@/lib/seo/structured-data";
 import { trialPage } from "./live";
@@ -27,7 +28,9 @@ const glue = (html: string) => html.replace(/>[^<]+/g, (t) => t.replace(/(\d) (a
 
 export function siteHtml(p: { path: string; title: string; description: string; live: boolean; /** The colour of the browser's own bar. */ bar?: string; css?: string; nodes: object[]; body: string; /** Search engines get no address for a trial of the homepage. */ canonical?: boolean }): string {
   const url = `${CANONICAL_ORIGIN}${p.path}`;
-  const image = `${CANONICAL_ORIGIN}${SHARE_IMAGE.url}`;
+  const door = sharePicture();
+  const image = door ? (door.startsWith("/") ? `${CANONICAL_ORIGIN}${door}` : door) : `${CANONICAL_ORIGIN}${SHARE_IMAGE.url}`;
+  const imageAlt = door ? "The open door of a hospital ward, a psychology class behind it" : SHARE_IMAGE.alt;
   const meta = (k: "name" | "property", name: string, content: string) => `<meta ${k}="${name}" content="${esc(content)}">`;
   const head = [
     '<meta charset="utf-8">',
@@ -44,7 +47,7 @@ export function siteHtml(p: { path: string; title: string; description: string; 
     '<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-icon.png"><link rel="manifest" href="/manifest.webmanifest">',
     meta("property", "og:type", "website"), meta("property", "og:site_name", BRAND.name), meta("property", "og:locale", "en_IN"),
     meta("property", "og:title", p.title), meta("property", "og:description", p.description), meta("property", "og:url", url),
-    meta("property", "og:image", image), meta("property", "og:image:width", String(SHARE_IMAGE.width)), meta("property", "og:image:height", String(SHARE_IMAGE.height)), meta("property", "og:image:alt", SHARE_IMAGE.alt),
+    meta("property", "og:image", image), meta("property", "og:image:width", String(SHARE_IMAGE.width)), meta("property", "og:image:height", String(SHARE_IMAGE.height)), meta("property", "og:image:alt", imageAlt),
     meta("name", "twitter:card", "summary_large_image"), meta("name", "twitter:title", p.title), meta("name", "twitter:description", p.description), meta("name", "twitter:image", image),
     `<script type="application/ld+json">${jsonLdText(p.nodes)}</script>`,
   ].join("");
