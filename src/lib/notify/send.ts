@@ -1,20 +1,13 @@
 import "server-only";
-import { createHash } from "node:crypto";
+import { batchIdFor, onceId } from "./once-id";
 import { createAdminClient } from "@/lib/supabase/server";
-import { logEmailSend, sendResendEmail } from "@/lib/auth/roster";
-import { htmlToPlain, richToEmailHtml, sanitizeRich } from "@/lib/email/rich-html";
-import { isQuotaStop } from "@/lib/email/pace";
-import { appUrl } from "@/lib/app-url";
+import { htmlToPlain, sanitizeRich } from "@/lib/email/rich-html";
 import { queuePush } from "@/lib/app-api/push";
 import type { PushData } from "@/lib/app-api/contract";
 import { sandboxRecipients } from "@/lib/test-mode/server";
 import { allRows } from "@/lib/db/all-rows";
-import { SKIPPED_BOUNCED, isSuppressed, suppressedAddresses } from "@/lib/email/suppress";
-import { dailyEmailLimit } from "@/lib/certificates/email-plan";
-import { isPreviewSite } from "@/lib/email/drain-gate";
-import { saveWaitingEmail } from "@/lib/email/save-waiting";
-import { emailsSentToday } from "@/lib/certificates/server";
 import { keepNotice } from "./capture";
+import { sendEmailCopies, withoutCopy, type CopyPerson, type CopyResult } from "./email-copies";
 
 export type NotifyInput = {
   userIds: string[];
@@ -37,20 +30,16 @@ export type NotifyInput = {
   pushExtra?: Partial<PushData>;
 };
 
-/** A stable uuid for a once-only key, so the same key always gives the same batch. */
-export function batchIdFor(key: string): string {
-  const h = createHash("sha256").update(key).digest("hex");
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-${((parseInt(h.slice(16, 18), 16) & 0x3f) | 0x80).toString(16)}${h.slice(18, 20)}-${h.slice(20, 32)}`;
-}
-
-/** The one row a person can have in a once-only batch: the same batch and person always give the same id. */
-export const onceId = (batchId: string, userId: string) => batchIdFor(`${batchId}:${userId}`);
+export { batchIdFor, onceId };
+type Person = CopyPerson;
 
 export type NotifyReport = {
   error: string | null;
   created: number;
   emailed: number;
   emailFailed: number;
+  /** How many of emailFailed were not tried: their address bounced before. */
+  emailBounced?: number;
   /** Past today's allowance: saved, and sent later from Messages, Waiting. */
   emailQueued?: number;
   batchId: string | null;
@@ -87,16 +76,26 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
   if (!targets.length) return { error: "Pick at least one student.", created: 0, emailed: 0, emailFailed: 0, batchId: null };
 
   const batchId = input.batchId ?? crypto.randomUUID();
+  const templateId = input.type === "nudge" ? "nudge" : "notification";
+  let resumed: Person[] = [];
+  const emailCopies = (people: Person[]): Promise<CopyResult> =>
+    input.alsoEmail ? sendEmailCopies(admin, people, { batchId, title, text, html: clean, templateId, sentBy: input.sentBy }) : Promise.resolve({ emailed: 0, emailFailed: 0, emailBounced: 0, emailQueued: 0 });
   if (input.batchId) {
     // Once per batch: drop anyone who already has this notice (a re-run of a scheduled job).
-    const { data: had, error: hadErr } = await admin.from("notifications").select("user_id").eq("batch_id", batchId).in("user_id", targets.map((p) => p.id as string));
+    const { data: had, error: hadErr } = await admin.from("notifications").select("user_id, created_at").eq("batch_id", batchId).in("user_id", targets.map((p) => p.id as string));
     if (hadErr) return { error: hadErr.message, created: 0, emailed: 0, emailFailed: 0, batchId };
     const done = new Set((had ?? []).map((r) => r.user_id as string));
+    if (input.alsoEmail && done.size) {
+      // An earlier run may have stopped between the notices and the last email: those without a copy still get it.
+      const left = await withoutCopy(admin, { batchId, title, templateId, people: targets.filter((p) => done.has(p.id as string)) as Person[], had: had ?? [] });
+      if (!left) return { error: "Could not check who already got the email. It is tried again.", created: 0, emailed: 0, emailFailed: 0, batchId };
+      resumed = left;
+    }
     targets = targets.filter((p) => !done.has(p.id as string));
-    if (!targets.length) return { error: null, created: 0, emailed: 0, emailFailed: 0, batchId, alreadySent: true };
+    if (!targets.length && !resumed.length) return { error: null, created: 0, emailed: 0, emailFailed: 0, batchId, alreadySent: true };
   }
   let rows = targets.map((p) => {
-    const id = input.batchId ? onceId(batchId, p.id as string) : crypto.randomUUID();
+    const id = onceId(batchId, p.id as string);
     return {
       id,
       user_id: p.id as string,
@@ -127,76 +126,15 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
   }
   if (input.batchId) {
     rows = rows.filter((r) => wrote.has(r.id));
-    if (!rows.length) return { error: null, created: 0, emailed: 0, emailFailed: 0, batchId, alreadySent: true };
+    if (!rows.length && !resumed.length) return { error: null, created: 0, emailed: 0, emailFailed: 0, batchId, alreadySent: true };
     const mine = new Set(rows.map((r) => r.user_id));
     targets = targets.filter((p) => mine.has(p.id as string));
   }
   // The same notice on the student's phone (Vibha Psychology app). Never blocks or fails this send.
-  queuePush(rows, "messages", input.pushExtra);
+  if (rows.length) queuePush(rows, "messages", input.pushExtra);
 
-  let emailed = 0;
-  let emailFailed = 0;
-  let emailQueued = 0;
-  const templateId = input.type === "nudge" ? "nudge" : "notification";
-  if (input.alsoEmail && !process.env.RESEND_API_KEY) {
-    // The email copy was requested but the sender isn't configured. Count every
-    // emailable target as failed so the admin sees the email did not go out,
-    // instead of a silent 0 emailed / 0 failed.
-    emailFailed = targets.filter((p) => String(p.email ?? "") && !p.is_test).length;
-  }
-  if (input.alsoEmail && process.env.RESEND_API_KEY) {
-    const site = appUrl();
-    let stop = false;
-    const bounced = await suppressedAddresses(admin, targets.map((p) => String(p.email ?? "")));
-    // The same daily allowance every VIBHA email shares: past it, the in-app notice still arrives and the email copy waits (never lost).
-    let left = Math.max(0, dailyEmailLimit() - (await emailsSentToday(admin).catch(() => 0)));
-    for (const p of targets) {
-      const email = String(p.email ?? "");
-      // Test accounts have no real inbox.
-      if (!email || p.is_test) continue;
-      if (isSuppressed(bounced, email)) {
-        emailFailed++;
-        await logEmailSend(admin, { recipient: email, name: (p.name as string | null) ?? null, subject: title, templateId, status: "failed", errorReason: SKIPPED_BOUNCED, sentAt: null, sentBy: input.sentBy, bodyText: text });
-        continue;
-      }
-      const row = rows.find((r) => r.user_id === p.id)!;
-      const link = `${site}${row.href}`;
-      const html = richToEmailHtml(`<h2>${title.replace(/</g, "&lt;")}</h2>${clean}<p><a href="${link}">Open it on VIBHA</a></p>`, { preheader: text.slice(0, 120) });
-      const body = `${text}\n\nOpen it on VIBHA: ${link}`;
-      if (stop || left <= 0) {
-        // A preview site may share the live database: it never leaves emails waiting for real people.
-        if (isPreviewSite()) emailFailed++;
-        else if (await saveWaitingEmail(admin, { recipient: email, name: (p.name as string | null) ?? null, subject: title, templateId, text: body, html, sentBy: input.sentBy })) emailQueued++;
-        else emailFailed++;
-        continue;
-      }
-      left--;
-      const res = await sendResendEmail(email, title, body, html);
-      if (!res.ok && isQuotaStop(res)) {
-        // The provider says the day is used up: this one and everyone after it wait.
-        stop = true;
-        if (await saveWaitingEmail(admin, { recipient: email, name: (p.name as string | null) ?? null, subject: title, templateId, text: body, html, sentBy: input.sentBy })) emailQueued++;
-        else emailFailed++;
-        continue;
-      }
-      await logEmailSend(admin, {
-        recipient: email,
-        name: (p.name as string | null) ?? null,
-        subject: title,
-        templateId,
-        status: res.ok ? "sent" : "failed",
-        errorReason: res.ok ? null : (res.error ?? "Send failed."),
-        sentAt: res.ok ? new Date().toISOString() : null,
-        sentBy: input.sentBy,
-        providerId: res.id ?? null,
-        bodyText: text,
-        html,
-      });
-      if (res.ok) emailed++;
-      else emailFailed++;
-    }
-  }
-  return { error: null, created: rows.length, emailed, emailFailed, emailQueued, batchId };
+  const mail = await emailCopies([...(targets as Person[]), ...resumed]);
+  return { error: null, created: rows.length, ...mail, batchId, ...(rows.length ? {} : { alreadySent: true }) };
 }
 
 export type NotifyBatch = { batchId: string; title: string; sentAt: string; total: number; opened: number; type: string };

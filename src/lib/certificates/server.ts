@@ -76,12 +76,35 @@ export async function queueReady(admin: SupabaseClient): Promise<boolean> {
   return !error;
 }
 
-/** One credential by its public id, with the studio columns when they exist. */
+/** The record could not be read just now. This is never the same as "there is no such certificate". */
+export class CredentialReadError extends Error {
+  constructor(cause?: unknown) {
+    super("The certificate could not be read just now. Try again in a minute.", { cause });
+    this.name = "CredentialReadError";
+  }
+}
+
+/** The studio columns are not there yet (2026_11_14_certificate_studio.sql not pasted). */
+const columnMissing = (e: { code?: string; message?: string }) => e.code === "42703" || (e.code !== "PGRST205" && /column .*(does not exist|schema cache)/i.test(e.message ?? ""));
+
+/**
+ * One credential by its public id, with the studio columns when they exist.
+ * Null only when the database answered that there is none; a failed read
+ * throws CredentialReadError. The short read has no end date, so it is used
+ * only when those columns do not exist.
+ */
 export async function loadCredential(admin: SupabaseClient, credentialId: string): Promise<CredentialRecord | null> {
-  const a = await admin.from("credentials").select(STUDIO_COLS).eq("credential_id", credentialId).maybeSingle();
-  if (!a.error) return (a.data as unknown as CredentialRecord) ?? null;
-  const b = await admin.from("credentials").select(LEGACY_COLS).eq("credential_id", credentialId).maybeSingle();
-  return (b.data as unknown as CredentialRecord) ?? null;
+  const read = async (cols: string) => {
+    try {
+      return await admin.from("credentials").select(cols).eq("credential_id", credentialId).maybeSingle();
+    } catch (e) {
+      throw new CredentialReadError(e);
+    }
+  };
+  let r = await read(STUDIO_COLS);
+  if (r.error && columnMissing(r.error)) r = await read(LEGACY_COLS);
+  if (r.error) throw new CredentialReadError(r.error);
+  return (r.data as unknown as CredentialRecord) ?? null;
 }
 
 const one = <T,>(x: T | T[] | null | undefined): T | null => (Array.isArray(x) ? (x[0] ?? null) : (x ?? null));
@@ -371,7 +394,12 @@ export async function drainEmailQueue(admin: SupabaseClient, sentBy: string | nu
     if (until && Date.now() > until) break;
     // Read the allowance again each time: another run may be sending too.
     if (dailyEmailLimit() - (await emailsSentToday(admin)) <= 0) break;
-    const r = await loadCredential(admin, q.credential_id as string);
+    // A read that failed is not a certificate that is gone: the email keeps waiting.
+    const r = await loadCredential(admin, q.credential_id as string).catch((e: unknown) => {
+      console.error("certificate queue read:", e instanceof Error ? e.message : e);
+      return "failed" as const;
+    });
+    if (r === "failed") continue;
     if (!r || r.status !== "issued" || r.revoked_at) {
       await admin.from("certificate_email_queue").update({ status: "cancelled" }).eq("id", q.id).eq("status", "queued");
       continue;

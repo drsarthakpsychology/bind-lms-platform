@@ -11,16 +11,17 @@ import { keepWeeklyPoints } from "@/lib/points/keep";
 import type { Weeks } from "@/lib/points/rules";
 import { loadStudents, type Student } from "./data";
 import { meritWinners, monthTitle } from "./monthly";
-import { monthLabel, monthOf, nextMonth, previousMonth, previousWeek, weekOf, weekdayIndex } from "./week";
+import { monthClosesOn, monthLabel, monthOf, nextMonth, previousMonth, previousWeek, weekOf, weekdayIndex } from "./week";
 
 /**
  * The scheduled jobs behind points:
  * - runStandingJob (Mon + Thu 19:00 IST): keeps the weekly totals, on Mondays
  *   sends each student who had points last week one short note, and awards any
  *   milestones now earned.
- * - runMonthlyJob (1st of the month): merit certificates and the "First in Dec
- *   2026" title for the month that just ended, running batches only. A week
- *   belongs to the month its Monday is in.
+ * - runMonthlyJob (every day from the 1st to the 7th): merit certificate
+ *   drafts and the "First in Dec 2026" title for the month that just ended,
+ *   running batches only. A week belongs to the month its Monday is in, so
+ *   the winners are chosen from the first Monday on, once, and then kept.
  * Every step is safe to run again: nothing is ever sent or given twice.
  */
 
@@ -136,46 +137,83 @@ export function monthPoints(weeks: Weeks, month: string): Map<string, number> {
   return out;
 }
 
-export type MonthlyReport = { month: string; certificates: number; titles: number; errors: string[] };
+export type MonthlyReport = { month: string; certificates: number; titles: number; errors: string[]; /** Why this run did nothing. */ skipped?: string };
 
-/** Merit certificates and the title for the month before `now`. */
+type Winner = { id: string; place: number; points: number; cohort: string };
+/** What was decided for a month (admin_settings, server only). The winners never change once saved. */
+type MonthDecision = { winners: Winner[]; startedAt: string | null; doneAt: string | null };
+export const monthKey = (month: string) => `monthly_awards:${month.slice(0, 7)}`;
+/** A run that began less than this ago may still be working (a run stops after 5 minutes). */
+const BUSY_MS = 10 * 60_000;
+
+/** The first three of each running batch, from reads that all finished. Throws otherwise. */
+async function chooseWinners(admin: Admin, students: readonly Student[], month: string, now: Date): Promise<Winner[]> {
+  const mp = monthPoints((await readPoints(admin, now)).weeks, month);
+  const all = await admin.from("cohorts").select("*");
+  if (all.error) throw new Error(`cohorts: ${all.error.message}`);
+  const rows = (all.data ?? []) as { id: string; name?: string | null; is_test?: boolean | null }[];
+  const ended = await endedCohortIds(admin, rows.map((c) => c.id));
+  const running = new Map(rows.filter((c) => !ended.has(c.id) && !isTestCohort(c)).map((c) => [c.id, c.name || "their cohort"]));
+  const memberIds = new Map<string, string[]>();
+  for (const s of students) for (const c of s.cohortIds) if (running.has(c)) memberIds.set(c, [...(memberIds.get(c) ?? []), s.id]);
+  return [...meritWinners(memberIds, mp)].map(([id, w]) => ({ id, place: w.place, points: w.points, cohort: running.get(w.cohortId)! }));
+}
+
+/**
+ * Merit certificate drafts and the title for the month before `now`. Before
+ * the month's last week is over it does nothing and says so. The winners are
+ * saved first: a run that stopped half way is finished with the same people,
+ * and a run after a finished one changes nothing.
+ */
 export async function runMonthlyJob(now: Date = new Date()): Promise<MonthlyReport> {
   const admin = createAdminClient();
-  const month = previousMonth(monthOf(istToday(now)));
+  const today = istToday(now);
+  const month = previousMonth(monthOf(today));
   const label = monthLabel(month);
   const errors: string[] = [];
   const report: MonthlyReport = { month, certificates: 0, titles: 0, errors };
+  const skip = (why: string): MonthlyReport => ({ ...report, skipped: why });
 
-  // Certificates and titles are given for good, so nothing is decided from a
-  // read that did not finish (the job is safe to run again).
+  const closes = monthClosesOn(month);
+  if (today < closes) return skip(`the last week of ${label} is not over, winners are chosen from ${closes}`);
+
+  const key = monthKey(month);
+  const at = now.toISOString();
   let students: Student[];
-  let mp: Map<string, number>;
-  let running: Set<string>;
+  let decision: MonthDecision;
   try {
+    const kept = await admin.from("admin_settings").select("value, updated_at").eq("key", key).maybeSingle();
+    if (kept.error) throw new Error(`the saved winners: ${kept.error.message}`);
+    const before = (kept.data?.value ?? null) as MonthDecision | null;
+    if (before?.doneAt) return skip(`${label} is already done`);
+    if (before?.startedAt && now.getTime() - Date.parse(before.startedAt) < BUSY_MS) return skip(`another run is working on ${label}`);
+    // Certificates and titles are given for good, so nothing is decided from a read that did not finish.
     students = await loadStudents(admin, STRICT);
-    mp = monthPoints((await readPoints(admin, now)).weeks, month);
-    const all = await admin.from("cohorts").select("*");
-    if (all.error) throw new Error(`cohorts: ${all.error.message}`);
-    const rows = (all.data ?? []) as { id: string; is_test?: boolean | null }[];
-    const ended = await endedCohortIds(admin, rows.map((c) => c.id));
-    running = new Set(rows.filter((c) => !ended.has(c.id) && !isTestCohort(c)).map((c) => c.id));
+    if (before) {
+      decision = { ...before, startedAt: at };
+      const mine = await admin.from("admin_settings").update({ value: decision, updated_at: at }).eq("key", key).eq("updated_at", kept.data!.updated_at as string).select("key");
+      if (mine.error) throw new Error(`the saved winners: ${mine.error.message}`);
+      if (!mine.data?.length) return skip(`another run is working on ${label}`);
+    } else {
+      decision = { winners: await chooseWinners(admin, students, month, now), startedAt: at, doneAt: null };
+      const made = await admin.from("admin_settings").insert({ key, value: decision, updated_at: at });
+      if (made.error?.code === "23505") return skip(`another run is working on ${label}`);
+      if (made.error) throw new Error(`the saved winners: ${made.error.message}`);
+    }
   } catch (e) {
     errors.push(`monthly: ${e instanceof Error ? e.message : String(e)}`, STOPPED);
     return report;
   }
   const by = new Map(students.map((s) => [s.id, s]));
+  const winners = new Map(decision.winners.map((w) => [w.id, w]));
 
-  // Merit: top 3 of each cohort.
-  const memberIds = new Map<string, string[]>();
-  for (const s of students) for (const c of s.cohortIds) if (running.has(c)) memberIds.set(c, [...(memberIds.get(c) ?? []), s.id]);
-  const winners = meritWinners(memberIds, mp);
+  // Merit: a draft for each winner. The admin issues it.
   if (winners.size) {
     const ach = await meritAchievement(admin, month, label);
     if (!ach.id) errors.push(`merit: ${ach.error}`);
     else {
-      const { data: profiles } = await admin.from("profiles").select("id, name, email, roll_number").in("id", [...winners.keys()]);
-      const { data: cohorts } = await admin.from("cohorts").select("id, name");
-      const cohortName = new Map((cohorts ?? []).map((c) => [c.id as string, c.name as string]));
+      const { data: profiles, error: unread } = await admin.from("profiles").select("id, name, email, roll_number").in("id", [...winners.keys()]);
+      if (unread) errors.push(`merit: ${unread.message}`);
       for (const p of profiles ?? []) {
         const w = winners.get(p.id as string)!;
         const r = await issueMeritCertificate(admin, ach.id, {
@@ -185,7 +223,7 @@ export async function runMonthlyJob(now: Date = new Date()): Promise<MonthlyRepo
           rollNumber: (p.roll_number as string | null) ?? null,
           month,
           monthLabel: label,
-          detail: `Place ${w.place} in ${cohortName.get(w.cohortId) ?? "their cohort"} for ${label}, with ${w.points} points.`,
+          detail: `Place ${w.place} in ${w.cohort} for ${label}, with ${w.points} points.`,
         });
         if (r.issued) report.certificates++;
         if (r.error) errors.push(`merit ${p.id}: ${r.error}`);
@@ -206,5 +244,9 @@ export async function runMonthlyJob(now: Date = new Date()): Promise<MonthlyRepo
     const n = await sendNotifications({ userIds: [id], title: `You came first in ${label}`, html: `<p>Most points in your batch for ${esc(label)}. It now shows next to your name.</p><p><a href="/leaderboard">See the leaderboard</a></p>`, type: "message", sentBy: null, batchId: batchIdFor(`champion:${month}`) }).catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }));
     if (n.error) errors.push(`title notice: ${n.error}`);
   }
+  // Finished only when everything was saved; otherwise the next run goes on with the same winners.
+  const end: MonthDecision = { ...decision, startedAt: null, doneAt: errors.length ? null : at };
+  const closed = await admin.from("admin_settings").update({ value: end, updated_at: new Date().toISOString() }).eq("key", key);
+  if (closed.error) errors.push(`monthly: not marked as done: ${closed.error.message}`);
   return report;
 }

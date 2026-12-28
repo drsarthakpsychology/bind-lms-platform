@@ -69,6 +69,15 @@ describe("save client", () => {
     expect(getSaveStatus()).toBe("idle");
   });
 
+  it("a lecture position that waited here says how old it is, not this device's clock", async () => {
+    setSaveOwner("me");
+    queueSave("progress", "L1", { lessonId: "L1", watched: 30, duration: 90, at: Date.now() - 600_000 });
+    await flushSaves();
+    const p = sent[0].items[0].payload as { age: number };
+    expect(p).toEqual({ lessonId: "L1", watched: 30, duration: 90, age: expect.any(Number) });
+    expect(p.age).toBeGreaterThanOrEqual(600_000);
+  });
+
   it("retries only the saves the server could not store", async () => {
     setSaveOwner("me");
     queueSave("progress", "L1", { lessonId: "L1", watched: 1, duration: 9 });

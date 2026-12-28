@@ -69,7 +69,7 @@ Live flag values are in `docs/FEATURES_STATUS.md`.
 | Job | Caller and schedule (UTC) | Endpoint | Does |
 |---|---|---|---|
 | Standing | Vercel Cron, Mon and Thu 13:30 | `GET /api/cron/standing` | Closes last week's leagues on Monday, saves points, sends each student a standing note, awards milestones |
-| Monthly | Vercel Cron, 1st of month 00:30 | `GET /api/cron/monthly` | Monthly merit certificates (top 3 per cohort) and champion titles |
+| Monthly | Vercel Cron, daily 00:30 from the 1st to the 7th | `GET /api/cron/monthly` | Drafts of the monthly merit certificates (top 3 per cohort) and the titles, once, from the first Monday (06:00 India time), when the month's last week is over. Other days it does nothing and says so |
 | Doubt follow-up | Vercel Cron, daily 03:30 | `GET /api/cron/doubt-followup` | In-app notice for new doubt answers, one email after 48 hours unopened |
 | Keepalive | GitHub Actions `db-keepalive.yml`, Mon 03:22 | `GET /api/internal/cron?task=keepalive` | Stops the Free plan database from pausing |
 | Infra snapshot | `infra-check.yml`, daily 00:12 | `?task=infra-snapshot` | Writes `infra_snapshots` for `/admin/infra` and prunes old snapshots (`?task=prune-logs` prunes `ai_usage_log`, but no workflow calls it) |

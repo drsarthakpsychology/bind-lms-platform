@@ -2,12 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import type { CourseRecord } from "@/lib/app-api/contract";
+import type { ClinicMySession, ClinicVisit, CourseRecord } from "@/lib/app-api/contract";
 import { DELETE_PLAN } from "@/lib/people/removal";
 import { DATA_GROUPS, LEFT_OUT_TABLES } from "./data-tables";
-import { draftLetter } from "./letter";
+import { draftInternshipLetter, draftLetter, hoursLine } from "./letter";
 import { layoutLetter, layoutRecord } from "./pdf";
-import { recordLines } from "./words";
+import { recordedHours } from "./record";
+import { hasBlank, letterKind, recordLines } from "./words";
 
 const record: CourseRecord = {
   v: 1, name: "Asha Rao", roll: "VIBHA-000042", batch: "Cohort 2", from: "2026-11-05", to: "2027-02-22",
@@ -48,6 +49,45 @@ describe("the letter", () => {
   it("refuses what would be cut off or left out", () => {
     expect(() => layoutLetter("A", "A line of words here.\n".repeat(120))).toThrow(/longer than one page/);
     expect(() => layoutLetter("A", "नमस्ते")).toThrow(/cannot print/);
+  });
+});
+
+describe("the internship letter", () => {
+  const ask = { purpose: "my college file", addressedTo: "The principal" };
+  it("has the heading, dates, hours and work done, and no recommendation and no attendance percent", () => {
+    const l = draftInternshipLetter(record, ask, { opd: 1830, classes: 765, open: 0 });
+    expect(l.split("\n")[0]).toBe("Internship letter");
+    expect(l).toContain("internship of Asha Rao (roll number VIBHA-000042)");
+    expect(l).toContain("Dates: 5 November 2026 to 22 February 2027.");
+    // 30.5 and 12.75, each rounded down to half an hour.
+    expect(l).toContain("Hours: 43 hours, 30.5 in the OPD and 12.5 in class, from the attendance record.");
+    expect(l).toContain("Work done: Asha Rao saw 10 OPD cases, sent 5 assignments and passed 12 of 12 module tests.");
+    expect(l).not.toMatch(/recommend|%|82/i);
+    expect([hasBlank(l), letterKind(l), DASH.test(l)]).toEqual([false, "internship", false]);
+  });
+  it("marks a blank for what is not saved, and never a number in its place", () => {
+    const l = draftInternshipLetter(empty, ask, null);
+    for (const blank of ["[Write the first day]", "[Write the last day]", "Hours: [Write the hours]", "[Write the work done]"]) expect(l).toContain(blank);
+    expect(hasBlank(l)).toBe(true);
+    expect(hoursLine({ opd: 0, classes: 0, open: 0 })).toBe("Hours: [Write the hours]");
+    expect(hoursLine({ opd: 60, classes: 0, open: 2 })).toBe("Hours: [Write the hours. The record has 1 hour, and no times for 2 more days or classes]");
+  });
+  it("a last day still to come is said as a plan", () => {
+    expect(draftInternshipLetter({ ...record, madeOn: "2026-12-28" }, ask, null)).toContain("It runs until 22 February 2027.");
+  });
+  it("counts only time that was recorded: in and out, and says how many have none", () => {
+    const s = (id: string, status: string, minutes: number | null, batch: string | null = null) => ({ id, batch, my: { status, minutes, inAt: ["present", "late", "no_scan_out"].includes(status) ? "x" : null } }) as unknown as ClinicMySession;
+    const v = (sessionId: string | null, log: { absent: boolean } | null) => ({ sessionId, log }) as unknown as ClinicVisit;
+    const sessions = [s("1", "present", 120), s("2", "late", 90, "morning"), s("3", "no_scan_out", null), s("4", "absent", null), s("5", "on_leave", null), s("6", "upcoming", null, "morning")];
+    expect(recordedHours(sessions, [v("2", { absent: false }), v("6", { absent: false }), v("7", { absent: true }), v(null, null)])).toEqual({ opd: 90, classes: 120, open: 2 });
+  });
+  it("prints under its own name with one blank line to sign; the recommendation keeps its own", () => {
+    const l = layoutLetter("Asha Rao", draftInternshipLetter(record, ask, { opd: 60, classes: 60, open: 0 }));
+    expect(l.title).toBe("Internship letter, Asha Rao");
+    expect(said(l).filter((o) => o.value === "Name and signature")).toHaveLength(1);
+    const rec = draftLetter(record, ask);
+    expect(letterKind(rec)).toBe("recommendation");
+    expect(layoutLetter("Asha Rao", rec).title).toBe("Letter of recommendation, Asha Rao");
   });
 });
 

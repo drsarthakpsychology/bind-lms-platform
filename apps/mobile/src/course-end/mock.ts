@@ -115,5 +115,6 @@ export function courseEndRoute(req: RawRequest, kind: string): RawResponse | nul
     x.letter = text("body");
     x.letterSaved = true;
   }
-  return ok({ id: x.id, name: x.name, purpose: x.purpose, addressedTo: x.addressedTo, neededBy: x.neededBy, about: x.about, body: x.letter ?? `To: ${x.addressedTo}\n\nI recommend ${x.name} for ${x.purpose}.`, saved: !!x.letter });
+  const drafts = { internship: `Internship letter\n\nTo: ${x.addressedTo}\n\nHours: [Write the hours]`, recommendation: `To: ${x.addressedTo}\n\nI recommend ${x.name} for ${x.purpose}.` };
+  return ok({ id: x.id, name: x.name, purpose: x.purpose, addressedTo: x.addressedTo, neededBy: x.neededBy, about: x.about, body: x.letter ?? drafts.internship, saved: !!x.letter, drafts });
 }

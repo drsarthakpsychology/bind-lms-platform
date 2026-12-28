@@ -12,7 +12,7 @@ import s from "@/components/free/free.module.css";
 
 const TITLE = "Psychology Internship for Students, Ahmedabad and Online";
 const DESCRIPTION =
-  "Supervised psychology internship, 90 to 400+ hours. Interview patients in person in Ahmedabad under a psychiatrist, with live online discussions. For students, graduates and anyone curious.";
+  "Supervised psychology internship, 30 to 400+ hours. Interview patients in person in Ahmedabad under a psychiatrist, with live online discussions. For students, graduates and anyone curious.";
 
 export const metadata: Metadata = publicPageMeta({
   title: `${TITLE} · ${BRAND.shortName}`,
@@ -26,7 +26,7 @@ export const revalidate = 3600;
 
 /** Every fact here comes from the homepage content file (owner facts, 22 Nov 2026). */
 const FACTS = [
-  { k: "Hours", v: "90 to 400+ internship hours, you choose" },
+  { k: "Hours", v: "30 to 400+ internship hours, you choose" },
   { k: "Length", v: "A few weeks to three months or more, by track" },
   { k: "Where", v: "In person in Ahmedabad, open to every student, plus live online discussions" },
 ] as const;

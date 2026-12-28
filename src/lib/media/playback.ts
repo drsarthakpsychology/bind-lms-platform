@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { readPlace } from "@/lib/course/lecture-place";
 
 /**
  * What the player needs besides the token: HLS or a single MP4, and where to
@@ -30,8 +31,12 @@ export async function playbackMedia(lessonId: string, userId: string): Promise<P
   const key = masterKey ?? lesson.video_storage_path;
   if (!key) return { ok: false, status: 404, error: "This lesson has no media." };
 
-  // Resume position for this viewer (may be 0).
-  const { data: progress } = await supabase.from("progress").select("watched_seconds").eq("user_id", userId).eq("lesson_id", lessonId).maybeSingle();
+  // Resume position for this viewer (may be 0): the place they really stopped,
+  // else the counted position (an older save, or the place could not be read).
+  const [{ data: progress }, place] = await Promise.all([
+    supabase.from("progress").select("watched_seconds").eq("user_id", userId).eq("lesson_id", lessonId).maybeSingle(),
+    readPlace(userId, lessonId),
+  ]);
 
-  return { ok: true, mediaType: masterKey ? "hls" : "mp4", resumeSeconds: progress?.watched_seconds ?? 0 };
+  return { ok: true, mediaType: masterKey ? "hls" : "mp4", resumeSeconds: progress ? (place?.seconds ?? progress.watched_seconds ?? 0) : 0 };
 }

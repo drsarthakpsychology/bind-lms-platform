@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { certStatus, expiryInstant } from "@/lib/certificates/kinds";
-import { VerifyNotFound, VerifyView, type VerifyFacts } from "./verify-view";
+import { VerifyFailed, VerifyNotFound, VerifyView, type VerifyFacts } from "./verify-view";
 
 const facts = (o: Partial<VerifyFacts>): VerifyFacts => ({
   status: "valid",
@@ -61,6 +61,14 @@ describe("/verify states", () => {
   it("not issued and not found", () => {
     expect(html(facts({ status: "not_issued", issuedOn: null }))).toContain("has not been issued yet");
     expect(renderToStaticMarkup(<VerifyNotFound />)).toContain("can&#x27;t find this certificate");
+  });
+  it("could not be read: never says that it was not issued, or that it is real", () => {
+    const h = renderToStaticMarkup(<VerifyFailed />);
+    expect(h).toContain("We could not check just now");
+    expect(h).not.toMatch(/was not issued|Verified|Not found/);
+  });
+  it("not found leads back to the box", () => {
+    expect(renderToStaticMarkup(<VerifyNotFound />)).toContain('href="/verify"');
   });
   it("shows the certificate image only when one is passed", () => {
     expect(renderToStaticMarkup(<VerifyView facts={facts({})} certificate={<svg data-cert />} />)).toContain("data-cert");

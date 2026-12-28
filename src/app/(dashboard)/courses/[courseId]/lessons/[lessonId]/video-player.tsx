@@ -27,12 +27,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
-import { tapClientX, tapAction, TOUCH_CONTROLS_HIDE_MS } from "./player-touch";
+import { canSetVolume, tapClientX, tapAction, TOUCH_CONTROLS_HIDE_MS } from "./player-touch";
 import { Watermark } from "./watermark";
 import { PendingRing } from "@/components/ds/save";
 import { AttentionCheckCard, useAttentionCheck } from "./attention-check";
 import { saveProgress } from "./save-progress";
-import { startProgressPing } from "./progress-ping";
+import { movedFrom, startProgressPing } from "./progress-ping";
 
 /** Element plus the vendor-prefixed fullscreen methods (Safari/iOS/old Edge). */
 type FsElement = HTMLElement & {
@@ -207,6 +207,8 @@ export function VideoPlayer({
   const [duration, setDuration] = useState(0);
   const [buffered, setBuffered] = useState(0);
   const [volume, setVolume] = useState(1);
+  // iPhone and iPad: a page may mute a video but not set its volume, so there is no slider.
+  const [volumeWorks] = useState(() => canSetVolume());
   const [muted, setMuted] = useState(false);
   const [rate, setRate] = useState(1);
   const [rateMenuOpen, setRateMenuOpen] = useState(false);
@@ -232,6 +234,15 @@ export function VideoPlayer({
   // effect no longer depends on the resume value, so it can't run with the old
   // lesson's value before the new token resolves.
   const resumeRef = useRef(0);
+  // The place this tab last saved, or opened at. An idle tab saves nothing more.
+  const savedRef = useRef(0);
+  const savePlace = useCallback(
+    (watched: number, length: number, opts?: { now?: boolean }) => {
+      savedRef.current = watched;
+      saveProgress(lessonId, watched, length, opts);
+    },
+    [lessonId],
+  );
   // Quiet recovery: when the source dies (an expired link on the native
   // iPhone or single-file path, a network blip), re-mint and reload at the
   // same second instead of showing "Video unavailable". Capped so a truly
@@ -493,10 +504,13 @@ export function VideoPlayer({
     const onLoadedMetadata = () => {
       setDuration(video.duration || 0);
       const resume = resumeRef.current;
-      if (resume > 5 && resume < video.duration - 5) {
+      const resumes = resume > 5 && resume < video.duration - 5;
+      if (resumes) {
         video.currentTime = resume;
         setResumedAt(resume);
       }
+      // After a quiet recovery the place may not be saved yet: keep what was saved.
+      if (!recoverRef.current) savedRef.current = resumes ? resume : 0;
       // Remember the student's speed across lectures (YouTube does this).
       try {
         const savedRate = Number(localStorage.getItem("plms-rate"));
@@ -527,7 +541,7 @@ export function VideoPlayer({
     const onPause = () => {
       setIsPaused(true);
       // Remember where they stopped (the 30 s ping may be up to 30 s behind).
-      if (video.duration && !video.ended) saveProgress(lessonId, video.currentTime, video.duration);
+      if (video.duration && !video.ended && movedFrom(savedRef.current, video.currentTime)) savePlace(video.currentTime, video.duration);
     };
     const onTimeUpdate = () => setCurrentTime(video.currentTime);
     const onProgress = () => {
@@ -548,7 +562,7 @@ export function VideoPlayer({
       setEnded(true);
       // Auto-mark complete happens via pingProgress (90% threshold); reaching
       // the end also pings so the row records completion.
-      saveProgress(lessonId, video.duration || 0, video.duration || 0, { now: true });
+      savePlace(video.duration || 0, video.duration || 0, { now: true });
     };
     const onError = () => {
       if (recoverQuietly()) return;
@@ -579,7 +593,7 @@ export function VideoPlayer({
     };
     // Resume is read from resumeRef at loadedmetadata time, so this effect only
     // needs to re-wire when the lesson changes (a fresh <video>).
-  }, [lessonId]);
+  }, [lessonId, savePlace]);
 
   // ---- Save the lecture position every 30s while playing, and on hide / leave ----
   useEffect(() => {
@@ -589,9 +603,10 @@ export function VideoPlayer({
     return startProgressPing({
       getVideo: () => videoRef.current ?? element,
       isAsking: () => askingRef.current, // a flag, read when saving (not a DOM node)
-      save: (watched, duration, opts) => saveProgress(lessonId, watched, duration, opts),
+      save: savePlace,
+      lastSaved: () => savedRef.current,
     });
-  }, [lessonId, askingRef]);
+  }, [savePlace, askingRef]);
 
   // ---- Pause when the tab isn't visible ----
   useEffect(() => {
@@ -1406,16 +1421,18 @@ export function VideoPlayer({
                   <Volume2 className="size-5" aria-hidden />
                 )}
               </button>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={muted ? 0 : volume}
-                onChange={(e) => changeVolume(Number(e.target.value))}
-                aria-label="Volume"
-                className="h-1.5 w-16 cursor-pointer accent-primary"
-              />
+              {volumeWorks ? (
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={muted ? 0 : volume}
+                  onChange={(e) => changeVolume(Number(e.target.value))}
+                  aria-label="Volume"
+                  className="h-1.5 w-16 cursor-pointer accent-primary"
+                />
+              ) : null}
             </div>
 
             {/* Captions toggle, only if a track exists */}
@@ -1483,16 +1500,18 @@ export function VideoPlayer({
             >
               {muted || volume === 0 ? <VolumeX className="size-5" aria-hidden /> : <Volume2 className="size-5" aria-hidden />}
             </button>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={muted ? 0 : volume}
-              onChange={(e) => changeVolume(Number(e.target.value))}
-              aria-label="Volume"
-              className="h-11 flex-1 cursor-pointer accent-primary"
-            />
+            {volumeWorks ? (
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={muted ? 0 : volume}
+                onChange={(e) => changeVolume(Number(e.target.value))}
+                aria-label="Volume"
+                className="h-11 flex-1 cursor-pointer accent-primary"
+              />
+            ) : null}
           </div>
 
           <OptionGroup label="Speed">

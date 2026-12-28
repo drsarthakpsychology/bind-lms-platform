@@ -70,6 +70,14 @@ export async function alreadyHolding(admin: SupabaseClient, userIds: string[], t
 }
 
 const fail = (error: string): IssueReport => ({ error, issued: [], skipped: [], delivery: null, batchId: null });
+/** A certificate, or the plain words for why it could not be read. */
+async function readOne(admin: SupabaseClient, id: string): Promise<{ row: Awaited<ReturnType<typeof loadCredential>>; error: string | null }> {
+  try {
+    return { row: await loadCredential(admin, id), error: null };
+  } catch (e) {
+    return { row: null, error: e instanceof Error ? e.message : "The certificate could not be read just now." };
+  }
+}
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48);
 
 /** One certificate type per batch: holds the title, and the wording as a fallback copy. */
@@ -129,7 +137,9 @@ export async function issueCertificates(admin: SupabaseClient, actor: Actor, inp
   let replacesRow: Awaited<ReturnType<typeof loadCredential>> = null;
   if (opts.replaces) {
     if (c.recipients.length !== 1) return fail("A correction replaces one certificate at a time.");
-    replacesRow = await loadCredential(admin, opts.replaces);
+    const old = await readOne(admin, opts.replaces);
+    if (old.error) return fail(old.error);
+    replacesRow = old.row;
     if (!replacesRow || replacesRow.type !== "certificate") return fail("The certificate to replace was not found.");
     if (replacesRow.status === "revoked" || replacesRow.revoked_at) return fail("That certificate is already revoked.");
     if (replacesRow.user_id !== c.recipients[0].userId) return fail("A correction must go to the same student.");
@@ -327,7 +337,8 @@ export async function issueCertificates(admin: SupabaseClient, actor: Actor, inp
 export async function revokeCertificate(admin: SupabaseClient, actor: Actor, credentialId: string, reason: string, replacedBy: string | null = null): Promise<{ error: string | null }> {
   const text = reason.trim().slice(0, 300);
   if (!text) return { error: "Give a reason." };
-  const row = await loadCredential(admin, credentialId);
+  const { row, error: unread } = await readOne(admin, credentialId);
+  if (unread) return { error: unread };
   if (!row) return { error: "Certificate not found." };
   if (row.status === "revoked" || row.revoked_at) return { error: "Already revoked." };
   const now = new Date().toISOString();
@@ -347,7 +358,8 @@ export async function revokeCertificate(admin: SupabaseClient, actor: Actor, cre
 
 /** Send the bell notice again, and the email again when asked (within the daily limit). */
 export async function resendCertificate(admin: SupabaseClient, actor: Actor, credentialId: string, opts: { email: boolean }): Promise<{ error: string | null; notified: boolean; delivery: DeliveryReport | null }> {
-  const row = await loadCredential(admin, credentialId);
+  const { row, error: unread } = await readOne(admin, credentialId);
+  if (unread) return { error: unread, notified: false, delivery: null };
   if (!row || row.type !== "certificate") return { error: "Certificate not found.", notified: false, delivery: null };
   if (row.status !== "issued" || row.revoked_at) return { error: "Only an issued certificate can be sent again.", notified: false, delivery: null };
   const kind = recordKind(row);

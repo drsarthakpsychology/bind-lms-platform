@@ -5,7 +5,7 @@ import { COLORS, type Layout, type Op } from "@/lib/certificates/layout";
 import { longDate } from "@/lib/certificates/kinds";
 import { renderCertificatePdf } from "@/lib/certificates/pdf";
 import { cleanText, drawable, fitSize, measure, textPath, wrap, type FontKey } from "@/lib/certificates/text";
-import { recordLines } from "./words";
+import { INTERNSHIP_HEADING, letterKind, recordLines } from "./words";
 
 /**
  * The record and the letter as one A4 page, drawn with the certificate's own
@@ -112,6 +112,11 @@ export function layoutLetter(name: string, body: string): Layout {
         y += size * 0.8;
         continue;
       }
+      if (text === INTERNSHIP_HEADING) {
+        put(ops, text, y + 6, { font: "sansBold", size: 20 });
+        y += 32;
+        continue;
+      }
       for (const line of wrap(text, "sans", size, WIDTH)) {
         // A single very long word (a web address) is made smaller, never cut.
         put(ops, line, y, { size: measure(line, "sans", size) > WIDTH ? fitSize(line, "sans", size, WIDTH, 4) : size });
@@ -120,7 +125,7 @@ export function layoutLetter(name: string, body: string): Layout {
     }
     if (y > bottom) continue;
     signature(ops, 752);
-    return { w: W, h: H, ops, title: `Letter of recommendation, ${cleanText(name)}` };
+    return { w: W, h: H, ops, title: `${letterKind(body) === "internship" ? INTERNSHIP_HEADING : "Letter of recommendation"}, ${cleanText(name)}` };
   }
   throw new ApiFail("bad_request", LETTER_TOO_LONG);
 }

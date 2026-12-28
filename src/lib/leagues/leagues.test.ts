@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysLeftInWeek, leagueWeek, monthLabel, nextMonth, previousMonth, weekOf } from "./week";
+import { daysLeftInWeek, leagueWeek, monthClosesOn, monthLabel, monthOf, nextMonth, previousMonth, weekOf, weekdayIndex } from "./week";
 import { difficultyOf } from "./points";
 import { balanceOf, parseLook } from "./shop";
 
@@ -57,5 +57,22 @@ describe("monthly rewards", () => {
   it("the title names the month", async () => {
     const { monthTitle } = await import("./monthly");
     expect(monthTitle("Nov 2026")).toBe("First in Nov 2026");
+  });
+});
+
+describe("when a month can be decided", () => {
+  it("is the Monday after its last week, always from the 1st to the 7th of the next month", () => {
+    expect(monthClosesOn("2026-12-01")).toBe("2027-01-04");
+    expect(monthClosesOn("2026-11-01")).toBe("2026-12-07");
+    // 1 February 2027 is a Monday.
+    expect(monthClosesOn("2027-01-01")).toBe("2027-02-01");
+    let m = "2026-01-01";
+    for (let i = 0; i < 60; i++) {
+      const d = monthClosesOn(m);
+      expect(weekdayIndex(d)).toBe(0);
+      expect(monthOf(d)).toBe(nextMonth(m));
+      expect(Number(d.slice(8))).toBeLessThanOrEqual(7);
+      m = nextMonth(m);
+    }
   });
 });

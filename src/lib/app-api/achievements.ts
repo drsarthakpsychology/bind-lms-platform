@@ -3,8 +3,10 @@ import type { MyCredential } from "@/app/(dashboard)/achievements/actions";
 import { createAdminClient } from "@/lib/supabase/server";
 import { normaliseCertificateId } from "@/lib/certificates/id";
 import { certStatus } from "@/lib/certificates/kinds";
-import { loadCredential, recordKind, recordTitle, verifyUrlFor } from "@/lib/certificates/server";
+import { publicCredential } from "@/lib/certificates/public";
+import { recordKind, recordTitle, verifyUrlFor } from "@/lib/certificates/server";
 import type { CertificateVerification, Credential } from "./contract";
+import { ApiFail } from "./respond";
 
 export function credentialOut(c: MyCredential): Credential {
   return {
@@ -30,8 +32,11 @@ export async function verifyCertificate(rawId: string): Promise<CertificateVerif
   const verifyUrl = verifyUrlFor(certificateId);
   const empty: CertificateVerification = { found: false, certificateId, status: "unknown", what: null, recipientName: null, title: null, paragraph: null, issuedAt: null, expiresAt: null, revokedAt: null, replacedBy: null, issuer: "VIBHA School of Psychology", verifyUrl };
   if (!certificateId) return empty;
-  const cred = await loadCredential(createAdminClient(), certificateId).catch(() => null);
-  if (!cred) return empty;
+  const r = await publicCredential(createAdminClient(), certificateId);
+  // Never "not found" for a read that failed: the app then says it could not check.
+  if (r.state === "failed") throw new ApiFail("server_error", "We could not check this just now. Try again in a minute.");
+  if (r.state === "none") return empty;
+  const { cred } = r;
   const isCert = cred.type === "certificate";
   const kind = recordKind(cred);
   return {

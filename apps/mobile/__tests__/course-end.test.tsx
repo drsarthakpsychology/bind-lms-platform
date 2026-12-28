@@ -128,6 +128,16 @@ describe("admin", () => {
     await fireEvent.press(await find("cr-cr2-posted"));
     await wf(() => expect(screen.getByTestId("cr-done-toggle")).toBeTruthy());
   });
+  it("a letter starts as the internship letter, the recommendation is a choice, and a blank stops the PDF", async () => {
+    await page(<CourseLetterScreen />);
+    expect((await find("letter-body")).props.value).toContain("Hours: [Write the hours]");
+    await fireEvent.press(screen.getByTestId("letter-kind-recommendation"));
+    expect(screen.getByTestId("letter-body").props.value).toContain("I recommend");
+    await fireEvent.press(screen.getByTestId("letter-kind-internship"));
+    await fireEvent.press(screen.getByTestId("letter-save"));
+    await wf(() => expect(screen.queryByTestId("letter-save")).toBeNull());
+    expect(screen.queryByTestId("letter-pdf")).toBeNull();
+  });
   it("the letter is saved before its PDF opens", async () => {
     await page(<CourseLetterScreen />);
     await fireEvent.changeText(await find("letter-body"), "Dear committee, Rohan worked well.");

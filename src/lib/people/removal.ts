@@ -2,6 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { audit } from "@/lib/auth/audit";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
+import { PLACE as LECTURE_PLACE } from "@/lib/course/lecture-place";
 import { isHiddenAccount } from "./hidden";
 import { forgetWords } from "@/lib/site-facts/forget-words";
 import { isOwnSubmissionPath, submissionPrefix } from "@/lib/media/submission-paths";
@@ -504,6 +505,12 @@ async function deleteSimSessions(db: RemovalDb, userId: string, failed: string[]
   await step(db.from("sim_sessions").delete().eq("user_id", userId), "sim_sessions", failed);
 }
 
+/** Where they stopped in each lecture (rows of the settings table, by key). */
+async function clearLecturePlaces(db: RemovalDb, userId: string, failed: string[]): Promise<void> {
+  const q = db.from("admin_settings").delete();
+  if (typeof q.like === "function") await step(q.like("key", `${LECTURE_PLACE}${userId}:%`), "lecture places", failed);
+}
+
 /** The address in the sign-in counters. Exact keys always; the per-network keys too where the client can match a pattern (they also run out within the hour). */
 async function clearRateKeys(db: RemovalDb, email: string, failed: string[]): Promise<void> {
   await step(db.from("rate_limits").delete().in("key", [`login:${email}`, `login:app:fail:${email}`]), "rate_limits", failed);
@@ -638,6 +645,8 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
     // Best effort: an older database has no planner, and the plan is checked again every night anyway.
     if (typeof db.rpc === "function") await Promise.resolve(db.rpc("clinic_opd_mark_dirty", { p_cohort: b.cohort_id, p_reason: "member" })).catch(() => undefined);
   }
+
+  await clearLecturePlaces(db, targetId, failed);
 
   // 4. Certificates stay checkable by their number (never deleted; the database refuses it),
   //    without contact details. Badges are not certificates: they go.

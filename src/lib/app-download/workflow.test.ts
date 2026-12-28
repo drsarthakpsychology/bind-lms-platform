@@ -69,7 +69,7 @@ describe("app-android.yml", () => {
 
   it("never sends the new app (look = next) to the website before the owner's word", () => {
     const publish = job("publish");
-    expect(publish).toContain('NEW_APP_MAY_GO_LIVE: "no"');
+    expect(publish).toContain('NEW_APP_MAY_GO_LIVE: "yes"');
     const run = step("The new app waits for the owner's word");
     expect(run.text).toContain("if: inputs.look == 'next'");
     expect(sh(run.run, { NEW_APP_MAY_GO_LIVE: "no" }).status).toBe(1);

@@ -703,7 +703,7 @@ export type CompleteLectureResult = { completed: true; next: { id: string; title
 export type SaveKind = "progress" | "complete" | "learn" | "history" | "events" | "practice" | "written";
 
 export type SaveItem =
-  | { id: string; kind: "progress"; payload: { lessonId: string; watched: number; duration: number } }
+  | { id: string; kind: "progress"; payload: { lessonId: string; watched: number; duration: number; /** Where they really stopped, when that is before `watched` (they went back). */ place?: number; /** When it was made, by the phone's clock (kept on the phone). */ at?: number; /** How old it was when sent (ms), worked out from `at`. */ age?: number } }
   | { id: string; kind: "complete"; payload: { lessonId: string } }
   | { id: string; kind: "learn"; payload: { state: LearnState } }
   | { id: string; kind: "history"; payload: { tool: string; answers: { item: string; correct: boolean | null; pick?: number | null }[] } }
@@ -3873,7 +3873,7 @@ export type CourseRequestDecision = "approve" | "decline" | "ready" | "printed" 
 export type CourseRequestDecideBody = { id: string; decision: CourseRequestDecision; note?: string };
 export type CourseRequestDecideResult = { status: CourseRequestStatus; step: CourseRequestStep | null; message: string };
 /** GET and PUT /admin/course-requests/:id/letter. `saved` false: the draft made from the student's record, not saved yet. */
-export type CourseLetter = { id: string; name: string; purpose: string; addressedTo: string; neededBy: string | null; about: string; body: string; saved: boolean };
+export type CourseLetter = { id: string; name: string; purpose: string; addressedTo: string; neededBy: string | null; about: string; body: string; saved: boolean; /** The two letters made from saved facts, to pick from. Absent from older servers. */ drafts?: { internship: string; recommendation: string } };
 
 /* ------------------------------------------------- calls with the admin (25 Dec 2026) */
 

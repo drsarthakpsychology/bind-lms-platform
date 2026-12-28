@@ -1,4 +1,3 @@
-import { DELETED_MARK } from "@/lib/people/removal-rules";
 import type { Metadata } from "next";
 import { createAdminClient } from "@/lib/supabase/server";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -6,10 +5,10 @@ import { SiteHeader } from "@/components/site/site-header";
 import { normaliseCertificateId } from "@/lib/certificates/id";
 import { certStatus, istDay } from "@/lib/certificates/kinds";
 import { layoutCertificate } from "@/lib/certificates/layout";
-import { loadHiddenIds } from "@/lib/people/hidden-ids";
-import { docFromRecord, isStudioRecord, joinedOnline, loadCredential, recordKind, recordSignatories, recordTitle, signatureUrls } from "@/lib/certificates/server";
+import { publicCredential } from "@/lib/certificates/public";
+import { docFromRecord, isStudioRecord, joinedOnline, recordKind, recordSignatories, recordTitle, signatureUrls } from "@/lib/certificates/server";
 import { CertificateSvg } from "@/lib/certificates/svg";
-import { VerifyNotFound, VerifyView, type VerifyFacts } from "./verify-view";
+import { VerifyFailed, VerifyNotFound, VerifyView, type VerifyFacts } from "./verify-view";
 
 // Public verification, never indexed, no auth required.
 export const metadata: Metadata = { title: "Verify a certificate", robots: { index: false, follow: false } };
@@ -26,12 +25,11 @@ export const dynamic = "force-dynamic";
 export default async function VerifyCertificatePage({ params }: { params: Promise<{ certificateId: string }> }) {
   const { certificateId } = await params;
   const admin = createAdminClient();
-  const found = await loadCredential(admin, normaliseCertificateId(certificateId));
-  // A test or robot account's certificate is never confirmed to the public (test mode).
-  const cred = found && !(await loadHiddenIds().catch(() => new Set<string>())).has(String(found.user_id)) && !(found.status === "revoked" && found.revoke_reason === DELETED_MARK) ? found : null;
+  const r = await publicCredential(admin, normaliseCertificateId(certificateId));
 
-  let body: React.ReactNode = <VerifyNotFound />;
-  if (cred) {
+  let body: React.ReactNode = r.state === "failed" ? <VerifyFailed /> : <VerifyNotFound />;
+  if (r.state === "found") {
+    const { cred } = r;
     const isCert = cred.type === "certificate";
     const kind = recordKind(cred);
     const status = certStatus({ status: cred.status, revoked_at: cred.revoked_at, expires_at: cred.expires_at, kind: isCert ? kind : null });

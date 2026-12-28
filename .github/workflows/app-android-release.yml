@@ -35,6 +35,12 @@ on:
         default: "live"
         type: choice
         options: ["live"]
+      look:
+        description: "next: the new app (live since 29 December 2026). today: the app before it."
+        required: false
+        default: "next"
+        type: choice
+        options: ["next", "today"]
 
 concurrency:
   group: app-android-release
@@ -42,6 +48,11 @@ concurrency:
 
 permissions:
   contents: read
+
+env:
+  # The new app stands in place of the old one on Google Play, under the same id.
+  VIBHA_LOOK: ${{ inputs.look == 'next' && 'next' || '' }}
+  VIBHA_PLACE: ${{ inputs.look == 'next' && 'instead' || '' }}
 
 jobs:
   release:
@@ -118,7 +129,7 @@ jobs:
         run: |
           npx tsc --noEmit
           npx eslint .
-          npx jest --ci
+          NODE_OPTIONS=--max-old-space-size=4096 npx jest --ci --maxWorkers=2 --workerIdleMemoryLimit=1200MB
 
       - name: Add google-services.json (push messages), if given
         env:

@@ -47,4 +47,20 @@ describe("a message for tomorrow at 9", () => {
     expect((await listScheduled(db)).items).toMatchObject([{ error: expect.stringMatching(/too late/) }]);
     expect(nextNine(Date.parse("2026-12-26T19:00:00Z"))).toBe("2026-12-28T03:30:00.000Z");
   });
+
+  it("emails that did not go out stay in the list with the reason, and it is not sent again", async () => {
+    const db = world();
+    const { id, at } = await schedule({ ...input, alsoEmail: true }, NOW, db);
+    const nine = Date.parse(at);
+    const notify = vi.fn(async (i: NotifyInput) => ({ ...ok(i), emailFailed: 3, emailBounced: 1 }));
+    await sendDue(nine, { db, notify });
+    await sendDue(nine + 300_000, { db, notify });
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect((await listScheduled(db)).items).toMatchObject([{ id, error: expect.stringMatching(/^2 emails did not go out/) }]);
+    await cancelScheduled(id, NOW, db);
+    // Only an address already known to bounce: nothing new to say.
+    await schedule({ ...input, alsoEmail: true }, NOW, db);
+    await sendDue(nine, { db, notify: async (i) => ({ ...ok(i), emailFailed: 1, emailBounced: 1 }) });
+    expect((await listScheduled(db)).items).toEqual([]);
+  });
 });

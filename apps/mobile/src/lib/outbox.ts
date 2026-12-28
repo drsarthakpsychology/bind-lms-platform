@@ -17,6 +17,16 @@ const KEY = "vibha.outbox.v1";
 const SENT = "vibha.outbox.sent.v1";
 type Post = (items: SaveItem[], key: string) => Promise<SaveResult>;
 
+/**
+ * A lecture position as it is sent: it says how old it is, by this phone's own
+ * clock, so one kept back offline never beats a newer one from another device.
+ */
+export function withAge(item: SaveItem, now: number = Date.now()): SaveItem {
+  if (item.kind !== "progress" || typeof item.payload.at !== "number") return item;
+  const { at, ...payload } = item.payload;
+  return { ...item, payload: { ...payload, age: Math.max(0, now - at) } };
+}
+
 export function createOutbox(deps: { store: KeyValue; post: Post; schedule?: (fn: () => void, ms: number) => unknown; newId?: () => string }) {
   const state = createStore<OutboxState>({ pending: 0, retrying: false });
   let items: SaveItem[] = [];
@@ -61,7 +71,9 @@ export function createOutbox(deps: { store: KeyValue; post: Post; schedule?: (fn
       const i = items.findIndex((x) => x.kind === "progress" && x.payload.lessonId === item.payload.lessonId);
       if (i >= 0) {
         const old = items[i] as Extract<SaveItem, { kind: "progress" }>;
-        items[i] = { ...item, payload: { ...item.payload, watched: Math.max(old.payload.watched, item.payload.watched) } };
+        const { watched } = item.payload;
+        // The furthest point still counts; the lecture reopens where they stopped last.
+        items[i] = old.payload.watched > watched ? { ...item, payload: { ...item.payload, watched: old.payload.watched, place: watched } } : item;
         return;
       }
     }

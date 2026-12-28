@@ -11,6 +11,11 @@ describe("merge fields", () => {
     expect(firstName("", "dev.shah42@x.co")).toBe("Dev");
     expect(firstName(null, null)).toBe("there");
   });
+  it("passes over titles and initials", () => {
+    const of = (...names: string[]) => names.map((n) => firstName(n));
+    expect(of("K. Priya", "Dr. Asha Rao", "Dr.Asha Rao", "S K Meera", "Prof. J.P. nair", "A", "Drishti Shah")).toEqual(["Priya", "Asha", "Asha", "Meera", "Nair", "A", "Drishti"]);
+    expect([firstName("Dr.", "k.priya@x.co"), firstName("Dr.")]).toEqual(["Priya", "there"]);
+  });
   it("leaves unknown fields as typed and lists them", () => {
     expect(renderMerge("Hi {nickname}", mergeVars({ email: "a@b.co", name: "A" }))).toBe("Hi {nickname}");
     expect(unknownFields("{first_name} {nickname} {Nickname} {form}", ["first_name", "name", "email", "form"])).toEqual(["nickname", "Nickname"]);

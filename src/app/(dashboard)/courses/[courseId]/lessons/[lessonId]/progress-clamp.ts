@@ -1,7 +1,9 @@
 /**
  * Plausibility rules for a lecture progress ping (pure, unit-tested).
  *
- * `watched_seconds` is the resume position the player reports every ~10 s.
+ * `watched_seconds` is the counted position, from what the player reports. It
+ * decides "Watched". Where the lecture reopens is kept apart from it, as sent
+ * (src/lib/course/lecture-place.ts).
  * The client's numbers are not trusted:
  * - The position is bounded by the lecture length from media_assets when it is
  *   known, else by the client's duration, else by MAX_LECTURE_SECONDS.

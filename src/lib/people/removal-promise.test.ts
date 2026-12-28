@@ -63,6 +63,7 @@ beforeEach(() => {
     { id: "f2", submission_id: "sub2", storage_path: `${A}/s2/1-voice.m4a` },
     { id: "f3", submission_id: "sub3", storage_path: `${A}/s2/9-notes.pdf` },
   ];
+  tables.admin_settings = [{ id: "p1", key: "lecture-place:s1:l1" }, { id: "p2", key: "lecture-place:s2:l1" }, { id: "p3", key: "other" }];
   tables.sim_sessions = [{ id: "ss1", user_id: "s1" }, { id: "ss2", user_id: "s2" }];
   tables.sim_turns = [{ id: "t1", session_id: "ss1", content: "patient talk" }, { id: "t2", session_id: "ss2" }];
   tables.sim_branches = [{ id: "b1", parent_session_id: "ss1", new_session_id: "ss1" }];
@@ -130,6 +131,7 @@ describe("the public page and the delete code agree", () => {
 describe("deleteAccount does every step", () => {
   it("deletes or blanks their row in every planned table and leaves other students' rows alone", async () => {
     expect(await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true })).toEqual({ error: null });
+    expect(db.tables.admin_settings!.map((r) => r.id)).toEqual(["p2", "p3"]);
     for (const p of DELETE_PLAN) {
       const mine = of(p.table, rowId(p, "s1"));
       if (p.blank) {

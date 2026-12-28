@@ -4,7 +4,7 @@ import { longDate } from "@/lib/certificates/kinds";
 /** The words for the record and the requests, shared by the website's screens, the PDFs and the notices. Pure. */
 
 export const KIND_TITLE: Record<CourseRequestKind, string> = {
-  letter: "Letter of recommendation",
+  letter: "Internship or recommendation letter",
   certificate: "Certificate",
   data: "Copy of my data",
 };
@@ -72,3 +72,12 @@ export function askedLine(r: Pick<CourseRequest, "kind" | "purpose" | "addressed
   return "Everything kept about you, in one file";
 }
 
+/* The two letters. Here and not in ./letter.ts, so a screen does not load the letters' drawing code. */
+
+export const INTERNSHIP_HEADING = "Internship letter";
+/** A part only the admin can fill. A letter that still has one is never printed or marked ready. */
+const BLANK = /\[Write [^\]]*\]/;
+export const hasBlank = (body: string): boolean => BLANK.test(body);
+export const FILL_BLANKS = "Fill in every part in square brackets, then save the letter.";
+/** Which of the two letters a text is. */
+export const letterKind = (body: string): "internship" | "recommendation" => (body.split("\n").some((l) => l.trim() === INTERNSHIP_HEADING) ? "internship" : "recommendation");

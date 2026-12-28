@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { tapAction, tapClientX } from "./player-touch";
+import { canSetVolume, tapAction, tapClientX } from "./player-touch";
 import { VideoPlayer } from "./video-player";
 
 // Server Actions the player imports: stand-ins, nothing is saved in tests.
@@ -103,5 +103,20 @@ describe("VideoPlayer on an iPhone (no Element.requestFullscreen)", () => {
     const row = (await screen.findAllByRole("radio"))[0];
     fireEvent.keyDown(row, { key: " " });
     expect(play).not.toHaveBeenCalled();
+  });
+});
+
+describe("volume", () => {
+  const ua = (userAgent: string, maxTouchPoints = 0) => canSetVolume({ userAgent, maxTouchPoints });
+  it("no slider on iPhone and iPad, where it does nothing; mute stays", async () => {
+    expect([ua("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)"), ua("Mozilla/5.0 (Macintosh; Intel Mac OS X)", 5), ua("Mozilla/5.0 (Macintosh; Intel Mac OS X)"), ua("Mozilla/5.0 (Linux; Android 15)", 5)]).toEqual([false, false, true, true]);
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)");
+    render(<VideoPlayer lessonId="l1" watermarkLabel="student@example.com" />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "More options" }));
+    });
+    const sheet = await screen.findByTestId("plms-options-sheet");
+    expect(screen.queryAllByLabelText("Volume")).toHaveLength(0);
+    expect(sheet.querySelector('[aria-label="Mute"]')).toBeTruthy();
   });
 });

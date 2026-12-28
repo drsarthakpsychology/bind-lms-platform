@@ -13,7 +13,7 @@ export function saveProgress(lessonId: string, watched: number, duration: number
   const w = Number.isFinite(watched) && watched > 0 ? watched : 0;
   const d = Number.isFinite(duration) && duration > 0 ? duration : 0;
   if (!d) return;
-  if (queueSave("progress", lessonId, { lessonId, watched: w, duration: d })) {
+  if (queueSave("progress", lessonId, { lessonId, watched: w, duration: d, at: Date.now() })) {
     if (opts.now) void flushSaves({ keepalive: true });
     return;
   }
