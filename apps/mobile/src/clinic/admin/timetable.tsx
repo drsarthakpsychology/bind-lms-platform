@@ -1,7 +1,5 @@
 import { Plus } from "lucide-react-native";
 
-import type * as W from "@/api/contract";
-import { api } from "@/auth";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -19,7 +17,7 @@ import { WEEKDAYS } from "../contract";
 import { dateLabel, dayLong, dayShort, isOpd, KIND_NAME, KINDS, minutesOf, parseClock, relDay, sessionMeta, todayIST } from "../logic";
 import { SessionLine } from "../parts";
 import { countsLine } from "./today";
-import { NewSessionSheet, repeatLine, repeatTag, SessionManage, StopRepeating } from "./session-day";
+import { NewSessionSheet, noticeLine, repeatLine, repeatTag, SessionManage, StopRepeating } from "./session-day";
 
 /** A start and an end typed as "10 am", "17:30": both read, the end after the start. */
 export function checkTimes(start: string, end: string): { start: string; end: string } | string {
@@ -63,8 +61,8 @@ function SessionSheet({ open, onClose, cohorts, cohortId, slot, oneOff }: { open
       "clinic",
       async () => {
         if (oneOff) {
-          await adminClinicCalls.addSession({ ...base, date: d.date, note: d.note.trim() || null });
-          return "Session added. Students get a notification.";
+          const made = await adminClinicCalls.addSession({ ...base, date: d.date, note: d.note.trim() || null });
+          return `Session added.${noticeLine(made.told)}`;
         }
         // The first and last day stay with the slot (a change never makes it repeat for ever).
         const days = { validFrom: slot?.validFrom ?? null, validTo: d.validTo || null };
@@ -118,7 +116,7 @@ function MoveSheet({ s, onClose }: { s: AdminSession; onClose: () => void }) {
     const t = checkTimes(start, end);
     if (typeof t === "string") return setError(t);
     setError(null);
-    const r = await run("clinic", () => adminClinicCalls.moveSession(s.id, { date, start: t.start, end: t.end, note: note.trim() || null }), { done: "Moved. Students get a notification." });
+    const r = await run("clinic", () => adminClinicCalls.moveSession(s.id, { date, start: t.start, end: t.end, note: note.trim() || null }), { done: (x) => `Moved.${noticeLine(x.told)}` });
     if (r !== undefined) onClose();
   };
   return (
@@ -205,7 +203,7 @@ export function RestoreSession({ s, prefix }: { s: AdminSession; prefix: string 
         confirm="Put it back on"
         busy={!!busy}
         onConfirm={() =>
-          void run("clinic", () => api.patch<unknown>(`/clinic/admin/sessions/${encodeURIComponent(s.id)}`, { status: "scheduled", notify: true } satisfies W.ClinicSessionPatch), { done: "Back on. Students get a notification." }).then((r) => {
+          void run("clinic", () => adminClinicCalls.setSessionStatus(s.id, "scheduled"), { done: (x) => `Back on.${noticeLine(x.told)}` }).then((r) => {
             if (r !== undefined) setAsk(false);
           })
         }

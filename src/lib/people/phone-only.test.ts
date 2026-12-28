@@ -7,14 +7,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * seen in People, and nothing may ever mail them or make a login for the address
  * that stands in for the missing one. This walks every sender.
  */
-const h = vi.hoisted(() => ({ db: null as unknown, created: [] as unknown[], push: [] as { href: string }[], fetch: vi.fn() }));
+const h = vi.hoisted(() => ({ db: null as unknown, created: [] as unknown[], push: [] as { href: string; title: string }[], fetch: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn(), unstable_cache: (f: unknown) => f }));
 vi.mock("@/lib/auth/guards", () => ({ requireSuperAdmin: async () => ({ id: "admin-1", email: "owner@x.co", role: "admin" }), requireAdmin: async () => ({ id: "admin-1", email: "owner@x.co", role: "admin" }) }));
 vi.mock("@/lib/auth/audit", () => ({ audit: vi.fn(async () => {}), auditQuietly: vi.fn(async () => {}) }));
 vi.mock("@/lib/people/sight", () => ({ adminSight: async () => ({ batches: [], hiddenCohorts: new Set(), hiddenPeople: new Set(), hiddenEmails: new Set() }) }));
 vi.mock("@/lib/db/counts", async (orig) => ({ ...(await orig<typeof import("@/lib/db/counts")>()), emailTotals: async () => new Map(), visitTotals: async () => new Map(), progressTotals: async () => new Map() }));
-vi.mock("@/lib/app-api/push", () => ({ queuePush: (rows: { href: string }[]) => void h.push.push(...rows) }));
+vi.mock("@/lib/app-api/push", () => ({ queuePush: (rows: { href: string; title: string }[]) => void h.push.push(...rows) }));
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => h.db }));
 vi.mock("@supabase/ssr", () => ({ createServerClient: () => ({ auth: { admin: { createUser: async (x: unknown) => (h.created.push(x), { data: { user: { id: "new" } }, error: null }) } } }) }));
 
@@ -26,8 +26,10 @@ import { sendCredentialEmails, sendResendEmail } from "@/lib/auth/roster";
 import { personFacts } from "@/lib/crm/person-facts";
 import { emailFromKey, loadPipeline, loadTimeline, personKey } from "@/lib/crm/people";
 import { sendPersonalEmails } from "@/lib/email/personal";
+import { localDate } from "@/lib/clinic/time";
 import { cleanEmail } from "@/lib/email/personal-plan";
 import { saveCallRequest } from "@/lib/enquiry";
+import { LEGAL } from "@/lib/legal-constants";
 import { isRobotEmail } from "./hidden";
 import { ASK_EMAIL, nowKnownAs, phoneOnly, phoneOnlyEmail } from "./phone-only";
 
@@ -60,17 +62,21 @@ describe("a call request", () => {
     expect(JSON.stringify({ ...out, key: "" })).not.toContain("invalid");
   });
 
-  it("the same number on the same day renews its row and makes no second notice; the next day it is new", async () => {
+  it("the same number on the same day renews its row, is marked and tells the team again; the next day it is new", async () => {
     await ask();
+    db.tables.enquiries![0]!.created_at = `${localDate(Date.now())}T00:00:00+05:30`;
     expect(await ask({ name: "Riya S", how: "person" })).toBe("saved");
     expect(db.tables.enquiries).toHaveLength(1);
-    expect(db.tables.enquiries![0]).toMatchObject({ name: "Riya S", message: "Please call me. I want to join in person." });
-    await new Promise((r) => setTimeout(r, 20));
-    expect(h.push).toHaveLength(1);
+    expect(db.tables.enquiries![0]).toMatchObject({ name: "Riya S", message: "Asked again today, first at 00:00. Please call me. I want to join in person." });
+    // The new time lifts it in the list; the first time stays in the words, also the third time.
+    expect(Date.now() - Date.parse(String(db.tables.enquiries![0]!.created_at))).toBeLessThan(60_000);
+    await ask();
+    expect(db.tables.enquiries![0]!.message).toBe("Asked again today, first at 00:00. Please call me. I want to join online.");
+    await vi.waitFor(() => expect(h.push.map((p) => p.title).sort()).toEqual(["Asked again: Riya S", "Asked again: Riya Shah", "New enquiry: Riya Shah"]));
     db.tables.enquiries![0]!.created_at = "2026-01-01T00:00:00.000Z";
     await ask();
     expect(db.tables.enquiries).toHaveLength(2);
-    await vi.waitFor(() => expect(h.push).toHaveLength(2));
+    await vi.waitFor(() => expect(h.push).toHaveLength(4));
   });
 
   it("says when the database is away", async () => {
@@ -111,8 +117,10 @@ describe("nothing goes to an address that is not there", () => {
     expect(await sendInvite(FAKE, "Riya")).toMatchObject({ error: ASK_EMAIL, sent: false });
     const cred = await sendCredentialEmails([FAKE], { admin: db as never, appUrl: "https://x", sendEmail: sendResendEmail });
     expect(cred).toMatchObject({ sent: 0, failed: 1, queued: 0, results: [{ ok: false, reason: ASK_EMAIL }] });
-    // Only the real address got something.
-    expect(h.fetch).toHaveBeenCalledTimes(1);
+    // Only the real address got something, and the team its notice of the request.
+    await vi.waitFor(() => expect(h.fetch).toHaveBeenCalledTimes(2));
+    const to = (h.fetch.mock.calls as unknown as [string, { body: string }][]).map(([, x]) => (JSON.parse(x.body) as { to: string[] }).to[0]);
+    expect(to.sort()).toEqual(["a@gmail.com", LEGAL.contactEmail]);
     expect((db.tables.email_sends ?? []).filter((r) => phoneOnly(String(r.recipient)))).toEqual([]);
     expect(db.tables.credential_invites).toEqual([]);
   });

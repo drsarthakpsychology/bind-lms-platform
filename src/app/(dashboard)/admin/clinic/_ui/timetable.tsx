@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { KIND_LABEL, WEEKDAYS, addDays, dayLong, dayShort, timeRange } from "@/components/clinic/format";
 import type { Res } from "@/components/clinic/result";
+import type { ClinicSessionSaved } from "@/lib/app-api/contract";
 import type { ClinicApplyBody, ClinicApplyResult, ClinicDayNoteBody, ClinicKind, ClinicPreviewConflict, ClinicPreviewResult, ClinicSession, ClinicSessionBody, ClinicSessionPatch, ClinicSlot, ClinicSlotBody } from "@/lib/clinic/types";
 import { CLINIC_KINDS } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
@@ -25,8 +26,8 @@ export type TimetableActions = Partial<Pick<SessionDayActions, "removeSession" |
   apply: (body: ClinicApplyBody) => Promise<Res<ClinicApplyResult>>;
   /** What applying for a range would make, without saving (Super Admin only). */
   preview?: (body: ClinicApplyBody) => Promise<Res<ClinicPreviewResult>>;
-  addSession: (body: ClinicSessionBody) => Promise<Res<ClinicSession>>;
-  patchSession: (id: string, patch: ClinicSessionPatch) => Promise<Res<ClinicSession>>;
+  addSession: (body: ClinicSessionBody) => Promise<Res<ClinicSessionSaved>>;
+  patchSession: (id: string, patch: ClinicSessionPatch) => Promise<Res<ClinicSessionSaved>>;
   saveNote: (body: ClinicDayNoteBody) => Promise<Res<unknown>>;
 };
 

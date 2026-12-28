@@ -7,7 +7,7 @@ import { ChevronLeft, Mail, MessageCircle, Phone } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/server";
 import { emailFromKey, loadPipeline, loadTimeline, STAGE_LABEL } from "@/lib/crm/people";
 import { emailAllowance } from "@/lib/email/personal";
-import { sourceOf, istDay } from "@/lib/crm/views";
+import { istDay } from "@/lib/crm/views";
 import { personFacts } from "@/lib/crm/person-facts";
 import { PersonQuick } from "./person-quick";
 import { AddEmail } from "./add-email";
@@ -16,6 +16,7 @@ import { ASK_EMAIL, emailShown, nowKnownAs, phoneOnly } from "@/lib/people/phone
 import { cn } from "@/lib/utils";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
+import { AdminPage, Facts, LoadError } from "../../_v2/kit";
 import { PersonV2 } from "../../_v2/person";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +38,21 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const email = emailFromKey(id);
   if (!email) notFound();
   const admin = createAdminClient();
-  const [pipe, timeline] = await Promise.all([loadPipeline(admin), loadTimeline(admin, email)]);
+  const orNull = <T,>(x: Promise<T>): Promise<T | null> =>
+    x.catch((e: unknown) => {
+      console.error("admin person:", e instanceof Error ? e.message : e);
+      return null;
+    });
+  const [pipe, history] = await Promise.all([orNull(loadPipeline(admin)), orNull(loadTimeline(admin, email))]);
+  if (!pipe) {
+    return (
+      <AdminPage title="Person" back={{ href: "/admin/people", label: "Pipeline" }}>
+        <LoadError what="this person" />
+      </AdminPage>
+    );
+  }
+  const timeline = history ?? [];
+  const canWrite = isSuperAdmin(me);
   const people = pipe.people;
   const p = people.find((x) => x.email === email.toLowerCase());
   const now = p ? undefined : nowKnownAs(email, people);
@@ -46,14 +61,19 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const noEmail = phoneOnly(p.email);
   const wa = p.phone ? `https://wa.me/${p.phone.replace(/\D/g, "").replace(/^(\d{10})$/, "91$1")}` : null;
   const follow = p.followUpAt ? istDay(p.followUpAt) : "";
+  // A View Admin reads these; changing them is for the Super Admin, as the server says too.
+  const readOnly = [
+    { label: "Stage", value: STAGE_LABEL[p.stage] },
+    { label: "Next follow-up", value: p.followUpAt ? new Date(p.followUpAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" }) : "Not set" },
+  ];
 
   if (uiV2For(await readFlags(), me.role)) {
     return (
       <PersonV2
         name={p.name}
-        lead={`${p.isStudent ? "Student" : "Enquiry"} · ${STAGE_LABEL[p.stage]}`}
+        lead={`${p.isStudent ? "Student" : "Enquiry"} · ${STAGE_LABEL[p.stage]}${p.newEnquiry && p.stage !== "new" ? " · Asked again" : ""}`}
         links={<PersonLinks userId={p.studentId} email={p.email} here="people" v2 />}
-        headerActions={<PersonQuick p={p} canWrite={isSuperAdmin(me)} paymentReady={pipe.paymentReady} allowance={await emailAllowance(admin)} />}
+        headerActions={<PersonQuick p={p} canWrite={canWrite} paymentReady={pipe.paymentReady} allowance={await emailAllowance(admin)} />}
         contact={[
           { label: noEmail ? ASK_EMAIL : "Email", href: noEmail ? null : `/admin/emails?folder=compose&to=${encodeURIComponent(p.email)}` },
           { label: "WhatsApp", href: wa, external: true },
@@ -62,10 +82,11 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         facts={personFacts(p, pipe.paymentReady)}
         actions={
           <>
-            {noEmail && isSuperAdmin(me) ? <AddEmail email={p.email} v2 /> : null}
-            <PersonActions email={p.email} name={p.name} stage={p.stage} followUp={follow} isStudent={p.isStudent} v2 />
+            {noEmail && canWrite ? <AddEmail email={p.email} v2 /> : null}
+            {canWrite ? <PersonActions email={p.email} name={p.name} stage={p.stage} followUp={follow} isStudent={p.isStudent} v2 /> : <Facts items={readOnly} />}
           </>
         }
+        timelineFailed={!history}
         timeline={timeline.map((t) => ({ title: t.title, body: t.body, at: t.at, when: when(t.at), tone: t.tone === "blue" ? "info" : t.tone === "red" ? "alert" : t.tone === "ink" ? "quiet" : "ok" }))}
       />
     );
@@ -125,13 +146,15 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
               ))}
             </dl>
           </div>
-          {noEmail && isSuperAdmin(me) ? <AddEmail email={p.email} /> : null}
-          <PersonActions email={p.email} name={p.name} stage={p.stage} followUp={follow} isStudent={p.isStudent} />
+          {noEmail && canWrite ? <AddEmail email={p.email} /> : null}
+          {canWrite ? <PersonActions email={p.email} name={p.name} stage={p.stage} followUp={follow} isStudent={p.isStudent} /> : <Facts items={readOnly} />}
         </aside>
 
         <section aria-label="Timeline" className="space-y-3">
           <h2 className="text-h2">Timeline</h2>
-          {timeline.length === 0 ? (
+          {!history ? (
+            <LoadError what="the history" />
+          ) : timeline.length === 0 ? (
             <p className="rounded-2xl border-2 border-dashed border-foreground/30 p-6 text-sm font-semibold text-muted-foreground">
               Nothing yet. Log a call or WhatsApp, or send an email.
             </p>

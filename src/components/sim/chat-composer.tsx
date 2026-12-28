@@ -76,7 +76,7 @@ export const ChatComposer = React.memo(function ChatComposer({
         {/* Send. */}
         <button
           type="button"
-          onClick={onSend}
+          onClick={() => onSend()}
           disabled={!canSend}
           aria-label={busy ? "Sending" : "Send"}
           aria-busy={busy || undefined}

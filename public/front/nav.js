@@ -111,6 +111,13 @@ const wireFind = () => fresh($$("[data-find]")).forEach((box) => {
     wait = setTimeout(() => (count.textContent = got.length ? `${got.length} ${got.length === 1 ? "answer" : "answers"}. First: ${got[0].q}` : "No answer. You can ask Kavya."), 700);
   };
   input.addEventListener("input", show);
+  // An answer that leads to a place on this page: end the search, or that place stays hidden.
+  found.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]");
+    if (!rest || !a || a.pathname !== location.pathname || !a.hash || box.closest("dialog")) return;
+    input.value = "";
+    show();
+  });
   input.addEventListener("focus", () => load().then(() => { if (last) { last = ""; show(); } }), { once: true });
   input.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && input.value) { e.preventDefault(); e.stopPropagation(); input.value = ""; show(); }

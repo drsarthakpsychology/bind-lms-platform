@@ -9,7 +9,8 @@ export function Kavya({ v, text }: V & { text: string }) {
   return (
     <div className="p-us">
       <Photo id="kavya" sizes="(min-width:1000px) 220px, 144px" alt="Kavya Bothra" />
-      <div>
+      {/* one column that may become narrower than the email: at 320 px nothing slides sideways */}
+      <div style={{ gridTemplateColumns: "minmax(0,1fr)" }}>
         <h3>Kavya Bothra</h3>
         <p>{KAVYA_ROLE}</p>
         <p>{text}</p>

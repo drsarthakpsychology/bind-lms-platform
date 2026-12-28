@@ -5,7 +5,7 @@ import * as React from "react";
 import { mock } from "@/api/mock/server";
 import { session } from "@/auth";
 import { AdminSessionScreen, rosterTimes } from "@/clinic/admin/session";
-import { checkDraft, removeBody, removedLine, repeatLine, repeatTag, stopLine } from "@/clinic/admin/session-day";
+import { checkDraft, noticeLine, removeBody, removedLine, repeatLine, repeatTag, stopLine } from "@/clinic/admin/session-day";
 import { AdminTimetableScreen } from "@/clinic/admin/timetable";
 import { AdminClinicScreen } from "@/clinic/admin/today";
 import { adminClinicCalls, cohortStore } from "@/clinic/api";
@@ -58,6 +58,8 @@ describe("words", () => {
     expect(repeatLine({ weekday: "sun", validTo: "2027-02-28" }, "2026-12-13")).toBe("Repeats every Sunday until 28 Feb");
     expect(repeatLine({ weekday: "sun", validTo: "2026-12-06" }, "2026-12-13")).toBe("Stopped. Last day 6 Dec");
     expect(stopLine("DAY 1", { removed: 3, kept: 1 })).toBe("DAY 1 stops repeating. 3 sessions still to come are removed. 1 session with marks stays. Past sessions and every mark stay.");
+    expect(stopLine("OPD", { removed: 1, cancelled: 2, kept: 0 })).toBe("OPD stops repeating. 1 session still to come is removed. 2 OPD sessions with students are cancelled, not removed. Past sessions and every mark stay.");
+    expect([undefined, 0, 1].map(noticeLine)).toEqual(["", " No notification went out.", " 1 student gets a notification."]);
     const base = { title: "DAY 3", date: "2026-12-20", start: "09:00", end: "11:00", kind: "class" as const, place: "", link: "", cohortIds: ["c2"], compulsory: true, repeat: false, until: "" };
     expect(checkDraft(base)).toBeNull();
     expect(checkDraft({ ...base, title: " " })).toBe("Name this session.");

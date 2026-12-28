@@ -15,6 +15,7 @@ import { columns } from "./home";
 import { MENU, nextOf } from "./menu";
 import { closeUp } from "./pages/class-page";
 import { photoBase, PHOTOS, shows, WALL } from "./photos";
+import { HOME_CSS } from "./styles/home";
 
 const NOW = Date.parse("2026-12-28T10:00:00+05:30");
 const facts = firstFacts(NOW);
@@ -27,9 +28,9 @@ afterEach(() => void vi.unstubAllEnvs());
 describe("the fee helper", () => {
   it("writes the agreed message, also with fewer taps", () => {
     expect(feeText("Batch 3", [-1, -1, -1])).toBe("Hi VIBHA, I want to know my exact fee for Batch 3. My name is ");
-    expect(feeText("Batch 3", [0, 1, 2])).toBe("Hi VIBHA, I want to know my exact fee for Batch 3. I want to join in person in Ahmedabad for 180 hours. I am joining through my college. My name is ");
-    expect(feeText("Batch 3", [1, 3, 0])).toBe("Hi VIBHA, I want to know my exact fee for Batch 3. I want to join online. I am not sure about the hours. I am joining alone. My name is ");
-    expect(feeText(null, [-1, 0, -1])).toBe("Hi VIBHA, I want to know my exact fee for the next batch. I want to join for 90 hours. My name is ");
+    expect(feeText("Batch 3", [0, 2, 2])).toBe("Hi VIBHA, I want to know my exact fee for Batch 3. I want to join in person in Ahmedabad for 180 hours. I am joining through my college. My name is ");
+    expect(feeText("Batch 3", [1, 4, 0])).toBe("Hi VIBHA, I want to know my exact fee for Batch 3. I want to join online. I am not sure about the hours. I am joining alone. My name is ");
+    expect(feeText(null, [-1, 1, -1])).toBe("Hi VIBHA, I want to know my exact fee for the next batch. I want to join for 90 hours. My name is ");
     expect(seatText("Batch 3")).toBe("Hi VIBHA, I want to ask about a seat in Batch 3. My name is ");
     expect(asks([])[1]!.say.map(([x]) => x)).toEqual(["Not sure"]);
     expect(feeText("Batch 3", [-1, 2, -1], [60, 240, 400])).toContain("I want to join for 400 hours.");
@@ -52,7 +53,7 @@ describe("the fee helper", () => {
     const form = d.querySelector<HTMLFormElement>("[data-fee]")!;
     const stop = wireFee(form);
     // The browser does this itself, without a "change".
-    form.querySelector<HTMLInputElement>('[data-ask="hours"][value="1"]')!.checked = true;
+    form.querySelector<HTMLInputElement>('[data-ask="hours"][value="2"]')!.checked = true;
     window.dispatchEvent(new Event("pageshow"));
     for (const a of d.querySelectorAll("a[data-chat],[data-fee-go]")) expect(decodeURIComponent(a.getAttribute("href")!)).toContain("for 180 hours");
     stop();
@@ -90,22 +91,54 @@ describe("facts", () => {
 });
 
 describe("the homepage", () => {
-  it("says on the first screen what it is, in person or online, who leads, and has WhatsApp and the fees", async () => {
-    const d = await draw();
-    const first = d.querySelector(".h-door")!.textContent!.replace(/\s+/g, " ");
-    for (const t of ["Learn Psychology, Practically.", "internship", "in Ahmedabad", "online", "Dr. Sarthak Dave, MD Psychiatry", "Fees and dates", "Patients"]) expect(first).toContain(t);
-    const bar = d.querySelector(".s-bar")!;
-    expect(bar.querySelector('a[href^="https://wa.me/"]')).not.toBeNull();
-    expect([...bar.querySelectorAll("a")].map((a) => a.textContent)).toEqual(["Write on WhatsApp", "Fees", "Menu"]);
+  // Kavya, 28 December 2026, 22:59: "You could have simply written: Led by Dr. Sarthak Dave", "too many buttons downside in the phone", "short answers".
+  it("says two things on the first screen: the headline and who leads", async () => {
+    vi.stubEnv("FRONT_PHOTOS", "/front/photos");
+    const door = (await draw()).querySelector(".h-door")!;
+    expect(door.textContent!.replace(/\s+/g, " ").trim()).toBe("Learn Psychology, Practically.Led by Dr. Sarthak Dave.Come in");
+    expect(door.querySelectorAll("a")).toHaveLength(1);
+    // The picture everybody waits for comes first; all others wait until one is near them.
+    const [first, ...others] = [...(await draw()).querySelectorAll("img")];
+    expect([first!.getAttribute("fetchpriority"), first!.getAttribute("loading")]).toEqual(["high", null]);
+    expect(others.every((x) => x.getAttribute("loading") === "lazy")).toBe(true);
   });
-  it("has one main heading, nine answers one can read without a tap, and at most 900 words", async () => {
+  it("has WhatsApp and the menu in the phone bar; the third button of the other pages is not shown", async () => {
+    const bar = (await draw()).querySelector(".s-bar")!;
+    expect(bar.querySelector('a[href^="https://wa.me/"]')).not.toBeNull();
+    expect(bar.querySelector("[data-menu]")).not.toBeNull();
+    expect(HOME_CSS).toContain('.s-bar .btn-line[href="/fees"]{display:none}');
+  });
+  it("has one main heading, eight answers of at most twelve words, and at most 500 words", async () => {
     const d = await draw();
     expect(d.querySelectorAll("h1")).toHaveLength(1);
-    expect(d.querySelectorAll(".h-short li a")).toHaveLength(9);
+    const said = [...d.querySelectorAll(".h-short li p")].map((x) => x.textContent!);
+    expect(said).toHaveLength(8);
+    for (const a of said) expect(a.split(" ").length, a).toBeLessThanOrEqual(12);
     const ids = [...d.querySelectorAll("[id]")].map((x) => x.id);
     expect(new Set(ids).size).toBe(ids.length);
     d.querySelectorAll("dialog").forEach((x) => x.remove());
-    expect(text(d).split(" ").length).toBeLessThan(900);
+    expect(text(d).split(" ").length).toBeLessThan(500);
+  });
+  it("tells one session in six steps, and who corrects (Kavya, 28 December 2026, 23:08)", async () => {
+    const d = await draw();
+    const steps = [...d.querySelectorAll(".h-session li")].map((x) => x.textContent!);
+    expect(steps).toHaveLength(Number(d.querySelector(".h-session")!.getAttribute("data-steps")));
+    expect(steps[0]).toContain("The patient agrees.");
+    expect(steps[3]).toBe("Then you are corrected.By a psychiatrist or a clinical psychologist.");
+    expect(d.querySelector("#session-title")!.textContent).toContain("in person");
+  });
+  it("asks a question that works without a script: three choices, each with its answer", async () => {
+    const hook = (await draw()).querySelector("#hook")!;
+    expect([hook.querySelectorAll('input[type="radio"]').length, hook.querySelectorAll(".h-back p").length]).toEqual([3, 3]);
+  });
+  it("moves only where people want movement and a script runs, and only by transform and opacity", () => {
+    const frames = [...HOME_CSS.matchAll(/@keyframes [\w-]+\{((?:[^{}]*\{[^{}]*\})*)\}/g)];
+    expect(frames.length).toBeGreaterThan(8);
+    for (const [, body] of frames) for (const [, p] of body!.matchAll(/(?:^|[{;])\s*([a-z-]+):/g)) expect(["transform", "opacity", "visibility"]).toContain(p);
+    const live = HOME_CSS.indexOf("@media (prefers-reduced-motion:no-preference) and (scripting:enabled)");
+    expect(live).toBeGreaterThan(0);
+    expect(HOME_CSS.indexOf("position:sticky")).toBeGreaterThan(live);
+    expect(HOME_CSS.indexOf("animation-timeline")).toBeGreaterThan(live);
   });
   it("old addresses such as /#faculty still lead to a place", async () => {
     const d = await draw();
@@ -113,8 +146,8 @@ describe("the homepage", () => {
   });
   it("says what is true, and nothing that is not", async () => {
     const all = text(await draw());
-    expect(all).toContain("Batch 3 starts from January onwards");
-    expect(all).not.toMatch(/\bin January\b|never photograph|never show a patient|\bcity\b|at any time/);
+    expect(all).toContain("Batch 3 enrolment starts in January 2027");
+    expect(all).not.toMatch(/never photograph|never show a patient|\bcity\b|at any time/);
   });
   it("shows no price and no long dash anywhere", async () => {
     for (const path of ["/", "/new-home"] as const) {
@@ -149,7 +182,7 @@ describe("the homepage", () => {
   it("prints every fact as text, never as markup", async () => {
     const evil = "<img/src=x/onerror=alert(1)>";
     const d = await draw({ ...facts, start: { line: `${evil} opens`, batch: evil, day: null }, address: evil, phone: { text: evil, href: "tel:1" }, announcement: evil, seats: { n: evil as unknown as number, line: "", confirmed: "2026-12-27" } });
-    expect(d.querySelectorAll("[onerror], img")).toHaveLength(0);
+    expect(d.querySelectorAll("[onerror], img:not([src^='/front/app/'])")).toHaveLength(0);
   });
 });
 
@@ -169,26 +202,26 @@ describe("pictures", () => {
   it("are served from public/front/photos as soon as they stand there, and nowhere before", async () => {
     // What next.config.ts found there when the website was built.
     expect(photoBase(undefined, "")).toBeNull();
-    expect(photoBase(undefined, "510,358")).toBe("/front/photos");
-    expect([shows("510", undefined, "510,358"), shows("358", undefined, "510,358"), shows("511", undefined, "510,358")]).toEqual([true, true, false]);
-    expect([photoBase("none", "510,358"), shows("510", "none", "510,358")]).toEqual([null, false]);
+    expect(photoBase(undefined, "570,358")).toBe("/front/photos");
+    expect([shows("570", undefined, "570,358"), shows("358", undefined, "570,358"), shows("511", undefined, "570,358")]).toEqual([true, true, false]);
+    expect([photoBase("none", "570,358"), shows("570", "none", "570,358")]).toEqual([null, false]);
     expect([photoBase("https://pictures.example/a/", ""), shows("511", "https://pictures.example/a", "")]).toEqual(["https://pictures.example/a", true]);
-    expect(await homeHtml("/new-home", facts, MEDIA, NOW)).not.toMatch(/<img|photo needed/i);
-    vi.stubEnv("FRONT_PHOTOS_HERE", "510");
-    expect(await pageHtml("/certificate", facts, NOW)).toContain('src="/front/photos/510-s.webp"');
+    expect(await homeHtml("/new-home", facts, MEDIA, NOW)).not.toMatch(/<img[^>]*src="(?!\/front\/app\/)|photo needed/i);
+    vi.stubEnv("FRONT_PHOTOS_HERE", "570");
+    expect(await pageHtml("/certificate", facts, NOW)).toContain('src="/front/photos/570-s.webp"');
     expect(await pageHtml("/online", facts, NOW)).not.toContain("<img");
   });
   it("come from the storage on the real website: only what is there and shown", async () => {
     const base = "https://db.supabase.co/storage/v1/object/public/site-photos";
-    const h = await pageHtml("/certificate", facts, NOW, false, { base, have: ["510"] });
-    expect(h).toContain(`src="${base}/510-s.webp"`);
+    const h = await pageHtml("/certificate", facts, NOW, false, { base, have: ["570"] });
+    expect(h).toContain(`src="${base}/570-s.webp"`);
     expect(await pageHtml("/certificate", facts, NOW, false, { base, have: [] })).not.toContain("<img");
     const share = async (have: string[]) => doc(await homeHtml("/new-home", facts, MEDIA, NOW, { base, have })).querySelector('meta[property="og:image"]')!.getAttribute("content");
     expect(await share(["350", "share-home"])).toBe(`${base}/share-home.jpg`);
     for (const have of [["350"], ["share-home"], []]) expect(await share(have)).not.toContain("share-home");
     // The emergency switch wins, and nothing is left over for the next page.
     vi.stubEnv("FRONT_PHOTOS", "none");
-    expect(await pageHtml("/certificate", facts, NOW, false, { base, have: ["510"] })).not.toContain("<img");
+    expect(await pageHtml("/certificate", facts, NOW, false, { base, have: ["570"] })).not.toContain("<img");
     vi.unstubAllEnvs();
     expect(photoBase(undefined, "")).toBeNull();
     // Hiding would not reach pictures at another address, so the real website knows none.

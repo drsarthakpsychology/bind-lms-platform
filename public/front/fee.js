@@ -4,7 +4,7 @@
  * server draws the questions from it (src/components/front/fee-helper.tsx) and
  * the browser writes the message with it, so the words can never differ.
  */
-const HOURS = [90, 180];
+const HOURS = [30, 90, 180];
 /** The three questions. hours: the courses he offers (the fact "courses"); more and not sure are always there. */
 export const asks = (hours = HOURS) => [
   { id: "how", ask: "How do you join?", say: [["In person", "I want to join in person in Ahmedabad"], ["Online", "I want to join online"]] },

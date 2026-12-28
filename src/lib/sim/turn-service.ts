@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { runPatientTurn } from "./engine";
+import { PAUSE_MESSAGE, studentRisk } from "./student-risk";
 import { parseGate } from "./gates";
 import { initialState, type DepthCase, type PatientState } from "./types";
 import { drawVariant, hashString } from "./variation";
@@ -28,7 +29,10 @@ export interface SessionTurnResult {
   move: string;
   disclosed: string[];
   trust: number;
-  state: PatientState;
+  /** Null only when the practice was paused before the patient ever spoke. */
+  state: PatientState | null;
+  /** The role-play stopped because the student spoke about their own safety. */
+  paused?: boolean;
   /** The Director's affect for this turn (→ the voice layer, v5 §6). */
   affect?: string;
   /** The patient's fatigue 0 to 10 (→ the voice layer). */
@@ -64,6 +68,13 @@ export async function runSessionTurn(input: SessionTurnInput): Promise<SessionTu
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
+
+  // The student about themselves, not to the patient: the role-play stops. No
+  // model sees the words and they are not saved; the help lines are read out.
+  if (studentRisk(message) === "pause") {
+    const now = (lastPatient?.state as PatientState | null) ?? null;
+    return { reply: PAUSE_MESSAGE, move: "practice_paused", disclosed: now?.disclosed ?? [], trust: now?.trust ?? 0, state: now, affect: undefined, fatigue: now?.fatigue ?? 0, paused: true };
+  }
 
   // 4. Recent turns for context (the patient "remembers" the thread).
   const { data: history } = await supabase

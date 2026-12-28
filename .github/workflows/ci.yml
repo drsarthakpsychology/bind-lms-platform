@@ -14,6 +14,9 @@ jobs:
   quality:
     name: Lint / Typecheck / Test / Build
     runs-on: ubuntu-latest
+    env:
+      # A private repository gets a smaller machine; the default limit of 2 GB is not enough for the type check.
+      NODE_OPTIONS: --max-old-space-size=5120
     outputs:
       e2e_ready: ${{ steps.e2e.outputs.ready }}
     steps:

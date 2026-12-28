@@ -9,7 +9,7 @@ import type { FrontView } from "@/lib/front/facts";
 /** The parts of a topic page. How they go together: ./README.md */
 
 /** Addresses inside the app. These pages are plain HTML, so a plain link is right (a Link of Next.js would need its script). */
-export const GO = { home: "/", refund: "/policies/refund", certificate: "/policies/certificate" } as const;
+export const GO = { home: "/", refund: "/policies/refund", certificate: "/policies/certificate", privacy: "/policies/privacy" } as const;
 
 /**
  * The start of a topic page: the picture with the blue sign at its edge. The

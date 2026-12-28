@@ -5,6 +5,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidateTag: vi.fn(), unstable_cache: (fn: unknown) => fn }));
 
 import { DISCIPLINES, DISORDERS, MODULES, THERAPIES, WHO_FOR } from "@/components/home/content";
+import { LEARN } from "@/components/front/groups";
 import { TEACHERS } from "@/components/front/pages/doctors-page";
 import { INSTRUMENTS } from "@/lib/free/tests";
 import { CALM_TOOLS } from "@/lib/free/calm";
@@ -15,22 +16,25 @@ import { homeHtml } from "./render";
 /**
  * NOTHING LOST: every fact of the old public website and the page where it
  * stands now, in the words that stand there. What Kavya changed or what is no
- * longer true is in GONE. OLD_FACTS_TABLE=<file> also writes the list as a table.
+ * longer true is in GONE. Kavya, 28 December 2026, 22:46: what the training is not
+ * stands only in the answer on RCI (and in the policies); what one learns stands in groups.
+ * 22:59: every answer short, the answer first. 23:08: hours from 30; a clinical psychologist corrects too. OLD_FACTS_TABLE=<file> also writes the list as a table.
  */
 type Page = "/" | FrontPath;
-const P = "/psychology-internship", C = "/certificate", F = "/fees", O = "/online", D = "/doctors", S = "/syllabus", Q = "/questions", K = "/colleges", E = "/parents", X = "/free", W = "/waitlist";
+const P = "/psychology-internship", C = "/certificate", F = "/fees", O = "/online", D = "/doctors", S = "/syllabus", Q = "/questions", K = "/colleges", X = "/free", W = "/waitlist";
 const FACTS: [old: string, page: Page, ...words: string[]][] = [
   ["Headline (changed by Kavya)", "/", "Learn Psychology, Practically."],
-  ["Quick answer: real patients", "/", "In person, you take turns to interview the patient"],
-  ["Quick answer: degree", "/", "You need no degree and no experience"],
-  ["Quick answer: online or in person", "/", "Yes, the live discussions every weekend. Patients are in person only."],
-  ["Quick answer: who teaches", "/", "Dr. Sarthak Dave, MD Psychiatry, leads the teaching"],
-  ["Quick answer: cost", "/", "It depends on your college, your hours"],
+  // Short on the homepage (Kavya, 28 December 2026, 22:59); the long answers stand on /questions, /fees and /doctors.
+  ["Quick answer: real patients", "/", "You interview real patients, in Ahmedabad."],
+  ["Quick answer: degree", "/", "No degree needed."],
+  ["Quick answer: online or in person", "/", "Yes, live every weekend. Patients are in person."],
+  ["Quick answer: who teaches", "/", "Led by Dr. Sarthak Dave."],
+  ["Quick answer: cost", "/", "Tell us your hours. You get your exact fee on WhatsApp."],
   ["3+ months, or a few weeks", Q, "From a few weeks to three months or more"],
   ["7 disciplines", S, "Seven disciplines"],
-  ["18 modules, in order", S, "All 18 modules", "Modules go in order"],
+  ["18 modules, in order", S, "All 18 modules", "18 modules, in order"],
   ["8 teachers, led by a psychiatrist", D, ...TEACHERS.map((t) => t.name)],
-  ["90 to 400+ hours", P, "90 to 400 and more"],
+  ["90 to 400+ hours (now from 30)", P, "30 to 400 and more"],
   ["5 students in a patient group", P, "You belong to a group of five"],
   ["18 therapies, and how to mix them", S, "18 therapies, how each works, and how to mix them", ...THERAPIES.map((t) => t.name)],
   ["2 live discussions every weekend", P, "Two every weekend: Saturday and Sunday"],
@@ -40,14 +44,16 @@ const FACTS: [old: string, page: Page, ...words: string[]][] = [
   ["Keep: later discussions", Q, "invitations to later VIBHA discussions"],
   ["Keep: own practice", S, "Professional practice"],
   ["Discussions count as hours", P, "The discussions count too"],
-  ["Letter depends on conduct", C, "Your conduct through the whole programme. It is not automatic."],
+  ["Letter depends on conduct", C, "With good conduct through the whole programme"],
   ["Assessed: every week, timed, exam, second try", C, "Every week", "Timed write-ups", "Final exam", "If you do not pass", "Everybody can try again, free"],
-  ["What the certificate is not", C, "not an RCI recognised qualification, a degree or a licence to practise"],
-  ["Patient session, 5 steps", P, "Two of you take the patient", "Full history, mental status examination, assessment", "Three more join the discussion", "The psychiatrist corrects it", "You swap", "Everyone gets equal turns"],
+  ["What the certificate is not (his decision of 28 December: only here)", Q, "not an RCI recognised qualification, a degree or a licence to practise"],
+  ["Patient session, 5 steps", P, "Two of you take the patient", "Full history, mental status examination, assessment", "Three more join the discussion", "You get corrected", "You swap", "Everyone gets equal turns"],
   ["When: weekdays, morning or evening", P, "Weekdays, morning from 11 am or evening from 5 pm"],
-  ["How many cases", Q, "It depends on your hours. In person, everyone in your group gets equal turns"],
+  ["How many cases", Q, "More hours, more patients. In person, everyone in your group gets equal turns"],
   ["Who supervises", P, "Dr. Sarthak Dave, MD Psychiatry, and the psychiatrists who teach with him"],
   ["Your college and VIBHA, 6 lines", P, "Read about depression.", "Practise the interview with a real patient.", "Get a psychiatrist's corrections on your own plan."],
+  ["What one learns, in groups", "/", ...LEARN.map((g) => g.title)],
+  ["What one learns, in groups, opened", S, ...LEARN.flatMap((g) => [g.title, g.line, ...g.subs.map((x) => x.text)])],
   ["Disorder picker, 11", S, ...DISORDERS.map((d) => d.name.replace(" & ", " and "))],
   ["Therapy mixer, 3 patients, and one plan with reasons", S, "One plan in full, with the reasons"],
   ["Weekday, 6 steps", P, "You arrive at the clinic", "You write the case sheet", "Then you add the case to your log"],
@@ -59,9 +65,9 @@ const FACTS: [old: string, page: Page, ...words: string[]][] = [
   ["Calm exercises", X, ...CALM_TOOLS.map((t) => t.title)],
   ["The doctor who saw the patient leads the discussion", D, "The doctor who saw the patient leads it, every time"],
   ["Contact for permission", D, "Chief Operating Officer. Sales and marketing.", "permission from your college"],
-  ["Fee depends on", F, "It depends on your college, your hours"],
-  ["Exact fee before you decide", F, "You get your exact fee, with GST, before you decide"],
-  ["EMI through the bank", F, "only through your bank (EMI)"],
+  ["Fee depends on", Q, "Your fee fits your college and your hours"],
+  ["Exact fee before you decide", F, "He tells you your exact fee, before you decide", "GST is included"],
+  ["EMI through the bank", F, "In parts through your bank (EMI)"],
   ["Group discount", F, "Joining together costs less"],
   ["How to join, 3 steps", F, "Write to us", "Talk to Kavya", "Decide, then pay"],
   ["How to join, 3 steps, at the request form", W, "Talk to Kavya", "tells you your exact fee", "Confirm your seat"],
@@ -78,21 +84,19 @@ const FACTS: [old: string, page: Page, ...words: string[]][] = [
   ["One case in 9 steps", P, "Take the history", "Name it, provisionally", "Steps 5 to 9"],
   ["Every disorder ends the same way", S, "Every disorder ends with the same work: a treatment plan, a therapy plan and counselling"],
   ["Question: how big is a batch", Q, "30 to 60 in a batch"],
-  ["Question: leave", Q, "In person, up to 2 leaves a month from patient sessions. Ask on WhatsApp."],
+  ["Question: leave", Q, "In person, up to 2 leaves a month. Ask on WhatsApp."],
   ["Question: medical leave", Q, "Take medical leave", "with a recent medical certificate"],
-  ["Question: only the internship", Q, "Internships run with the batch or on their own"],
+  ["Question: only the internship", Q, "With a batch, or on its own"],
   ["Question: why medicines", Q, "A prescription tells you the likely diagnosis and what to watch for"],
   ["Question: refund", Q, "No. Fees are not refundable once paid."],
   ["Question: RCI", Q, "not an RCI recognised qualification"],
-  ["Question: age", Q, "You must be 16 or over. Under 18, a parent or guardian must agree. There is no upper limit."],
+  ["Question: age", Q, "From 16, with no upper limit. Under 18, a parent or guardian must agree."],
   ["Question: in person without a college", Q, "The patient sessions are open to every student"],
   ["Address, phone, email, WhatsApp", "/", "M2, Mahakant Complex, Ellisbridge, Paldi", "+91 78770 49920", "kavya@vibhapsychology.com", "Write on WhatsApp"],
   ["Policies, login, free tools", "/", "Policies", "Log in", "Free self-checks"],
-  ["Internship page: where, start", P, "Mahakant Complex", "Batch 3 starts from January onwards"],
-  ["Internship page: online has no patients", O, "You do not meet patients online"],
-  ["Internship page: what it is not", O, "not an RCI recognised qualification"],
-  ["Internship page: what it is not, for parents", E, "not an RCI recognised qualification"],
-  ["Request form: a call back with fee and dates", W, "Shall we call you?", "tells you your exact fee", "Batch 3 starts from January onwards"],
+  ["Internship page: where, start", P, "Mahakant Complex", "Batch 3 enrolment starts in January 2027"],
+  ["Internship page: patients are in person only", O, "Patient sessions are in person, in Ahmedabad"],
+  ["Request form: a call back with fee and dates", W, "Shall we call you?", "tells you your exact fee", "Batch 3 enrolment starts in January 2027"],
   ["Request form: 16 or over, guardian", W, "You must be 16 or over. Under 18, a parent or guardian must agree"],
   ["Policies: late work, complaints, data, confidentiality", Q, "What if I hand in work late?", "How do I complain?", "What happens with my data?", "May I tell others about a patient?"],
 ];

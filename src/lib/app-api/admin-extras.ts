@@ -223,6 +223,9 @@ export function personOut(p: Person, now: number): AdminPerson {
   };
 }
 
+type AppView = Exclude<QuickView, "new">;
+const APP_VIEWS = QUICK_VIEWS.filter((v): v is Extract<(typeof QUICK_VIEWS)[number], { id: AppView }> => v.id !== "new");
+
 export async function peopleList(admin: SupabaseClient, q: PeopleQuery, page: { limit: number; start: number }, canWrite: boolean, now: number = Date.now()): Promise<AdminPeople> {
   const [pipe, allowance, waitingRes] = await Promise.all([
     loadPipeline(admin),
@@ -230,7 +233,8 @@ export async function peopleList(admin: SupabaseClient, q: PeopleQuery, page: { 
     admin.from("email_sends").select("id", { count: "exact", head: true }).eq("status", "pending").eq("template_id", "pipeline"),
   ]);
   const everyone = q.enquiries ? pipe.people.filter((p) => p.isEnquiry) : pipe.people;
-  const view: QuickView = isQuickView(q.view) ? q.view : "all";
+  // "New enquiries" is a view of the website only: the app has no tab for it.
+  const view: AppView = isQuickView(q.view) && q.view !== "new" ? q.view : "all";
   const quietN = Number(q.quiet);
   const quietDays = (QUIET_DAYS as readonly number[]).includes(quietN) ? quietN : 14;
   const filters: PipelineFilters = {
@@ -245,14 +249,15 @@ export async function peopleList(admin: SupabaseClient, q: PeopleQuery, page: { 
     lastContact: q.last && q.last in LAST_CONTACT_LABEL ? (q.last as LastContact) : "",
   };
   const rows = filterPipeline(everyone, filters, now);
+  const counts = viewCounts(everyone, filters, now);
   return {
     v: 1,
     items: rows.slice(page.start, page.start + page.limit).map((p) => personOut(p, now)),
     nextCursor: page.start + page.limit < rows.length ? String(page.start + page.limit) : null,
     total: rows.length,
     view,
-    counts: viewCounts(everyone, filters, now),
-    views: QUICK_VIEWS.map((v) => ({ id: v.id, label: v.label })),
+    counts: Object.fromEntries(APP_VIEWS.map((v) => [v.id, counts[v.id]])) as AdminPeople["counts"],
+    views: APP_VIEWS.map((v) => ({ id: v.id, label: v.label })),
     quietDays,
     quietChoices: [...QUIET_DAYS],
     stages: STAGES.map((s) => ({ id: s.id, label: s.label })),

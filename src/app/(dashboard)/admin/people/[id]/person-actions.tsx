@@ -6,6 +6,7 @@ import { Loader2, UserPlus } from "lucide-react";
 import { STAGES } from "@/lib/crm/stages";
 import { convertToStudent, logActivity, setFollowUp, setStage } from "../actions";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { ASK_EMAIL, phoneOnly } from "@/lib/people/phone-only";
 import { cn } from "@/lib/utils";
@@ -26,6 +27,7 @@ export function PersonActions({ email, name, stage, followUp, isStudent, v2 = fa
   const [msg, setMsg] = React.useState<string | null>(null);
   const [kind, setKind] = React.useState<(typeof KINDS)[number]["id"]>("call");
   const [body, setBody] = React.useState("");
+  const [asking, setAsking] = React.useState(false);
   // Stage and follow-up change on the tap; a failed save puts the old value back and says why under the field.
   const stageSave = useOptimisticSave(stage);
   const followSave = useOptimisticSave(followUp);
@@ -37,6 +39,25 @@ export function PersonActions({ email, name, stage, followUp, isStudent, v2 = fa
     setBusy(false);
     setMsg(res.error ?? done);
     if (!res.error) router.refresh();
+  };
+
+  const makeStudent = async () => {
+    if (busy) return;
+    setBusy(true);
+    setMsg(null);
+    const r = await convertToStudent(email, name).catch(() => ({ error: "Could not reach the server. Reload the page to see if the account was made, then try again.", setupUrl: null }));
+    setBusy(false);
+    setAsking(false);
+    if (r.error) return setMsg(r.error);
+    if (r.setupUrl) {
+      try {
+        await navigator.clipboard.writeText(r.setupUrl);
+        setMsg("Student account made. Setup link copied: paste it into WhatsApp.");
+      } catch {
+        setMsg(`Student account made. Setup link: ${r.setupUrl}`);
+      }
+    } else setMsg("Student account made, but no setup link. Send it from Students, Logins.");
+    router.refresh();
   };
 
   return (
@@ -84,26 +105,31 @@ export function PersonActions({ email, name, stage, followUp, isStudent, v2 = fa
           variant="brand"
           className="w-full"
           disabled={busy || phoneOnly(email)}
-          onClick={async () => {
-            setBusy(true);
-            const r = await convertToStudent(email, name);
-            setBusy(false);
-            if (r.error) return setMsg(r.error);
-            if (r.setupUrl) {
-              try {
-                await navigator.clipboard.writeText(r.setupUrl);
-                setMsg("Student account made. Setup link copied: paste it into WhatsApp.");
-              } catch {
-                setMsg(`Student account made. Setup link: ${r.setupUrl}`);
-              }
-            }
-            router.refresh();
-          }}
+          onClick={() => setAsking(true)}
         >
           <UserPlus aria-hidden /> {phoneOnly(email) ? `Make a student: ${ASK_EMAIL.toLowerCase()}` : "Make them a student"}
         </Button>
       ) : null}
       {msg ? <p className={v2 ? "type-small font-semibold [overflow-wrap:anywhere]" : "text-caption font-semibold break-all"} role="status">{msg}</p> : null}
+
+      <Dialog open={asking} onOpenChange={(o) => !busy && setAsking(o)}>
+        <DialogContent data-admin-v2={v2 || undefined}>
+          <DialogHeader>
+            <DialogTitle>Make {name} a student?</DialogTitle>
+            <DialogDescription className="[overflow-wrap:anywhere]">
+              A student account with full access is made for <b className="text-foreground">{email}</b>. Check the email first.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={busy} onClick={() => setAsking(false)}>
+              Cancel
+            </Button>
+            <Button type="button" disabled={busy} onClick={() => void makeStudent()}>
+              {busy ? <Loader2 className="animate-spin" aria-hidden /> : null} Make a student
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

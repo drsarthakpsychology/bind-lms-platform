@@ -4,6 +4,7 @@ import * as React from "react";
 import { useActionState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { completeSetup, type SetupState } from "./actions";
+import { notSentMessage } from "@/lib/auth/not-sent";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/password-policy";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,8 +13,16 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const initial: SetupState = { error: null };
 
+async function send(prev: SetupState, formData: FormData): Promise<SetupState> {
+  try {
+    return await completeSetup(prev, formData);
+  } catch (e) {
+    return { error: notSentMessage(e, "Could not save your password.") };
+  }
+}
+
 export function SetupForm({ token, email }: { token: string; email: string }) {
-  const [state, action, pending] = useActionState(completeSetup, initial);
+  const [state, action, pending] = useActionState(send, initial);
   const [show, setShow] = React.useState(false);
   const [pw, setPw] = React.useState("");
   const long = pw.length >= MIN_PASSWORD_LENGTH;

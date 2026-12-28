@@ -76,7 +76,7 @@ export const LECTURE_ONLY_TABS: Tab[] = [
  * default (their loading shape first): a page kept ahead could show an old
  * number, and costs a whole page of reads for a tab nobody pressed.
  */
-export const FULL_PREFETCH: ReadonlySet<string> = new Set(["/practise", "/me", "/admin/more"]);
+export const FULL_PREFETCH: ReadonlySet<string> = new Set(["/practise", "/me"]);
 
 export function tabPrefetch(href: string): true | undefined {
   return FULL_PREFETCH.has(href) ? true : undefined;

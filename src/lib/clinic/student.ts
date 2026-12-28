@@ -326,7 +326,9 @@ export async function cancelLeave(db: Db, userId: string, id: string): Promise<{
   const row = must(await db.from("clinic_leave_requests").select("*").eq("id", id).eq("user_id", userId).maybeSingle(), null as LeaveRow | null);
   if (!row || row.kind === "missed") throw new ApiFail("not_found");
   if (row.status !== "pending") throw new ApiFail("conflict", "Only a request still waiting can be cancelled.");
-  must(await db.from("clinic_leave_requests").update({ status: "cancelled" }).eq("id", id).eq("user_id", userId).eq("status", "pending"), null);
+  const done = must(await db.from("clinic_leave_requests").update({ status: "cancelled" }).eq("id", id).eq("user_id", userId).eq("status", "pending").select("id"), [] as { id: string }[]);
+  // Nothing changed: it was answered in the moment between.
+  if (!done.length) throw new ApiFail("conflict", "This request was just answered, so it was not cancelled. Load again to see it.");
   return { cancelled: true };
 }
 

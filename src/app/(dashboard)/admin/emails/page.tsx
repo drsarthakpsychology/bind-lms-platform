@@ -12,8 +12,10 @@ import { MailKeys, InboundControls } from "./mail-client";
 import { loadOpenFailures } from "@/lib/email/failed";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRowsIn } from "@/lib/db/all-rows";
+import { pageAllResult } from "@/lib/db/counts";
+import { LoadError } from "../_v2/kit";
 import { personKey } from "@/lib/crm/people";
-import { AlertTriangle, ArrowLeft, Bell, Clock, Inbox, PenSquare, Send } from "lucide-react";
+import { AlertTriangle, Archive, ArrowLeft, Bell, Clock, Inbox, PenSquare, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { keepQuery } from "@/lib/admin/queue";
@@ -35,11 +37,14 @@ export const maxDuration = 300;
 // Logins moved to Students → Logins (one home for account and login state).
 const FOLDERS = [
   { id: "inbox", label: "Inbox", icon: Inbox },
+  { id: "archived", label: "Archived", icon: Archive },
   { id: "notify", label: "Notifications", icon: Bell },
   { id: "waiting", label: "Waiting", icon: Clock },
   { id: "sent", label: "Sent", icon: Send },
   { id: "failed", label: "Failed", icon: AlertTriangle },
 ] as const;
+/** The most replies one list shows. */
+const SHOWN = 300;
 type Folder = (typeof FOLDERS)[number]["id"] | "compose";
 
 const when = (iso: string | null) =>
@@ -125,7 +130,7 @@ function sentStatus(r: SentRow): { label: string; cls: string } {
 /**
  * /admin/emails: Mail, laid out like Gmail: folders on the left, a dense
  * list in the middle, the open email on the right (full screen on phones).
- * Inbox = replies (Resend inbound), Sent = everything we sent with its
+ * Inbox = replies (Resend inbound), Archived = replies put away, Sent = everything we sent with its
  * delivered / opened / bounced status, Logins = account setup links,
  * Failed = sends to retry. Keys: C compose · J/K move · E archive · U back.
  */
@@ -142,7 +147,7 @@ export default async function MailPage({
   const legacy = sp.tab === "credentials" ? "logins" : sp.tab === "compose" ? "compose" : sp.tab === "sent" ? "sent" : undefined;
   const raw = sp.folder ?? legacy ?? "inbox";
   if (raw === "logins") redirect("/admin/students/logins");
-  const folder: Folder = (["inbox", "notify", "waiting", "sent", "failed", "compose"] as const).includes(raw as Folder) ? (raw as Folder) : "inbox";
+  const folder: Folder = (["inbox", "archived", "notify", "waiting", "sent", "failed", "compose"] as const).includes(raw as Folder) ? (raw as Folder) : "inbox";
   const canWrite = isSuperAdmin(adminProfile);
   // Sending is Super Admin only: a View Admin's compose form could only fail.
   if (folder === "compose" && !canWrite) redirect("/admin/emails");
@@ -151,23 +156,30 @@ export default async function MailPage({
   const q = (sp.q ?? "").trim().toLowerCase().slice(0, 100);
 
   const admin = createAdminClient();
-  const [{ count: unread }, failures, waiting] = await Promise.all([
+  const [{ count: unread }, failuresRead, waiting] = await Promise.all([
     admin.from("email_inbound").select("id", { count: "exact", head: true }).is("read_at", null).is("archived_at", null),
-    loadOpenFailures<SentRow>(admin),
+    loadOpenFailures<SentRow>(admin, 300, { strict: true }).catch((e: unknown) => {
+      console.error("admin emails: failed", e instanceof Error ? e.message : e);
+      return null;
+    }),
     waitingSummary(admin),
   ]);
-  const failedCount = failures.length;
+  const failures = failuresRead ?? [];
+  let listFailed = folder === "failed" && !failuresRead;
+  // Not counted is not zero: no number then.
+  const failedCount = failuresRead ? failuresRead.length : null;
 
   let sent: SentRow[] = [];
   if (folder === "sent" || folder === "failed") {
     let rows: SentRow[] = failures;
     if (folder === "sent") {
-      const { data } = await admin
+      const { data, error } = await admin
         .from("email_sends")
         .select("id, recipient, name, subject, template_id, status, error_reason, sent_at, created_at, body_text, delivered_at, opened_at, clicked_at, bounced_at")
         .eq("status", "sent")
         .order("created_at", { ascending: false })
         .limit(300);
+      if (error) listFailed = true;
       rows = (data ?? []) as SentRow[];
     }
     const st = folder === "sent" && SENT_STATUS.some((o) => o.value === sp.status) ? sp.status : null;
@@ -183,18 +195,30 @@ export default async function MailPage({
   let inbox: InRow[] = [];
   let aside: TalkLater[] = [];
   const now = nowMs();
-  if (folder === "inbox") {
-    aside = await myTalkLater(clinicDb(), adminProfile.id, now);
-    const { data } = await admin
-      .from("email_inbound")
-      .select("id, from_email, from_name, subject, body_text, received_at, read_at, archived_at")
-      .is("archived_at", null)
-      .order("received_at", { ascending: false })
-      .limit(300);
+  const replies = folder === "inbox" || folder === "archived";
+  let more = 0;
+  if (replies) {
+    if (folder === "inbox") aside = await myTalkLater(clinicDb(), adminProfile.id, now);
+    // Archived: every one of them, without the words of each, so a search finds an old one too.
+    const { data, error } =
+      folder === "archived"
+        ? await pageAllResult<Omit<InRow, "body_text">>(() => admin.from("email_inbound").select("id, from_email, from_name, subject, received_at, read_at, archived_at").not("archived_at", "is", null).order("received_at", { ascending: false }).order("id")).then((r) => ({ data: r.rows?.map((x): InRow => ({ ...x, body_text: null })) ?? null, error: r.error }))
+        : await admin
+            .from("email_inbound")
+            .select("id, from_email, from_name, subject, body_text, received_at, read_at, archived_at")
+            .is("archived_at", null)
+            .order("received_at", { ascending: false })
+            .limit(300);
+    if (error) {
+      console.error("admin emails:", folder, error.message);
+      listFailed = true;
+    }
     const read = sp.read === "unread" || sp.read === "read" ? sp.read : null;
     inbox = ((data ?? []) as InRow[]).filter(
       (r) => (!q || `${r.from_email} ${r.from_name ?? ""} ${r.subject ?? ""}`.toLowerCase().includes(q)) && (!read || (read === "unread" ? !r.read_at : Boolean(r.read_at))),
     );
+    more = Math.max(0, inbox.length - SHOWN);
+    inbox = inbox.slice(0, SHOWN);
   }
 
   const laterOf = (r: InRow) => {
@@ -203,10 +227,13 @@ export default async function MailPage({
   };
   const openSent = sp.id && (folder === "sent" || folder === "failed") ? sent.find((r) => r.id === sp.id) : undefined;
   let openIn: InRow | undefined;
-  if (sp.id && folder === "inbox") {
-    openIn = inbox.find((r) => r.id === sp.id);
+  let openFailed = false;
+  if (sp.id && replies) {
+    // The archived list carries no words, so that email is read by itself.
+    openIn = folder === "inbox" ? inbox.find((r) => r.id === sp.id) : undefined;
     if (!openIn) {
-      const { data } = await admin.from("email_inbound").select("id, from_email, from_name, subject, body_text, received_at, read_at, archived_at").eq("id", sp.id).maybeSingle();
+      const { data, error } = await admin.from("email_inbound").select("id, from_email, from_name, subject, body_text, received_at, read_at, archived_at").eq("id", sp.id).maybeSingle();
+      openFailed = Boolean(error);
       openIn = (data as InRow) ?? undefined;
     }
   }
@@ -246,9 +273,18 @@ export default async function MailPage({
   const notify = folder === "notify" ? await loadNotifyBatches() : null;
 
   const reading = Boolean(openSent || openIn);
-  const listFolder = folder === "inbox" || folder === "sent" || (folder === "failed" && Boolean(openSent));
+  const listFolder = replies || folder === "sent" || (folder === "failed" && Boolean(openSent));
 
-  const counts: Record<string, number | null> = { inbox: unread ?? 0, waiting: waiting.waiting, failed: failedCount };
+  const emptyInbox = folder === "archived" ? "Nothing archived. Emails you archive land here." : "No replies yet. When someone replies to an email you sent, it lands here.";
+  const listNotes = (
+    <>
+      {openFailed ? <LoadError what="this email" /> : null}
+      {more ? <p className="type-small text-muted-foreground">The newest {SHOWN} are shown. Search to find one of the {more} older ones.</p> : null}
+    </>
+  );
+  const COULD_NOT = folder === "inbox" ? "the replies" : folder === "archived" ? "the archived emails" : folder === "failed" ? "the failed emails" : "the sent emails";
+
+  const counts: Record<string, number | null> = { inbox: unread ?? null, waiting: waiting.waiting, failed: failedCount };
 
   if (uiV2For(await readFlags(), adminProfile.role)) {
     const tone = (r: SentRow) => (r.status === "failed" || r.bounced_at ? "alert" : r.clicked_at || r.opened_at ? "ok" : r.delivered_at ? "info" : "quiet") as "alert" | "ok" | "info" | "quiet";
@@ -265,6 +301,8 @@ export default async function MailPage({
         <NotifyTab v2 batches={notify?.batches ?? []} ready={notify?.ready ?? false} canWrite={canWrite} initialTo={sp.to ? sp.to.split(",").filter(Boolean) : []} initialTitle={sp.title?.slice(0, 140) ?? ""} initialText={sp.text?.slice(0, 1000) ?? ""} />
       ) : folder === "waiting" ? (
         <WaitingPanel data={waiting} canWrite={canWrite} />
+      ) : folder === "failed" && listFailed ? (
+        <LoadError what={COULD_NOT} />
       ) : folder === "failed" && !openSent ? (
         <FailedList v2 items={failedItems} canWrite={canWrite} />
       ) : undefined;
@@ -282,14 +320,16 @@ export default async function MailPage({
               v2
               key={folder}
               search={{ label: `Search ${folder}`, placeholder: `Search ${folder}` }}
-              selects={folder === "inbox" ? INBOX_SELECTS : folder === "sent" ? SENT_SELECTS : []}
+              selects={replies ? INBOX_SELECTS : folder === "sent" ? SENT_SELECTS : []}
             />
           ) : undefined
         }
-        emptyText={folder === "inbox" ? "No replies yet. When someone replies to an email you sent, it lands here." : folder === "failed" ? "Nothing failed. Good." : "Nothing sent yet."}
+        notes={listNotes}
+        failed={listFailed ? COULD_NOT : undefined}
+        emptyText={replies ? emptyInbox : folder === "failed" ? "Nothing failed. Good." : "Nothing sent yet."}
         list={
-          folder === "inbox"
-            ? inbox.map((r) => ({ id: r.id, href: `/admin/emails?folder=inbox${keepMail}&id=${r.id}`, who: r.from_name || r.from_email, subject: r.subject ?? "(no subject)", preview: r.body_text?.slice(0, 120), when: laterOf(r) ?? when(r.received_at), unread: !r.read_at }))
+          replies
+            ? inbox.map((r) => ({ id: r.id, href: `/admin/emails?folder=${folder}${keepMail}&id=${r.id}`, who: r.from_name || r.from_email, subject: r.subject ?? "(no subject)", preview: r.body_text?.slice(0, 120), when: laterOf(r) ?? when(r.received_at), unread: !r.read_at }))
             : sent.map((r) => ({ id: r.id, href: `/admin/emails?folder=${folder}${keepMail}&id=${r.id}`, who: r.name || r.recipient, subject: r.subject, when: when(r.sent_at ?? r.created_at), status: { label: sentStatus(r).label, tone: tone(r) } }))
         }
         openId={openIn?.id ?? openSent?.id}
@@ -303,9 +343,9 @@ export default async function MailPage({
                 when: when(openIn.received_at),
                 peopleHref: `/admin/people/${personKey(openIn.from_email)}`,
                 body: openIn.body_text ?? "(No text version, open it in Resend.)",
-                backHref: `/admin/emails?folder=inbox${keepMail}`,
-                backLabel: "Inbox",
-                controls: <InboundControls id={openIn.id} archived={Boolean(openIn.archived_at)} unread={!openIn.read_at} />,
+                backHref: `/admin/emails?folder=${folder}${keepMail}`,
+                backLabel: folder === "archived" ? "Archived" : "Inbox",
+                controls: <InboundControls id={openIn.id} archived={Boolean(openIn.archived_at)} unread={!openIn.read_at} backHref={`/admin/emails?folder=${folder}${keepMail}`} />,
               }
             : openSent
               ? {
@@ -384,6 +424,8 @@ export default async function MailPage({
             <NotifyTab batches={notify?.batches ?? []} ready={notify?.ready ?? false} canWrite={canWrite} initialTo={sp.to ? sp.to.split(",").filter(Boolean) : []} initialTitle={sp.title?.slice(0, 140) ?? ""} initialText={sp.text?.slice(0, 1000) ?? ""} />
           ) : folder === "waiting" ? (
             <div className="p-4 sm:p-6"><WaitingPanel data={waiting} canWrite={canWrite} /></div>
+          ) : folder === "failed" && listFailed ? (
+            <div className="p-4 sm:p-6"><LoadError what={COULD_NOT} /></div>
           ) : folder === "failed" && !openSent ? (
             <FailedList items={failedItems} canWrite={canWrite} />
           ) : listFolder ? (
@@ -391,25 +433,26 @@ export default async function MailPage({
               {/* List */}
               <section aria-label={folder} className={cn("min-w-0 border-foreground/10 xl:border-r-2", reading && "hidden xl:block")}>
                 <div className="border-b-2 border-foreground/10 p-3">
-                  <h1 className="sr-only">{folder === "inbox" ? "Inbox" : folder === "sent" ? "Sent" : "Failed"}</h1>
+                  <h1 className="sr-only">{folder === "inbox" ? "Inbox" : folder === "archived" ? "Archived" : folder === "sent" ? "Sent" : "Failed"}</h1>
                   <FilterBar
                     key={folder}
                     search={{ label: `Search ${folder}`, placeholder: `Search ${folder}` }}
-                    selects={folder === "inbox" ? INBOX_SELECTS : folder === "sent" ? SENT_SELECTS : []}
+                    selects={replies ? INBOX_SELECTS : folder === "sent" ? SENT_SELECTS : []}
                   />
                 </div>
-                {folder === "inbox" ? (
+                {listNotes}
+                {listFailed ? (
+                  <LoadError what={COULD_NOT} />
+                ) : replies ? (
                   inbox.length === 0 ? (
-                    <p className="p-6 text-sm font-semibold text-muted-foreground">
-                      No replies yet. When someone replies to an email you sent, it lands here.
-                    </p>
+                    <p className="p-6 text-sm font-semibold text-muted-foreground">{emptyInbox}</p>
                   ) : (
                     <ul className="divide-y divide-foreground/10">
                       {inbox.map((r) => (
                         <li key={r.id}>
                           <Link
                             data-mail-row
-                            href={`/admin/emails?folder=inbox&id=${r.id}`}
+                            href={`/admin/emails?folder=${folder}&id=${r.id}`}
                             aria-current={openIn?.id === r.id ? "true" : undefined}
                             className={cn("block px-4 py-3 transition-colors hover:bg-accent aria-[current=true]:bg-status-success-bg", !r.read_at && "bg-card")}
                           >
@@ -458,8 +501,8 @@ export default async function MailPage({
               <section aria-label="Email" className={cn("min-w-0 p-4 sm:p-6", !reading && "hidden xl:block")}>
                 {openIn ? (
                   <article className="space-y-5">
-                    <Link href="/admin/emails?folder=inbox" className="inline-flex items-center gap-1.5 text-sm font-bold xl:hidden">
-                      <ArrowLeft className="size-4" aria-hidden /> Inbox
+                    <Link href={`/admin/emails?folder=${folder}`} className="inline-flex items-center gap-1.5 text-sm font-bold xl:hidden">
+                      <ArrowLeft className="size-4" aria-hidden /> {folder === "archived" ? "Archived" : "Inbox"}
                     </Link>
                     <h2 className="text-h1 break-words">{openIn.subject ?? "(no subject)"}</h2>
                     <p className="text-sm">
@@ -468,7 +511,7 @@ export default async function MailPage({
                       <Link href={`/admin/people/${personKey(openIn.from_email)}`} className="font-bold text-link underline-offset-4 hover:underline">Open in People</Link>
                     </p>
                     <div className="rounded-2xl border-2 border-foreground/15 bg-card p-5 text-sm whitespace-pre-line break-words">{openIn.body_text ?? "(No text version, open it in Resend.)"}</div>
-                    <InboundControls id={openIn.id} archived={Boolean(openIn.archived_at)} unread={!openIn.read_at} />
+                    <InboundControls id={openIn.id} archived={Boolean(openIn.archived_at)} unread={!openIn.read_at} backHref={`/admin/emails?folder=${folder}${keepMail}`} />
                   </article>
                 ) : openSent ? (
                   <article className="space-y-5">

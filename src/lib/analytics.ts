@@ -19,6 +19,7 @@
  * bytes until the first event actually fires.
  */
 import type { PostHog } from "posthog-js";
+import { bareEvent } from "@/lib/analytics/bare-url";
 
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://eu.i.posthog.com";
@@ -41,6 +42,19 @@ function init(): Promise<PostHog | null> {
           autocapture: false, // explicit events only, no surprise PII grabs
           capture_pageleave: false,
           disable_session_recording: true,
+          // Addresses go out without what follows "?": the current page, the
+          // page before, and the first page of the visit PostHog adds itself.
+          before_send: bareEvent,
+          save_campaign_params: false,
+          save_referrer: false,
+          // These requests do not pass through before_send. None are used here.
+          advanced_disable_flags: true,
+          disable_surveys: true,
+          capture_heatmaps: false,
+          capture_dead_clicks: false,
+          capture_exceptions: false,
+          capture_performance: false,
+          disable_external_dependency_loading: true,
         });
         loading = null;
         return client;

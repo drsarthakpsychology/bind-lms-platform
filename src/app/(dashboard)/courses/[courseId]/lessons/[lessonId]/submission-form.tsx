@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
@@ -9,7 +9,7 @@ import {
   UploadCloud,
   X,
 } from "lucide-react";
-import { prepareSubmissionUpload, submitWithFiles, unsubmitAssignment } from "./actions";
+import { prepareSubmissionUpload, submitWithFiles } from "./actions";
 import { haptic } from "@/lib/haptics";
 import { Download } from "lucide-react";
 
@@ -75,8 +75,10 @@ function OwnFileLink({ fileId, name }: { fileId: string; name: string }) {
 /**
  * Student assignment submission. Large drop zone (click anywhere to browse),
  * selected-files list with remove, optional note, one Submit button. After
- * submitting: "Submitted on …", files listed, and an Unsubmit and edit action
- * (while the submission is pending). Late submissions are flagged.
+ * submitting: "Submitted on …", files listed, and "Change what you sent"
+ * (while the task allows a change). A change starts from the sent note and
+ * files, and what was sent stays handed in until the new send is saved. Late
+ * submissions are flagged.
  */
 export function SubmissionForm({
   assignmentId,
@@ -104,13 +106,18 @@ export function SubmissionForm({
   const [dragOver, setDragOver] = useState(false);
   const [picked, setPicked] = useState<File[]>([]);
   // The note is kept on this device as it is typed, until a send that saved.
-  const noteDraft = useDraft(`task-note:${viewerId}:${assignmentId}`);
+  const noteDraft = useDraft(`task-note:${viewerId}:${assignmentId}`, existing?.note ?? "");
   const note = noteDraft.value;
   const setNote = noteDraft.setValue;
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // The hand-in just went through on this screen: the done band lands once (not on later visits).
   const [justSent, setJustSent] = useState(false);
+  // Changing sent work: the form is open over it, and these sent files are to be taken out.
+  const [editing, setEditing] = useState(false);
+  const [takenOut, setTakenOut] = useState<string[]>([]);
+  // The page is reading the saved state again: a change waits for it, so it never starts from old files.
+  const [refreshing, startRefresh] = useTransition();
 
   // pastDue is computed once on the client (Date.now() isn't allowed during
   // render, so it's initialised lazily in state).
@@ -123,19 +130,23 @@ export function SubmissionForm({
   const isApproved = submission?.status === "approved";
   const isSubmitted = Boolean(submission);
 
-  // Can the student still submit/edit?
+  const changing = isSubmitted && editing;
+  const keptFiles = changing ? submission!.files.filter((f) => !takenOut.includes(f.id)) : [];
+  const changed = picked.length > 0 || takenOut.length > 0 || note.trim() !== (submission?.note ?? "").trim();
+
+  // Can the student still submit/edit? A change needs something changed, and at least one file left.
   const canSubmit =
     !isApproved &&
     !isReturned &&
     (!pastDue || allowLate) &&
-    (picked.length > 0 || (submission && !submission.files.length && !submission.note));
+    (changing ? changed && picked.length + keptFiles.length > 0 : picked.length > 0);
 
   // Focus management for keyboard users
   React.useEffect(() => {
     if (noteRef.current && !submitting) {
       noteRef.current.focus();
     }
-  }, [submitting, isSubmitted, canSubmit]);
+  }, [submitting, isSubmitted, editing]);
 
   const ALLOWED_EXTS = new Set(["pdf", "docx"]);
 
@@ -154,7 +165,7 @@ export function SubmissionForm({
       setError("Only PDF and DOCX files can be attached to this submission.");
       return;
     }
-    const remaining = maxFiles - picked.length;
+    const remaining = maxFiles - picked.length - keptFiles.length;
     const accepted = good.slice(0, Math.max(0, remaining));
     const next = [...picked, ...accepted];
     setPicked(next);
@@ -172,7 +183,7 @@ export function SubmissionForm({
       if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [picked, maxFiles],
+    [picked, maxFiles, keptFiles.length],
   );
 
   async function handleSubmit() {
@@ -208,7 +219,7 @@ export function SubmissionForm({
         uploads.push({ path: signed.path, name: f.name });
       }
 
-      const result = await submitWithFiles(assignmentId, note, uploads);
+      const result = changing ? await submitWithFiles(assignmentId, note, uploads, { keep: keptFiles.map((f) => f.id) }) : await submitWithFiles(assignmentId, note, uploads);
       if (result.error) {
         setError(result.error);
         setSubmitting(false);
@@ -216,26 +227,33 @@ export function SubmissionForm({
       }
       haptic("success");
       setPicked([]);
+      setTakenOut([]);
+      setEditing(false);
       noteDraft.clear();
       setJustSent(true);
-      // Free the buttons: the page stays mounted when it refreshes into the submitted state, and Unsubmit must work there.
+      // Free the buttons: the page stays mounted when it refreshes into the submitted state, and a change must work there.
       setSubmitting(false);
-      router.refresh();
+      startRefresh(() => router.refresh());
     } catch {
       setError("Could not submit. Try again.");
       setSubmitting(false);
     }
   }
 
-  async function handleUnsubmit() {
-    setSubmitting(true);
+  /** Open the form over the sent work: its note is in the box (or the unsent words from an earlier visit). Nothing is taken back. */
+  function startChange() {
+    if (!noteDraft.edited) setNote(submission?.note ?? "");
     setError(null);
-    // A dropped connection rejects: say so and free the buttons (they stayed locked).
-    const result = await unsubmitAssignment(assignmentId).catch(() => ({ error: "Could not take it back. Check your connection and try again." }));
-    setSubmitting(false);
     setJustSent(false);
-    if (result.error) setError(result.error);
-    else router.refresh();
+    setEditing(true);
+  }
+
+  function keepSent() {
+    setPicked([]);
+    setTakenOut([]);
+    noteDraft.clear();
+    setError(null);
+    setEditing(false);
   }
 
   // Locked states (graded / returned).
@@ -261,8 +279,8 @@ export function SubmissionForm({
     );
   }
 
-  // Already submitted: show the submitted state + unsubmit.
-  if (isSubmitted && !canSubmit) {
+  // Already submitted: show the submitted state, and the way to change it.
+  if (isSubmitted && !changing) {
     return (
       <div className={v2 ? "space-y-4 border-t border-[var(--ds-hairline)] pt-4" : "space-y-3 rounded-lg border-2 border-border bg-card p-4"}>
         {v2 && justSent ? (
@@ -307,16 +325,9 @@ export function SubmissionForm({
           </ul>
         )}
 
-        <Button type="button" variant="outline" size="sm" onClick={handleUnsubmit} disabled={submitting}>
-          {submitting && <Loader2 className="size-3.5 animate-spin" aria-hidden />}
-          Unsubmit and edit
+        <Button type="button" variant="outline" size="sm" onClick={startChange} disabled={submitting || refreshing}>
+          Change what you sent
         </Button>
-        {/* Why Unsubmit did not go through (it used to fail without a word here). */}
-        {error && (
-          <p role="alert" className="text-caption text-status-alert-fg">
-            {error}
-          </p>
-        )}
       </div>
     );
   }
@@ -324,6 +335,8 @@ export function SubmissionForm({
   // Submission zone.
   return (
     <div className="space-y-4">
+      {changing && <p className="text-small text-foreground">What you sent stays handed in until you send your changes.</p>}
+
       {/* Late notice */}
       {pastDue && allowLate && (
         <p className="text-caption text-status-pending-fg">
@@ -382,6 +395,26 @@ export function SubmissionForm({
         </div>
       )}
 
+      {/* The sent files that stay with this change. */}
+      {keptFiles.length > 0 && (
+        <ul className="space-y-1.5" aria-label="Files you sent">
+          {keptFiles.map((f) => (
+            <li key={f.id} className={v2 ? "flex min-h-12 items-center justify-between gap-2 border-b border-[var(--ds-hairline)] text-small" : "flex items-center justify-between gap-2 rounded-md border-2 border-border bg-card px-3 py-2 text-small"}>
+              <OwnFileLink fileId={f.id} name={f.originalName} />
+              <button
+                type="button"
+                onClick={() => setTakenOut((prev) => [...prev, f.id])}
+                disabled={submitting}
+                aria-label={`Remove ${f.originalName}`}
+                className={v2 ? "-mr-2 grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:text-foreground" : "text-muted-foreground hover:text-foreground"}
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
       {/* Selected files list */}
       {picked.length > 0 && (
         <ul className="space-y-1.5">
@@ -422,14 +455,17 @@ export function SubmissionForm({
         />
       </div>
 
-      <Button
-        type="button"
-        onClick={handleSubmit}
-        disabled={!canSubmit || submitting || justSent || (!pastDue && picked.length === 0)}
-      >
-        {submitting && <Loader2 className="size-4 animate-spin" aria-hidden />}
-        {submitting ? "Submitting…" : "Submit assignment"}
-      </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" onClick={handleSubmit} disabled={!canSubmit || submitting || justSent}>
+          {submitting && <Loader2 className="size-4 animate-spin" aria-hidden />}
+          {submitting ? "Submitting…" : changing ? "Send changes" : "Submit assignment"}
+        </Button>
+        {changing && (
+          <Button type="button" variant="outline" onClick={keepSent} disabled={submitting}>
+            Keep what I sent
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

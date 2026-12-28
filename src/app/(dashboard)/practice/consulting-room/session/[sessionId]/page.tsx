@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
+import { activeSeconds, isGradedSeed } from "@/lib/practice/sim-session";
 import { provisionalKeys } from "@/lib/practice/rubric";
 import { SimSessionView } from "./session-view";
 import { requireFeature } from "@/lib/flags";
@@ -34,7 +35,7 @@ export default async function SimSessionPage({
   const admin = createAdminClient();
   const { data: session } = await admin
     .from("sim_sessions")
-    .select("id, case_id, difficulty, status, started_at, user_id")
+    .select("id, case_id, difficulty, status, started_at, user_id, seed")
     .eq("id", sessionId)
     .maybeSingle();
 
@@ -59,9 +60,9 @@ export default async function SimSessionPage({
     gender: patientGender === "male" || patientGender === "female" ? patientGender : undefined,
   };
 
-  // Graded interview (?mode=graded): a stored grade shows straight away.
+  // Graded interview (?mode=graded, or kept with the session for Resume): a stored grade shows straight away.
   const stored = await loadGrade(sessionId, user.id);
-  const graded = mode === "graded" || stored !== null;
+  const graded = mode === "graded" || stored !== null || isGradedSeed(session.seed);
 
   const { data: turns } = await admin
     .from("sim_turns")
@@ -142,7 +143,7 @@ export default async function SimSessionPage({
       patientAge={patientAge}
       patientContext={patientContext}
       difficulty={session.difficulty}
-      startedAt={session.started_at as string | undefined}
+      secondsUsed={activeSeconds(session.started_at as string | null, (turns ?? []).map((t) => t.created_at as string | null))}
       livekitEnabled={Boolean(process.env.LIVEKIT_URL)}
       voicePrefs={voicePrefs}
       initialTurns={(turns ?? []).map((t) => ({

@@ -19,9 +19,11 @@ describe("the questions", () => {
     expect(new Set(items.map((x) => x.id)).size).toBe(items.length);
     expect(new Set(items.map((x) => x.q.toLowerCase())).size).toBe(items.length);
     for (const x of items) {
-      expect(x.a.length, x.q).toBeLessThan(280);
+      expect(x.a.length, x.q).toBeLessThan(190);
       expect(`${x.q} ${x.a}`, x.q).not.toMatch(/[\u2013\u2014]|\u20b9|\bRs\b|[Ii]nstal|mental health leave|undefined|null/);
-      expect(x.a, x.q).not.toMatch(/\d+ seats? left/);
+      expect(x.a, x.q).not.toMatch(/\d+ seats? left|before you pay|[Ii]t depends/);
+      // The first sentence is the answer, one or two more at most (Kavya, 28 December 2026).
+      expect(x.a.replace(/\b(Dr|kavya@\w+)\./g, "$1").split(/[.!?]\s+(?=[A-Z\u201c])/).length, x.a).toBeLessThanOrEqual(4);
     }
   });
   it("stand beside every sentence on patients and corrections: in person", () => {
@@ -51,6 +53,10 @@ describe("the search", () => {
     ["umar limit", ["age"]], ["hindi me padhate ho", ["language"]], ["colege letter", ["letter", "accept"]], ["rci recognized", ["rci"]], ["ugc aproved", ["rci", "accept"]],
     ["sucide patient", ["wants-to-die"]], ["naukri milegi", ["job"]], ["exam fail ho gaya", ["fail"]], ["chutti chahiye", ["leave"]], ["bina degree", ["degree"]],
     ["docter kaun hai", ["who-teaches"]], ["addres kaha hai", ["where"]], ["watsapp number", ["talk-first"]], ["40 students", ["for-colleges"]], ["certificate kab milega", ["when-certificate"]],
+    ["contact", ["talk-first"]], ["contact us", ["talk-first"]], ["how to contact", ["talk-first"]], ["number", ["talk-first"]], ["phone no", ["talk-first"]], ["email id", ["talk-first"]],
+    ["how much", ["cost"]], ["how much is it", ["cost"]], ["how much must i attend", ["half"]], ["fess", ["cost"]], ["30 hours", ["hours"]], ["60 hours", ["hours"]], ["15 days internship", ["hours"]],
+    ["offer letter", ["letter"]], ["bonafide", ["letter"]], ["lor", ["letter"]],
+    ["फीस", ["cost"]], ["सर्टिफिकेट", ["certificate"]], ["हिंदी", ["language"]], ["हिन्दी", ["language"]], ["फीस कितनी है", ["cost"]],
   ])("as people type: %s", (typed, ids) => {
     const got = best(typed, 6);
     for (const id of ids) expect(got, typed).toContain(id);

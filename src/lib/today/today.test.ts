@@ -90,7 +90,7 @@ function world(over: Record<string, Row[]> = {}, missing: string[] = []) {
       email_sends: [{ id: id("e0000000"), recipient: "s0@example.com", name: "Riya Shah", subject: "Your OPD", template_id: "notification", status: "failed", error_reason: "mailbox full", created_at: ago(10), body_text: "x", dismissed_at: null }],
       app_deletion_requests: [{ id: id("de000000"), user_id: DEV, email: "s3@example.com", reason: "I finished.", status: "open", created_at: ago(96), handled_at: null, handled_by: null }],
       credentials: [{ id: "cert", user_id: DEV, type: "certificate", status: "issued" }],
-      crm_contacts: [],
+      crm_contacts: [], enquiries: [], crm_activities: [], credential_invites: [],
       admin_today_later: [], notice_holds: [], notifications: [], admin_audit_log: [], clinic_day_taps: [], clinic_session_leaves: [],
       ...over,
     },

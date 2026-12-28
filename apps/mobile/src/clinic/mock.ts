@@ -831,7 +831,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
         if (!b.cohortIds.length) return fail(400, "bad_request", "Pick at least one cohort.");
         x.cohortIds = [...new Set(b.cohortIds)];
       }
-      return ok(wire(x));
+      return ok({ ...wire(x), told: b.notify === false ? 0 : 3 });
     }
     if ((m = is("DELETE", "/clinic/admin/sessions/:id"))) {
       const x = findS(m[0]!);

@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
 import { btn as kitBtn } from "../_v2/kit";
@@ -15,8 +16,8 @@ const btn = "inline-flex min-h-11 items-center rounded-md border-2 border-foregr
 
 /**
  * Super Admin buttons for one form: edit, open or close, copy, delete.
- * Nothing asks first. Open and close say so with Undo. Delete removes an empty
- * form; a form with answers is closed instead (its answers are never deleted
+ * Open and close say so with Undo. Delete removes an empty form for good, so
+ * that one asks first; a form with answers is closed instead (its answers are never deleted
  * from here), and the toast says so with Undo.
  */
 export function FormRowActions({ id, title, active, responses, afterDelete, v2 = false }: { id: string; title: string; active: boolean; responses: number; afterDelete?: string; /** New design: one quiet "More" menu. */ v2?: boolean }) {
@@ -26,6 +27,9 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
   // Open or close answers on the tap; a failed save flips it back and says why.
   const open = useOptimisticSave(active);
   const isOpen = open.shown;
+  const [asking, setAsking] = React.useState(false);
+  // With answers it is only closed, and Undo opens it again: nothing to ask.
+  const askOrRemove = () => (responses > 0 ? void remove() : setAsking(true));
 
   function toggle(next = !isOpen, undo = true) {
     if (busy !== null || open.busy) return;
@@ -55,9 +59,10 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
     setError(null);
     setBusy("delete");
     const wasOpen = isOpen;
-    // `true`: a form with answers is closed, never deleted, so there is nothing to ask.
+    // `true`: a form with answers is closed, never deleted. An empty one was asked about in the window.
     const res = await removeForm(id, true).catch(() => ({ error: SAVE_FAILED, outcome: undefined }));
     setBusy(null);
+    setAsking(false);
     if (res.error) return setError(`Not deleted. ${res.error}`);
     // "needs_confirm": an answer came in while deleting. The form is closed, not deleted; stay here.
     if (res.outcome === "archived" || res.outcome === "needs_confirm") {
@@ -69,6 +74,25 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
       else router.refresh();
     }
   }
+
+  const ask = (
+    <Dialog open={asking} onOpenChange={(o) => busy === null && setAsking(o)}>
+      <DialogContent data-admin-v2={v2 || undefined}>
+        <DialogHeader>
+          <DialogTitle className="[overflow-wrap:anywhere]">Delete &quot;{title}&quot;?</DialogTitle>
+          <DialogDescription>It has no answers. It is deleted for good, and a link you already shared stops working.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <button type="button" className={kitBtn.quiet} disabled={busy !== null} onClick={() => setAsking(false)}>
+            Cancel
+          </button>
+          <button type="button" className={kitBtn.danger} disabled={busy !== null} onClick={() => void remove()}>
+            {busy === "delete" ? "Deleting…" : "Delete form"}
+          </button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 
   if (v2) {
     return (
@@ -86,10 +110,11 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
             <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => toggle()}>{isOpen ? "Close form" : "Open form"}</DropdownMenuItem>
             <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => void copy()}>Make a copy</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => void remove()}>Delete</DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" className="min-h-11 lg:pointer-fine:min-h-9" onSelect={askOrRemove}>Delete</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         <SaveError message={open.error ? `Not changed. ${open.error}` : error} />
+        {ask}
       </>
     );
   }
@@ -109,12 +134,13 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
         type="button"
         className="inline-flex min-h-11 items-center rounded-md border-2 border-destructive bg-card px-4 text-sm font-bold text-destructive hover:bg-status-alert-bg disabled:opacity-50"
         disabled={busy !== null}
-        onClick={() => void remove()}
+        onClick={askOrRemove}
       >
         {busy === "delete" ? (responses > 0 ? "Closing…" : "Deleting…") : "Delete"}
       </button>
 
       <SaveError message={open.error ? `Not changed. ${open.error}` : error} className="basis-full" />
+      {ask}
     </>
   );
 }

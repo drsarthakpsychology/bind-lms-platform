@@ -3,7 +3,9 @@ import { isGone } from "@/lib/people/visible";
 import { adminSight } from "@/lib/people/sight";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { latest } from "@/lib/people/presence";
-import { emailTotals, pageAll, progressTotals, visitTotals } from "@/lib/db/counts";
+import { emailTotals, pageAllResult, progressTotals, visitTotals } from "@/lib/db/counts";
+import { escapeLike } from "@/lib/auth/master-login";
+import { every, findNewEnquiries, hiddenStudentEmails, latestEnquiry } from "./new-enquiries";
 import { isRobotEmail } from "@/lib/people/hidden";
 
 export { STAGES, STAGE_LABEL, isStage, nowMs };
@@ -28,34 +30,36 @@ export async function loadPeople(admin: SupabaseClient): Promise<Person[]> {
 
 /** The contact rows, with the payment columns when the database step (2026_11_15_people_payment.sql) is in. */
 async function loadContacts(admin: SupabaseClient): Promise<{ rows: Array<Record<string, unknown>>; paymentReady: boolean }> {
-  const full = await pageAll<Record<string, unknown>>(() => admin.from("crm_contacts").select("email, name, phone, stage, next_follow_up_at, college, paid_at, paid_amount").order("email"));
-  if (full) return { rows: full, paymentReady: true };
-  const base = await pageAll<Record<string, unknown>>(() => admin.from("crm_contacts").select("email, name, phone, stage, next_follow_up_at, college").order("email"));
-  return { rows: base ?? [], paymentReady: false };
+  const full = await pageAllResult<Record<string, unknown>>(() => admin.from("crm_contacts").select("email, name, phone, stage, next_follow_up_at, college, updated_at, paid_at, paid_amount").order("email"));
+  if (full.rows) return { rows: full.rows, paymentReady: true };
+  // Only a missing payment column means the step is not in. Anything else is a failed read.
+  if (!/paid_(at|amount)/.test(full.error.message ?? "")) throw new Error("contacts could not be read");
+  return { rows: await every("contacts", () => admin.from("crm_contacts").select("email, name, phone, stage, next_follow_up_at, college, updated_at").order("email")), paymentReady: false };
 }
 
-/** The pipeline: everyone, plus whether "Mark paid" can be saved yet. */
+/** The pipeline: everyone, plus whether "Mark paid" can be saved yet. Throws when a list cannot be read: never fewer people without a word. */
 export async function loadPipeline(admin: SupabaseClient): Promise<{ people: Person[]; paymentReady: boolean; cohorts: Array<{ id: string; name: string }> }> {
   const since = new Date(Date.now() - 14 * 86400000).toISOString();
   // Every row counts: pages of 1000, and totals added up in the database
   // (lib/db/counts). The old single reads stopped silently at 1000 rows.
-  type Row = Record<string, unknown>;
-  const all = (build: () => unknown) => pageAll<Row>(build as Parameters<typeof pageAll<Row>>[0]).then((r) => r ?? []);
-  const [enquiries, students, contactsRes, invites, sendTotals, inbound, acts, visitByUser, progByUser, { data: cohortRows }, members] = await Promise.all([
-    all(() => admin.from("enquiries").select("name, email, phone, source, message, created_at").order("created_at", { ascending: false }).order("id")),
-    all(() => admin.from("profiles").select("id, email, mobile_number, active_session_token, status, block_reason, is_test, created_at").eq("role", "student").order("id")),
+  const [enquiries, students, contactsRes, invites, sendTotals, inbound, acts, visitByUser, progByUser, cohortsRes, members] = await Promise.all([
+    every("enquiries", () => admin.from("enquiries").select("name, email, phone, source, message, created_at").order("created_at", { ascending: false }).order("id")),
+    every("students", () => admin.from("profiles").select("id, email, mobile_number, active_session_token, status, block_reason, is_test, created_at").eq("role", "student").order("id")),
     loadContacts(admin),
-    all(() => admin.from("credential_invites").select("email, name, sent_at, setup_completed_at").order("email")),
-    emailTotals(admin),
-    all(() => admin.from("email_inbound").select("from_email, received_at").order("received_at")),
-    all(() => admin.from("crm_activities").select("email, kind, created_at").order("created_at").order("id")),
+    every("invites", () => admin.from("credential_invites").select("email, name, sent_at, setup_completed_at").order("email")),
+    emailTotals(admin, { strict: true }),
+    every("replies", () => admin.from("email_inbound").select("from_email, received_at").order("received_at")),
+    every("history", () => admin.from("crm_activities").select("email, kind, created_at").order("created_at").order("id")),
     visitTotals(admin, since, since),
     progressTotals(admin),
     admin.from("cohorts").select("id, name").order("created_at", { ascending: true }),
-    all(() => admin.from("cohort_members").select("cohort_id, user_id").order("cohort_id").order("user_id")),
+    every("batch members", () => admin.from("cohort_members").select("cohort_id, user_id").order("cohort_id").order("user_id")),
   ]);
+  if (cohortsRes.error) throw new Error("batches could not be read");
+  const cohortRows = cohortsRes.data;
   const sight = await adminSight();
   const contacts = contactsRes.rows;
+  const fresh = await findNewEnquiries(admin, { enquiries, students, contacts, acts, invites, sends: sendTotals });
   const cohortName = new Map((cohortRows ?? []).filter((c) => !sight.hiddenCohorts.has(String(c.id))).map((c) => [String(c.id), String(c.name)]));
   const cohortsOf = new Map<string, Array<{ id: string; name: string }>>();
   for (const m of members) {
@@ -149,32 +153,37 @@ export async function loadPipeline(admin: SupabaseClient): Promise<{ people: Per
     if (!p || a.kind === "stage" || a.kind === "note" || a.kind === "payment") continue;
     p.lastContactAt = max(p.lastContactAt, a.created_at as string);
   }
-  for (const p of map.values()) p.contacted = p.emailsSent > 0 || p.lastContactAt !== null;
+  for (const p of map.values()) {
+    p.contacted = p.emailsSent > 0 || p.lastContactAt !== null;
+    p.newEnquiry = fresh.has(p.email);
+  }
   // Test and robot accounts never appear, even if they were once sent mail.
   // A student of a batch left out by Batches I see stays when they asked again after they joined.
-  const askedAgain = (s: Row) => {
-    const p = map.get(String(s.email ?? "").trim().toLowerCase());
-    return !isGone(s) && Boolean(p?.enquiredAt && s.created_at && Date.parse(p.enquiredAt) > Date.parse(String(s.created_at)));
-  };
-  const hiddenEmails = new Set(students.filter((s) => sight.hiddenPeople.has(String(s.id)) && !askedAgain(s)).map((s) => String(s.email ?? "").trim().toLowerCase()));
+  const hiddenEmails = hiddenStudentEmails(students, sight, latestEnquiry(enquiries));
   for (const [email] of map) if (hiddenEmails.has(email) || isRobotEmail(email)) map.delete(email);
 
-  const people = [...map.values()].sort((a, b) => (b.lastContactAt ?? b.enquiredAt ?? "").localeCompare(a.lastContactAt ?? a.enquiredAt ?? ""));
+  // By the later of the two: somebody who asks again comes to the top, however long ago they were contacted.
+  const at = (p: Person) => Math.max(Date.parse(p.lastContactAt ?? "") || 0, Date.parse(p.enquiredAt ?? "") || 0);
+  const people = [...map.values()].sort((a, b) => at(b) - at(a));
   return { people, paymentReady: contactsRes.paymentReady, cohorts: (cohortRows ?? []).filter((c) => !sight.hiddenCohorts.has(String(c.id))).map((c) => ({ id: String(c.id), name: String(c.name) })) };
 }
 
 export type TimelineItem = { at: string; kind: string; title: string; body?: string | null; tone?: "lime" | "blue" | "ink" | "red" };
 
-/** One person's full history, newest first. */
+/** One person's full history, newest first. Throws when a part cannot be read. */
 export async function loadTimeline(admin: SupabaseClient, email: string): Promise<TimelineItem[]> {
-  const e = email.toLowerCase();
-  const [{ data: enquiries }, { data: sends }, { data: inbound }, { data: acts }, { data: invite }] = await Promise.all([
+  // Escaped: "_" in an address would match any one letter, and so somebody else's messages.
+  const e = escapeLike(email.toLowerCase());
+  const parts = await Promise.all([
     admin.from("enquiries").select("message, source, created_at").ilike("email", e),
     admin.from("email_sends").select("subject, status, sent_at, created_at, delivered_at, opened_at, bounced_at, error_reason").ilike("recipient", e).limit(200),
     admin.from("email_inbound").select("subject, body_text, received_at").ilike("from_email", e).limit(200),
     admin.from("crm_activities").select("kind, body, created_at").ilike("email", e).order("created_at", { ascending: false }).limit(500),
     admin.from("credential_invites").select("setup_completed_at").ilike("email", e).maybeSingle(),
   ]);
+  const failed = parts.find((r) => r.error);
+  if (failed) throw new Error(`history could not be read: ${failed.error?.message}`);
+  const [{ data: enquiries }, { data: sends }, { data: inbound }, { data: acts }, { data: invite }] = parts;
   const items: TimelineItem[] = [];
   for (const q of enquiries ?? []) items.push({ at: q.created_at as string, kind: "enquiry", title: `Enquired${q.source ? ` via ${q.source}` : ""}`, body: (q.message as string) ?? null, tone: "lime" });
   for (const s of sends ?? []) {

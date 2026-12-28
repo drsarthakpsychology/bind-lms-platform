@@ -6,7 +6,7 @@
 import type { CastName, IconName } from "./art";
 
 /** Internship hours on offer. */
-export const HOURS = "90 to 400+ hours";
+export const HOURS = "30 to 400+ hours";
 
 /** The start date is not here: it lives in src/lib/seo/next-start.ts and drops off by itself once it has passed. */
 export const COHORT = {
@@ -46,7 +46,7 @@ export const STATS = [
   { n: "7", t: "disciplines, from psychiatry to counselling", tone: "white" },
   { n: "18", t: "modules, taught in order", tone: "ink" },
   { n: "8", t: "specialist faculty, led by a psychiatrist", tone: "white" },
-  { n: "400+", t: "internship hours available, starting at 90", tone: "lime" },
+  { n: "400+", t: "internship hours available, starting at 30", tone: "lime" },
   { n: "5", t: "students per patient group", tone: "blue" },
   { n: "18", t: "therapies, and how to mix them", tone: "ink" },
   { n: "2", t: "live discussions with psychiatrists, every weekend", tone: "blue" },
@@ -64,7 +64,7 @@ export const PATIENT_STEPS = [
 export const PATIENT_FACTS = [
   { k: "Who", v: "In-person students, Ahmedabad" },
   { k: "When", v: "Weekdays, morning or evening batch" },
-  { k: "How many cases", v: "Depends on your hours: 90 to 400+" },
+  { k: "How many cases", v: "Depends on your hours: 30 to 400+" },
   { k: "Supervised by", v: "Dr. Sarthak Dave and the psychiatrists" },
 ] as const;
 

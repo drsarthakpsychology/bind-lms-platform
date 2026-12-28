@@ -175,6 +175,17 @@ describe("submissions: graded in the meantime (integrity-8)", () => {
     expect(h.db.tables.submission_files).toEqual([]);
     expect(h.removed).toEqual([[`${A}/s1/1-x.pdf`]]);
   });
+  it("unsubmit past the due time with no late work is refused and keeps everything; with late work it is allowed", async () => {
+    row("pending_review");
+    h.db.tables.submission_files.push({ id: "f1", submission_id: "sub1", storage_path: `${A}/s1/1-x.pdf` });
+    Object.assign(h.db.tables.assignments[0], { due_at: "2020-01-01T00:00:00Z", allow_late: false });
+    expect((await unsubmitAssignment(A)).error).toBe("The due time has passed, so this can't be taken back. Your work is still handed in.");
+    expect(subs()).toHaveLength(1);
+    expect(h.db.tables.submission_files).toHaveLength(1);
+    expect(h.removed).toEqual([]);
+    Object.assign(h.db.tables.assignments[0], { allow_late: true });
+    expect((await unsubmitAssignment(A)).error).toBeNull();
+  });
   it("two unsubmits at once: one takes it back, the other is told it changed", async () => {
     row("pending_review");
     const [a, b] = await Promise.all([unsubmitAssignment(A), unsubmitAssignment(A)]);
@@ -545,6 +556,73 @@ describe("lecture tasks (r12)", () => {
     it("a link task takes no files", async () => {
       setTask({ submission_type: "linkedin" });
       expect((await submitWithFiles(A, "", [f("a.pdf")])).error).toMatch(/takes a link/);
+    });
+
+    describe("changing sent files in place (edit)", () => {
+      const files = () => h.db.tables.submission_files;
+      const old = (id: string, n: string) => files().push({ id, submission_id: "sub1", storage_path: `${A}/s1/0-${n}`, original_name: n });
+      const names = () => files().map((r) => r.original_name);
+      beforeEach(() => {
+        row("pending_review", { note: "first note", resend_count: 0 });
+        old("f1", "one.pdf");
+        old("f2", "two.pdf");
+      });
+      it("replaces the files taken out, keeps the others, and saves the note", async () => {
+        expect((await submitWithFiles(A, "new note", [f("three.pdf")], { keep: ["f2"] })).error).toBeNull();
+        expect(names()).toEqual(["two.pdf", "three.pdf"]);
+        expect(subs()).toHaveLength(1);
+        expect(subs()[0]).toMatchObject({ id: "sub1", note: "new note", status: "pending_review" });
+        expect(h.removed).toEqual([[`${A}/s1/0-one.pdf`]]);
+      });
+      it("only the note changes: no upload needed, every file stays", async () => {
+        expect((await submitWithFiles(A, "better note", [], { keep: ["f1", "f2"] })).error).toBeNull();
+        expect(names()).toEqual(["one.pdf", "two.pdf"]);
+        expect(subs()[0].note).toBe("better note");
+        expect(h.removed).toEqual([]);
+      });
+      it("never leaves a hand-in without a file", async () => {
+        expect((await submitWithFiles(A, "", [], { keep: [] })).error).toBe("Add a file before you send.");
+        expect(names()).toEqual(["one.pdf", "two.pdf"]);
+        expect(subs()[0].note).toBe("first note");
+      });
+      it("'change once': files can be replaced one time, then the next change is refused and nothing is lost", async () => {
+        setTask({ submission_type: "file", resubmit: "once" });
+        expect((await submitWithFiles(A, "n", [f("three.pdf")], { keep: [] })).error).toBeNull();
+        expect(names()).toEqual(["three.pdf"]);
+        expect(subs()[0].resend_count).toBe(1);
+        h.removed = [];
+        expect((await submitWithFiles(A, "n", [f("four.pdf")], { keep: [] })).error).toMatch(/already changed this task once/);
+        expect(names()).toEqual(["three.pdf"]);
+        // Only the upload that was refused goes.
+        expect(h.removed).toEqual([[`${A}/s1/1-four.pdf`]]);
+      });
+      it("past the due time with no late work: refused, the sent files and note stay", async () => {
+        setTask({ submission_type: "file", due_at: "2020-01-01T00:00:00Z", allow_late: false });
+        expect((await submitWithFiles(A, "x", [f("three.pdf")], { keep: [] })).error).toBe("The due time has passed.");
+        expect(names()).toEqual(["one.pdf", "two.pdf"]);
+        expect(subs()[0].note).toBe("first note");
+      });
+      it("the save fails: what was sent stays as it was", async () => {
+        const realFrom = h.db.from;
+        h.db.from = (t: string) => {
+          const q = realFrom(t);
+          if (t === "submissions" && files().length > 2) subs()[0].status = "approved";
+          return q;
+        };
+        expect((await submitWithFiles(A, "x", [f("three.pdf")], { keep: [] })).error).toMatch(/accepted/);
+        expect(names()).toEqual(["one.pdf", "two.pdf"]);
+        expect(h.removed).toEqual([[`${A}/s1/1-three.pdf`]]);
+      });
+      it("taken back on the phone meanwhile: told to reload, no new hand-in without the kept files", async () => {
+        h.db.tables.submissions = [];
+        h.db.tables.submission_files = [];
+        expect((await submitWithFiles(A, "x", [], { keep: ["f1"] })).error).toMatch(/changed in the meantime/);
+        expect(subs()).toEqual([]);
+      });
+      it("the app (no edit) still only adds files", async () => {
+        expect((await submitWithFiles(A, "", [f("three.pdf")])).error).toBeNull();
+        expect(names()).toEqual(["one.pdf", "two.pdf", "three.pdf"]);
+      });
     });
 
     describe("the same send arriving twice (upload completion is safe to repeat)", () => {

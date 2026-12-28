@@ -6,7 +6,7 @@
 
 export type Waiter = { userId: string; name: string | null };
 export type CohortWaiting = { id: string; name: string; /** Everything on the Requests page: leave, OPD leave, online. */ requests: number | null; /** Papers of cases done offline: an OPD day's cases are approved on its session. */ papers: number | null; /** Who the waiting requests and papers are from, one entry for each, oldest first (computers show the first three). */ who?: { requests?: readonly Waiter[]; papers?: readonly Waiter[] }; /** Students who said they are held up today. */ heldUp: number | null; /** Students whose OPD day was taken off and who have no other yet. */ needsDay?: readonly { userId: string; name: string | null }[] };
-export type GlobalWaiting = { submissions: number | null; /** Long and short answers sent for marking. */ written: number | null; doubts: number | null; concerns: number | null; replies: number | null; enquiries: number | null; failedEmails: number | null };
+export type GlobalWaiting = { submissions: number | null; /** Long and short answers sent for marking. */ written: number | null; doubts: number | null; concerns: number | null; replies: number | null; /** Asked, and nobody has dealt with it yet. */ newEnquiries: number | null; /** Follow-ups due. */ enquiries: number | null; /** Calls students booked. */ calls: { today: readonly Waiter[]; toMark: readonly Waiter[] } | null; failedEmails: number | null };
 export type TodayWaiting = { key: string; label: string; detail: string; href: string; icon: string; count: number | null; /** "Asha Rao, Dev Patel and 2 more". */ who?: string };
 
 /** The first three people by name, then how many more things are waiting. One person with two requests is named once. */
@@ -29,6 +29,11 @@ export function waitingRows(cohorts: readonly CohortWaiting[], g: GlobalWaiting,
   };
   // First: it is about the next hour.
   per("heldUp", "Held up today", "See who is late and when they reach", "clock", (id) => `/admin/clinic/travel?cohort=${id}`);
+  const calls = (key: string, label: string, detail: string, list: readonly Waiter[] | undefined) => rows.push({ key, label, detail, icon: "phone", count: list ? list.length : null, href: "/admin/calls", who: whoLine(list ?? [], list?.length ?? null) });
+  // One line when they could not be read, not two that say the same.
+  calls("calls", g.calls ? "Calls today" : "Calls", "Students you call today", g.calls?.today);
+  if (g.calls) calls("callsToMark", "Calls to mark", "Done, or did not pick up", g.calls.toMark);
+  rows.push({ key: "newEnquiries", label: "New enquiries", detail: "Nobody has answered yet", icon: "radar", count: g.newEnquiries, href: "/admin/people?view=new" });
   per("requests", "Requests", "Leave, OPD leave and online", "calendarOff", (id) => `/admin/clinic/requests?cohort=${id}`);
   for (const c of cohorts) {
     const n = c.needsDay?.length ?? 0;
@@ -42,7 +47,7 @@ export function waitingRows(cohorts: readonly CohortWaiting[], g: GlobalWaiting,
     { key: "written", label: "Written answers", detail: "Long and short answers to mark", icon: "clipboardCheck", count: g.written, href: "/admin/submissions/written" },
     { key: "doubts", label: "Doubts", detail: "No answer yet", icon: "doubt", count: g.doubts, href: "/admin/doubts?view=open&kind=doubt" },
     { key: "concerns", label: "Private concerns", detail: "Only you and the student see these", icon: "shieldCheck", count: g.concerns, href: "/admin/doubts?view=concerns" },
-    { key: "enquiries", label: "Enquiries", detail: "Follow up by tomorrow", icon: "radar", count: g.enquiries, href: "/admin/people?view=follow-up" },
+    { key: "enquiries", label: "Follow-ups", detail: "People to contact by tomorrow", icon: "radar", count: g.enquiries, href: "/admin/people?view=follow-up" },
     { key: "replies", label: "Email replies", detail: canReply ? "Not read yet" : "Not read yet. Only the Super Admin can reply", icon: "mail", count: g.replies, href: "/admin/emails?folder=inbox" },
     { key: "failedEmails", label: "Failed emails", detail: "Did not go out", icon: "mail", count: g.failedEmails, href: "/admin/emails?folder=failed" },
   );

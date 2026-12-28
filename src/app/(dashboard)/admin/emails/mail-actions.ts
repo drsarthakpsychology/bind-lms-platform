@@ -12,7 +12,8 @@ export async function replyToInbound(id: string, text: string): Promise<{ error:
   const body = text.trim();
   if (!body) return { error: "Write a reply first." };
   const admin = createAdminClient();
-  const { data: msg } = await admin.from("email_inbound").select("from_email, from_name, subject").eq("id", id).maybeSingle();
+  const { data: msg, error: unread } = await admin.from("email_inbound").select("from_email, from_name, subject").eq("id", id).maybeSingle();
+  if (unread) return { error: "The email could not be read. Try again." };
   if (!msg) return { error: "That email is gone." };
   const subject = String(msg.subject ?? "").startsWith("Re:") ? String(msg.subject) : `Re: ${msg.subject ?? ""}`.trim();
   const res = await sendResendEmail(msg.from_email as string, subject, body);
@@ -38,8 +39,11 @@ export async function replyToInbound(id: string, text: string): Promise<{ error:
 export async function setArchived(id: string, archived: boolean): Promise<{ error: string | null }> {
   if (!(await requireSuperAdmin())) return { error: "Not authorized." };
   const admin = createAdminClient();
-  await admin.from("email_inbound").update({ archived_at: archived ? new Date().toISOString() : null }).eq("id", id);
+  const { data, error } = await admin.from("email_inbound").update({ archived_at: archived ? new Date().toISOString() : null }).eq("id", id).select("id");
+  if (error) return { error: "Could not save. Try again." };
+  if (!data?.length) return { error: "That email is gone." };
   revalidatePath("/admin/emails");
+  revalidatePath("/admin");
   return { error: null };
 }
 

@@ -8,6 +8,7 @@ import { makeTestDb, type TestDb } from "@/lib/app-api/test-db";
  */
 const h = vi.hoisted(() => ({
   uid: "student-1" as string | null,
+  session: "unavailable",
   fullAsked: [] as unknown[],
   limited: false,
   limits: [] as string[],
@@ -19,6 +20,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/active", () => ({
   activeUserId: async (opts?: unknown) => (h.fullAsked.push(opts), h.uid),
 }));
+vi.mock("@/lib/auth/session", () => ({ getSession: async () => ({ status: h.session }) }));
 vi.mock("@/lib/rate-limit", () => ({
   rateLimitWrite: async (key: string) => (h.limits.push(key), !h.limited),
   rateLimit: async () => true,
@@ -42,6 +44,7 @@ const allRight = Object.fromEntries(mcq.map((q) => [mcqKey(mod.id, q), q.answer]
 
 beforeEach(() => {
   h.uid = "student-1";
+  h.session = "unavailable";
   h.fullAsked = [];
   h.limited = false;
   h.limits = [];
@@ -70,6 +73,15 @@ describe("submitModuleTest", () => {
     expect(await submitModuleTest(mod.id, allRight)).toEqual({ ok: false });
     expect(h.fullAsked).toContainEqual({ full: true });
     expect(h.db.tables.learn_progress.length).toBe(0);
+  });
+
+  it("says when the sign-in is gone or the access ended (module test and checkpoint)", async () => {
+    h.uid = null;
+    for (const [status, want] of [["unauthenticated", { signedOut: true }], ["session_replaced", { signedOut: true }], ["expired", { ended: true }], ["blocked", { ended: true }]] as const) {
+      h.session = status;
+      expect(await submitModuleTest(mod.id, allRight)).toEqual({ ok: false, ...want });
+      expect(await submitCheckpoint(mod.id, 1, {})).toEqual({ ok: false, ...want });
+    }
   });
 
   it("is limited per student (grade:<id>, 30) and stores nothing when over the limit", async () => {

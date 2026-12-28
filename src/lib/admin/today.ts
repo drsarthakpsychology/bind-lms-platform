@@ -11,6 +11,9 @@ import type { ClinicAdminOverview } from "@/lib/clinic/types";
 import { openComplaintCount, unansweredDoubtCount } from "@/lib/doubts/data";
 import { loadOpenFailures } from "@/lib/email/failed";
 import { loadPipeline } from "@/lib/crm/people";
+import { adminCalls } from "@/lib/calls/store";
+import { localDate } from "@/lib/clinic/time";
+import { followUpDue } from "@/lib/crm/views";
 import { loadHiddenIds } from "@/lib/people/hidden-ids";
 import { pageAll } from "@/lib/db/counts";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -18,7 +21,7 @@ import { mergeToMark } from "@/lib/clinic/opd-to-mark";
 import type { ClinicOpdToMark } from "@/lib/app-api/contract";
 import { COHORT_COOKIE, pickCohort } from "./cohort-cookie";
 import { reviewsWaiting } from "@/lib/prep/written-server";
-import { waitingRows, type CohortWaiting, type TodayWaiting } from "./today-rows";
+import { waitingRows, type CohortWaiting, type TodayWaiting, type Waiter } from "./today-rows";
 
 /**
  * Admin Today (Blocks): today's sessions, and one list of everything waiting.
@@ -54,10 +57,16 @@ async function repliesWaiting(): Promise<number | null> {
   return error ? null : (n ?? 0);
 }
 
-/** The Enquiries page's own "follow-ups due" number (due within a day). */
-async function followUpsDue(now: number): Promise<number> {
+/** The Enquiries page's own numbers: nobody has dealt with them yet, and follow-ups due within a day. */
+async function enquiriesWaiting(now: number): Promise<{ fresh: number; due: number }> {
   const { people } = await loadPipeline(createAdminClient());
-  return people.filter((p) => p.followUpAt && new Date(p.followUpAt).getTime() <= now + 86400000).length;
+  return { fresh: people.filter((p) => p.newEnquiry).length, due: people.filter((p) => followUpDue(p, now)).length };
+}
+
+/** The Calls page's own lists: still to come today, and over with nothing written down. Nothing before calls are switched on. */
+async function callsWaiting(me: Profile, now: number): Promise<{ today: Waiter[]; toMark: Waiter[] }> {
+  const c = await adminCalls(clinicDb(), isSuperAdmin(me), now);
+  return { today: c.upcoming.filter((x) => localDate(Date.parse(x.startsAt)) === c.today), toMark: c.toMark };
 }
 
 /** Everything waiting on the Requests page of one batch: its own count. */
@@ -102,21 +111,22 @@ export async function loadAdminToday(me: Profile, now: number): Promise<AdminTod
     const toMark = mergeToMark(parts.map(([ov]) => (ov?.ok ? (ov.data.toMark ?? []) : [])), own.today);
     return { failed, date: own.today, sessions, toMark, cohorts: parts.map(([ov, w]) => ({ ...w, needsDay: ov?.ok ? ov.data.needsDay : undefined })) };
   })();
-  const [clinic, submissions, written, doubts, concerns, replies, enquiries, failedEmails] = await Promise.all([
+  const [clinic, submissions, written, doubts, concerns, replies, enquiries, calls, failedEmails] = await Promise.all([
     clinicP,
     orNull(submissionsWaiting()),
     orNull(reviewsWaiting()),
     orNull(unansweredDoubtCount()),
     orNull(openComplaintCount()),
     orNull(repliesWaiting()),
-    orNull(followUpsDue(now)),
-    orNull(loadOpenFailures(createAdminClient()).then((r) => r.length)),
+    orNull(enquiriesWaiting(now)),
+    orNull(callsWaiting(me, now)),
+    orNull(loadOpenFailures(createAdminClient(), 300, { strict: true }).then((r) => r.length)),
   ]);
   return {
     date: clinic.date,
     sessions: clinic.sessions,
     toMark: clinic.toMark,
     clinicFailed: clinic.failed,
-    waiting: waitingRows(clinic.cohorts, { submissions, written, doubts, concerns, replies, enquiries, failedEmails }, isSuperAdmin(me)),
+    waiting: waitingRows(clinic.cohorts, { submissions, written, doubts, concerns, replies, newEnquiries: enquiries && enquiries.fresh, enquiries: enquiries && enquiries.due, calls, failedEmails }, isSuperAdmin(me)),
   };
 }

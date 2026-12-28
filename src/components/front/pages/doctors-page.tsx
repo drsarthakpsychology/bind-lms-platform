@@ -24,8 +24,8 @@ export function DoctorsPage({ v }: V) {
   const named = TEACHERS.filter((t) => !seen.includes(t));
   return (
     <Frame v={v} path="/doctors">
-      <Head path="/doctors" photo="407" caption="Dr. Sarthak Dave in class." answer="In person, a psychiatrist corrects your case papers and tells you why."
-        lead="Online, your assignments come back with written feedback."
+      <Head path="/doctors" photo="407" caption="Dr. Sarthak Dave in class." answer="A psychiatrist or a clinical psychologist, in person."
+        lead="Online, you get written feedback."
       />
 
       <Part id="names" title="Who teaches" wide>
@@ -44,7 +44,7 @@ export function DoctorsPage({ v }: V) {
           { k: "With patients, in person", v: SUPERVISED },
           { k: "In a case discussion", v: "The doctor who saw the patient leads it, every time." },
         ]} />
-        <Kavya v={v} text="He answers your questions about joining, fees and permission from your college." />
+        <Kavya v={v} text="Ask him about joining, fees and permission from your college." />
         <a className="p-go" href="/psychology-internship">See how a day with a patient works</a>
       </Part>
 

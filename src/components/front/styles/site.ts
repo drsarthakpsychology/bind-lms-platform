@@ -260,6 +260,10 @@ const PARTS = String.raw`
 .p-chips{display:flex;flex-wrap:wrap;gap:8px}
 .p-weeks{display:grid;gap:32px}
 .p-week>h3{font-size:15px;font-stretch:100%;font-weight:600;color:var(--deep);padding-bottom:8px;border-bottom:1.5px solid var(--deep)}
+.p-groups .p-fold>summary{font:700 21px/1.2 var(--title);font-stretch:88%;padding:12px 0 13px}
+.p-groups .p-fold>summary small{margin-top:3px;font:400 16px/1.38 var(--text)}
+.p-to{display:flex;flex-wrap:wrap;gap:0 20px;margin-bottom:-6px}
+.p-to a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .p-dots{display:grid;gap:6px}
 .p-dots li{position:relative;padding-left:20px;line-height:1.42}
 .p-dots li::before{content:"";position:absolute;left:0;top:.52em;width:7px;height:7px;background:var(--blue)}
@@ -309,8 +313,8 @@ html[data-path="/parents"] .p-head .p-photo img{aspect-ratio:1600/710}}
 @media(min-width:1000px){
   /* picture 7 of 12, sign 5, the same height; without a picture sign 7, words 5 */
   .p-head{display:grid;grid-template-columns:7fr 5fr}
-  .p-head .p-photo img{aspect-ratio:auto;height:100%;min-height:clamp(360px,47vh,440px);position:absolute;inset:0}
-  .p-head .p-photo{position:relative;min-height:clamp(360px,47vh,440px)}
+  .p-head .p-photo img{aspect-ratio:auto;height:100%;min-height:clamp(360px,33vw,640px);position:absolute;inset:0}
+  .p-head .p-photo{position:relative;min-height:clamp(360px,33vw,640px)}
   .p-sign{padding:24px 32px 32px;padding-right:var(--gut);display:flex;flex-direction:column}
   .p-head:not(.p-pic) .p-sign{padding-left:max(var(--gut),calc((100vw - 1312px)/2));min-height:300px}
   .p-sign>p:first-child{font-size:17px;margin-bottom:auto;padding-bottom:16px}
@@ -340,7 +344,7 @@ html[data-path="/parents"] .p-head .p-photo img{aspect-ratio:1600/710}}
   .p-table th,.p-table td{padding:14px 16px 14px 0}
   .q>summary,.p-fold>summary{font-size:19px;min-height:60px}
   .p-photo figcaption{font-size:16px}
-  .p-wide{margin-top:104px}.p-wide img{aspect-ratio:auto;height:min(80vh,680px)}
+  .p-wide{margin-top:104px}.p-wide img{aspect-ratio:16/9;height:auto;max-height:88vh}
   /* topics at the left stay in sight, the answers stand where the text of every page stands */
   .p-asks>.s-find{top:73px;margin-left:344px;max-width:680px;padding:16px 0 12px}
   .p-asks>[data-rest]{display:grid;grid-template-columns:316px minmax(0,680px);column-gap:28px;align-items:start}

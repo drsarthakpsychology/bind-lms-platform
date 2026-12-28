@@ -70,6 +70,16 @@ describe("server-graded module test", () => {
     expect(screen.getByText("2 / 2")).toBeInTheDocument();
   });
 
+  it("signed out: says to sign in, not to check the connection, and keeps the sitting", async () => {
+    const grade = vi.fn(async (): Promise<ModuleTestGrade> => ({ ok: false, signedOut: true }));
+    render(<TestRunner items={withoutAnswers(full)} moduleId="mod" grade={grade} />);
+    const submit = await sitAll("two");
+    await act(async () => void fireEvent.click(submit));
+    expect(screen.getByRole("alert")).toHaveTextContent("You were signed out. Sign in again");
+    expect(screen.getByRole("alert")).not.toHaveTextContent(/connection/);
+    expect(screen.getByRole("button", { name: "Submit" })).toBeEnabled();
+  });
+
   it("reopening keeps the option order, the next attempt changes it, and the original place is what is sent", async () => {
     const six: Mcq[] = [{ q: "Six?", options: ["one", "two", "three", "four", "five", "six"], answer: 1 }];
     const key = mcqKey("mod6", six[0]);

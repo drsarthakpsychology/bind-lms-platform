@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Keyboard, Square } from "lucide-react";
 import { useLiveKitSession, type LkPhase } from "@/lib/voice/use-livekit-session";
+import { PAUSE_START } from "@/lib/sim/student-risk";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
@@ -25,14 +26,21 @@ export function LiveKitVoiceScreen({
   onExitVoice,
   onEnd,
   busy,
+  onStudentRisk,
 }: {
   sessionId: string;
   patientName: string;
   onExitVoice: () => void;
   onEnd: () => void;
   busy?: boolean;
+  /** The voice patient stopped and read out the help lines (turn-service.ts). */
+  onStudentRisk?: () => void;
 }) {
   const { phase, transcript } = useLiveKitSession({ sessionId });
+  const paused = transcript.includes(PAUSE_START);
+  React.useEffect(() => {
+    if (paused) onStudentRisk?.();
+  }, [paused, onStudentRisk]);
   const reduced = useReducedMotion();
 
   return (

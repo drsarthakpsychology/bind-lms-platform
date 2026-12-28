@@ -216,11 +216,12 @@ export function sumSends(rows: RawSend[]): Map<string, EmailTotals> {
   return out;
 }
 
-/** Sent emails per recipient (lower case). */
-export async function emailTotals(db: CountsDb): Promise<Map<string, EmailTotals>> {
+/** Sent emails per recipient (lower case). `strict`: a read that fails throws instead of counting nothing. */
+export async function emailTotals(db: CountsDb, opts: { strict?: true } = {}): Promise<Map<string, EmailTotals>> {
   type Row = { recipient: string; sent: number; last_sent: string | null; opened: boolean };
   const rows = await rpcAll<Row>(db, "email_send_totals");
   if (rows) return new Map(rows.map((r) => [String(r.recipient).toLowerCase(), { sent: Number(r.sent ?? 0), lastSent: r.last_sent ?? null, opened: Boolean(r.opened) }]));
   const raw = await pageAll<RawSend>(() => db.from("email_sends").select("recipient, sent_at, opened_at").eq("status", "sent").order("id", { ascending: true }));
+  if (!raw && opts.strict) throw new Error("emails could not be read");
   return sumSends(raw ?? []);
 }

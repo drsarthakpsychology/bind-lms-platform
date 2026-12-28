@@ -2,7 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
-import { AdminPage, Block, Empty, Facts, RowItem, Rows, Status, Tag, btn, nameLink, table, type Tone } from "./kit";
+import { AdminPage, Block, Empty, Facts, LoadError, RowItem, Rows, Status, Tag, btn, nameLink, table, type Tone } from "./kit";
 
 export type TimelineV2 = { title: string; body?: string | null; when: string; at: string; tone: Tone };
 
@@ -19,6 +19,7 @@ export function PersonV2({
   facts,
   actions,
   timeline,
+  timelineFailed = false,
   headerActions,
 }: {
   /** Replaces the contact links in the header (the pipeline's quick actions). */
@@ -30,6 +31,8 @@ export function PersonV2({
   facts: { label: string; value: string }[];
   actions: React.ReactNode;
   timeline: TimelineV2[];
+  /** The history could not be read (not "nothing yet"). */
+  timelineFailed?: boolean;
 }) {
   return (
     <AdminPage
@@ -51,7 +54,9 @@ export function PersonV2({
       {links}
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-6)] lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-[var(--ds-7)]">
         <Block title="Timeline">
-          {timeline.length ? (
+          {timelineFailed ? (
+            <LoadError what="the history" />
+          ) : timeline.length ? (
             <ol className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
               {timeline.map((t, i) => (
                 <li key={`${t.at}-${i}`} className="flex min-w-0 flex-col gap-1 py-3">

@@ -34,7 +34,7 @@ import { FRONT_LIVE } from "./live";
 type Page = {
   title: string;
   description: string;
-  /** Its name for search engines, when it is not in the menu. */
+  /** Its name for search engines, when it is not in the menu or the menu word would mislead them. */
   word?: string;
   body: FunctionComponent<{ v: FrontView }>;
   css?: string;
@@ -45,12 +45,14 @@ type Page = {
 const INTERNSHIP = {
   // The title stays as it is today: search engines know this page.
   title: "Psychology Internship for Students, Ahmedabad and Online",
-  description: "Supervised psychology internship, 90 to 400+ hours. In person in Ahmedabad, you interview patients under a psychiatrist. Live online discussions. For students and graduates.",
+  description: "Supervised psychology internship, 30 to 400+ hours. In person in Ahmedabad, you interview patients under a psychiatrist. Live online discussions. For students and graduates.",
 };
 
 export const FRONT_PAGES = {
   "/psychology-internship": {
     ...INTERNSHIP,
+    // "Patients" in a search result would look like a page for people who seek treatment.
+    word: "Internship",
     body: ClinicPage,
     css: PATIENTS_CSS,
     nodes: () => [internshipCourseNode("Supervised psychology internship", INTERNSHIP.description)],
@@ -63,7 +65,7 @@ export const FRONT_PAGES = {
   },
   "/certificate": {
     title: "Internship Certificate and Letter for Your College",
-    description: "What the certificate and the internship letter say, how you earn them, and a ready message to ask your college. 90 to 400 hours and more. Not an RCI recognised qualification.",
+    description: "What the certificate and the internship letter say, how you earn them, and a ready message to ask your college. 30 to 400 hours and more, in person or online.",
     body: CertificatePage,
   },
   "/class": {
@@ -80,12 +82,12 @@ export const FRONT_PAGES = {
   },
   "/syllabus": {
     title: "Clinical Psychology Training: The Full Syllabus",
-    description: "All 18 modules: psychiatric interview, mental status examination, disorders, medicines, therapies, tests and reports. Practical clinical psychology training, module by module.",
+    description: "What you learn, group by group: clinical, child and neuropsychology, older people, testing, therapies, medicines, families, forensic psychology and reports. 18 modules of practical training.",
     body: SyllabusPage,
   },
   "/online": {
     title: "Psychology Internship Online, with Live Discussions",
-    description: "Join from home: live discussions with psychiatrists every weekend, assignments with feedback, practice cases, and the same certificate and letter. What you get online, and what not.",
+    description: "Join from home: live discussions with psychiatrists every weekend, assignments with feedback, practice cases, and the same certificate and letter. What you get from home, and how it works.",
     body: OnlinePage,
   },
   "/questions": {

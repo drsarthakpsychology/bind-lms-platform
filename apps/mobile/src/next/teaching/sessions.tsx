@@ -201,14 +201,14 @@ function OnePanel({ s, close, to }: { s: AdminSession; close: () => void; to: (p
 
 function StopPanel({ s, open: on, onClose, cohort }: { s: AdminSession | null; open: boolean; onClose: () => void; cohort: string | null }) {
   const slots = useSlots(on ? cohort : null);
-  const [n, setN] = React.useState<{ id: string; removed: number; kept: number } | null>(null);
+  const [n, setN] = React.useState<{ id: string; removed: number; cancelled: number; kept: number } | null>(null);
   const id = s?.slotId ?? null;
   React.useEffect(() => {
     if (!on || !id) return;
     let live = true;
     void sessionCalls
       .stopRepeating(id, true)
-      .then((r) => live && setN({ id, removed: r.removed, kept: r.kept }))
+      .then((r) => live && setN({ id, removed: r.removed, cancelled: r.cancelled, kept: r.kept }))
       .catch(() => undefined);
     return () => {
       live = false;
@@ -219,7 +219,7 @@ function StopPanel({ s, open: on, onClose, cohort }: { s: AdminSession | null; o
   return (
     <Panel open={on} onClose={onClose} title="Stop repeating?" foot={<Button tone="problem" needsNet off={c ? false : "Counting"} onPress={() => attempt(() => sessionCalls.stopRepeating(id!, false), "session.change", "It does not repeat any more").then(onClose)} testID="stop-yes">Stop it</Button>}>
       <T>{`${s ? whatOf(s).topic || whatOf(s).what : ""}${slot ? `, ${spanWords(slot)}` : ""}.`}</T>
-      <T>{c ? `${plural(c.removed, "coming session")} ${c.removed === 1 ? "goes" : "go"}.${c.kept ? ` ${plural(c.kept, "session")} with a mark or a leave stay.` : ""} Past ones and every mark stay.` : "One moment, counting the coming ones."}</T>
+      <T>{c ? `${plural(c.removed, "coming session")} ${c.removed === 1 ? "goes" : "go"}.${c.cancelled ? ` ${plural(c.cancelled, "OPD day")} with students ${c.cancelled === 1 ? "is" : "are"} cancelled.` : ""}${c.kept ? ` ${plural(c.kept, "session")} with a mark or a leave stay.` : ""} Past ones and every mark stay.` : "One moment, counting the coming ones."}</T>
     </Panel>
   );
 }

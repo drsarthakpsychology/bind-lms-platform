@@ -41,7 +41,7 @@ import { assertSandbox, casesSaved, chunk, cohortStudents, fetchAll, loadBundle,
 import { opdDays, type GenDay } from "./opd";
 import { ONE_TEAM, sessionStats } from "./one-team";
 import { applyEdit, checkPlan, makeSchedule, makeupOptions, planStats, regiveDays, repairPlan, roomCheck, suggestLeads, type PlanProblem, type RepairMove, type RepairTrim, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
-import { ensureOpdSession } from "./opd-sessions";
+import { ensureOpdSessions } from "./opd-sessions";
 import { withDaysLock } from "./schedule-lock";
 import { TEAM_RULE, changedUsers, diffPlan, nextTeamNames, type LiveRow, type RotWant } from "./team-plan";
 import { clockWords, isWeekdayRow, loadTeams, nextDaysLine, roundModeOf, soft, stepMissing, timesOf, toDayRequest, type DayRequestRow, type MemberRow, type TeamRow } from "./teams";
@@ -1570,13 +1570,7 @@ async function tellChanged(db: Db, cohortId: string, users: readonly string[], t
  * `clinic_opd_assignments`; no one is marked present or absent here.
  */
 async function syncOpdSessions(db: Db, cohortId: string, visits: readonly { date: string; batch: ClinicBatch }[], times: ClinicBatchTimes, actor: string | null): Promise<number> {
-  const keys = [...new Set(visits.map((v) => `${v.date}|${v.batch}`))].sort();
-  let created = 0;
-  for (const k of keys) {
-    const [date, batch] = k.split("|") as [string, ClinicBatch];
-    if ((await ensureOpdSession(db, cohortId, date, batch, times, actor)).made) created++;
-  }
-  return created;
+  return ensureOpdSessions(db, cohortId, visits, times, actor);
 }
 
 /** POST /clinic/admin/opd/round/:id/publish. Every step is an upsert or a diff: pressing again after a failure finishes the job. */

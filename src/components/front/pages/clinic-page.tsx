@@ -11,20 +11,20 @@ const CASE = JOURNEY.steps.map((x) => ({ title: x.title, text: points(x.text).jo
 export function ClinicPage({ v }: V) {
   return (
     <Frame v={v} path="/psychology-internship">
-      <Head path="/psychology-internship" photo="351" caption="A class in our ward." answer="No. In person, you interview the patient yourself."
-        lead="A psychology internship with real patients, in Ahmedabad. A psychiatrist corrects your work in person and tells you why. Led by Dr. Sarthak Dave, MD Psychiatry."
+      <Head path="/psychology-internship" photo="351" caption="A class in our ward." answer="No. You interview the patient, in person."
+        lead="A psychology internship with real patients, in Ahmedabad. Led by Dr. Sarthak Dave, MD Psychiatry."
       />
 
       <Part title="One session, in person" note={<>
         <Note title="Never alone">In person, you are always in a group, and a psychiatrist is always in the room.</Note>
-        <Note title="They agree first">Every patient agrees before students join. Students may never share a name or a detail that shows who it is.</Note>
-        <Note title="In person only">You do not meet patients online. There you join the discussions.</Note>
+        <Note title="They agree first">Every patient agrees before students join. What they say stays private.</Note>
+        <Note title="Where">Patient sessions are in person, in Ahmedabad. Online, you join the discussions.</Note>
       </>}>
         <Steps items={[
           { title: "You arrive at the clinic", text: "You belong to a group of five." },
           { title: "Two of you take the patient", text: "Full history, mental status examination, assessment." },
           { title: "Three more join the discussion", text: "All five agree on a draft plan." },
-          { title: "The psychiatrist corrects it", text: "You see what to change, and why." },
+          { title: "You get corrected", text: "A psychiatrist or a clinical psychologist shows you what to change, and why." },
           { title: "You write the case sheet", text: "Then you add the case to your log." },
           { title: "You swap", text: "The next two take the next patient. Everyone gets equal turns." },
         ]} />
@@ -45,10 +45,10 @@ export function ClinicPage({ v }: V) {
           { k: "Patients, in person", v: v.when },
           { k: "Discussions, for everyone", v: "Two every weekend: Saturday and Sunday, from 8 am onwards." },
           { k: "Start", v: v.start ?? "Ask us for the next start." },
-          { k: "Hours", v: "90 to 400 and more. You choose. The discussions count too." },
+          { k: "Hours", v: "30 to 400 and more. You choose. The discussions count too." },
           { k: "Who supervises, in person", v: SUPERVISED },
           { k: "Your batch", v: "30 to 60 students. In person, you work in a group of five." },
-          { k: "Language", v: "Patients speak English, Hindi or Gujarati. If you speak no Gujarati, your group helps you." },
+          { k: "Language", v: "Patients speak English, Hindi or Gujarati. Your group helps you." },
           { k: "You bring", v: "A white coat." },
           ...(v.address ? [{ k: "Where", v: v.address }] : []),
         ]} />
@@ -80,7 +80,7 @@ export function ClinicPage({ v }: V) {
         <p>No degree needed, no upper age limit. You must be 16 or over. Under 18, a parent or guardian agrees.</p>
       </Part>
 
-      <More v={v} title="What students ask" ids={["first-words", "scared", "cases", "whose", "wants-to-die", "prescribe", "why-medicines", "not-sent", "only-internship", "room", "keep"]} />
+      <More v={v} title="What students ask" ids={["first-words", "scared", "cases", "wants-to-die", "prescribe", "only-internship", "room"]} />
     </Frame>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { formatRelativeTime } from "@/lib/format";
@@ -11,7 +12,7 @@ import { MobileErrorLine } from "@/components/mobile/mobile-error-line";
 import { StatusPill } from "@/components/mobile/status-pill";
 import { useOffline } from "@/lib/hooks/use-offline";
 import { EmptyState } from "@/components/design-system/empty-state";
-import { chipClass, EmptyLine, primaryButton } from "@/components/ds";
+import { chipClass, EmptyLine, primaryButton, quietButton } from "@/components/ds";
 import { IdleArt } from "@/components/motion/idle-art";
 
 /** Kept per student: on a shared phone one student's private draft must never open for the next. */
@@ -44,8 +45,10 @@ interface JournalEntry {
  * sheet behind a "New entry" action, and each entry's secondary actions
  * collapse into a single "…" sheet. Desktop keeps the inline composer.
  */
-export function JournalView({ initialEntries, userId, v2 = false }: { initialEntries: JournalEntry[]; userId: string; /** New design: same journal, plain rows instead of boxes. */ v2?: boolean }) {
+export function JournalView({ initialEntries, userId, v2 = false, loadFailed = false }: { initialEntries: JournalEntry[]; userId: string; /** New design: same journal, plain rows instead of boxes. */ v2?: boolean; /** The entries could not be read: say so, never "No entries yet". */ loadFailed?: boolean }) {
   const DRAFT_KEY = draftKey(userId);
+  const router = useRouter();
+  const [retrying, startRetry] = React.useTransition();
   const [entries, setEntries] = React.useState<JournalEntry[]>(initialEntries);
   const [content, setContent] = React.useState("");
   const [mood, setMood] = React.useState("");
@@ -298,7 +301,20 @@ export function JournalView({ initialEntries, userId, v2 = false }: { initialEnt
       {/* history */}
       <div>
         <h2 className={v2 ? "type-h3" : "text-base font-semibold"}>Your entries</h2>
-        {entries.length === 0 ? (
+        {loadFailed ? (
+          <EmptyLine
+            title="Could not load your entries"
+            className="mt-3"
+            action={
+              <button type="button" className={quietButton} disabled={retrying} onClick={() => startRetry(() => router.refresh())}>
+                Try again
+              </button>
+            }
+          >
+            They are still saved. You can write a new one now.
+          </EmptyLine>
+        ) : null}
+        {loadFailed && entries.length === 0 ? null : entries.length === 0 ? (
           v2 ? (
             <EmptyLine art={<IdleArt kind="page" />} title="No entries yet" className="mt-3">
               Write your first one. It stays private to you unless you share it.

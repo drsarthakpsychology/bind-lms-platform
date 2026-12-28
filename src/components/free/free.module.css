@@ -849,6 +849,17 @@ a.card:active {
   }
 }
 @media print {
+  /* Paper prints without the dark background, so the help box is dark on white. */
+  .crisis,
+  .crisisUrgent {
+    background: #fff;
+    border-color: #111;
+    color: #111;
+  }
+  .crisis p,
+  .crisis a {
+    color: #111;
+  }
   .nav,
   .foot,
   .noPrint {

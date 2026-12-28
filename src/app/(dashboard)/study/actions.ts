@@ -45,6 +45,15 @@ export async function saveLearnState(state: LearnState): Promise<{ ok: boolean; 
   return r;
 }
 
+/** Why a sitting was refused before marking, so the student is told what to do. */
+async function notAllowed(): Promise<ModuleTestGrade> {
+  const { getSession } = await import("@/lib/auth/session");
+  const { status } = await getSession();
+  if (status === "unauthenticated" || status === "session_replaced") return { ok: false, signedOut: true };
+  if (status === "blocked" || status === "expired") return { ok: false, ended: true };
+  return { ok: false };
+}
+
 /**
  * Grade a module test on the server. The browser sends only the picks; the
  * questions and answers come from the server copy of the module, the score is
@@ -55,7 +64,7 @@ export async function submitModuleTest(moduleId: string, picks: Record<string, n
   try {
     // Paused, ended, other-device and lectures-only accounts cannot sit the test.
     const userId = await activeUserId({ full: true });
-    if (!userId) return { ok: false };
+    if (!userId) return await notAllowed();
     if (typeof moduleId !== "string" || !picks || typeof picks !== "object" || Array.isArray(picks) || Object.keys(picks).length > 500) return { ok: false };
     const mod = MODULES.find((m) => m.id === moduleId);
     const section = mod ? testSection(mod) : undefined;
@@ -100,7 +109,7 @@ export async function submitModuleTest(moduleId: string, picks: Record<string, n
 export async function submitCheckpoint(moduleId: string, n: number, picks: Record<string, number>): Promise<ModuleTestGrade> {
   try {
     const userId = await activeUserId({ full: true });
-    if (!userId) return { ok: false };
+    if (!userId) return await notAllowed();
     if (typeof moduleId !== "string" || !Number.isInteger(n) || !picks || typeof picks !== "object" || Array.isArray(picks) || Object.keys(picks).length > 500) return { ok: false };
     const { checkpointReview, findCheckpoint, findModule } = await import("@/lib/app-api/study");
     const mod = findModule(moduleId);

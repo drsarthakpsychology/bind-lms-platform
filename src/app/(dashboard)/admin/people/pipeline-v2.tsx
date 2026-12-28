@@ -117,9 +117,14 @@ function PaidLine({ p, ready }: { p: Person; ready: boolean }) {
   return <span className="text-muted-foreground">{ready ? "Not paid" : "Not recorded"}</span>;
 }
 
+/** Beside a stage an enquiry does not change ("Not interested", "Joined"): they asked again and nobody has answered. */
+function AskedAgain({ p }: { p: Person }) {
+  return p.newEnquiry && p.stage !== "new" ? <Status tone="info">{`Asked again ${fmt(p.enquiredAt)}`}</Status> : null;
+}
+
 /**
- * Pipeline (v2): who to connect with next. Quick views with counts (Not paid
- * yet, Invited not joined, Enquired not converted, Went quiet, Joined), one
+ * Pipeline (v2): who to connect with next. Quick views with counts (New
+ * enquiries, Not paid yet, Invited not joined, Enquired not converted, Went quiet, Joined), one
  * filter bar, a table on desktop and rows on phones, quick actions per person,
  * and email or WhatsApp for a picked group.
  */
@@ -336,10 +341,11 @@ export function PipelineV2({
                       <span className="block text-muted-foreground [overflow-wrap:anywhere]">
                         {[p.cohorts.map((c) => c.name).join(", "), sourceOf(p)].filter(Boolean).join("\u00a0· ")}
                       </span>
-                      {scope === "enquiries" && p.message ? <span className="mt-1 block max-w-[60ch] whitespace-pre-line text-foreground/85 [overflow-wrap:anywhere]">{p.message}</span> : null}
+                      {(scope === "enquiries" || p.newEnquiry) && p.message ? <span className="mt-1 block max-w-[60ch] whitespace-pre-line text-foreground/85 [overflow-wrap:anywhere]">{p.message}</span> : null}
                     </td>
                     <td className={cn(table.td, "whitespace-nowrap")}>
                       <Status tone={stageTone(p.stage)}>{STAGE_LABEL[p.stage]}</Status>
+                      <AskedAgain p={p} />
                     </td>
                     <td className={cn(table.td, "whitespace-nowrap")}>
                       <PaidLine p={p} ready={paymentReady} />
@@ -366,9 +372,10 @@ export function PipelineV2({
                       {p.name}
                     </Link>
                     <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{emailShown(p.email)}</span>
-                    {scope === "enquiries" && p.message ? <span className="type-small whitespace-pre-line [overflow-wrap:anywhere]">{p.message}</span> : null}
+                    {(scope === "enquiries" || p.newEnquiry) && p.message ? <span className="type-small whitespace-pre-line [overflow-wrap:anywhere]">{p.message}</span> : null}
                     <span className="mt-1 flex min-w-0 flex-wrap gap-x-4 gap-y-1">
                       <Status tone={stageTone(p.stage)}>{STAGE_LABEL[p.stage]}</Status>
+                      <AskedAgain p={p} />
                       <span className="type-small">
                         <PaidLine p={p} ready={paymentReady} />
                       </span>
@@ -434,7 +441,7 @@ function PickBox({ checked, onChange, label }: { checked: boolean; onChange: () 
   );
 }
 
-type Dlg = null | "note" | "stage" | "paid" | "invite";
+type Dlg = null | "note" | "stage" | "paid" | "unpaid" | "invite";
 
 /** WhatsApp, email, and (Super Admin) note, stage, invite, paid: one person at a time. */
 export function QuickActions({
@@ -555,6 +562,9 @@ export function QuickActions({
             {canWrite ? (
               <>
                 {hideContact ? null : <DropdownMenuSeparator />}
+                {p.newEnquiry ? (
+                  <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => void run(() => logActivity(p.email, "note", "Enquiry dealt with"), "Taken off New enquiries.", { newEnquiry: false }, "Still a new enquiry.")}>Enquiry dealt with</DropdownMenuItem>
+                ) : null}
                 <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => setDlg("note")}>Add a note</DropdownMenuItem>
                 <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => setDlg("stage")}>Move stage</DropdownMenuItem>
                 {!hasJoined(p) ? (
@@ -563,7 +573,7 @@ export function QuickActions({
                   </DropdownMenuItem>
                 ) : null}
                 {p.paidAt ? (
-                  <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => void run(() => markPaid(p.email, false), "Marked not paid.", { paidAt: null, paidAmount: null }, "Still marked paid.")}>Mark not paid</DropdownMenuItem>
+                  <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => setDlg("unpaid")}>Mark not paid</DropdownMenuItem>
                 ) : (
                   <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => setDlg("paid")}>Mark paid</DropdownMenuItem>
                 )}
@@ -582,7 +592,7 @@ export function QuickActions({
         <DialogContent data-admin-v2>
           <DialogHeader>
             <DialogTitle>
-              {dlg === "note" ? `Note on ${p.name}` : dlg === "stage" ? `Move ${p.name}` : dlg === "paid" ? `Mark ${p.name} paid` : `Send ${p.name} the login link`}
+              {dlg === "note" ? `Note on ${p.name}` : dlg === "stage" ? `Move ${p.name}` : dlg === "paid" ? `Mark ${p.name} paid` : dlg === "unpaid" ? `Mark ${p.name} not paid?` : `Send ${p.name} the login link`}
             </DialogTitle>
             <DialogDescription>
               {dlg === "note"
@@ -593,6 +603,8 @@ export function QuickActions({
                     ? paymentReady
                       ? "The amount and note are optional."
                       : "Paste 2026_11_15_people_payment.sql in Supabase first; until then this cannot be saved."
+                    : dlg === "unpaid"
+                    ? `${p.paidAt ? `Paid ${fmt(p.paidAt)}${p.paidAmount != null ? `, ₹${p.paidAmount.toLocaleString("en-IN")}` : ""}. ` : ""}The date, amount and payment note are removed. This cannot be undone.`
                     : p.isStudent
                       ? `An email with a link to set up their login goes to ${p.email}.`
                       : `A student account is made for ${p.email}, then the login link is emailed.`}
@@ -635,11 +647,12 @@ export function QuickActions({
             <button
               type="button"
               className={btn.primary}
-              disabled={busy || (dlg === "note" && !text.trim()) || (dlg === "stage" && stage === p.stage) || (dlg === "paid" && !paymentReady)}
+              disabled={busy || (dlg === "note" && !text.trim()) || (dlg === "stage" && stage === p.stage && !p.newEnquiry) || (dlg === "paid" && !paymentReady)}
               onClick={() => {
                 if (dlg === "note") void run(() => logActivity(p.email, "note", text), "Note saved.", undefined, "Note not saved.");
-                else if (dlg === "stage") void run(() => setStage(p.email, stage), `Moved to ${STAGE_LABEL[stage]}.`, { stage }, `Not moved, still in ${STAGE_LABEL[p.stage]}.`);
-                else if (dlg === "paid") void run(() => markPaid(p.email, true, amount ? Number(amount) : null, text), "Marked paid.", { paidAt: new Date().toISOString(), paidAmount: amount ? Number(amount) : null }, "Not marked paid.");
+                else if (dlg === "stage") void run(() => setStage(p.email, stage), `Moved to ${STAGE_LABEL[stage]}.`, { stage, newEnquiry: false }, `Not moved, still in ${STAGE_LABEL[p.stage]}.`);
+                else if (dlg === "paid") void run(() => markPaid(p.email, true, amount ? Number(amount) : null, text), "Marked paid.", { newEnquiry: false, paidAt: new Date().toISOString(), paidAmount: amount ? Number(amount) : null }, "Not marked paid.");
+                else if (dlg === "unpaid") void run(() => markPaid(p.email, false), "Marked not paid.", { paidAt: null, paidAmount: null }, "Still marked paid.");
                 else if (dlg === "invite")
                   void run(async () => {
                     const r = await sendInvite(p.email, p.name);
@@ -648,7 +661,7 @@ export function QuickActions({
               }}
             >
               {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
-              {dlg === "note" ? "Save note" : dlg === "stage" ? "Move" : dlg === "paid" ? "Mark paid" : "Send"}
+              {dlg === "note" ? "Save note" : dlg === "stage" ? "Move" : dlg === "paid" ? "Mark paid" : dlg === "unpaid" ? "Mark not paid" : "Send"}
             </button>
           </DialogFooter>
         </DialogContent>
