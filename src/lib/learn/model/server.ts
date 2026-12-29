@@ -14,6 +14,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
 import { loadHistory } from "@/lib/history/server";
+import { clientIdMissing } from "@/lib/save/once";
 import { topConfusions, type ConfusionPair, type ConfusionRow } from "./confusions";
 import { isCalibrated } from "./elo";
 import { MASTERY_STATES, type Mastery } from "./mastery";
@@ -170,10 +171,13 @@ export async function recordAttempts(userId: string, attempts: Attempt[], now = 
   if (!db) return "unavailable";
   try {
     // Idempotency: a retried save that already landed (skill_state stamped with
-    // this save id) is not applied again. A missing client_id column just skips
-    // the check and stores as before.
+    // this save id) is not applied again. A missing client_id column skips the
+    // check AND is stripped from the write, so a pending migration degrades
+    // gracefully instead of failing every answer.
+    let noClientCol = false;
     if (clientId) {
-      const { data: prior } = await db.from("skill_state").select("skill").eq("user_id", userId).eq("client_id", clientId).limit(1);
+      const { data: prior, error: priorErr } = await db.from("skill_state").select("skill").eq("user_id", userId).eq("client_id", clientId).limit(1);
+      if (priorErr && clientIdMissing(priorErr)) noClientCol = true;
       if (Array.isArray(prior) && prior.length > 0) return "saved";
     }
     // Also the difficulty of each skill's own questions, so mastery is judged on them.
@@ -181,7 +185,7 @@ export async function recordAttempts(userId: string, attempts: Attempt[], now = 
     if (status === "error") return "retry";
     if (status === "missing") return "unavailable";
     const next = applyAttempts(rows, list, now);
-    const skillRows = [...next.changed.skills].map((k) => ({ ...skillDb(userId, next.skills.get(k)!), client_id: clientId ?? null }));
+    const skillRows = [...next.changed.skills].map((k) => ({ ...skillDb(userId, next.skills.get(k)!), ...(noClientCol ? {} : { client_id: clientId ?? null }) }));
     const itemRows = [...next.changed.items].map((k) => {
       const r = next.items.get(k)!;
       return { item: r.item, b: r.b, n: r.n, updated_at: now.toISOString() };

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   notifyClinicResult: vi.fn(async () => ({ notified: 0, failed: 0 })),
-  sendNotifications: vi.fn(async () => ({ error: null, created: 0, emailed: 0, emailFailed: 0, batchId: null })),
+  sendNotifications: vi.fn(async () => ({ error: null as string | null, created: 0, emailed: 0, emailFailed: 0, batchId: null })),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -99,5 +99,18 @@ describe("messageTeam", () => {
     h.sendNotifications.mockResolvedValueOnce(OK(1, 0));
     const r = await messageTeam(clinicDb(), { cohortId: COHORT, teamId: TEAM, text: "Hello" }, ADMIN_ID);
     expect(r).toEqual({ notified: 1, failed: 2, total: 3 });
+  });
+
+  it("stops with the send's own reason when the send fails structurally", async () => {
+    seed();
+    h.sendNotifications.mockResolvedValueOnce({ error: "Notifications need a database update.", created: 0, emailed: 0, emailFailed: 0, batchId: null });
+    await expect(messageTeam(clinicDb(), { cohortId: COHORT, teamId: TEAM, text: "Hello" }, ADMIN_ID)).rejects.toMatchObject({ code: "unavailable", message: "Notifications need a database update." });
+  });
+
+  it("does not count an email bounce as an unreached member", async () => {
+    seed();
+    h.sendNotifications.mockResolvedValueOnce(OK(3, 2));
+    const r = await messageTeam(clinicDb(), { cohortId: COHORT, teamId: TEAM, text: "Hello" }, ADMIN_ID);
+    expect(r).toEqual({ notified: 3, failed: 0, total: 3 });
   });
 });

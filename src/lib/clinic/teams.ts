@@ -451,7 +451,12 @@ export async function messageTeam(db: Db, body: TeamMessageBody, actor: string):
   // skip the email).
   const html = `${textToHtml(text)}<p><a href="${appUrl()}/opd">Open your schedule</a></p>`;
   const result = await sendNotifications({ userIds: members.map((m) => m.user_id), title, html, type: "message", sentBy: actor, alsoEmail: true });
-  const failed = Math.max(0, members.length - result.created) + result.emailFailed;
+  // A structural failure (notifications step missing, a chunk write failed) is
+  // the reason to stop and say why, not a silent "nobody was reached".
+  if (result.error) throw new ApiFail("unavailable", result.error);
+  // `failed` is members who got no bell; an email bounce does not undo an
+  // in-app delivery, so emailFailed is not added here.
+  const failed = Math.max(0, members.length - result.created);
   return { notified: result.created, failed, total: members.length };
 }
 
