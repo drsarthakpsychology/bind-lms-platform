@@ -15,9 +15,10 @@ export const GET = appRoute<{ id: string }>({ auth: "admin" }, async ({ user, pa
   if (!uuid.safeParse(params.id).success) throw new ApiFail("not_found");
   const [rows, detail, phone, tasks] = await Promise.all([
     realRoster(),
-    loadStudentDetail(params.id),
-    studentDeviceState(params.id, "student"),
-    // Optional: a failed read leaves the field out, the rest still answers.
+    // Optional reads: a failed activity/device/task read must never stop the
+    // roster row (the primary profile) from answering.
+    loadStudentDetail(params.id).catch(() => null),
+    studentDeviceState(params.id, "student").catch(() => null),
     loadStudentTasks(params.id).catch(() => null),
   ]);
   const row = rows.find((r) => r.id === params.id);
@@ -27,7 +28,7 @@ export const GET = appRoute<{ id: string }>({ auth: "admin" }, async ({ user, pa
   return {
     ...base,
     row: base,
-    phone: phone.current ? { name: phone.current.name, platform: phone.current.platform, changesUsed: phone.changesUsed, limit: phone.limit ?? 0, nextChangeAt: phone.nextChangeAt } : null,
+    phone: phone?.current ? { name: phone.current.name, platform: phone.current.platform, changesUsed: phone.changesUsed, limit: phone.limit ?? 0, nextChangeAt: phone.nextChangeAt } : null,
     lectures: { done: row.lecturesDone, total: row.lecturesAvailable },
     detail: (detail as unknown as Record<string, unknown>) ?? null,
     recent: (d?.recent ?? []).map((x) => ({ at: x.at, what: x.what })),
