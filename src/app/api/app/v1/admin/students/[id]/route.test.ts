@@ -6,7 +6,7 @@ const h = vi.hoisted(() => ({
   detail: vi.fn(async () => null),
   device: vi.fn(async () => null),
   tasks: vi.fn(async () => null),
-  roster: vi.fn(async () => [] as never[]),
+  roster: vi.fn(async () => [] as any[]),
 }));
 
 vi.mock("server-only", () => ({}));
