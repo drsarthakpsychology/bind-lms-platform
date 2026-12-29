@@ -676,7 +676,7 @@ export async function loadSubmissionReview({ courseFilter, assignmentFilter, sta
   }
 
   const needle = (q ?? "").trim().toLowerCase();
-  const hidden = await loadHiddenIds();
+  const hidden = await loadHiddenIds().catch(() => new Set<string>());
   const enriched = ((submissions ?? []) as Row[])
     .filter((s) => !hidden.has(s.user_id as string))
     .map((s) => {

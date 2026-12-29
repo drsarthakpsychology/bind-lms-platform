@@ -31,7 +31,7 @@ export async function loadSignOffRequests(admin: SupabaseClient): Promise<SignOf
       .order("date", { ascending: false })
       .limit(100),
     allRows(() => admin.from("profiles").select("id, email, name").order("id")),
-    loadHiddenIds(),
+    loadHiddenIds().catch(() => new Set<string>()),
   ]);
   const by = new Map((profiles ?? []).map((p) => [String(p.id), p]));
   return (requested ?? [])

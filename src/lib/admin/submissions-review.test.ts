@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   preSql: false,
   roster: vi.fn(),
   hidden: new Set<string>(["robot"]),
+  hiddenReject: false,
   removed: new Set<string>(),
 }));
 
@@ -36,10 +37,10 @@ function wrap(db: TestDb) {
 
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => wrap(h.db), createClient: async () => wrap(h.db) }));
 vi.mock("@/lib/admin/task-roster", () => ({ loadTaskRosterAll: h.roster }));
-vi.mock("@/lib/people/hidden-ids", () => ({ loadHiddenIds: async () => h.hidden, loadRemovedIds: async () => h.removed }));
+vi.mock("@/lib/people/hidden-ids", () => ({ loadHiddenIds: async () => (h.hiddenReject ? Promise.reject(new Error("profiles read failed")) : h.hidden), loadRemovedIds: async () => h.removed }));
 vi.mock("@/lib/cohorts/access", () => ({ loadStudentAccess: async (id: string) => ({ cohortIds: id === "asha" ? ["c1"] : [], cohortLessonIds: new Set(id === "asha" ? ["L1"] : []), grantedLessonIds: new Set<string>() }) }));
 
-import { filterRows, flagsFor, linkOf, loadCourseTaskStats, mapLimit, loadLectureReview, loadStudentTasks, pageOf, statsOf, taskCountsByLesson, type LinkFacts, type ReviewRow } from "./submissions-review";
+import { filterRows, flagsFor, linkOf, loadCourseTaskStats, loadSubmissionReview, mapLimit, loadLectureReview, loadStudentTasks, pageOf, statsOf, taskCountsByLesson, type LinkFacts, type ReviewRow } from "./submissions-review";
 
 const POST = (handle: string, id: string) => `https://www.linkedin.com/posts/${handle}_what-i-learned-activity-${id}-AbCd`;
 const FEED = (id: string) => `https://www.linkedin.com/feed/update/urn:li:activity:${id}`;
@@ -265,5 +266,19 @@ describe("follow-ups: one task per lecture, removed accounts, quick course view"
     });
     expect(out).toEqual([50, 10, 40, 20, 30, 0]);
     expect(most).toBe(2);
+  });
+});
+
+describe("loadSubmissionReview survives a hidden-ids failure", () => {
+  it("answers the review even when loadHiddenIds throws", async () => {
+    h.hiddenReject = true;
+    try {
+      const r = await loadSubmissionReview({});
+      // A failed hidden read stops filtering test accounts but never drops the list.
+      expect(r.enriched.map((x) => x.id).sort()).toEqual(["S1", "S2", "S3", "S4", "S5"].sort());
+      expect(r.pendingCount).toBe(3);
+    } finally {
+      h.hiddenReject = false;
+    }
   });
 });
