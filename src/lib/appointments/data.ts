@@ -2,29 +2,10 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
 import { displayName } from "@/lib/learn/leaderboard";
 import { slotKey } from "./slots";
+import type { Booking, BookingStatus } from "./types";
 
-export type BookingStatus = "pending" | "accepted" | "rejected" | "completed";
-
-export const BOOKING_STATUS_LABEL: Record<BookingStatus, string> = {
-  pending: "Pending",
-  accepted: "Scheduled",
-  rejected: "Rejected",
-  completed: "Completed",
-};
-
-export type Booking = {
-  id: string;
-  userId: string;
-  name: string;
-  email: string;
-  phone: string | null;
-  cohortName: string | null;
-  date: string; // "YYYY-MM-DD"
-  time: string; // "HH:MM"
-  note: string | null;
-  status: BookingStatus;
-  createdAt: string;
-};
+export type { Booking, BookingStatus } from "./types";
+export { BOOKING_STATUS_LABEL } from "./types";
 
 type BookingRow = {
   id: string;

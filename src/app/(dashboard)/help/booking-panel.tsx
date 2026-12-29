@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { formatDate, formatTime, slotKey } from "@/lib/appointments/slots";
-import { BOOKING_STATUS_LABEL, type Booking, type BookingStatus } from "@/lib/appointments/data";
+import { BOOKING_STATUS_LABEL, type Booking, type BookingStatus } from "@/lib/appointments/types";
 import { bookCall } from "./actions";
 
 const STATUS_TONE: Record<BookingStatus, string> = {
