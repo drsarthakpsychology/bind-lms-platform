@@ -107,3 +107,62 @@ jobs:
           name: xcodebuild-log-${{ github.run_number }}
           path: ${{ runner.temp }}/xcodebuild.log
           if-no-files-found: ignore
+
+  xcode-project:
+    name: Package the Xcode project (open in Xcode)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      CI: "1"
+      EXPO_NO_TELEMETRY: "1"
+      EXPO_PUBLIC_API_MODE: ${{ inputs.api_mode || 'live' }}
+      EXPO_PUBLIC_API_URL: ${{ vars.APP_API_URL || 'https://vibhapsychology.com/api/app/v1' }}
+      APP_BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Install the app's packages
+        run: npm ci
+
+      - name: Make the iPhone project
+        run: npx expo prebuild --platform ios --no-install --clean
+
+      - name: Install the iPhone libraries (CocoaPods)
+        working-directory: apps/mobile/ios
+        run: pod install
+
+      - name: Copy the build instructions into the project
+        run: cp docs/release/XCODE_BUILD.md ./XCODE_BUILD.md
+
+      - name: Package the Xcode project (source + workspace + Pods)
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          # The whole app (source, app.config.ts, generated ios/ with the .xcworkspace,
+          # .xcodeproj, Podfile and Pods) minus the installed JS packages, which the
+          # user re-installs with `npm install`. Keep the top folder so extracting
+          # gives a clear `vibha-ios-project/` directory.
+          mkdir -p "$RUNNER_TEMP/vibha-ios-project"
+          rsync -a --exclude node_modules --exclude .expo --exclude dist ./ "$RUNNER_TEMP/vibha-ios-project/"
+          ditto -c -k --keepParent "$RUNNER_TEMP/vibha-ios-project" "$RUNNER_TEMP/out/vibha-ios-project.zip"
+          ls -lh "$RUNNER_TEMP/out/vibha-ios-project.zip"
+
+      - name: Keep the Xcode project as a download
+        uses: actions/upload-artifact@v5
+        with:
+          name: vibha-ios-project-${{ github.run_number }}
+          path: ${{ runner.temp }}/out/vibha-ios-project.zip
+          retention-days: 14
+          if-no-files-found: error
