@@ -27,7 +27,7 @@ export default async function SimReviewPage({ searchParams }: { searchParams: Pr
   const admin = createAdminClient();
 
   // Sessions by test and robot accounts (AI calibration runs) never show.
-  const hidden = await loadHiddenIds();
+  const hidden = await loadHiddenIds().catch(() => new Set<string>());
   const { data: rawScores } = await admin
     .from("sim_scores")
     .select("id, session_id, user_id, overall, rubric, quotes, missed_disclosures, created_at")
