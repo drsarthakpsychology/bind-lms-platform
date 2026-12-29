@@ -56,6 +56,12 @@ export const metadata: Metadata = {
   description: BRAND.description,
   applicationName: BRAND.shortName,
   appleWebApp: { title: BRAND.shortName },
+  // Bing Webmaster Tools site verification (msvalidate.01).
+  verification: {
+    other: {
+      "msvalidate.01": "1527DED498F3B981F06E14F3E852002A",
+    },
+  },
   // The public site (/, /waitlist) is indexable. The LMS routes opt out in the
   // (dashboard) layout; /login, /expired and /verify opt out individually.
   robots: { index: true, follow: true },

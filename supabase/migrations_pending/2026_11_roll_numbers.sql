@@ -3,8 +3,8 @@
 -- =============================================================================
 -- Every student gets one immutable roll number (VIBHA-000001, ...) assigned
 -- server-side in chronological account-creation order. New students take the
--- next value from a sequence (concurrency-safe); existing students are
--- backfilled by an authorised Super Admin action, never auto-assigned here.
+-- next value from a sequence (concurrency-safe); the historical backfill is a
+-- separate, idempotent data operation.
 -- =============================================================================
 
 alter table public.profiles add column if not exists roll_number text;

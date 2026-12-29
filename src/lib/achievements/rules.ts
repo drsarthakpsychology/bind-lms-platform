@@ -20,9 +20,10 @@ export type AchievementRequirement =
   | { kind: "xp"; min: number }
   | { kind: "watch_seconds"; min: number }
   | { kind: "course_complete"; course_id: string }
-  | { kind: "module_tests_passed" };
+  | { kind: "module_tests_passed" }
+  | { kind: "membership" };
 
-export const REQUIREMENT_KINDS = ["module_complete", "sections_read", "xp", "watch_seconds", "course_complete", "module_tests_passed"] as const;
+export const REQUIREMENT_KINDS = ["module_complete", "sections_read", "xp", "watch_seconds", "course_complete", "module_tests_passed", "membership"] as const;
 
 /**
  * Milestone requirements (src/lib/achievements/milestones.ts), checked from

@@ -54,6 +54,8 @@ export type Profile = {
   mobile_prompt_skipped_at: string | null;
   /** Permanent institutional roll number (e.g. VIBHA-000001), assigned server-side. */
   roll_number: string | null;
+  /** Whether the LinkedIn-share task was dismissed as done on the achievements page. */
+  linkedin_task_done: boolean | null;
 };
 
 export type SessionResult =
@@ -99,7 +101,7 @@ export const getSession = cache(async (): Promise<SessionResult> => {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, email, role, scope, status, block_reason, active_session_token, expires_at, mobile_number, mobile_prompt_skipped_at, roll_number")
+    .select("id, email, role, scope, status, block_reason, active_session_token, expires_at, mobile_number, mobile_prompt_skipped_at, roll_number, linkedin_task_done")
     .eq("id", claims.sub)
     .single();
 

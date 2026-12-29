@@ -57,10 +57,14 @@ describe("achievement engine", () => {
     expect(evaluate({ kind: "course_complete", course_id: "missing" }, ctx({ completedLessons: new Set(["l1", "l2"]) })).ok).toBe(false);
   });
 
-  it("never returns undefined for a kind it can't check (e.g. 'membership' stored in the database)", () => {
-    const r = evaluate({ kind: "membership" } as never, ctx());
+  it("never returns undefined for a kind it can't check (a kind stored in the database the engine doesn't know)", () => {
+    const r = evaluate({ kind: "some_future_kind" } as never, ctx());
     expect(r).toEqual({ ok: false, reason: "Awarded by the VIBHA team" });
     expect(evaluate({} as never, ctx()).ok).toBe(false);
+  });
+
+  it("membership is always earned (registered member)", () => {
+    expect(evaluate({ kind: "membership" } as never, ctx())).toEqual({ ok: true, reason: "Registered member" });
   });
 
   it("is a pure predicate (idempotent — repeated evaluation is stable)", () => {

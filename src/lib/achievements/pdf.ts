@@ -8,6 +8,8 @@ export type CredentialPdfData = {
   title: string; // achievement / course title
   issuedAt: string; // ISO date
   credentialId: string;
+  /** The cohort the module/course was completed in, if known. */
+  cohort?: string | null;
   /** Optional authorised signature PNG bytes. */
   signaturePng?: Buffer | null;
   /** Permanent institutional roll number (optional). */
@@ -72,6 +74,10 @@ export async function generateCredentialPdf(data: CredentialPdfData): Promise<Bu
   centre(data.lead || "has successfully completed", 318, 13, font, grey);
   centre(data.title, 282, 18, bold);
   let y = 256;
+  if (data.cohort) {
+    centre(`as part of ${data.cohort}`, 244, 12, font, rgb(0.15, 0.15, 0.18));
+    y = 236;
+  }
   if (data.description) {
     // Kept narrower than the page so it never runs under the QR code; a
     // longer paragraph steps down in size (up to 7 lines at 9pt, ~650 chars).

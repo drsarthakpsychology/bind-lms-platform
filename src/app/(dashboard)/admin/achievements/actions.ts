@@ -266,13 +266,16 @@ export async function issueCertificate(credentialId: string): Promise<{ error: s
     signaturePng = await getObjectBufferR2(process.env.R2_BUCKET_NAME ?? "", ach.signature_asset_path as string);
   }
 
-  const { data: rollProfile } = await admin.from("profiles").select("roll_number").eq("id", cred.user_id as string).maybeSingle();
+  const { data: rollProfile } = await admin.from("profiles").select("roll_number, cohort_members(cohorts(name))").eq("id", cred.user_id as string).maybeSingle();
+  const cm = (rollProfile as { cohort_members?: { cohorts?: { name?: string } }[] } | null)?.cohort_members;
+  const cohort = (Array.isArray(cm) ? cm[0] : cm)?.cohorts?.name ?? null;
 
   const pdf = await generateCredentialPdf({
     studentName: cred.student_name as string,
     title: ach.title as string,
     issuedAt: istToday(),
     credentialId: credentialId,
+    cohort,
     signaturePng,
     rollNumber: (rollProfile?.roll_number as string | null) ?? null,
   });

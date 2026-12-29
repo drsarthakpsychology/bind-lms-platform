@@ -68,7 +68,7 @@ describe("new requirement kinds", () => {
     expect(evaluate({ kind: "duels_won", min: 300, secret: true }, ctx({ duelsWon: 300 })).ok).toBe(true);
   });
   it("still answers 'Awarded by the VIBHA team' for unknown kinds", () => {
-    expect(evaluate({ kind: "membership" } as never, ctx())).toEqual({ ok: false, reason: "Awarded by the VIBHA team" });
+    expect(evaluate({ kind: "some_future_kind" } as never, ctx())).toEqual({ ok: false, reason: "Awarded by the VIBHA team" });
   });
 });
 

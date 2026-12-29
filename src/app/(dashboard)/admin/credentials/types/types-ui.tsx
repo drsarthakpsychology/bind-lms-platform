@@ -212,6 +212,8 @@ function TypeForm({ open, editing, courses, modules, onClose, onSaved }: { open:
         return { kind, course_id: course };
       case "module_tests_passed":
         return { kind };
+      case "membership":
+        return { kind };
     }
   };
 

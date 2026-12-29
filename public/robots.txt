@@ -1,9 +1,8 @@
-# VIBHA School of Psychology
-# Public pages: the homepage, /psychology-internship, /waitlist, /free, the
-# policies and /delete-account (all listed in the sitemap below).
-# The student and admin areas are private and never indexed. Sign-in and
-# certificate pages are not blocked here so search engines can read their
-# noindex tag and drop them.
+# VIBHA School of Psychology — public site only.
+# The LMS (student coursework, journals, simulated patients, tools, admin) must
+# never be indexed. The public surface — the landing page, the waitlist page,
+# and public credential verification pages (/verify/*) — is open to search and
+# AI search crawlers. Verification pages carry no private student data.
 
 # Content-Signals (contentsignals.org): the school's AI stance.
 #   ai-train=no  : do not train models on this site's content (student privacy)
@@ -11,8 +10,17 @@
 #   ai-input=no  : do not submit to the site's forms (the request form is for people)
 Content-Signal: ai-train=no, search=yes, ai-input=no
 
+Sitemap: https://vibhapsychology.com/sitemap.xml
+
+# Default policy — applies to Googlebot, Bingbot and AI search crawlers
+# (OAI-SearchBot, Claude-SearchBot, PerplexityBot, ChatGPT-User, Claude-User):
+# public pages are allowed; private LMS routes are not. Search and AI-search
+# crawlers are intentionally left under this group so they inherit the
+# public/private split below.
 User-agent: *
 Allow: /
+Allow: /waitlist
+Allow: /verify/
 Disallow: /api/
 Disallow: /admin
 Disallow: /dashboard
@@ -48,4 +56,15 @@ Disallow: /setup
 Disallow: /set-password
 Disallow: /f/
 
-Sitemap: https://vibhapsychology.com/sitemap.xml
+# AI training crawlers — opt out of model training (ai-train=no). These are
+# separate from search crawlers: blocking them does not affect Google Search,
+# Bing or AI search discoverability (OAI-SearchBot, Claude-SearchBot,
+# PerplexityBot remain covered by the default group above).
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /

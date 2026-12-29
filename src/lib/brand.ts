@@ -9,6 +9,8 @@ export const BRAND = {
   shortName: "VIBHA",
   /** One-line product description, used in metadata and auth screens. */
   tagline: "Psychology you can practise.",
+  /** The training programme name shown on certificates. */
+  programme: "Practical Psychology Training Programme",
   description:
     "A practical training programme in clinical psychology. Theory gives you the language; practice teaches you how to use it. In the room, not just in the exam.",
   /** The parent organisation the school belongs to. */

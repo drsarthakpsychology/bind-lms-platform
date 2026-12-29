@@ -982,7 +982,7 @@ export type AnyonePreview = { pdfBase64: string; fileName: string };
 export type AnyoneIssueResult = { credentialId: string; verifyUrl: string; /** The student the email belongs to, when it is one. */ linkedStudent: string | null; /** Why the email did not go, when it did not. */ emailNote: string | null };
 
 /** GET /admin/certificates/types : badge and certificate types with their rules (Certificates, Types). */
-export type RuleKind = "module_complete" | "sections_read" | "xp" | "watch_seconds" | "course_complete" | "module_tests_passed";
+export type RuleKind = "module_complete" | "sections_read" | "xp" | "watch_seconds" | "course_complete" | "module_tests_passed" | "membership";
 export type TypeRule =
   | { kind: "module_complete"; module: string }
   | { kind: "sections_read"; module: string; count: number }

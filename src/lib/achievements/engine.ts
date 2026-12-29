@@ -146,6 +146,8 @@ function evaluateRaw(req: AnyRequirement, ctx: EvalCtx): EvalResult {
       const total = n(ctx.xp) + n(ctx.ledgerXp);
       return { ok: total >= req.min, reason: `${total} XP (need ${req.min})` };
     }
+    case "membership":
+      return { ok: true, reason: "Registered member" };
     default:
       // Kinds this engine can't check from records (e.g. "membership", or a
       // rule typed in the database that the code doesn't know yet) are given
