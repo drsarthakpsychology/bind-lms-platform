@@ -644,6 +644,20 @@ describe("clinic: the OPD generator end to end", () => {
     expect(G.db.tables.notifications!.at(-1)).toMatchObject({ user_id: STUDENT_ID, title: "Send your OPD case log" });
   });
 
+  it("reminds once per OPD day: the day is marked, and a second send sends nothing", async () => {
+    at(Date.parse("2026-11-16T09:00:00Z")); // 14:30, today's OPD is over
+    G.db.tables.clinic_attendance!.push({ id: "y", session_id: OPD, user_id: STUDENT_ID, in_at: "2026-11-16T02:30:00Z", out_at: "2026-11-16T04:30:00Z", in_method: "qr", out_method: "qr", note: null, marked_by: null });
+    const first = await send(remind, "/clinic/admin/opd/remind", T.admin, { cohortId: COHORT });
+    expect(first.data.notified).toBe(1);
+    const notices = G.db.tables.notifications!.length;
+    const marked = (G.db.tables.clinic_opd_assignments! as { id: string; reminded_at?: string | null }[]).find((a) => a.id === ASSIGN_TODAY);
+    expect(marked?.reminded_at).toBeTruthy();
+    // The same day is not offered again, and no second notice goes out.
+    const second = await send(remind, "/clinic/admin/opd/remind", T.admin, { cohortId: COHORT });
+    expect(second.data.notified).toBe(0);
+    expect(G.db.tables.notifications!.length).toBe(notices);
+  });
+
   it("generation needs a date range", async () => {
     G.db.tables.clinic_opd_settings![0]!.start_date = null;
     const r = await send(generate, "/clinic/admin/opd/generate", T.admin, { cohortId: COHORT });

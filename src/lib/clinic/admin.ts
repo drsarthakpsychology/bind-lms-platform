@@ -109,7 +109,9 @@ export async function overview(db: Db, cohort: string | null | undefined, canWri
     });
   const sessionDays = [...new Set(b.sessions.filter((s) => s.status === "scheduled" && Math.abs(daysBetween(day, s.date)) <= 120).map((s) => s.date))].sort();
   const pendingLeave = b.leaves.filter((l) => l.status === "pending").length;
-  const logsDue = people.reduce((n, p) => n + myVisits(b, p.userId, today).filter((v) => v.state === "due").length, 0);
+  // A day the admin already reminded about is not offered again (the reminder is once per day).
+  const reminded = remindedAssignments(b);
+  const logsDue = people.reduce((n, p) => n + myVisits(b, p.userId, today).filter((v) => v.state === "due" && !reminded.has(v.assignmentId)).length, 0);
   // "Add next session" copies this one (any day, not just the day shown).
   const last = lastSessionOf(b.sessions.map(toSession));
   return { v: 1, cohorts, cohortId, today, date: day, sessionDays, sessions: bySchedule(sessions), pendingLeave, logsDue, canWrite, ...(last ? { lastSession: last } : {}) };
@@ -1271,13 +1273,52 @@ export async function discardDraft(db: Db, cohort: string | null | undefined): P
   return { deleted: rows.length };
 }
 
+/** Assignment ids the admin already reminded about their missing case count (none before the step). */
+function remindedAssignments(b: Bundle): Set<string> {
+  return new Set(b.assignments.filter((a) => a.reminded_at).map((a) => a.id));
+}
+
+/** Before 2026_12_29_opd_remind_once.sql: the reminded_at column is not there yet. */
+function remindColumnMissing(e: { code?: string; message?: string } | null | undefined): boolean {
+  if (!e) return false;
+  return (e.code === "42703" || e.code === "PGRST204") && /reminded_at/.test(e.message ?? "");
+}
+
+/**
+ * A notice to everyone with a case log due. Once per OPD day: a day already reminded is
+ * never reminded again, and the admin's "Case counts due" line and button only count days
+ * with no `reminded_at`. Each day is claimed first (reminded_at set before sending), so a
+ * double click or a second admin sends nothing twice; a new day becoming due is a new reminder.
+ */
 export async function remindLogs(db: Db, cohort: string, actor: string, now: number): Promise<{ notified: number }> {
   const cohortId = await requireCohort(db, cohort);
   const today = todayOf(now);
   const b = await loadBundle(db, cohortId);
   const people = await cohortStudents(db, cohortId);
-  const due = people.filter((p) => myVisits(b, p.userId, today).some((v) => v.state === "due" || (v.state === "today" && localTime(now) >= (v.end ?? "23:59"))));
-  const notified = await notifyClinic({ userIds: due.map((p) => p.userId), title: "Send your OPD case log", text: "Add how many cases you took on your OPD day (or that you were absent).", sentBy: actor });
+  const reminded = remindedAssignments(b);
+  const due = people.flatMap((p) =>
+    myVisits(b, p.userId, today)
+      .filter((v) => !reminded.has(v.assignmentId) && (v.state === "due" || (v.state === "today" && localTime(now) >= (v.end ?? "23:59"))))
+      .map((v) => ({ userId: p.userId, assignmentId: v.assignmentId })),
+  );
+  if (!due.length) return { notified: 0 };
+  const stamp = new Date(now).toISOString();
+  const title = "Send your OPD case log";
+  const text = "Add how many cases you took on your OPD day (or that you were absent).";
+  // Claim first: only the days claimed here are told, so a repeat sends nothing new.
+  const claimed = new Set<string>();
+  for (const ids of chunk([...new Set(due.map((d) => d.assignmentId))])) {
+    const got = await db.from("clinic_opd_assignments").update({ reminded_at: stamp }).in("id", ids).is("reminded_at", null).select("id");
+    if (got.error && remindColumnMissing(got.error)) {
+      // The step is not pasted yet: remind as before, with no marker to keep it quiet.
+      return { notified: await notifyClinic({ userIds: [...new Set(due.map((d) => d.userId))], title, text, sentBy: actor }) };
+    }
+    const rows = must(got, [] as { id: string }[]);
+    for (const g of rows) claimed.add(g.id);
+  }
+  const userIds = [...new Set(due.filter((d) => claimed.has(d.assignmentId)).map((d) => d.userId))];
+  if (!userIds.length) return { notified: 0 };
+  const notified = await notifyClinic({ userIds, title, text, sentBy: actor });
   return { notified };
 }
 

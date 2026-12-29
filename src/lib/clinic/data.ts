@@ -374,6 +374,9 @@ export function quotaFor(b: Bundle, userId: string, visits: readonly ClinicVisit
 export function trackerRow(b: Bundle, p: { userId: string; name: string | null; roll: string | null }, today: string, now: number): ClinicTrackerRow {
   const visits = myVisits(b, p.userId, today);
   const past = b.sessions.filter((s) => s.date <= today);
+  const tally = visitTally(visits);
+  // A day the admin already reminded about is not counted as "due" again (the reminder is once per day).
+  const reminded = new Set(b.assignments.filter((a) => a.reminded_at).map((a) => a.id));
   return {
     userId: p.userId,
     name: p.name,
@@ -382,7 +385,7 @@ export function trackerRow(b: Bundle, p: { userId: string; name: string | null; 
     attendance: summaryOf(mySessions(b, p.userId, past, now)),
     leave: balanceOf(b, p.userId),
     cases: quotaFor(b, p.userId, visits),
-    visits: visitTally(visits),
+    visits: { ...tally, due: visits.filter((v) => v.state === "due" && !reminded.has(v.assignmentId)).length },
   };
 }
 

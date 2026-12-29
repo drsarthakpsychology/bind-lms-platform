@@ -280,6 +280,8 @@ export type AssignmentRow = {
   state: "draft" | "published";
   source: "kept" | "new" | "moved";
   published_at: string | null;
+  /** When the admin last reminded the student about this day's missing case count (2026_12_29_opd_remind_once.sql). Absent before it is pasted. */
+  reminded_at?: string | null;
   /** 'extra' for a voluntary extra day; absent on older rows (read as 'regular'). */
   kind?: "regular" | "extra";
   /** The extra opportunity this day came from (only when kind is 'extra'). */
