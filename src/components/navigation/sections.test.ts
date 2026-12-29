@@ -196,7 +196,7 @@ describe("the approved student menu (Nov 2026)", () => {
     const main = STUDENT_ITEMS.filter((i) => !i.section).map((i) => i.label);
     const more = STUDENT_ITEMS.filter((i) => i.section === "More").map((i) => i.label);
     expect(main).toEqual(["Home", "Study", "Lectures", "My tasks", "Medicines", "Exam Prep", "Practice", "Games"]);
-    expect(more).toEqual(["Progress", "Doubts", "Achievements", "Leaderboard", "Journal"]);
+    expect(more).toEqual(["Progress", "Doubts", "Help", "Achievements", "Leaderboard", "Journal"]);
   });
 
   it("each place appears once", () => {

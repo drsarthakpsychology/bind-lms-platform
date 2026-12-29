@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Home, Play, LayoutDashboard, Users, BookOpen, Inbox, Mail, Wrench, Pill, Stethoscope, Mic, NotebookPen, MessageSquare, Gauge, HeartPulse, ClipboardCheck, ClipboardList, Radar, IdCard, Languages, ToggleLeft, Target, Layers, Flag, ShieldCheck, FileCheck, ListFilter, Activity, Copyright, Sparkles, Sun, Gamepad2, Trophy, Route, MessageCircleQuestion, KeyRound, Award, Medal, BarChart3, Bell, Settings, UserRound, Menu, CalendarDays, CalendarX2, ScanLine, type LucideIcon } from "lucide-react";
+import { Home, Play, LayoutDashboard, Users, BookOpen, Inbox, Mail, Wrench, Pill, Stethoscope, Mic, NotebookPen, MessageSquare, Gauge, HeartPulse, ClipboardCheck, ClipboardList, Radar, IdCard, Languages, ToggleLeft, Target, Layers, Flag, ShieldCheck, FileCheck, ListFilter, Activity, Copyright, Sparkles, Sun, Gamepad2, Trophy, Route, MessageCircleQuestion, KeyRound, Award, Medal, BarChart3, Bell, Settings, UserRound, Menu, CalendarDays, CalendarX2, ScanLine, LifeBuoy, PhoneCall, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { activeNavHref } from "./sections";
 import { shownPlace, usePendingNav } from "./nav-progress";
@@ -50,6 +50,8 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   trophy: Trophy,
   route: Route,
   doubt: MessageCircleQuestion,
+  help: LifeBuoy,
+  phoneCall: PhoneCall,
   key: KeyRound,
   award: Award,
   medal: Medal,

@@ -86,6 +86,7 @@ export const ME_GROUPS: HubGroup[] = [
   {
     title: "Help",
     rows: [
+      { href: "/help", label: "Book a call", icon: "help", full: true },
       { href: "/doubts", label: "Doubts", icon: "doubt" },
       { href: "/notifications", label: "Notifications", icon: "bell" },
       { href: "/settings", label: "Settings", icon: "settings", full: true },
@@ -203,6 +204,7 @@ export const ADMIN_MORE_MATCH = [
   "/admin/triage",
   "/admin/submissions",
   "/admin/doubts",
+  "/admin/appointments",
   "/admin/supervision",
   "/admin/sim-review",
   "/admin/wall-reports",

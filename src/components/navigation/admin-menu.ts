@@ -35,6 +35,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { href: "/admin/inbox", label: "Inbox", hint: "Doubts and replies waiting on you", icon: "inbox", keywords: ["reply", "unanswered", "concerns"], start: true },
       { href: "/admin/emails", label: "Messages", hint: "Emails, notices and replies", icon: "mail", keywords: ["email", "mail", "notify", "announce", "send", "compose", "whatsapp"], start: true },
       { href: "/admin/doubts", label: "Doubts and concerns", hint: "Questions and private worries students sent", icon: "doubt", keywords: ["questions", "complaints", "answer"] },
+      { href: "/admin/appointments", label: "Call bookings", hint: "Students who asked for a call", icon: "phoneCall", keywords: ["appointment", "call", "booking", "schedule"] },
       { href: "/admin/triage", label: "Needs a look", hint: "Everything waiting for a review", icon: "fileCheck", keywords: ["review", "triage", "queue"] },
     ],
   },

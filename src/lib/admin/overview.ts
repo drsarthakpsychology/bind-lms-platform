@@ -6,6 +6,7 @@ import { loadActivity } from "@/lib/analytics/activity";
 import { latest } from "@/lib/people/presence";
 import { loadOpenFailures } from "@/lib/email/failed";
 import { openComplaintCount } from "@/lib/doubts/data";
+import { pendingCallCount } from "@/lib/appointments/data";
 import { needsReview } from "@/lib/review/triage";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { mergeTodo } from "./clinic-todo";
@@ -43,8 +44,9 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
     loadOpenFailures(adminClient).then((rows) => ({ count: rows.length })),
   ]);
   const complaintsP = openComplaintCount();
+  const callBookingsP = pendingCallCount();
   const clinicP = opts.clinic ? loadClinicTodo().catch(() => ({ first: [], rest: [] })) : Promise.resolve({ first: [], rest: [] });
-  for (const p of [hiddenP, activityP, rosterP, mailP, complaintsP]) p.catch(() => undefined);
+  for (const p of [hiddenP, activityP, rosterP, mailP, complaintsP, callBookingsP]) p.catch(() => undefined);
 
   const [
     { data: students },
@@ -127,6 +129,7 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
   // CRM + mail: follow-ups due today or earlier, unread replies, failed sends.
   const [{ count: followUpsDue }, { count: unreadReplies }, { count: failedSends }] = await mailP;
   const complaints = await complaintsP;
+  const callBookings = await callBookingsP;
 
   const actions = [
     {
@@ -144,6 +147,14 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
       href: "/admin/emails?folder=inbox",
       icon: "mail" as AdminTodoIcon,
       urgent: (unreadReplies ?? 0) > 0,
+    },
+    {
+      label: "Call bookings",
+      count: callBookings,
+      detail: "New call requests waiting for a decision.",
+      href: "/admin/appointments",
+      icon: "phoneCall" as AdminTodoIcon,
+      urgent: callBookings > 0,
     },
     {
       label: "Follow up with people",
