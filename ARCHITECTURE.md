@@ -135,3 +135,23 @@ the mobile/OPD line; `main` merged in). Resolution rule and outcome:
 `membership` no longer treated as an "unknown kind" — engine now returns
 "Registered member", tests updated to use a genuinely-unknown kind for the
 fallback assertion.
+
+## 10. Feature repairs (2026-12-29)
+
+Two un-applied migrations were the root cause of the "appointment booking broken"
+and "pending-paper reminder repeats" symptoms (both built overnight but the
+migrations were left "for the owner to paste"):
+
+- `2026_12_29_opd_call_booking.sql` → **applied**: `opd_call_bookings` table +
+  indexes + RLS (student booking + admin accept/reject now works).
+- `2026_12_29_opd_remind_once.sql` → **applied**: `clinic_opd_assignments.reminded_at`
+  column (the "case counts due" reminder now fires once per OPD day, not repeatedly).
+
+Both are additive/idempotent. The code was already wired (help booking panel,
+admin appointments, remindLogs claim-first); only the schema was missing.
+`pendingCallCount` (the "Today" overview) degrades gracefully on a missing table,
+so the "Today not showing" symptom was transient, not a separate bug.
+
+Android admin student profile: fix `38ac1d6f` already present (optional reads
+caught so the roster row always answers); a dedicated agent verified the list +
+profile flow end-to-end.
