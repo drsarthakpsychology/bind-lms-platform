@@ -5547,3 +5547,19 @@ missing roughjs/three, unchanged). Bug-finder over the recent changes found 8:
   else autosave/resume silently no-op (NEEDS_KAVYA item 6).
 Round 2 bug-finder now auditing the earlier work (OPD extras RPCs, fail-closed
 access, practice idempotency, team message, contract drift).
+
+## 2026-12-29 beastmode — resume + complete unfinished work
+
+Android admin student-profile bug (primary ask): GET /admin/students/:id ran the
+activity detail, device state and tasks in one Promise.all with only tasks
+caught; a throw in loadStudentDetail (malformed learn_progress.state) rejected
+the whole route and the admin could not open a profile. Fixed: all three optional
+reads are caught and phone is null-safe, so the roster row always answers
+(38ac1d6f). Round-2 bugs fixed: #1 recordAttempts strips client_id when the column
+is missing (2ec8bd4a); #2 messageTeam throws the send's own reason and stops
+double-counting email bounces (2ec8bd4a). Full suite green: 7975 passed, 0 failed.
+
+DEFERRED (low/medium, noted for next pass): #3 cross-extra double-booking race and
+#6 release lock ordering (concurrency edges in clinic_opd_allocate/release_extra);
+#4 partial-write idempotency (marker only on skill_state); #5 allocate_extra
+fail-open on a missing clinic_opd_students row (ambiguous "default active").
