@@ -12,7 +12,7 @@ const INK = "#111111";
 const MUTED = "#4d4d4d";
 const WHITE = "#ffffff";
 
-// Loaded once at module scope — the image never depends on these changing.
+// Loaded once at module scope, the image never depends on these changing.
 // Fonts live in the repo (not node_modules) so Vercel's file tracing keeps them
 // in the serverless bundle at runtime.
 const geist = readFileSync(join(process.cwd(), "src/lib/og/fonts/Geist-Regular.ttf"));
@@ -20,7 +20,7 @@ const sansBold = readFileSync(join(process.cwd(), "src/lib/og/fonts/LiberationSa
 
 /**
  * Dynamic 1200×627 sharing image for a credential. Public (no auth), and
- * deliberately omits the student's name — the thumbnail only ever shows the
+ * deliberately omits the student's name, the thumbnail only ever shows the
  * institution, credential title, issue date and verified status, so LinkedIn's
  * crawler never indexes personal data.
  */

@@ -6,7 +6,7 @@ import { COHORT, WHO_FOR, PATIENT_FACTS, PATIENT_STEPS, JOIN_STEPS, INCLUDED, BE
 
 const TITLE = "Psychology Internships in India | Clinical Internship with Real Patients";
 const DESCRIPTION =
-  "A supervised clinical psychology internship (90–400+ hours) in Ahmedabad and online. Interview real patients, learn the MSE and assessment, and earn an internship letter — supervised by psychiatrists.";
+  "A supervised clinical psychology internship (90 to 400+ hours) in Ahmedabad and online. Interview real patients, learn the MSE and assessment, and earn an internship letter, supervised by psychiatrists.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -24,7 +24,7 @@ export default function InternshipsPage() {
           <p className="text-eyebrow text-link">Psychology internships</p>
           <h1 className="text-h1">A clinical psychology internship where you see real patients.</h1>
           <p className="max-w-2xl text-body text-muted-foreground">
-            {COHORT.hours} of supervised clinical practice. Interview patients yourself, write the case sheet, plan treatment and therapy — with psychiatrists checking your work — and finish with an internship letter.
+            {COHORT.hours} of supervised clinical practice. Interview patients yourself, write the case sheet, plan treatment and therapy, with psychiatrists checking your work, and finish with an internship letter.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/waitlist" className="inline-flex h-12 items-center gap-2 rounded-full border-2 border-foreground bg-primary px-7 text-base font-bold text-primary-foreground hard-shadow-sm hover:-translate-y-0.5 hover:hard-shadow-md">

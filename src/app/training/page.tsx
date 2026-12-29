@@ -6,7 +6,7 @@ import { MODULES, DISCIPLINES, FACULTY_LEAD, FACULTY, COHORT, JOIN_STEPS, INCLUD
 
 const TITLE = "Psychology Training | Practical Clinical Psychology Programme";
 const DESCRIPTION =
-  "A 16-week practical clinical psychology training programme in Ahmedabad and online. Interview real patients, learn the MSE, assessment and 18 therapies — supervised by psychiatrists.";
+  "A 16-week practical clinical psychology training programme in Ahmedabad and online. Interview real patients, learn the MSE, assessment and 18 therapies, supervised by psychiatrists.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -73,7 +73,7 @@ export default function TrainingPage() {
 
         {/* curriculum */}
         <section className="space-y-3">
-          <h2 className="text-h2">The curriculum — 18 modules</h2>
+          <h2 className="text-h2">The curriculum, 18 modules</h2>
           <p className="text-small text-muted-foreground">{COHORT.label}, {COHORT.length}. In {COHORT.where}.</p>
           <ol className="space-y-2">
             {MODULES.map((m) => (
@@ -91,7 +91,7 @@ export default function TrainingPage() {
         {/* faculty */}
         <section className="space-y-3">
           <h2 className="text-h2">Faculty</h2>
-          <p className="text-small text-muted-foreground">{FACULTY_LEAD.name} — {FACULTY_LEAD.role}. {FACULTY_LEAD.text}</p>
+          <p className="text-small text-muted-foreground">{FACULTY_LEAD.name}, {FACULTY_LEAD.role}. {FACULTY_LEAD.text}</p>
           <ul className="grid gap-3 sm:grid-cols-2">
             {FACULTY.map((f) => (
               <li key={f.name} className="flex items-center gap-3 rounded-2xl border-2 border-foreground bg-card p-3.5">

@@ -24,9 +24,9 @@ function linkedInPost(title: string, url: string) {
 }
 
 function issueMonthYear(iso: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "Not available";
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "Not available";
   return d.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 }
 
@@ -68,7 +68,7 @@ function LinkedInPreview({ credentialId, title }: { credentialId: string; title:
       />
       <div className="space-y-1 p-3">
         <p className="text-caption font-bold uppercase tracking-wide text-muted-foreground">vibhapsychology.com</p>
-        <p className="text-small font-bold leading-snug">{title} — {INSTITUTION}</p>
+        <p className="text-small font-bold leading-snug">{title}, {INSTITUTION}</p>
         <p className="text-caption text-muted-foreground">A verified credential issued by {INSTITUTION}.</p>
       </div>
     </div>
@@ -84,7 +84,7 @@ export function ShareSection({ cred }: { cred: CredentialView }) {
     navigator.clipboard
       .writeText(caption)
       .then(() => setMsg("Caption copied! Paste it into your LinkedIn post."))
-      .catch(() => setMsg("Auto-copy failed — select the caption and copy it manually."));
+      .catch(() => setMsg("Auto-copy failed. Select the caption and copy it manually."));
   };
 
   return (
@@ -183,7 +183,7 @@ export function AdditionalActions({ cred }: { cred: CredentialView }) {
         <div className="mt-3 space-y-3">
           <Button asChild size="sm" variant="brand">
             <a href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME" target="_blank" rel="noreferrer">
-              <ExternalLink className="size-4" aria-hidden /> Open LinkedIn — Add certification
+              <ExternalLink className="size-4" aria-hidden /> Open LinkedIn to add certification
             </a>
           </Button>
           <ul className="space-y-2">

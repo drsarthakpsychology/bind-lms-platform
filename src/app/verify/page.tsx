@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { VerifyLookup } from "./verify-lookup";
 
 export const metadata: Metadata = {
-  title: "Verify a credential — VIBHA School of Psychology",
+  title: "Verify a credential, VIBHA School of Psychology",
   description: "Verify a VIBHA credential by roll number, credential ID or verification URL.",
 };
 

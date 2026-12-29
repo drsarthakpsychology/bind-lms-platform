@@ -17,8 +17,8 @@ const sansBold = readFileSync(join(process.cwd(), "src/lib/og/fonts/LiberationSa
 
 /**
  * Full certificate as a high-resolution PNG (1200×848, A4 landscape). Mirrors
- * the on-screen certificate preview — the complete certificate with recipient,
- * title, issuing organisation, issue date and credential id — with no LMS
+ * the on-screen certificate preview, the complete certificate with recipient,
+ * title, issuing organisation, issue date and credential id, with no LMS
  * chrome. Public (no auth) and carries the same fields the verification page
  * already shows.
  */

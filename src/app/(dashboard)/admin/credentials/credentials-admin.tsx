@@ -76,11 +76,11 @@ function StudentDrawer({ student, onClose }: { student: StudentCredentialRow; on
           <dl className="grid grid-cols-2 gap-3 rounded-xl border-2 border-foreground/15 bg-muted/40 p-3">
             <div>
               <dt className="text-eyebrow text-link">Roll number</dt>
-              <dd className="font-mono text-small font-bold">{student.roll_number ?? "—"}</dd>
+              <dd className="font-mono text-small font-bold">{student.roll_number ?? "Not assigned"}</dd>
             </div>
             <div>
               <dt className="text-eyebrow text-link">Cohort</dt>
-              <dd className="text-small font-bold">{student.cohort ?? "—"}</dd>
+              <dd className="text-small font-bold">{student.cohort ?? "Not assigned"}</dd>
             </div>
           </dl>
 

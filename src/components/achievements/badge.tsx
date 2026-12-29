@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /**
- * The achievement badge — a circular seal with a hard offset shadow, a
+ * The achievement badge, a circular seal with a hard offset shadow, a
  * tone-coloured ring and a white centre for the icon. Reads well both at
  * list size and as a large preview in the certificate.
  */

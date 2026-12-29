@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { HEAVY_WIDGETS, placeholderRem } from "./widget-map";
@@ -16,7 +17,7 @@ beforeAll(() => {
 });
 afterEach(cleanup);
 
-const dir = path.dirname(new URL(import.meta.url).pathname);
+const dir = path.dirname(fileURLToPath(import.meta.url));
 
 describe("widget map", () => {
   it("lists the same heavy kinds as the test copy", () => {

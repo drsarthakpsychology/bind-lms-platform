@@ -35,7 +35,7 @@ function day(raw: string, fallback: string): Date {
  * pages, free tools and assessments are read from their content sources so the
  * sitemap never drifts from the files on disk. Public credential verification
  * pages (/verify/:id) are included only when an issuer has explicitly marked
- * the credential `is_public` — never by default.
+ * the credential `is_public`, never by default.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [

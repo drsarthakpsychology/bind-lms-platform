@@ -17,7 +17,7 @@ const sansBold = readFileSync(join(process.cwd(), "src/lib/og/fonts/LiberationSa
 /**
  * Downloadable badge image (640×640 PNG) for a credential. The seal ring colour
  * follows the achievement tone; the emblem is the achievement icon. Public (no
- * auth) and carries no personal data — just the VIBHA mark and the icon.
+ * auth) and carries no personal data, just the VIBHA mark and the icon.
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ certificateId: string }> }) {
   const { certificateId } = await params;

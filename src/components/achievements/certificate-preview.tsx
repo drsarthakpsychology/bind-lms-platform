@@ -4,7 +4,7 @@ import { Badge } from "./badge";
 import { BRAND } from "@/lib/brand";
 
 /**
- * A designed digital credential — the certificate/badge a student actually
+ * A designed digital credential, the certificate/badge a student actually
  * sees. Reused on the student's detail view and the public verification page
  * so the two always match. Presentational only (no client hooks).
  */
