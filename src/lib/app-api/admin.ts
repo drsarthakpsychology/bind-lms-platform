@@ -42,7 +42,10 @@ export function studentRow(r: RosterRow): AdminStudentRow {
 }
 
 export async function realRoster(): Promise<RosterRow[]> {
-  const [roster, hidden] = await Promise.all([loadRoster(), loadHiddenIds()]);
+  // Hiding test and robot accounts is a nicety, never a reason to drop the
+  // whole roster: a failed hidden-ids read still answers every row, the way
+  // the website (which never reads hidden ids) does.
+  const [roster, hidden] = await Promise.all([loadRoster(), loadHiddenIds().catch(() => new Set<string>())]);
   return roster.rows.filter((r) => !hidden.has(r.id));
 }
 
@@ -90,7 +93,7 @@ function cohortCards(rows: RosterRow[], cohorts: { id: string; name: string; sta
 }
 
 export async function adminHome(canWrite: boolean): Promise<AdminHomeData> {
-  const [o, live, hidden] = await Promise.all([loadAdminOverview(), loadLive(), loadHiddenIds()]);
+  const [o, live, hidden] = await Promise.all([loadAdminOverview(), loadLive(), loadHiddenIds().catch(() => new Set<string>())]);
   const rows = o.roster.rows.filter((r) => !hidden.has(r.id));
   const needs = attention(rows);
   const doubtsOpen = o.actions.find((a) => a.href === "/admin/inbox")?.count ?? 0;
@@ -135,7 +138,7 @@ export const activityView = (v: string | null): AdminActivity["view"] => ((VIEWS
 
 /** Activity: on now, falling behind, cohorts, and the 30-day rows. */
 export async function adminActivity(view: AdminActivity["view"]): Promise<AdminActivity> {
-  const [roster, hidden, live, activity] = await Promise.all([loadRoster(), loadHiddenIds(), loadLive(), view === "all" ? loadActivity() : Promise.resolve(null)]);
+  const [roster, hidden, live, activity] = await Promise.all([loadRoster(), loadHiddenIds().catch(() => new Set<string>()), loadLive(), view === "all" ? loadActivity() : Promise.resolve(null)]);
   const rows = roster.rows.filter((r) => !hidden.has(r.id));
   const onNow = rows.filter((r) => r.presence === "now").map((r) => ({ id: r.id, name: r.name, meta: r.cohorts.length ? r.cohorts.map((c) => c.name).join(", ") : (r.roll ?? "") }));
   const liveList = liveRows(onNow, live, hidden);
