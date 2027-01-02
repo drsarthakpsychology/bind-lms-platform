@@ -27,7 +27,7 @@ export default async function DoubtsPage({ searchParams }: { searchParams: Promi
   if (!(await doubtsReady())) {
     if (v2) {
       return (
-        <PageFrame title="Doubts">
+        <PageFrame title="Doubts" width="reading">
           <EmptyLine title={isAdmin ? "The doubts board is not set up yet" : "Doubts open soon"}>{isAdmin ? "It needs the database step 2026_11_access_doubts.sql." : undefined}</EmptyLine>
         </PageFrame>
       );

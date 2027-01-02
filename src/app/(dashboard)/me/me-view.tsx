@@ -112,8 +112,11 @@ export function MeView({
             )}
 
             <Section id="account" title="Account">
-              {settings ? <RowList><Row href={settings.href} icon={<Settings />} title={settings.label} meta="Dark mode, sound, password" /></RowList> : null}
-              <MeAccountRows preview={preview} />
+              {/* One list: Settings ends in a line, so the rows under it do not start with another. */}
+              <div className={settings ? "min-w-0 [&>ul+ul]:border-t-0" : "min-w-0"}>
+                {settings ? <RowList><Row href={settings.href} icon={<Settings />} title={settings.label} meta="Dark mode, sound, password" /></RowList> : null}
+                <MeAccountRows preview={preview} />
+              </div>
             </Section>
           </div>
         </div>

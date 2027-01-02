@@ -234,3 +234,13 @@
     transform: translate(-50%, -50%);
   }
 }
+
+/*
+ * Lines and edges. A list ends with a line of its own, so what opens under it
+ * brings no second one, and it stands right under the list.
+ */
+[data-admin-v2] :is([class*="border-y"], :is(section, div):has(> [class*="border-y"]:last-child)) + [data-more] {
+  border-top-width: 0;
+  padding-top: 0;
+  margin-top: -0.25rem;
+}

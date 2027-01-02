@@ -95,6 +95,14 @@ describe("Today, Blocks", () => {
     expect(hrefs()).not.toContain("/assignments");
     expect(screen.getByRole("list", { name: "Next" }).compareDocumentPosition(screen.getByText("Slot")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+  it("one tile alone is a row, not a wide empty box; beside another it stays a tile", () => {
+    const tasksRow = { kind: "tasks", title: "Tasks", meta: "Next due 27 Dec", href: "/assignments" } as unknown as HomeBlocksProps["tasksRow"];
+    const { rerender } = render(<HomeBlocks {...base} clinic={null} tasksRow={tasksRow} />);
+    expect(screen.queryByRole("list", { name: "More for today" })).toBeNull();
+    expect(screen.getByRole("link", { name: /Tasks/ })).toHaveAttribute("href", "/assignments");
+    rerender(<HomeBlocks {...base} clinic={null} lecturesOnly tasksRow={tasksRow} />);
+    expect(screen.getByRole("list", { name: "More for today" }).children).toHaveLength(2);
+  });
   it("a clinic that did not load says so", () => {
     render(<HomeBlocks {...base} clinic="failed" />);
     expect(screen.getByRole("link", { name: /Did not load/ })).toBeInTheDocument();

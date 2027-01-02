@@ -314,10 +314,12 @@ const STATUS_WORDS: Record<string, string> = { pending_review: "To check", appro
 function V2Status({ status, late }: { status: string; late: boolean }) {
   const dot = status === "pending_review" ? "bg-status-warn" : status === "rejected" ? "bg-status-alert-fg" : status === "redo" ? "bg-link" : "bg-status-ok";
   return (
-    <span className="inline-flex items-center gap-1.5 type-small font-medium text-foreground">
-      <span aria-hidden className={"size-2 shrink-0 rounded-full " + dot} />
-      {STATUS_WORDS[status] ?? status}
-      {late ? <span className="text-status-alert-fg">· Sent late</span> : null}
+    <span className="inline-flex flex-wrap items-center gap-x-1.5 type-small font-medium text-foreground">
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+        <span aria-hidden className={"size-2 shrink-0 rounded-full " + dot} />
+        {STATUS_WORDS[status] ?? status}
+      </span>
+      {late ? <span className="whitespace-nowrap text-status-alert-fg">· Sent late</span> : null}
     </span>
   );
 }

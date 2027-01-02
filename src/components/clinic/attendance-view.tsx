@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { isMissed } from "@/lib/clinic/missed";
+import { cn } from "@/lib/utils";
 import type { ClinicAttendanceSummary, ClinicMySession } from "@/lib/clinic/types";
 import { KIND_LABEL, dayShort, duration, instantClock, timeRange } from "./format";
 import { StatusText, myLine } from "./sessions";
@@ -26,8 +27,8 @@ export function AttendanceFigures({ s }: { s: ClinicAttendanceSummary }) {
           </span>
         ) : null}
       </p>
-      <p className="type-caption text-muted-foreground">Sessions on approved leave are left out of the percent. Leaving early with approval never lowers it.</p>
-      <ul className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-10">
+      <p className="max-w-[60ch] type-caption text-muted-foreground">Sessions on approved leave are left out of the percent. Leaving early with approval never lowers it.</p>
+      <ul className={cn("grid min-w-0 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-10", items.length > 4 ? "grid-cols-3" : "grid-cols-2")}>
         {items.map(([label, v]) => (
           <li key={label} className="flex min-w-0 flex-col">
             <span className="type-h3 type-num">{v}</span>

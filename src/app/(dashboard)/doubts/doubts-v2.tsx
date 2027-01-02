@@ -123,7 +123,7 @@ export function DoubtsV2({
   return (
     <PageFrame
       title={title}
-      width="default"
+      width="reading"
       actions={
         canAsk && !open ? (
           <button type="button" onClick={startAsk} className={cn(primaryButton, "hidden min-h-11 py-2 md:inline-flex")}>
@@ -141,7 +141,7 @@ export function DoubtsV2({
       {adminNote ? <p className="max-w-[60ch] type-small text-muted-foreground">{adminNote}</p> : null}
 
       {open ? (
-        <Section id="ask" title="Ask a doubt" className="max-w-2xl">
+        <Section id="ask" title="Ask a doubt">
           <form
             className="flex min-w-0 flex-col gap-4"
             onSubmit={(e) => {

@@ -84,7 +84,7 @@ export function MonthView({ first, opd, today, day: asked, load }: { first: Clin
 
   return (
     <section aria-labelledby="month-title" className="flex min-w-0 flex-col gap-4">
-      <div className="max-w-xl">
+      <div className="lg:max-w-2xl">
         <div className="mb-2 flex items-center justify-between gap-2">
           <button type="button" aria-label="Month before" className={cn(quietButton, "size-11 px-0")} onClick={() => turn(-1)}>
             <ChevronLeft aria-hidden />

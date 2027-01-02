@@ -516,6 +516,8 @@ export function QuickActions({
             <Mail aria-hidden />
           </button>
         ) : null}
+        {/* No number: the place stays empty, so the same button is under the same button in every row. */}
+        {!link && !hideContact && !compact ? <span aria-hidden className="w-11 lg:pointer-fine:w-9" /> : null}
         {link && !hideContact && !compact ? (
           <a
             href={link}

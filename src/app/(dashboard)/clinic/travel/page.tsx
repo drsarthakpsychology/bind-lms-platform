@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function TravelPage({ searchParams }: { searchParams: Promise<{ late?: string }> }) {
   const [r, { late }] = await Promise.all([clinicMyTravel(), searchParams]);
   return (
-    <PageFrame title="Travel">
+    <PageFrame title="Travel" width="reading">
       {!r.ok ? <ClinicNotReady error={r.code === "unavailable" ? "Not switched on yet." : r.error} /> : !r.data.ready ? <ClinicNotReady error="Not switched on yet." /> : <TravelView first={r.data} late={late === "1"} actions={{ travel: clinicSaveTravel, heldUp: clinicSaveHeldUp }} />}
     </PageFrame>
   );

@@ -119,7 +119,7 @@ export function Trackers({
                       <StudentLink userId={r.userId} cohort={data.cohortId}>
                         {r.name ?? "Student"}
                       </StudentLink>
-                      {r.roll ? <span className="ml-2 text-muted-foreground">{r.roll}</span> : null}
+                      {r.roll ? <span className="whitespace-nowrap text-muted-foreground max-lg:block lg:ml-2">{r.roll}</span> : null}
                       <span className="block text-muted-foreground lg:hidden type-num">
                         {r.opd === false ? "Not doing OPD" : `${r.cases.done} of ${caseTarget(r.cases.total, extraCases(r.cases))} cases`}
                       </span>
@@ -141,7 +141,7 @@ export function Trackers({
                     </td>
                     <td className={cn(table.td, "text-right")}>
                       <span className="type-num whitespace-nowrap">{r.opd === false && !r.visits.planned ? "" : `${r.visits.done} of ${r.visits.planned}`}</span>
-                      {flag ? <Status tone={away ? "alert" : "warn"} className="justify-end">{flag}</Status> : null}
+                      {flag ? <Status tone={away ? "alert" : "warn"} className="flex! justify-end whitespace-nowrap">{flag}</Status> : null}
                     </td>
                   </tr>
                 );

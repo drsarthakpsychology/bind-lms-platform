@@ -21,25 +21,40 @@ const sized = (row: HTMLElement | null, cb: () => void) => {
 };
 
 /**
+ * Which tabs have no room, by their place in the row. The open one always stays; the others are kept from the first on,
+ * and after the first that does not fit none comes back, so the order on screen is always the order of the list.
+ */
+export function noRoom(widths: readonly number[], open: number, room: number, gap: number): number[] {
+  const out: number[] = [];
+  let used = open >= 0 ? (widths[open] ?? 0) + gap : 0;
+  widths.forEach((w, i) => {
+    if (i === open) return;
+    if (!out.length && used + w <= room + 0.01) used += w + gap;
+    else out.push(i);
+  });
+  return out;
+}
+
+/**
  * One row of tabs that are links. What does not fit whole stands under the three dots, so no word is ever cut. The
- * row wraps and shows its first line only; which ones fell to the next line is read from the page after it is drawn.
+ * tabs never change places: the open one stays where it belongs and the ones without room leave the row. Before the
+ * page has been measured the row wraps and shows its first line only.
  */
 export function FitTabs({ label, tabs, navClassName, rowClassName, tabClassName, openClassName, kind, data }: { label: string; tabs: FitTab[]; navClassName?: string; /** Holds the height of one line. */ rowClassName: string; tabClassName: string; openClassName: string; kind?: "sub" | ""; /** Marks for globals.css. */ data?: Record<`data-${string}`, string> }) {
   const row = React.useRef<HTMLDivElement>(null);
   const shown = tabs.filter((t) => !t.rare || t.current);
   const open = shown.find((t) => t.current)?.key;
   const list = shown.map((t) => t.key).join("|");
-  /** Keys that fell off the first line, with the width and the tabs they were read for. */
+  /** Keys that have no room in the row. */
   const [off, setOff] = React.useState("");
-  const [lead, setLead] = React.useState(false);
   React.useLayoutEffect(() => {
     const read = () => {
-      const all = [...(row.current?.children ?? [])] as HTMLElement[];
-      const top = Math.min(...all.map((e) => e.offsetTop));
-      const fell = all.filter((e) => e.offsetTop > top + 4).map((e) => e.dataset.key ?? "");
-      setOff(fell.join("|"));
-      // The open tab is never the one that is missing.
-      if (open && fell.includes(open)) setLead(true);
+      const el = row.current;
+      const room = el?.getBoundingClientRect().width ?? 0;
+      if (!el || !room) return;
+      const all = [...el.children] as HTMLElement[];
+      const away = noRoom(all.map((e) => e.getBoundingClientRect().width), all.findIndex((e) => e.dataset.key === open), room, parseFloat(getComputedStyle(el).columnGap) || 0);
+      setOff(away.map((i) => all[i]!.dataset.key ?? "").join("|"));
     };
     read();
     const stop = sized(row.current, read);
@@ -52,7 +67,7 @@ export function FitTabs({ label, tabs, navClassName, rowClassName, tabClassName,
     <nav aria-label={label} {...data} className={cn("flex min-w-0 items-center", navClassName)}>
       <div ref={row} data-row className={cn("relative flex min-w-0 flex-1 flex-wrap content-start overflow-hidden", rowClassName)} {...(data?.["data-view-tabs"] === undefined ? { "data-ds-tabs": "" } : {})}>
         {shown.map((t) => (
-          <span key={t.key} data-key={t.key} className={cn("flex shrink-0", lead && t.current && "-order-1", fell.has(t.key) && "invisible")}>
+          <span key={t.key} data-key={t.key} className={cn("flex shrink-0", fell.has(t.key) && !t.current && "invisible absolute")}>
             <Link href={t.href} data-keep data-ds-tab={kind ?? ""} aria-current={t.current ? "page" : undefined} className={cn(tabClassName, "whitespace-nowrap", t.current ? openClassName : "")}>
               {t.label}
               {t.count ? <span className="type-caption text-muted-foreground type-num">{t.count}</span> : null}

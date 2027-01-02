@@ -57,7 +57,7 @@ export function TravelView({ first, actions, late = false }: { first: MyTravel; 
       return <SentScreen title={open.kind === "held" ? "Your admin can see it now." : "Travel saved."}>{back}</SentScreen>;
     }
     return (
-      <div className="mx-auto w-full max-w-xl">
+      <div className="w-full min-w-0">
         {back}
         <p className="mt-6 mb-6 type-small font-bold text-link">
           {dayLong(open.date)}
@@ -83,7 +83,7 @@ export function TravelView({ first, actions, late = false }: { first: MyTravel; 
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl">
+    <div className="w-full min-w-0">
       <BackLink href="/opd">My OPD days</BackLink>
       {!data.days.length ? <p className="mt-6 type-body text-muted-foreground">No OPD days or sessions are planned yet.</p> : null}
       <ul className="mt-4 space-y-3">

@@ -142,7 +142,7 @@ function BatchTeams({ batch, data, actions, canWrite, hit, unplaced }: { batch: 
       {waiting && waiting.count > 0 && canWrite ? <LeadPicker batch={batch} data={data} make={actions.make} /> : null}
       {waiting && waiting.count > 0 && !canWrite ? <p className="type-small text-muted-foreground">{waiting.count} not in a team yet.</p> : null}
       {teams.length ? (
-        <Rows label={`${BATCH_LABEL[batch]} teams`}>
+        <Rows label={`${BATCH_LABEL[batch]} teams`} className={waiting && waiting.count > 0 && canWrite ? "-mt-2 border-t-0" : undefined}>
           {teams.map((team) => (
             <TeamRow key={team.id} team={team} teams={data.teams} times={data.times} cohortId={data.cohortId} change={actions.change} message={actions.message} canWrite={canWrite} unplaced={unplaced} />
           ))}
@@ -279,7 +279,7 @@ function TeamRow({ team, teams, times, cohortId, change, message, canWrite, hit,
       </div>
       <ul className="flex min-w-0 flex-col">
         {team.members.map((m) => (
-          <li key={m.userId} data-found={hit?.has(m.userId) || undefined} className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md data-[found]:bg-[color-mix(in_oklab,var(--link)_9%,transparent)] data-[found]:px-2 lg:pointer-fine:min-h-9">
+          <li key={m.userId} data-found={hit?.has(m.userId) || undefined} className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md py-1 data-[found]:bg-[color-mix(in_oklab,var(--link)_9%,transparent)] data-[found]:px-2 lg:pointer-fine:min-h-9">
             <span className="min-w-0 type-small [overflow-wrap:anywhere]">
               <StudentLink userId={m.userId} cohort={cohortId} className={m.lead ? undefined : "font-normal"}>
                 {m.name ?? "Student"}
@@ -288,7 +288,7 @@ function TeamRow({ team, teams, times, cohortId, change, message, canWrite, hit,
               {m.fixedWeekday !== null ? <span className="ml-2 text-muted-foreground">Comes on {WEEKDAY_SHORT[m.fixedWeekday]}</span> : null}
             </span>
             {canWrite ? (
-              <span className="flex flex-wrap items-center gap-2">
+              <span className="flex items-center gap-1 max-sm:w-full sm:gap-2">
                 {!m.lead ? (
                   <button type="button" disabled={pending !== null} className={btn.ghost} onClick={() => act(`lead-${m.userId}`, () => change({ cohortId, action: "lead", teamId: team.id, userId: m.userId }))}>
                     {pending === `lead-${m.userId}` ? "Saving" : "Make lead"}
@@ -299,7 +299,7 @@ function TeamRow({ team, teams, times, cohortId, change, message, canWrite, hit,
                     aria-label={`Move ${m.name ?? "student"} to`}
                     value=""
                     disabled={pending !== null}
-                    className={cn(control, "w-44")}
+                    className={cn(control, "w-44 max-sm:flex-1")}
                     onChange={(e) => {
                       const to = e.target.value;
                       const t = others.find((x) => x.id === to);

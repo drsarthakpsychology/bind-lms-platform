@@ -153,13 +153,13 @@ function BoardRows({ rows, unit }: { rows: PointsRow[]; unit: string }) {
           <li key={i}>{`${placeWord(r.rank!)}: ${r.name}${r.me ? " (you)" : ""}, ${r.points}${unit || " points"}`}</li>
         ))}
       </ol>
-      <div aria-hidden className="grid max-w-xl grid-cols-3 items-end gap-3">
+      <div aria-hidden className="grid grid-cols-3 items-end gap-3">
         {steps.map((r, i) => (
           <Tower key={i} r={r} unit={unit} i={i} />
         ))}
       </div>
       {rest.length ? (
-        <ol data-ds-list className="flex min-w-0 max-w-xl flex-col gap-1.5">
+        <ol data-ds-list className="flex min-w-0 flex-col gap-1.5">
           {rest.map((r, i) => (
             <React.Fragment key={i}>
               {r.gap ? (
@@ -230,7 +230,7 @@ function Line({ r, unit }: { r: PointsRow; unit: string }) {
 /** Before anyone has points: three empty places, waiting. */
 function EmptyBoard({ text }: { text: string }) {
   return (
-    <div className="flex min-w-0 max-w-xl flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4">
       <div aria-hidden className="grid grid-cols-3 items-end gap-3">
         {[2, 3, 1].map((n) => (
           <span key={n} className="flex flex-col gap-[3px]">

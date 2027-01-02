@@ -282,7 +282,7 @@ export function JournalView({ initialEntries, userId, v2 = false, loadFailed = f
       {/* Desktop: inline composer (unchanged composition) */}
       <form
         onSubmit={save}
-        className={v2 ? "hidden max-w-2xl space-y-4 lg:block" : "hidden space-y-3 rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm lg:block"}
+        className={v2 ? "hidden space-y-4 lg:block" : "hidden space-y-3 rounded-lg border-2 border-border bg-card p-5 hard-shadow-sm lg:block"}
       >
         {composeFields}
         <button

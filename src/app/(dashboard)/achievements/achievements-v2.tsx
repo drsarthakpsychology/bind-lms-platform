@@ -104,6 +104,15 @@ function ShareActions({ credentialId, title, siteUrl }: { credentialId: string; 
   );
 }
 
+/** How many badges stand side by side, so that no single one is left in the last row (where the number allows it). */
+export function badgeCols(n: number): string {
+  const best = (from: number[]) => from.find((c) => n % c === 0) ?? from.find((c) => n % c > 1) ?? from[0];
+  const phone = { 2: "grid-cols-2", 3: "grid-cols-3" }[best([2, 3])];
+  const tablet = { 3: "sm:grid-cols-3", 4: "sm:grid-cols-4" }[best([3, 4])];
+  const wide = { 4: "lg:grid-cols-4", 5: "lg:grid-cols-5", 6: "lg:grid-cols-6" }[best([4, 5, 6])];
+  return `${phone} ${tablet} ${wide}`;
+}
+
 /**
  * Certificates and badges (new design). Certificates lead as a plain list,
  * each with Download and Share. Badges are a quiet grid; a badge opens a
@@ -157,8 +166,8 @@ export function AchievementsV2({ earned, progress, rollNumber, siteUrl, ask = nu
         {certificates.length ? (
           <ul data-ds-list className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
             {certificates.map((c) => (
-              <li key={c.credential_id} className="flex min-w-0 flex-col gap-3 py-4 md:flex-row md:items-center md:justify-between md:gap-6">
-                <div className="min-w-0">
+              <li key={c.credential_id} className="flex min-w-0 flex-col gap-3 py-4 lg:flex-row lg:items-center lg:gap-6">
+                <div className="min-w-0 lg:flex-1">
                   <Link
                     href={`/achievements/${encodeURIComponent(c.credential_id)}`}
                     className="-mx-2 inline-flex min-h-11 max-w-full items-center gap-1 rounded-lg px-2 type-body font-semibold outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring"
@@ -171,7 +180,7 @@ export function AchievementsV2({ earned, progress, rollNumber, siteUrl, ask = nu
                   </p>
                 </div>
                 {c.status === "issued" ? (
-                  <div className="flex min-w-0 flex-wrap gap-2 md:shrink-0 md:justify-end">
+                  <div className="flex min-w-0 flex-wrap gap-2 lg:shrink-0 lg:justify-end">
                     <button type="button" onClick={() => void download(c.credential_id)} disabled={downloading !== null} aria-busy={downloading === c.credential_id || undefined} className={quietButton}>
                       <Download aria-hidden /> {downloading === c.credential_id ? "Preparing…" : "Download PDF"}
                     </button>
@@ -188,7 +197,7 @@ export function AchievementsV2({ earned, progress, rollNumber, siteUrl, ask = nu
 
       <Section id="badges" title="Badges">
         {badges.length ? (
-          <ul data-ds-list className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
+          <ul data-ds-list className={cn("grid min-w-0 gap-x-4 gap-y-6", badgeCols(badges.length))}>
             {badges.map((b) => (
               <li key={b.credential_id} className="min-w-0">
                 <button

@@ -236,7 +236,7 @@ export function LeaveAsk({
   const known = start && kinds.includes(start) ? start : undefined;
   const picked = askForDay(sessions, day);
   return (
-    <div data-leave-form className="mx-auto w-full max-w-xl">
+    <div data-leave-form className="w-full min-w-0">
       <KitForm
         fields={askFields(kinds, { online: classes.map((c) => c.id), early: early.map((s) => s.id) })}
         how={how}

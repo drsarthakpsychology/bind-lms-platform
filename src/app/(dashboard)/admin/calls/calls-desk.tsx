@@ -133,7 +133,7 @@ function Call({ c, today, write, busy, run }: { c: AdminCall; today: string; wri
           </span>
         </form>
       ) : (
-        <span className="flex flex-wrap gap-2">
+        <span className={cn("flex flex-wrap gap-2", !over && "max-sm:gap-x-1")}>
           {c.status === "booked" || over ? (
             <a href={`tel:${c.phone.replace(/[^+\d]/g, "")}`} aria-label={`Call ${c.name ?? "this student"}`} className={btn.quiet}>
               <Phone aria-hidden /> <span className="type-num">{c.phone}</span>
@@ -215,9 +215,9 @@ function Setup({ setup, today, write, save, first = false }: { setup: CallSetup;
           </Rows>
         ) : null}
         <div className="flex min-w-0 flex-col gap-3">
-          <span role="group" aria-label="Days" className="flex flex-wrap gap-2">
+          <span role="group" aria-label="Days" className="grid grid-cols-4 gap-1 min-[380px]:grid-cols-7 sm:flex sm:flex-wrap sm:gap-2">
             {ORDER.map((d) => (
-              <button key={d} type="button" aria-pressed={days.includes(d)} aria-label={WEEKDAYS[d]} className={cn(btn.quiet, days.includes(d) && "bg-foreground! text-background!")} onClick={() => { setMsg(null); setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d]); }}>
+              <button key={d} type="button" aria-pressed={days.includes(d)} aria-label={WEEKDAYS[d]} className={cn(btn.quiet, "max-sm:px-0", days.includes(d) && "bg-foreground! text-background!")} onClick={() => { setMsg(null); setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d]); }}>
                 {WEEKDAYS[d]!.slice(0, 3)}
               </button>
             ))}

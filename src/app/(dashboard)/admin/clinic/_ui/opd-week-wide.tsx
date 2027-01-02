@@ -63,7 +63,7 @@ export function OpdWeekWide({ days, today, start, sessionHref, addHref, weekHref
               <span className="sr-only">Time of day</span>
             </th>
             {week.map((d) => (
-              <th key={d} scope="col" aria-current={d === today ? "date" : undefined} className={cn("border-b border-[var(--ds-card-line)] px-3 py-2 text-left font-bold", d === today && "bg-[var(--ds-tint)]")}>
+              <th key={d} scope="col" aria-current={d === today ? "date" : undefined} className={cn("border-b border-[var(--ds-card-line)] px-2 py-2 text-left font-bold 2xl:px-3", d === today && "bg-[var(--ds-tint)]")}>
                 {dayShort(d)}
                 {d === today ? <span className="ml-1.5 font-semibold text-link">Today</span> : null}
               </th>
@@ -77,7 +77,7 @@ export function OpdWeekWide({ days, today, start, sessionHref, addHref, weekHref
                 {BATCH_LABEL[b]}
               </th>
               {week.map((d) => (
-                <td key={d} className={cn("border-b border-l border-[var(--ds-hairline)] p-3 align-top", d === today && "bg-[var(--ds-tint)]")}>
+                <td key={d} className={cn("border-b border-l border-[var(--ds-hairline)] px-2 py-3 align-top 2xl:px-3", d === today && "bg-[var(--ds-tint)]")}>
                   <Cell s={at(d, b)} today={today} label={`${BATCH_LABEL[b]}, ${dayShort(d)}`} page={sessionHref(d, b)} add={canWrite && freeAt(d, b) > 0 ? addHref(d, b) : null} />
                 </td>
               ))}

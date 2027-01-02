@@ -32,6 +32,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
   });
   return (
     <PageFrame
+      width="reading"
       back={{ href: "/practise", label: "Practise" }}
       title={LEADERBOARD.label}
       lead={

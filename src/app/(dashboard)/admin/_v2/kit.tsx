@@ -42,7 +42,7 @@ export const link = "font-semibold text-link underline-offset-4 outline-none hov
 /** Table parts. The table is for 768px and wider; phones get rows. */
 export const table = {
   root: "w-full border-separate border-spacing-0 type-small",
-  th: "sticky top-[var(--top-h)] z-[2] border-b border-[var(--ds-card-line)] bg-background px-3 py-2 text-left align-bottom type-caption font-semibold text-muted-foreground first:pl-0 last:pr-0",
+  th: "sticky top-[var(--top-h)] z-[2] border-b border-[var(--ds-card-line)] bg-background px-3 py-2 text-left align-middle type-caption font-semibold text-muted-foreground first:pl-0 last:pr-0",
   td: "border-b border-[var(--ds-hairline)] px-3 py-2.5 align-middle first:pl-0 last:pr-0",
   tr: "group/tr transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] aria-selected:bg-[color-mix(in_oklab,var(--link)_9%,transparent)]",
   num: "text-right whitespace-nowrap type-num",
@@ -52,7 +52,7 @@ export const table = {
 /* Page                                                              */
 /* ---------------------------------------------------------------- */
 
-/** The admin page: wide frame, one H1, one quiet line, actions on the right (wrap under the title on phones). */
+/** The admin page: wide frame (a narrower one starts at the left, under its tabs), one H1, one quiet line, actions on the right (wrap under the title on phones). */
 export function AdminPage({
   title,
   lead,
@@ -79,7 +79,7 @@ export function AdminPage({
   // A deep page with a way back shows where it sits instead: Home / place / back / this page.
   const trail = crumbs?.length ? crumbs : back && typeof title === "string" ? crumbsFromBack(back, title) : undefined;
   return (
-    <PageFrame width={width} area="admin" className={cn("gap-[var(--ds-5)] md:gap-[var(--ds-6)]", className)}>
+    <PageFrame width={width} area="admin" className={cn("gap-[var(--ds-5)] md:gap-[var(--ds-6)]", width !== "wide" && "mx-0", className)}>
       <div data-admin-v2 className="contents">
       <header className="flex min-w-0 flex-col gap-1">
           {/* Where the admin came from (Today, a student), when the breadcrumb does not already name it. */}
@@ -246,8 +246,10 @@ export function Meter({ pct, label, tone = "info", className }: { pct: number; l
 
 /** Numbers in one quiet line (label under value), separated by space, never boxed. */
 export function Figures({ items, className }: { items: { value: React.ReactNode; label: React.ReactNode; href?: string }[]; className?: string }) {
+  // On a phone the last row is never one number alone when three side by side come out better.
+  const three = items.length === 5 || items.length % 3 === 0;
   return (
-    <ul className={cn("grid min-w-0 grid-cols-2 gap-x-6 gap-y-4 sm:flex sm:flex-wrap sm:gap-x-10", className)}>
+    <ul className={cn("grid min-w-0 gap-y-4 sm:flex sm:flex-wrap sm:gap-x-8", three ? "grid-cols-3 gap-x-4" : "grid-cols-2 gap-x-6", className)}>
       {items.map((it, i) => {
         const body = (
           <>
@@ -273,13 +275,14 @@ export function Figures({ items, className }: { items: { value: React.ReactNode;
 
 /** The empty state of a list: one plain sentence, an optional next step. */
 export function Empty({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <p className={cn("border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground", className)}>{children}</p>;
+  return <p data-keep className={cn("border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground", className)}>{children}</p>;
 }
 
 /** A warning or failure line (storage nearly full, a loader failed). */
 export function Notice({ tone = "warn", children, className }: { tone?: "warn" | "alert"; children: React.ReactNode; className?: string }) {
   return (
     <p
+      data-keep
       role={tone === "alert" ? "alert" : "status"}
       className={cn(
         "flex min-w-0 items-start gap-2 rounded-md px-3 py-2.5 type-small [overflow-wrap:anywhere]",
@@ -390,10 +393,10 @@ export function Field({ label, hint, className, children }: { label: React.React
   );
 }
 
-/** A closed-by-default group for rarely used controls. One hairline, no box. */
+/** A closed-by-default group for rarely used controls. One hairline, no box; under a list, whose last line is there already, none (admin-v2.css). */
 export function More({ summary, open, className, children }: { summary: React.ReactNode; /** Open at first (the address asked for what is inside). */ open?: boolean; className?: string; children: React.ReactNode }) {
   return (
-    <details open={open} className={cn("group min-w-0 border-t border-[var(--ds-hairline)] pt-1", className)}>
+    <details open={open} data-more className={cn("group min-w-0 border-t border-[var(--ds-hairline)] pt-1", className)}>
       <summary className="inline-flex min-h-11 cursor-pointer items-center type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">{summary}</summary>
       <div className="mt-2 min-w-0">{children}</div>
     </details>

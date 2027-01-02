@@ -98,7 +98,7 @@ export function TodayQueue({ rows, actions, whole = true }: { rows: QueueRow[]; 
   return (
     <div className="flex min-w-0 flex-col gap-4">
       {list(left.slice(0, SHOWN), "Waiting for you")}
-      {left.length > SHOWN ? <Fold title={`${left.length - SHOWN} more`}>{list(left.slice(SHOWN), "More waiting")}</Fold> : null}
+      {left.length > SHOWN ? <Fold title={`${left.length - SHOWN} more`} className="-mt-4 border-t-0">{list(left.slice(SHOWN), "More waiting")}</Fold> : null}
     </div>
   );
 }

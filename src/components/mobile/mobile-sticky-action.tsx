@@ -23,6 +23,7 @@ export function MobileStickyAction({
   children,
   meta,
   offsetForNav = false,
+  wide = false,
   className,
 }: {
   children: React.ReactNode;
@@ -30,6 +31,8 @@ export function MobileStickyAction({
   meta?: React.ReactNode;
   /** Pad above the bottom nav when the shell tab bar is visible. */
   offsetForNav?: boolean;
+  /** The page under it takes the whole width (a lecture): the buttons end where the page ends. */
+  wide?: boolean;
   className?: string;
 }) {
   const ref = React.useRef<HTMLDivElement>(null);
@@ -67,7 +70,7 @@ export function MobileStickyAction({
         ...(offsetForNav ? { marginBottom: "var(--nav-h, 0px)" } : null),
       }}
     >
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-1.5 px-4 pt-3">
+      <div className={cn("mx-auto flex w-full flex-col gap-1.5 px-4 pt-3", wide ? "max-w-7xl sm:px-6" : "max-w-2xl")}>
         {meta ? (
           <div className="text-caption font-medium text-muted-foreground">{meta}</div>
         ) : null}

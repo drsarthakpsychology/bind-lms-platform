@@ -117,7 +117,7 @@ export function NotificationsListV2({ rows }: { rows: NoteRow[] }) {
                     {n.unread ? <span className="sr-only">Unread: </span> : null}
                     {n.title}
                   </span>
-                  {n.body ? <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{preview(n.body)}</span> : null}
+                  {n.body ? <span className="max-w-[60ch] type-small text-muted-foreground [overflow-wrap:anywhere]">{preview(n.body)}</span> : null}
                 </span>
                 {n.word ? <span className="shrink-0 self-center type-small font-semibold">{n.word}</span> : null}
               </Link>

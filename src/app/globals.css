@@ -1805,30 +1805,33 @@ html[data-cvd="on"] .bg-destructive {
   initial-value: 0;
 }
 @keyframes ds-count { from { --ds-n: 0; } }
+/* The real number stands in the line like any word. Only while it counts is it
+   see-through, with the counting one over it; then that one is gone. (Left on the
+   page it kept its old size when the letters changed, as on a turned phone.) */
+@keyframes ds-count-hide { from, to { color: transparent; } }
+@keyframes ds-count-show { from, to { opacity: 1; } }
 .ds-count-wrap {
-  display: inline-flex;
-  align-items: baseline;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .ds-count {
   --ds-n: var(--ds-to);
-  display: inline-grid;
+  position: relative;
+  display: inline-block;
   counter-reset: ds-n var(--ds-n);
 }
-.ds-count-real {
-  grid-area: 1 / 1;
-  color: transparent;
-}
 .ds-count::after {
-  grid-area: 1 / 1;
-  justify-self: start;
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
   content: counter(ds-n);
   content: counter(ds-n) / "";
 }
 @media (prefers-reduced-motion: no-preference) {
-  .ds-count {
-    animation: 700ms var(--ds-ease-strong) 120ms both ds-count;
-  }
+  .ds-count { animation: 700ms var(--ds-ease-strong) 120ms both ds-count; }
+  .ds-count-real { animation: 700ms linear 120ms backwards ds-count-hide; }
+  .ds-count::after { animation: 700ms linear 120ms backwards ds-count-show; }
 }
 
 /* ---- Success: the done band lands, the tick draws ---- */
@@ -2094,9 +2097,11 @@ html[data-cvd="on"] .bg-destructive {
 .ds-tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(8.25rem, auto);
+  grid-auto-rows: minmax(6.25rem, auto);
   gap: 0.625rem;
 }
+/* While loading the height is not known yet: about that of a date. */
+.ds-tiles-still { grid-auto-rows: minmax(8.25rem, auto); }
 @media (min-width: 1024px) {
   .ds-tiles {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2107,8 +2112,6 @@ html[data-cvd="on"] .bg-destructive {
 .ds-tiles-low { grid-auto-rows: minmax(6.25rem, auto); }
 .ds-tiles-low .ds-tile { gap: 0.5rem; }
 .ds-tiles-low .ds-tile-cell[data-size] .ds-big { font-size: 2.25rem; }
-/* Tiles read side by side: their words start on the same line. */
-.ds-tile.ds-tile-start { justify-content: flex-start; }
 .ds-tiles-low .ds-tile-top { font-weight: 650; }
 .ds-tile-cell { min-width: 0; }
 .ds-tile-cell[data-size="2"] { grid-column: span 2; }
@@ -2134,8 +2137,9 @@ html[data-cvd="on"] .bg-destructive {
   height: 100%;
   min-width: 0;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 1rem;
+  /* Name, then what it says, from the top: no hole between them, and tiles side by side read on one line. */
+  justify-content: flex-start;
+  gap: 0.75rem;
   border-radius: var(--ds-radius);
   padding: 1rem;
   background: var(--tile-bg);
@@ -2165,11 +2169,14 @@ a.ds-tile:active { scale: 0.985; }
 .ds-tile-art { flex: none; width: 3.25rem; height: 3.25rem; pointer-events: none; }
 .ds-tile-cell[data-size="2"] .ds-tile-art { position: absolute; right: 1rem; bottom: 1rem; width: 5.25rem; height: 5.25rem; }
 .ds-tile-cell[data-size="2"][data-art] .ds-tile-body { padding-right: 6.25rem; }
+.ds-tile-cell[data-size="2"][data-art] > .ds-tile { min-height: 7.25rem; }
 /* A page on a hub: its picture, its name at the foot. */
 .ds-tile-hub .ds-tile-top:empty { display: none; }
 .ds-tile-hub .ds-tile-top svg { width: 1.75rem; height: 1.75rem; stroke-width: 1.75; }
 .ds-tile-cell[data-tone="plain"] .ds-tile-hub .ds-tile-top { color: var(--link); }
-.ds-tile-cell[data-size="2"] .ds-tile-hub { justify-content: flex-end; }
+/* A wide one: words and picture on one middle line. */
+.ds-tile-cell[data-size="2"] .ds-tile-hub { justify-content: center; }
+.ds-tile-cell[data-size="2"] .ds-tile-hub .ds-tile-art { top: 0; bottom: 0; margin-block: auto; }
 .ds-tile-cell[data-size="2"] .ds-tile-hub .ds-tile-title { font-size: 1.5rem; line-height: 1.75rem; }
 /* A tile that is still loading. */
 .ds-tile-bone { display: block; height: 1rem; border-radius: 6px; background: color-mix(in srgb, var(--foreground) 9%, transparent); }
@@ -2179,11 +2186,24 @@ a.ds-tile:active { scale: 0.985; }
 .ds-blocks > [data-on] { background: var(--link); }
 .ds-tile-cell[data-tone="blue"] .ds-blocks > span { background: color-mix(in srgb, #ffffff 28%, var(--tile-bg)); }
 .ds-tile-cell[data-tone="blue"] .ds-blocks > [data-on] { background: #ffffff; }
-/* The big number: a date, a count. */
-.ds-big { font-size: clamp(2rem, 10vw, 2.75rem); line-height: 1; font-weight: 850; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ds-tile-cell[data-size="2"] .ds-big { font-size: clamp(2.75rem, 15vw, 4rem); }
+/* A number, what is left beside it, the blocks under both: no higher than the tiles next to it. */
+.ds-tile-body:has(> .ds-blocks) { flex-flow: row wrap; align-items: baseline; column-gap: 0.5rem; }
+.ds-tile-body > .ds-blocks { flex: 1 0 100%; }
+/* The big number: a date, a count. One size from 360px, so nothing changes when a phone is turned. */
+.ds-big { font-size: 2.5rem; line-height: 1; font-weight: 850; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ds-tile-cell[data-size="2"] .ds-big { font-size: 3.5rem; }
+.ds-tile-cell[data-size="2"][data-art] .ds-big[data-long] { font-size: 2.5rem; }
 /* "Tomorrow" is a word, not a number: it fits half a phone. */
-.ds-tile-cell[data-size="1"] .ds-big[data-long] { font-size: clamp(1.5rem, 7vw, 1.875rem); line-height: 1.15; }
+.ds-tile-cell[data-size="1"] .ds-big[data-long] { font-size: 1.625rem; line-height: 1.15; }
+/* The smallest phones: a long word stays in one piece. */
+@media (max-width: 359px) {
+  .ds-tile { padding: 0.75rem; }
+  .ds-tile-top { gap: 0.375rem; }
+  .ds-tile-title { font-size: 1rem; line-height: 1.25rem; }
+  .ds-big { font-size: 2rem; }
+  .ds-tile-cell[data-size="2"] .ds-big { font-size: 3rem; }
+  .ds-tile-cell[data-size="1"] .ds-big[data-long] { font-size: 1.5rem; }
+}
 @media (min-width: 1024px) {
   .ds-tile { padding: 1.125rem; }
   .ds-tile-cell[data-size="2"] .ds-tile-title { font-size: 1.5rem; line-height: 1.75rem; }
@@ -2287,6 +2307,12 @@ a.ds-day:active { scale: 0.92; }
 :root:has([data-look="blocks"]) .app-side .side-wide { border-color: #767676; }
 @container side (max-width: 7rem) {
   :root:has([data-look="blocks"]) .app-side .nav-link { min-height: 4rem; font-size: 0.75rem; }
+}
+/* A phone on its side: every place fits without sliding. */
+@media (max-height: 479px) {
+  @container side (max-width: 7rem) {
+    :root:has([data-look="blocks"]) .app-side .nav-link { min-height: 3.125rem; padding-block: 0.25rem; gap: 0.125rem; }
+  }
 }
 :root:has([data-look="blocks"]) .bottom-tabs a[data-lit] { color: var(--link); }
 

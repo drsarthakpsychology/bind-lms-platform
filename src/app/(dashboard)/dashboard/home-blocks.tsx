@@ -113,12 +113,21 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
     c?.form ? <Tile key="form" tone="wash" href="/opd?view=availability" icon={<ClipboardCheck />} label="My OPD answers" title={c.form.title} meta={c.form.meta} /> : null,
     c?.scan && !scanNow ? <Tile key="scan" href="/attendance/scan" icon={<ScanLine />} label="Scan" title={c.scan.title} meta="Opens 30 minutes before" /> : null,
     c?.team ? <Tile key="team" href={MY_TEAM_HREF} icon={<Users />} label="My team" title={c.team.title} meta={c.team.meta} /> : null,
-    c ? <Tile key="cant" size={last} art={last === 2 ? "away" : undefined} href={CANT_COME_HREF} prefetch={false} icon={<CalendarX2 />} title="Leave" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null,
+    c ? <Tile key="cant" size={last} art={last === 2 ? "away" : undefined} href={CANT_COME_HREF} prefetch={false} icon={<CalendarX2 />} label={c.leavesLeft !== null ? "Leave" : undefined} title={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : "Leave"} /> : null,
     clinic === "failed" ? <Tile key="failed" size={ended || lecturesOnly ? 1 : last} href="/clinic" icon={<Stethoscope />} label="Clinic" title="Did not load" meta="Try again" /> : null,
     ended || lecturesOnly ? <Tile key="certs" size={last} href="/achievements" icon={<Award />} label="Certificates" title="See what you earned" /> : null,
     help && (help.open || help.call) ? <Tile key="call" href={help.call ? "/calls" : "/calls?open=call"} prefetch={false} icon={<PhoneCall />} label={help.call ? "Your call" : undefined} title={help.call ?? HELP_WORDS.book} meta={help.call ? undefined : HELP_WORDS.bookMeta} /> : null,
     help ? <Tile key="problem" size={help.open || help.call ? 1 : 2} href="/calls?open=problem" prefetch={false} icon={<MessageSquareWarning />} title={HELP_WORDS.problem} meta={HELP_WORDS.problemMeta} /> : null,
   ]);
+  // One tile alone would be a wide box with a few words in it: it is a row.
+  const alone = halves === 1 && !c && !updates && !teamUpdate && !help;
+  const aloneRow = tasks ? (
+    <Row href={tasks.href} icon={<ClipboardCheck />} title="Tasks" meta={tasks.meta} />
+  ) : clinic === "failed" ? (
+    <Row href="/clinic" icon={<Stethoscope />} title="Clinic" meta="Did not load. Try again" />
+  ) : (
+    <Row href="/achievements" icon={<Award />} title="Certificates" meta="See what you earned" />
+  );
   return (
     <PageFrame area="home" width="hub" className="gap-6 md:gap-8">
       <header className="flex min-w-0 flex-col gap-1">
@@ -157,7 +166,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
 
       {assignments}
 
-      {restCells ? <TileGrid label="More for today" className={cn("ds-tiles-dense", (updates || teamUpdate) && halves === 3 ? "lg:grid-cols-2!" : tileCols(restCells))}>
+      {alone ? <RowList>{aloneRow}</RowList> : restCells ? <TileGrid label="More for today" className={cn("ds-tiles-dense", (updates || teamUpdate) && halves === 3 ? "lg:grid-cols-2!" : tileCols(restCells))}>
         {more.slice(0, 2)}
         {updates}
         {teamUpdate}
@@ -195,7 +204,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
 export function DateTileBlock({ t, size, label, ...tile }: { t: Exclude<OpdTile, null>; size: 1 | 2; label: string; tone: "blue" | "wash"; art: "opd" | "class"; href: string; icon: React.ReactNode }) {
   // Half a phone has room for the words only: no picture there.
   const { art, ...rest } = tile;
-  const base = { ...rest, size, art: size === 2 ? art : undefined, className: "ds-tile-start" };
+  const base = { ...rest, size, art: size === 2 ? art : undefined };
   if (t.kind === "words") return <Tile {...base} label="OPD" title={t.title} meta={t.meta} />;
   return (
     <Tile
@@ -215,7 +224,7 @@ export function DateTileBlock({ t, size, label, ...tile }: { t: Exclude<OpdTile,
 
 /** One update, in at most three lines: the team lead's newest, or the newest change to my OPD days. */
 export function UpdateTile({ href, text, label = "Updates" }: { href: string; text: string; label?: string }) {
-  return <Tile tone="wash" size={2} href={href} icon={<Megaphone />} className="ds-tile-start" label={label} title={<span className="line-clamp-3 text-base leading-snug">{text}</span>} />;
+  return <Tile tone="wash" size={2} href={href} icon={<Megaphone />} label={label} title={<span className="line-clamp-3 text-base leading-snug">{text}</span>} />;
 }
 
 /** Today while its data comes: the title is known, and the tiles keep their places, so nothing jumps. */
