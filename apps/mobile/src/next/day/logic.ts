@@ -92,7 +92,7 @@ export function casesNow(opd: OpdPage, visits: readonly ClinicVisitCase[], today
   const returned = visits.find((v) => v.state === "sent_back");
   const next = Array.from({ length: Math.max(0, opd.total - opd.done) }, (_, i) => opd.done + i + 1).find((n) => !sent.includes(n)) ?? null;
   const inRow = sent.length > 0 && sent[sent.length - 1]! - sent[0]! === sent.length - 1;
-  const line = returned ? `Case ${from(returned) + firstWrong(returned).no} came back` : sent.length ? `${inRow ? caseWords(sent[0]! - 1, sent.length) : `Cases ${nameList(sent.map(String))}`} ${sent.length > 1 ? "are" : "is"} with Kavya` : next ? `Case ${next} is next` : "All cases are done";
+  const line = returned?.noCase ? "Your OPD day came back" : returned ? `Case ${from(returned) + firstWrong(returned).no} came back` : sent.length ? `${inRow ? caseWords(sent[0]! - 1, sent.length) : `Cases ${nameList(sent.map(String))}`} ${sent.length > 1 ? "are" : "is"} with Kavya` : next ? `Case ${next} is next` : "All cases are done";
   return { done: opd.done, total: opd.total, sent, next, line };
 }
 /** Tasks that can still be sent: the ones that came back first, then soonest first. */
@@ -134,7 +134,7 @@ export type OpdThing = {
   /** Reflections of this day still to write. */
   write: ReflectionCase[];
 };
-export type Phase = "before" | "wait" | "open" | "in" | "left" | "missed" | "leave" | "cancelled" | "held";
+export type Phase = "before" | "wait" | "open" | "in" | "left" | "missed" | "over" | "leave" | "cancelled" | "held";
 export type SessionThing = { kind: "session"; key: string; s: ClinicSession; date: string; start: string; end: string; online: boolean; phase: Phase; asked: LeaveRequest | null; question: boolean };
 export type Thing = OpdThing | SessionThing;
 
@@ -183,6 +183,9 @@ export function opdStep(x: StepOf, now: Now): OpdStep {
   return x.onWay || x.packed || now.minute >= minutesOf(x.start) - 30 ? "way" : "ready";
 }
 
+/** They had to come (the same rule as the website, src/lib/clinic/missed.ts): never an optional class or one before their first day. */
+const owed = (s: Pick<ClinicSession, "required" | "mine">): boolean => s.required ?? !!s.mine;
+
 export function sessionPhase(s: ClinicSession, now: Now): Phase {
   if (s.status === "cancelled") return "cancelled";
   const m = s.mine;
@@ -191,7 +194,7 @@ export function sessionPhase(s: ClinicSession, now: Now): Phase {
   if (m?.inAt) return "in";
   if (m?.onlineHeld) return "held";
   if (scanOpen(s)) return "open";
-  if (s.date < now.today || (s.date === now.today && (now.minute >= minutesOf(s.end) || !!s.checkIn))) return "missed";
+  if (s.date < now.today || (s.date === now.today && (now.minute >= minutesOf(s.end) || !!s.checkIn))) return owed(s) ? "missed" : "over";
   return s.date === now.today && now.minute >= minutesOf(s.start) ? "wait" : "before";
 }
 
@@ -248,7 +251,7 @@ export const leftNow = (t: Thing, now: Now): boolean => t.kind === "session" && 
 /** Nothing more to do with it. */
 export function isDone(t: Thing): boolean {
   if (t.kind === "opd") return t.step === "done" || t.step === "leave" || t.step === "notgone";
-  return t.phase === "missed" || t.phase === "leave" || t.phase === "held" || t.phase === "cancelled" || (t.phase === "left" && !t.question);
+  return t.phase === "missed" || t.phase === "over" || t.phase === "leave" || t.phase === "held" || t.phase === "cancelled" || (t.phase === "left" && !t.question);
 }
 /** It runs now: always in front. */
 export function isLive(t: Thing, now: Now): boolean {
@@ -288,6 +291,7 @@ export function seen(t: ClinicDayTap, what: "reached" | "left", now: Now, words:
 export const reachFact = (t: OpdThing, now: Now): FaceFact | null =>
   t.taps && t.life && !t.life.reached && t.date === now.today && !["cancelled", "leave", "ready", "way"].includes(t.step) ? { icon: "pin", text: "You did not say that you reached", undo: "reach" } : null;
 export const opdHref = (t: Pick<OpdThing, "date">): string => `/clinic/opd?day=${t.date}`;
+export const noCaseHref = (id: string): string => `/clinic/no-case?day=${encodeURIComponent(id)}`;
 export const papersHref = (id: string): string => `/clinic/papers?day=${encodeURIComponent(id)}`;
 export const reflectionHref = (caseId: string): string => `/clinic/reflection/${encodeURIComponent(caseId)}`;
 export const sessionHref = (id: string): string => `/clinic/session/${encodeURIComponent(id)}`;
@@ -305,6 +309,7 @@ export function opdFace(t: OpdThing, now: Now, o: { way: number; packed: boolean
   const verb = n > 1 ? "are" : "is";
   const withKavya: FaceFact = t.sent?.state === "accepted" ? { icon: "check", text: `${mine} ${verb} accepted` } : { icon: "send", text: `${mine} ${verb} sent, Kavya reads ${n > 1 ? "them" : "it"}` };
   const page: Do = { to: opdHref(t) };
+  if (t.sent?.noCase && !t.pack && (t.step === "back" || t.step === "done")) return noCaseFace(t, now, base);
   switch (t.step) {
     case "cancelled":
       return { ...base, tone: "off", lead: `${relWord(t.date, now.today)}, ${clock(t.start)}`, big: "Cancelled", facts: keepFacts({ icon: "leave", text: "You do not need to come" }, { icon: "calendar", text: "You will be told your new day" }, !!o.read && { icon: "eye", text: "Kavya sees that you read it" }), button: o.canRead && !o.read ? { word: "I have read it", icon: "check", do: { run: "readCancel" } } : NEXT };
@@ -341,6 +346,13 @@ export function opdFace(t: OpdThing, now: Now, o: { way: number; packed: boolean
   }
 }
 
+/** "I didn't get a case": what stands about it, in words. */
+export const noCaseFact = (t: Pick<OpdThing, "sent">): { icon: IconName; text: string } => (t.sent?.state === "accepted" ? { icon: "check", text: "You went and got no case. You are present" } : { icon: "send", text: "Sent: no case. Kavya checks it" });
+function noCaseFace(t: OpdThing, now: Now, base: Pick<Face, "kind" | "icon" | "to">): Face {
+  if (t.step === "back") return { ...base, lead: "Kavya sent it back", big: "Sent back", facts: keepFacts({ icon: "message", text: t.sent?.note || "Look at it again" }, reachFact(t, now)), button: { word: "Look at it", icon: "next", do: { to: papersHref(t.id) } } };
+  return { ...base, lead: dayLine(t.date), big: t.sent?.state === "accepted" ? "Present" : "No case", facts: keepFacts(noCaseFact(t), reachFact(t, now)), button: NEXT };
+}
+
 export function sessionFace(t: SessionThing, now: Now): Face {
   const { s } = t;
   const base = { kind: t.online ? "Online session" : "Session", icon: (t.online ? "play" : "people") as IconName, to: sessionHref(s.id) };
@@ -364,6 +376,8 @@ export function sessionFace(t: SessionThing, now: Now): Face {
     }
     case "missed":
       return { ...base, lead: "It was at", big: clock(t.start), facts: keepFacts(topic, { icon: "cross", text: "You were not in this session" }), button: NEXT };
+    case "over":
+      return { ...base, lead: "It was at", big: clock(t.start), facts: keepFacts(topic, { icon: "check", text: "You did not have to come" }), button: NEXT };
     case "open":
       return { ...base, lead: "Kavya has started", big: clock(t.start), facts: keepFacts(topic, place), button: t.online ? { word: "Join", icon: "play", do: { run: "join" } } : { word: "Scan code", icon: "camera", do: { to: "/clinic/scan" } } };
     default:
@@ -385,9 +399,9 @@ export function todayNews(front: Thing | null, all: readonly Thing[], now: Now):
   return today.length ? "Nothing more today" : "Nothing today";
 }
 /** The newest session they missed, for a week: a wrong mark or a recording is easy to overlook. */
-export function latestMiss(rows: readonly { sessionId: string; date: string; title: string; kind: ClinicSession["kind"]; state: string; start?: string }[], list: readonly Thing[], now: Now): { id: string; title: string; date: string } | null {
+export function latestMiss(rows: readonly { sessionId: string; date: string; title: string; kind: ClinicSession["kind"]; state: string; start?: string; required?: boolean }[], list: readonly Thing[], now: Now): { id: string; title: string; date: string } | null {
   const all = [
-    ...rows.filter((r) => r.state === "missed" && !isOpdKind(r.kind)).map((r) => ({ id: r.sessionId, title: r.title, date: r.date, start: r.start ?? "" })),
+    ...rows.filter((r) => r.state === "missed" && r.required !== false && !isOpdKind(r.kind)).map((r) => ({ id: r.sessionId, title: r.title, date: r.date, start: r.start ?? "" })),
     ...list.filter((t): t is SessionThing => t.kind === "session" && t.phase === "missed").map((t) => ({ id: t.s.id, title: sessionTitle(t.s), date: t.date, start: t.start })),
   ].filter((x) => x.date <= now.today && daysBetween(x.date, now.today) <= 7);
   const last = all.sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start))[0];

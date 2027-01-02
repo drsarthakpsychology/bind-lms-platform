@@ -31,7 +31,7 @@ function Share({ at, done }: { at: number; done: boolean }) {
 
 /** A family: what is inside, opened in place. */
 function FamilyCard({ f, on, onPress }: { f: Shelf; on: boolean; onPress: () => void }) {
-  const { c } = useLook();
+  const { c, fit } = useLook();
   return (
     <Card pad={false} gap={0} testID={`family-${f.id}`}>
       <Press
@@ -45,7 +45,8 @@ function FamilyCard({ f, on, onPress }: { f: Shelf; on: boolean; onPress: () => 
       >
         <Icon name={f.icon} tone="word" size="large" />
         <View style={{ flex: 1, gap: 2 }}>
-          <T v="h3">{f.title}</T>
+          {/* "Antidepressants" stays one word on the smallest phone. */}
+          <T v="h3" style={fit === "tight" ? { fontSize: 15, lineHeight: 20 } : undefined}>{f.title}</T>
           <T v="small">{f.read ? `${f.read} of ${f.all} read` : f.line}</T>
         </View>
         <Icon name={on ? "up" : "down"} tone="word" size="small" />

@@ -24,7 +24,7 @@ const TONE: Record<string, string> = {
 };
 
 const STATUS_LABEL: Record<MyCredential["status"], string> = {
-  draft: "Waiting for approval",
+  draft: "Kavya checks it",
   approved: "Approved",
   issued: "Issued",
   revoked: "Revoked",

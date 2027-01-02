@@ -126,7 +126,7 @@ export function rangeLine(r: { from: string; to: string; days?: number }): strin
   const n = r.days ?? rangeDays(r.from, r.to);
   return r.from === r.to ? `${dateLabel(r.from)}, 1 day` : `${dateLabel(r.from)} to ${dateLabel(r.to)}, ${n} days`;
 }
-export const RANGE_STATE: Record<W.ClinicOpdAwayRangeStatus, string> = { approved: "Counted", pending: "Waiting for the admin's OK", declined: "Not approved" };
+export const RANGE_STATE: Record<W.ClinicOpdAwayRangeStatus, string> = { approved: "Counted", pending: "Waiting for the admin's OK", declined: "Declined" };
 /** A student may take back a waiting stretch, or a counted one that starts on or after the first date they can still change. */
 export const canTakeBack = (r: W.ClinicOpdAwayRange, editableFrom: string): boolean => r.status === "pending" || (r.status === "approved" && (!editableFrom || r.from >= editableFrom));
 

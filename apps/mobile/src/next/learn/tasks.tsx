@@ -27,7 +27,7 @@ export function Tasks() {
   };
   const todo = (q.data?.items ?? []).filter(open).sort((a, b) => (a.dueAt ?? "9").localeCompare(b.dueAt ?? "9"));
   return (
-    <Screen title={todo.length ? `${todo.length} to send` : "Tasks"} back="/learn" testID="tasks" onRefresh={q.refetch}>
+    <Screen title="Tasks" back="/learn" testID="tasks" onRefresh={q.refetch}>
       <Load q={q} what="your tasks" isEmpty={(d) => !d.items.length} empty={<Empty title="No tasks">When a lecture has a task, it shows here and on Today.</Empty>}>
         {(d) => (
           <Stack gap={14}>

@@ -30,6 +30,8 @@ export type DeskFile = { paperId: string; name: string | null; caseNo?: number |
 /** The PDFs a student sent for this day, case 1 first as the server gives them. */
 export const filesOf = (r: Row): DeskFile[] => {
   const v = r.visit;
+  // Went and got no case: there is nothing to open.
+  if (v?.noCase) return [];
   return v && v.files.length > 1 ? v.files.map((f) => ({ paperId: f.paperId, name: f.name, caseNo: f.caseNo })) : v?.paperId ? [{ paperId: v.paperId, name: null }] : [];
 };
 /** "3 cases"; says so when there are fewer PDFs than cases, because each case has its own. */

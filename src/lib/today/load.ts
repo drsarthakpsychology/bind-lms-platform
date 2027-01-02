@@ -14,6 +14,7 @@ import { liveAttendance } from "@/lib/clinic/admin";
 import { changeReplacements } from "@/lib/clinic/change-requests";
 import { balanceOf, cohortList, cohortStudents, loadBundle, myVisits, opdSessionOf, opdToMark, quotaFor, seenCohorts, type Bundle, type Db, type Person } from "@/lib/clinic/data";
 import { opdPeople } from "@/lib/clinic/day-life";
+import { waitingNoCases } from "@/lib/clinic/no-case-read";
 import { listPapers } from "@/lib/clinic/papers/review";
 import { requestsWithDays, type RequestWithDay } from "@/lib/clinic/requests";
 import { loadRounds, publishedRound } from "@/lib/clinic/rounds";
@@ -113,7 +114,7 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
       if (tableMissing(r.error)) return [];
       throw new Error(r.error.message ?? "papers of ended batches could not be read");
     }
-    const has = new Set((r.data ?? []).map((x) => x.cohort_id));
+    const has = new Set([...(r.data ?? []).map((x) => x.cohort_id), ...(await waitingNoCases(db, ended.map((c) => c.id)).catch(() => [])).map((c) => c.cohortId)]);
     return ended.filter((c) => has.has(c.id)).map((c) => ({ id: c.id, name: c.name, ended: true as const }));
   };
   const oldPapers = async () => void (await Promise.all(((await part(["paper"], null, withPapers)) ?? []).map(paperCards)));

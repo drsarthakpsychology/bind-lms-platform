@@ -269,7 +269,7 @@ function RequestLine({ r, canWrite, onDelete }: { r: RemovalRequest; canWrite: b
         </T>
       ) : canWrite ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-          {r.accountGone ? null : <SmallButton label="Approve and delete" danger onPress={() => onDelete(r)} testID={`request-approve-${r.id}`} />}
+          {r.accountGone ? null : <SmallButton label="Accept and delete" danger onPress={() => onDelete(r)} testID={`request-approve-${r.id}`} />}
           <SmallButton label="Decline" onPress={() => setDeclining(true)} testID={`request-decline-${r.id}`} />
         </View>
       ) : null}

@@ -19,7 +19,7 @@ export function TeamPage() {
   const chat = useMyRound().data?.schedule?.team?.chatLink ?? null;
   const d = q.data;
   return (
-    <Screen title={d?.team?.name ?? "My team"} under={d?.team?.time} back="/clinic" onRefresh={() => q.refetch()} testID="clinic-team" aside={d?.team ? <People d={d} chat={chat} /> : null}>
+    <Screen title="My team" under={d?.team ? [d.team.name, d.team.time].filter(Boolean).join(", ") : undefined} back="/clinic" onRefresh={() => q.refetch()} testID="clinic-team" aside={d?.team ? <People d={d} chat={chat} /> : null}>
       <Load q={q} skeleton="rows" what="your team">
         {(p) =>
           !p.team ? (

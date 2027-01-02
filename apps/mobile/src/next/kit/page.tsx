@@ -108,8 +108,9 @@ export function TitleBar({ title, over, onOver, under, back, side, still }: Titl
         <View style={{ flex: 1, minWidth: 0, paddingTop: over ? 0 : 8, paddingBottom: 8 }}>
           {over ? (
             onOver ? (
-              <Press onPress={onOver} label={`${over}. Change`} testID="title-over" style={{ flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", minHeight: target, marginTop: -4, marginBottom: -8, zIndex: 1 }}>
-                <T v="lead" tone="word">
+              <Press onPress={onOver} label={`${over}. Change`} testID="title-over" style={{ flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", maxWidth: "100%", minHeight: target, marginTop: -4, marginBottom: -8, zIndex: 1 }}>
+                {/* A long batch name ends in dots: a second line would stand on the title. Its whole name is read out and in the list. */}
+                <T v="lead" tone="word" numberOfLines={1} style={{ flexShrink: 1 }}>
                   {over}
                 </T>
                 <Icon name="down" size="small" tone="word" />

@@ -324,8 +324,8 @@ async function decideChangeIn(db: Db, row: DayRequestRow, body: ClinicDayDecisio
   }
   await notifyClinic({
     userIds: [row.user_id],
-    title: body.decision === "approve" ? "OPD change approved" : "OPD change not approved",
-    text: `${what}: ${body.decision === "approve" ? "approved" : "not approved"}.${noteLine}${days}`,
+    title: body.decision === "approve" ? "OPD change accepted" : "OPD change declined",
+    text: `${what}: ${body.decision === "approve" ? "accepted" : "declined"}.${noteLine}${days}`,
     sentBy: actor,
     link: "/opd",
   });
@@ -361,7 +361,7 @@ async function undoChange(db: Db, row: DayRequestRow, actor: string, now: number
   if (row.round_id && row.round_id !== cur.id) throw new ApiFail("conflict", `This request was for an older schedule. ${BY_HAND}`);
   const ctx = await internals.ctxFor(db, cur, now);
   const list = applied.days;
-  if (!list) throw new ApiFail("conflict", `This was approved before the earlier days were kept, so they cannot be put back exactly. ${BY_HAND}`);
+  if (!list) throw new ApiFail("conflict", `This was accepted before the earlier days were kept, so they cannot be put back exactly. ${BY_HAND}`);
   const awayOf = (u: string) => ctx.input.students.find((x) => x.userId === u)?.unavailable ?? [];
   const logged = (u: string, d: string) => (ctx.b.assignments as AssignmentRow[]).some((a) => a.user_id === u && a.date === d && ctx.logged.has(a.id));
   for (const { userId, mem } of list) {
@@ -435,7 +435,7 @@ async function changeDecided(db: Db, current: DayRequestRow, body: ClinicDayDeci
   // A copy: the old decision is put back from it if the schedule part fails.
   const row: DayRequestRow = { ...current };
   const approve = body.decision === "approve";
-  if ((row.status === "approved") === approve) throw new ApiFail("conflict", approve ? "This request is already approved." : "This request is already not approved.");
+  if ((row.status === "approved") === approve) throw new ApiFail("conflict", approve ? "This request is already accepted." : "This request is already declined.");
   const note = body.note?.trim() || null;
   if (!note) throw new ApiFail("bad_request", "Write a short note for the student: why it changed.", { fields: ["note"] });
   const schedule = row.kind === "date" || row.kind === "batch";
@@ -484,7 +484,7 @@ async function changeDecided(db: Db, current: DayRequestRow, body: ClinicDayDeci
   await notifyClinic({
     userIds: [row.user_id],
     title: "OPD change request changed",
-    text: `${what}: changed to ${approve ? "approved" : "not approved"}. ${note}${/[.!?]$/.test(note) ? "" : "."}${days}`,
+    text: `${what}: changed to ${approve ? "accepted" : "declined"}. ${note}${/[.!?]$/.test(note) ? "" : "."}${days}`,
     sentBy: actor,
     link: "/opd",
   });

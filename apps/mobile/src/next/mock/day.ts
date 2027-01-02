@@ -18,7 +18,7 @@ import { ME, personById } from "./people";
  * the model in /home/claude/final. Every tap changes it, so each scene can be walked to its end.
  */
 type File = { paperId: string; name: string | null; caseNo: number };
-type Visit = { id: string; date: string; start: string; end: string; state: "to_send" | "waiting" | "sent_back" | "accepted"; leave: "asked" | "yes" | "no" | null; cancelled: boolean; cases: number; files: File[]; up: File[]; note: string | null; sentAt: string | null };
+type Visit = { id: string; date: string; start: string; end: string; state: "to_send" | "waiting" | "sent_back" | "accepted"; leave: "asked" | "yes" | "no" | null; cancelled: boolean; cases: number; files: File[]; up: File[]; note: string | null; sentAt: string | null; /** They sent "I didn't get a case", with what happened. */ empty?: { note: string | null } | null };
 type Sess = { id: string; date: string; start: string; end: string; kind: "class" | "online_class"; title: string; place: string | null; link: string | null; open: boolean; ended: boolean; inAt: string | null; outAt: string | null; reason: string | null; leave: "pending" | "approved" | null; note: string | null; recording?: string };
 type Tap = { at: string; got: string };
 type Life = { reached: Tap | null; left: (Tap & { later: boolean }) | null; notThere: boolean; late: { minutes: 10 | 20 | 30; newTime: string; at: string; got: string } | null };
@@ -34,6 +34,8 @@ export const SCENES = {
   evening: "Forgot to say I have left",
   papers: "Papers to send",
   waiting: "Papers sent",
+  nocase: "Sent: no case",
+  nocaseback: "No case, sent back",
   back: "Papers sent back",
   accepted: "Papers accepted",
   missing: "Papers missing for two days",
@@ -123,6 +125,10 @@ function build(scene: Scene): { world: World; hour: string } {
       return set("13:20", [opd()], [online(1), cls(5)], went);
     case "waiting":
       return set("14:10", [sent(t, 2, "waiting")], [online(1)], went);
+    case "nocase":
+      return set("14:10", [visit(t, "11:00", "13:00", { state: "waiting", sentAt: at(t, "13:40"), empty: { note: "Two patients came, the others took both" } })], [online(1)], went);
+    case "nocaseback":
+      return set("17:30", [visit(t, "11:00", "13:00", { state: "sent_back", note: "You did see a patient. Please send that case PDF.", sentAt: at(t, "13:40"), empty: { note: null } })], [online(1)], went);
     case "back":
       return set("17:30", [sent(t, 1, "sent_back", { note: "Page 3 is blurry, and the patient’s name is visible on page 1" })], [online(1)], went);
     case "accepted":
@@ -288,7 +294,7 @@ const visitOut = (v: Visit) => ({
   log: v.state === "accepted" ? { cases: v.cases, absent: false, note: null } : null,
   ...(v.state === "waiting" ? { sent: true } : {}), ...(v.state === "sent_back" ? { back: true, backNote: v.note } : {}),
 });
-const caseOut = (v: Visit): C.ClinicVisitCase => ({ assignmentId: v.id, date: v.date, batch: half(v.start), start: v.start, end: v.end, state: v.state, cases: v.cases || null, paperId: v.files[0]?.paperId ?? null, fileName: v.files[0]?.name ?? null, files: v.files, sentAt: v.sentAt, note: v.state === "sent_back" ? v.note : null, canSend: v.state !== "accepted", lastDate: addDays(v.date, 2) });
+const caseOut = (v: Visit): C.ClinicVisitCase => ({ assignmentId: v.id, date: v.date, batch: half(v.start), start: v.start, end: v.end, state: v.state, cases: v.empty ? 0 : v.cases || null, ...(v.empty ? { noCase: v.empty } : {}), ...(v.state === "to_send" || v.state === "sent_back" ? { canNoCase: true as const } : {}), paperId: v.files[0]?.paperId ?? null, fileName: v.files[0]?.name ?? null, files: v.files, sentAt: v.sentAt, note: v.state === "sent_back" ? v.note : null, canSend: v.state !== "accepted", lastDate: addDays(v.date, 2) });
 const leaveOut = (id: string, s: { id: string; date: string; start: string; title: string }, state: string, note: string | null) => ({ id, userId: "u-student", cohortId: "c2", kind: "leave", sessions: [{ id: s.id, date: s.date, start: s.start, title: s.title }], leaveAt: null, reason: "Family", status: state, overLimit: false, cost: 1, decidedAt: null, decisionNote: note, createdAt: iso(now() - 3_600_000) });
 const leavesOut = () => [
   ...w.visits.filter((v) => v.leave).map((v) => leaveOut(`lv-${v.id}`, opdOut(v), v.leave === "asked" ? "pending" : v.leave === "yes" ? "approved" : "rejected", v.leave === "no" ? v.note : null)),
@@ -477,11 +483,19 @@ function answer(ask: MockAsk) {
     const all = [...v.files, ...v.up];
     if (!ids.length || !ids.every((id) => all.some((f) => f.paperId === id))) return mockFail(404, "not_found", "That upload was not found. Pick the PDF again.");
     if (b.detailsRemoved !== true) return mockFail(400, "bad_request", "Remove the patient's details from the PDF.");
-    Object.assign(v, { files: ids.map((id, i) => ({ ...all.find((f) => f.paperId === id)!, caseNo: i + 1 })), up: [], state: "waiting", cases: ids.length, note: null, sentAt: iso() });
+    Object.assign(v, { files: ids.map((id, i) => ({ ...all.find((f) => f.paperId === id)!, caseNo: i + 1 })), up: [], state: "waiting", cases: ids.length, note: null, sentAt: iso(), empty: null });
     return mockOk(caseOut(v));
   }
+  for (const method of ["POST", "DELETE"] as const)
+    if ((m = is(method, "/clinic/opd/visits/:id/no-case"))) {
+      const v = w.visits.find((y) => y.id === m![0]);
+      if (!v) return mockFail(404, "not_found", "That OPD day was not found. Reload the page.");
+      Object.assign(v, method === "POST" ? { state: "waiting", cases: 0, files: [], note: null, sentAt: iso(), empty: { note: text(b.note) || null } } : { state: "to_send", sentAt: null, empty: null });
+      return mockOk(caseOut(v));
+    }
   if (is("GET", "/clinic/attendance")) {
-    const missed = 1 + w.sessions.filter((s) => s.ended && !s.inAt).length;
+    // The full day of the pictures on the website has nobody who stayed away.
+    const missed = (w.scene === "both" ? 0 : 1) + w.sessions.filter((s) => s.ended && !s.inAt).length;
     const counted = 9 + missed + w.sessions.filter((s) => s.outAt).length;
     // Rows of the classes so far, because the number of misses is counted from classes only, never from OPD days.
     const rows = Array.from({ length: counted }, (_, i) => sessOut(sess(`s-past-${i}`, addDays(today(), -3 - i * 3), "11:00", "12:30", "Case discussion", { ended: true, ...(i < missed ? {} : { inAt: iso(), outAt: iso() }) })));

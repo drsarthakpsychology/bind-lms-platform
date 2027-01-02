@@ -2,6 +2,7 @@ import "server-only";
 import type { NoticeAbout, TodayKind, TodayPerson, TodayRecord, TodayRecordState } from "@/lib/app-api/contract-today";
 import { TOPICS } from "@/lib/calls/words";
 import { chunk, namesOf, type Db } from "@/lib/clinic/data";
+import { asPaperRow, noCasesOf, noCasesOn, type NoCase } from "@/lib/clinic/no-case-read";
 import { localDate } from "@/lib/clinic/time";
 import { nextState } from "@/lib/course-end/rules";
 import { momentWords, timeWords } from "@/lib/times";
@@ -29,7 +30,7 @@ const SPEC: Record<Source, Spec> = {
   range: { kind: "leave", table: "clinic_opd_away_ranges", asked: "created_at", by: "decided_by", at: "decided_at", note: null, words: "reason", how: { pending: OPEN, approved: YES, declined: NO, removed: TAKEN } },
   change: { kind: "dayChange", table: "clinic_day_requests", asked: "created_at", by: "decided_by", at: "decided_at", note: "decision_note", words: "reason", how: { pending: OPEN, approved: YES, rejected: NO, withdrawn: TAKEN } },
   online: { kind: "online", table: "clinic_online_requests", asked: "created_at", by: "decided_by", at: "decided_at", note: "decision_note", words: "reason", how: { pending: OPEN, approved: YES, declined: NO, withdrawn: TAKEN } },
-  paper: { kind: "paper", table: "clinic_case_papers", asked: "uploaded_at", by: "reviewer_id", at: "reviewed_at", note: "review_note", words: null, how: { submitted: OPEN, under_review: OPEN, approved: YES, changes_requested: BACK, rejected: BACK, superseded: ["gone", "Sent again"], abandoned: ["gone", "Removed"] } },
+  paper: { kind: "paper", table: "clinic_case_papers", asked: "uploaded_at", by: "reviewer_id", at: "reviewed_at", note: "review_note", words: null, how: { submitted: OPEN, under_review: OPEN, approved: YES, changes_requested: BACK, rejected: BACK, superseded: ["gone", "Sent again"], abandoned: ["gone", "Removed"], withdrawn: TAKEN } },
   course: { kind: "letter", table: "course_requests", asked: "created_at", by: "decided_by", at: "decided_at", note: "decision_note", words: "about", how: { waiting: OPEN, preparing: YES, ready: ["yes", "Ready", "accepted this"], declined: NO, withdrawn: TAKEN } },
   // A call keeps no name of who wrote it down.
   call: { kind: "call", table: "call_bookings", asked: "created_at", by: null, at: "updated_at", note: "cancel_reason", words: "reason", how: { booked: ["waiting", "Booked"], over: OPEN, done: ["yes", "Done", "The call is done."], missed: ["no", "No answer", "Nobody picked up."], cancelled: ["no", "Cancelled", "The call was cancelled."] } },
@@ -81,6 +82,10 @@ async function readPairs(db: Db, me: Me, keys: readonly string[], now: number): 
   const idsOf = (s: Source) => asked.filter((a) => a.src === s).map((a) => a.id);
   const sources = [...new Set(asked.map((a) => a.src))];
   const got = new Map(await Promise.all(sources.map(async (s) => [s, await rowsOf(db, SPEC[s].table, s === "leaving" ? "session_id" : "id", idsOf(s))] as const)));
+  // "I got no case" has no PDF: its key carries the OPD day, read as a paper row (clinic/no-case-read.ts).
+  const papers = new Set((got.get("paper") ?? []).map((r) => r.id));
+  const rest = idsOf("paper").filter((x) => !papers.has(x));
+  if (rest.length) got.set("paper", [...(got.get("paper") ?? []), ...[...(await noCasesOn(db, rest).catch(() => new Map<string, NoCase>())).values()].map(asPaperRow)]);
   const found = asked.flatMap((a) => {
     const row = got.get(a.src)?.find((r) => (a.src === "leaving" ? r.session_id === a.id && r.user_id === a.second : r.id === a.id));
     return row ? [{ ...a, row }] : [];
@@ -160,6 +165,15 @@ async function readPairs(db: Db, me: Me, keys: readonly string[], now: number): 
         break;
       }
       case "paper": {
+        const empty = row.no_case as { note: string | null; date: string } | undefined;
+        if (empty) {
+          title = `${name} went to the OPD and got no case`;
+          what = `OPD, ${fmtDay(empty.date)}`;
+          words = cut(empty.note);
+          change = back({ door: "paper", paperId: id }, true);
+          web = `/admin/clinic/opd-board/papers?cohort=${String(row.cohort_id)}`;
+          break;
+        }
         const rec = caseOf.get(String(row.case_id));
         const day = str(rec?.assignment_id);
         // The files of one OPD day that were answered, or wait, together.
@@ -299,7 +313,9 @@ export async function noticeRecords(db: Db, me: Me, notices: readonly NoticeRow[
       const cohorts = [...new Set(places.filter((x) => x.p.src.includes(src)).flatMap((x) => (x.p.cohort ? [x.p.cohort] : [])))];
       const q = db.from(s.table).select("*").gte(s.asked, from);
       const r = (await (cohorts.length ? q.in("cohort_id", cohorts) : q).order(s.asked, { ascending: false }).limit(1000)) as { data: Row[] | null; error: unknown };
-      if (!r.error) seen.set(src, r.data ?? []);
+      if (r.error) return;
+      const empty = src === "paper" ? [...(await noCasesOf(db, cohorts).catch(() => new Map<string, NoCase>())).values()].filter((c) => c.sentAt >= from).map(asPaperRow) : [];
+      seen.set(src, [...(r.data ?? []), ...empty]);
     }),
   );
 

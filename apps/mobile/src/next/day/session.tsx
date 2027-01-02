@@ -7,7 +7,7 @@ import { sessionTitle } from "@/clinic/logic";
 import { useOnlineJoined, useSessionQuestion } from "@/next/api/day";
 import { AskLeave, Badge, BlueCard, Button, Card, Empty, Field, goBack, Load, Notice, open, openTab, Quiet, Row, Screen, Skeleton, Stack, T } from "@/next/kit";
 import { hasJoined, useActs } from "./acts";
-import { cantComeHref, clock, dayLine, isLive, relWord, sessionFace, sessionPhase, sessionThing, onWord, type Phase, type SessionThing, span } from "./logic";
+import { cantComeHref, clock, dayLine, isLive, relWord, sessionFace, sessionPhase, sessionThing, span } from "./logic";
 import { MissedButton } from "./missed";
 import { answerQuestion } from "./taps";
 import { useDay } from "./use-day";
@@ -52,7 +52,7 @@ export function SessionPage() {
   };
   return (
     <Screen
-      title={titleOf(t, d.now.today)}
+      title="Session"
       back="/home"
       onRefresh={d.refetch}
       dock={
@@ -74,7 +74,7 @@ export function SessionPage() {
           <Button icon={f.button.icon} onPress={() => acts.run(t, f.button.do)} testID="session-main">
             {f.button.word}
           </Button>
-        ) : t.phase === "missed" ? (
+        ) : t.phase === "missed" || (t.phase === "over" && s.recording) ? (
           <MissedButton recording={s.recording} />
         ) : undefined
       }
@@ -122,12 +122,8 @@ export function SessionPage() {
     </Screen>
   );
 }
-function titleOf(t: SessionThing, today: string): string {
-  const said: Partial<Record<Phase, string>> = { in: "You are in the session", open: "Your session is open", cancelled: "The session is cancelled", leave: "You have leave", missed: "You were not there", left: "The session is over", held: "You are counted as online" };
-  return said[t.phase] ?? (t.date === today ? `Session today at ${clock(t.start)}` : `Session ${onWord(t.date, today)} at ${clock(t.start)}`);
-}
 /** A session of long ago is only known from the attendance list. */
-function fromRow(r: { sessionId: string; date: string; title: string; kind: ClinicSession["kind"]; state: NonNullable<ClinicSession["mine"]>["state"]; inAt: string | null; outAt: string | null; late: boolean; start?: string; end?: string; recording?: string } | undefined): ClinicSession | null {
+function fromRow(r: { sessionId: string; date: string; title: string; kind: ClinicSession["kind"]; state: NonNullable<ClinicSession["mine"]>["state"]; inAt: string | null; outAt: string | null; late: boolean; start?: string; end?: string; recording?: string; required?: boolean } | undefined): ClinicSession | null {
   if (!r) return null;
-  return { id: r.sessionId, date: r.date, start: r.start ?? "00:00", end: r.end ?? "00:00", kind: r.kind, title: r.title || sessionTitle({ title: "", kind: r.kind }), place: null, link: null, ...(r.recording ? { recording: r.recording } : {}), compulsory: true, status: "scheduled", note: null, cohortIds: [], batch: null, mine: { state: r.state, inAt: r.inAt, outAt: r.outAt, late: r.late, leaveAt: null } };
+  return { id: r.sessionId, date: r.date, start: r.start ?? "00:00", end: r.end ?? "00:00", kind: r.kind, title: r.title || sessionTitle({ title: "", kind: r.kind }), place: null, link: null, ...(r.recording ? { recording: r.recording } : {}), compulsory: true, ...(r.required === undefined ? {} : { required: r.required }), status: "scheduled", note: null, cohortIds: [], batch: null, mine: { state: r.state, inAt: r.inAt, outAt: r.outAt, late: r.late, leaveAt: null } };
 }

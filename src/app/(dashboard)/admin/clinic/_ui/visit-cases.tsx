@@ -13,6 +13,8 @@ import { WhichCases, wrongOf } from "./which-cases";
 import { sentWords } from "./opd-pdf-desk";
 import { Block, Empty, Field, More, Rows, RowItem, Status, btn, control } from "../../_v2/kit";
 import { PaperReasons } from "./paper-reasons";
+import { NoCaseLines } from "./no-case-lines";
+import { NO_CASE_WORDS } from "@/lib/clinic/opd-day";
 import { openFile } from "@/lib/open-file";
 
 /**
@@ -142,7 +144,7 @@ function Who({ v }: { v: ClinicAdminVisitCase }) {
         </span>
       </span>
       <span className="flex flex-col items-end">
-        {v.cases !== null ? <span className="type-body font-semibold type-num">{sentWords(v.cases, v.files?.length ?? 0)}</span> : null}
+        {v.noCase ? <span className="type-body font-semibold">{NO_CASE_WORDS.admin}</span> : v.cases !== null ? <span className="type-body font-semibold type-num">{sentWords(v.cases, v.files?.length ?? 0)}</span> : null}
         {v.attendance === "absent" ? <Status tone="alert">Marked absent</Status> : v.attendance === "present" ? <Status tone="ok">Present</Status> : null}
       </span>
     </span>
@@ -151,6 +153,7 @@ function Who({ v }: { v: ClinicAdminVisitCase }) {
 
 /** One button for each case. */
 function Pdfs({ v, open }: { v: ClinicAdminVisitCase; open: Open }) {
+  if (v.noCase) return null;
   const files = v.files && v.files.length > 1 ? v.files : null;
   if (!files)
     return (
@@ -173,6 +176,7 @@ function Waiting({ v, write, busy, locked, run, open }: { v: ClinicAdminVisitCas
   return (
     <RowItem>
       <Who v={v} />
+      {v.noCase ? <NoCaseLines note={v.noCase.note} reachedAt={v.noCase.reachedAt} /> : null}
       {pdfCheckLines(v.check).map((l) => (
         <Status key={l} tone="warn">{l}</Status>
       ))}
@@ -185,8 +189,8 @@ function Waiting({ v, write, busy, locked, run, open }: { v: ClinicAdminVisitCas
             void run(v, { decision: "send_back", note: note.trim(), ...wrongOf(wrong) });
           }}
         >
-          <PaperReasons date={v.date} note={note} disabled={locked} onNote={(t) => { setErr(null); setNote(t); }} />
-          <Field label="What to fix">
+          {v.noCase ? null : <PaperReasons date={v.date} note={note} disabled={locked} onNote={(t) => { setErr(null); setNote(t); }} />}
+          <Field label={v.noCase ? "Why? The student sees this" : "What to fix"}>
             <input autoFocus value={note} maxLength={500} onChange={(e) => { setErr(null); setNote(e.target.value); }} className={control} />
           </Field>
           <WhichCases files={v.files ?? []} wrong={wrong} onChange={setWrong} />

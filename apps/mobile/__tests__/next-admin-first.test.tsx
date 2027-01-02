@@ -12,11 +12,16 @@ jest.mock("expo-router", () => ({ router: { push: jest.fn(), navigate: jest.fn()
 jest.mock("@/next/today/pdf", () => ({ usePdf: () => ({ phase: "sample", pages: 1 }), usePage: () => null }));
 jest.mock("react-native-gesture-handler", () => ({ ...jest.requireActual("react-native-gesture-handler"), GestureDetector: ({ children }: { children: unknown }) => children }));
 jest.mock("@/next/api/teaching", () => ({ ...jest.requireActual("@/next/api/teaching"), useSessionsOf: () => ({ list: [], ready: true }) }));
+let mockInbox: unknown = null;
+jest.mock("@/next/api/messages", () => ({ ...jest.requireActual("@/next/api/messages"), useInbox: () => ({ data: mockInbox, isPending: false, isError: false, error: null, refetch: jest.fn() }), useStuck: () => ({ data: undefined }), useSent: () => ({ data: undefined, refetch: jest.fn() }) }));
 jest.mock("@/next/api/students", () => ({ ...jest.requireActual("@/next/api/students"), useCanWrite: () => true, useBatchList: () => ({ data: [] }), useStudentMessages: () => ({ data: [] }), useStudent: () => ({ data: mockStudent, error: null, isError: false, isPending: false, refetch: jest.fn() }) }));
 
 import { queryClient } from "@/api/queries";
 import { readToday, todayQuery } from "@/next/api/today";
-import { AboveHost } from "@/next/kit";
+import { api } from "@/auth";
+import { studentsApi } from "@/next/api/students";
+import { AboveHost, AskHost } from "@/next/kit";
+import { MessagesPage, listStore } from "@/next/messages/list";
 import { Reach } from "@/next/opd/parts";
 import StudentPage from "@/next/students/student";
 import { Today } from "@/next/today/home";
@@ -42,6 +47,7 @@ const show = (page: React.ReactElement) =>
     <QueryClientProvider client={queryClient as QueryClient}>
       <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 360, height: 740 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
         {page}
+        <AskHost />
         <AboveHost />
       </SafeAreaProvider>
     </QueryClientProvider>,
@@ -124,4 +130,62 @@ it("the reader names the case as its tab does", async () => {
   await act(async () => void fireEvent.press(r.getByTestId("next-case")));
   await settle();
   expect(r.getByTestId("title")).toHaveTextContent("Isha, case 7 (2 of 2)");
+});
+
+it("a login link asks first, and a second tap while it goes sends nothing more", async () => {
+  mockParams = { id: "u1" };
+  let done = () => undefined as void;
+  const send = jest.spyOn(studentsApi, "loginLinks").mockImplementation(() => new Promise((ok) => void (done = () => ok({ sent: 1, left: [], url: null }))));
+  const r = await show(<StudentPage />);
+  await settle();
+  await act(async () => void fireEvent.press(r.getByTestId("student-dots")));
+  await settle();
+  await act(async () => void fireEvent.press(r.getByText("Send login link")));
+  await settle();
+  expect(send).not.toHaveBeenCalled();
+  expect(r.getByText("Email Aditi Rao a login link?")).toBeTruthy();
+  expect(r.getByText("It goes to a@example.com. Older links stop working. A password they already set stays.")).toBeTruthy();
+  const yes = r.getByText("Send the link");
+  await act(async () => void fireEvent.press(yes));
+  await act(async () => void fireEvent.press(yes));
+  await settle();
+  expect(send).toHaveBeenCalledTimes(1);
+  await act(async () => done());
+  await settle();
+  expect(r.queryByText("Email Aditi Rao a login link?")).toBeNull();
+});
+
+it("Start goes once, however often it is tapped, and says that it works", async () => {
+  mockParams = {};
+  put(readToday({ ...(today([leave("a", "Riya Shah")], 1) as object), live: [{ ...session, tracking: { state: "closed", canStart: true } }] }));
+  const r = await show(<Today />);
+  await settle();
+  let done = () => undefined as void;
+  const post = jest.mocked(api.post);
+  post.mockClear();
+  post.mockImplementationOnce(() => new Promise((ok) => void (done = () => ok({} as never))));
+  const start = r.getByTestId("live-main");
+  await act(async () => void (fireEvent.press(start), fireEvent.press(start)));
+  await settle();
+  expect(r.getByText("Starting")).toBeTruthy();
+  await act(async () => void fireEvent.press(r.getByTestId("live-main")));
+  expect(post).toHaveBeenCalledTimes(1);
+  await act(async () => done());
+  await settle();
+  expect(r.queryByText("Starting")).toBeNull();
+});
+
+it("Messages: the tab counts all batches, the line only the chosen one, and the line below opens all", async () => {
+  mockParams = {};
+  const talk = (ref: string, who: string, batch: string) => ({ key: `doubt.${ref}`, ref, kind: "doubt", who, whoId: ref, batch, title: `Question ${ref}`, line: "", at: `2026-12-2${ref}T05:00:00Z`, state: "waiting", wrong: false, again: false, place: null, same: [] });
+  mockInbox = { talks: [talk("1", "Riya", "Batch 1"), talk("2", "Dev", "Batch 2"), talk("3", "Mira", "Batch 2")], missing: [], canWrite: true, batches: [{ id: "b1", name: "Batch 1" }, { id: "b2", name: "Batch 2" }] };
+  listStore.set({ batch: "Batch 2" });
+  const r = await show(<MessagesPage />);
+  await settle();
+  expect(r.getByText("2 wait in Batch 2")).toBeTruthy();
+  expect(r.getByTestId("messages-tabs")).toHaveTextContent(/3/);
+  await act(async () => void fireEvent.press(r.getByTestId("talks-elsewhere")));
+  await settle();
+  expect(r.getByText("3 wait for you")).toBeTruthy();
+  expect(r.queryByTestId("talks-elsewhere")).toBeNull();
 });

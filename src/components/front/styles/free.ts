@@ -24,6 +24,8 @@ export const FREE_CSS = String.raw`
 .p-match>div{display:grid;gap:8px;grid-auto-rows:1fr}
 .p-match button[data-is=done]{background:none;box-shadow:inset 0 0 0 1px var(--rule);color:var(--soft)}
 .p-match button[data-is=miss]{background:var(--ink);color:#fff}
+/* the longest sign stays one word on the smallest phone */
+@media(max-width:340px){.p-match button{padding:10px 8px;font-size:15px}}
 .p-why{display:grid;gap:12px;justify-items:start}
 .p-sign>p a{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0;color:inherit;text-underline-offset:4px}
 .p-head+.p-tool{padding-top:24px}

@@ -23,12 +23,12 @@ export const MENU = [
   { href: "/questions", word: "All questions", ask: "What do you want to know?", line: "Every answer, with search", next: "/fees" },
 ] as const satisfies readonly Item[];
 
-/** Smaller, below the list. */
+/** Smaller, below the list. With the ten above these are twelve, so 2, 3, 4 or 6 columns at the bottom are always full; the policies stand there with the contact lines. */
 export const ALSO = [
   { href: "/free", word: "Free self-checks" },
   { href: "/app", word: "The app" },
-  { href: "/policies", word: "Policies" },
 ] as const;
+export const POLICIES = { href: "/policies", word: "Policies" } as const;
 
 const items: readonly Item[] = MENU;
 export const page = (href: string): Item | undefined => items.find((x) => x.href === href);

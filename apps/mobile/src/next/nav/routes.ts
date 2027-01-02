@@ -85,6 +85,7 @@ export const ROUTES: RouteInfo[] = [
   { at: "/clinic/session/[id]", title: "Session", job: "What, where, come in, leave", side: "student", back: "/clinic" },
   { at: "/clinic/schedule", title: "My month", job: "Every OPD day and session", side: "student", back: "/clinic" },
   { at: "/clinic/cases", title: "My cases", job: "Eight blocks, papers and reflections", side: "student", back: "/clinic" },
+  { at: "/clinic/no-case", title: "I didn't get a case", job: "Say that you went and saw no patient", side: "student", back: "/clinic" },
   { at: "/clinic/papers", title: "Send papers", job: "One PDF for each case", side: "student", back: "/clinic" },
   { at: "/clinic/reflection/[id]", title: "Reflection", job: "Three sentences about one case", side: "student", back: "/clinic/cases" },
   { at: "/clinic/choose", title: "Choose my days", job: "Which OPD days suit you", side: "student", back: "/clinic" },

@@ -15,7 +15,6 @@ const LINE: Record<string, string> = {
   not_issued: "This one has not been given yet.",
   unknown: "We have no certificate with this number. Look at the number again, or ask the person for the link.",
 };
-const TITLE: Record<string, string> = { valid: "It is real", provisional: "It is real", revoked: "It was taken back", expired: "It has ended", not_issued: "Not given yet", unknown: "We do not know this one" };
 
 /** Is it real? The answer first, as a stamp, then the facts. Open to everybody. */
 export function VerifyPage() {
@@ -25,7 +24,7 @@ export function VerifyPage() {
   const st = q.data?.status ?? "";
   const good = st === "valid" || st === "provisional";
   return (
-    <Screen title={q.data ? (TITLE[st] ?? TITLE.unknown!) : "Is it real?"} back={out ? "/welcome" : true} onRefresh={() => q.refetch()} testID="verify">
+    <Screen title="Is it real?" back={out ? "/welcome" : true} onRefresh={() => q.refetch()} testID="verify">
       <Load q={q} skeleton="card" what="this certificate">
         {(v) => (
           <>

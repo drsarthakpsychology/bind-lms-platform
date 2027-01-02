@@ -1613,6 +1613,8 @@ export type ClinicSession = {
   sort?: ClinicSort;
   /** The lecture that is the recording of this session, when one is linked. Absent otherwise and from older servers. */
   recordingLessonId?: string;
+  /** The course of that lecture, for the website's address of it. Only in a student's own answers, beside `recordingLessonId`. */
+  recordingCourseId?: string;
 };
 
 /** A session as one student sees it. */
@@ -1829,6 +1831,10 @@ export type ClinicVisit = {
   back?: true;
   /** Why it was sent back, in the admin's words. */
   backNote?: string;
+  /** What was sent for this day is "I didn't get a case", not PDFs. */
+  noCase?: true;
+  /** The OPD of that day is cancelled. Missing: it is on, or an older server. */
+  cancelled?: true;
   /** The day is over and the admin has not marked it: never missed, no leave used. `state` is "due" (older apps). */
   notMarked?: true;
   /** True when this is a voluntary extra day (never part of the required total unless the admin counts it). */
@@ -1992,7 +1998,7 @@ export type ClinicAttendanceRow = {
   backs?: ClinicLeaveBack[];
 };
 export type ClinicLeaveBack = { left: string; back: string };
-export type ClinicSessionVisit = Pick<ClinicVisitCase, "state" | "cases" | "paperId" | "sentAt" | "note"> & { files: ClinicCaseFile[]; /** The same file came before (ClinicPaperCheck). */ same?: string };
+export type ClinicSessionVisit = Pick<ClinicVisitCase, "state" | "cases" | "paperId" | "sentAt" | "note" | "noCase"> & { files: ClinicCaseFile[]; /** The same file came before (ClinicPaperCheck). */ same?: string };
 /** GET /clinic/admin/sessions/:id/attendance */
 export type ClinicLiveAttendance = {
   v: 1;
@@ -3707,7 +3713,15 @@ export type ClinicVisitCase = {
   files?: ClinicCaseFile[];
   /** Decisions before the one that stands, newest first. */
   earlier?: ClinicPaperDecision[];
+  /** They went and saw no patient: no PDF and 0 cases. `paperId` is then empty for the student, and the OPD day's own id for the admin (the door to decide it). */
+  noCase?: ClinicNoCase;
+  /** The student may send "I didn't get a case" for this day now. Missing: not now, or an older server. */
+  canNoCase?: true;
 };
+/** "I didn't get a case". `note`: what happened, in the student's words. `reachedAt`: they tapped "I have reached" that day (only for the admin; null: not tapped). */
+export type ClinicNoCase = { note: string | null; reachedAt?: string | null };
+/** POST /clinic/opd/visits/:assignmentId/no-case (DELETE takes it back while it waits). Both answer the day. */
+export type ClinicNoCaseBody = { note?: string };
 /** One case's PDF. `caseNo`: which case of the day it is. */
 export type ClinicCaseFile = { paperId: string; name: string | null; caseNo?: number | null; /** On a day that was sent back: this is a PDF to change, with the reason. `fix` false: this one was fine. Missing from older servers. */ fix?: boolean; note?: string | null };
 /** One decision about a case paper that no longer stands. `caseNos`: the cases of that day it was about. */

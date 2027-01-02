@@ -17,6 +17,8 @@ import { WhyPanel } from "./why";
 export const readFiles = recentList("papers-read", 300);
 export const useRead = (c: Card): boolean => {
   const ids = readFiles.use();
+  // Went and got no case: there is nothing to read.
+  if (c.kind === "paper" && c.about.noCase) return true;
   return c.readFirst.every((f) => ids.includes(f.path));
 };
 export const paperId = (c: Card): string => c.key.replace(/^paper:/, "");
@@ -112,7 +114,7 @@ export function useDecide(c: Card, d: { now: string; today: string; laterReady: 
   const student = (id: string, word: string, icon: IconName, to: string): Act => ({ id, word, icon, press: () => open(to), net: false });
   if (c.kind === "paper" && !read) {
     main = { id: "readPapers", word: "Read the papers", icon: "eye", press: () => open(`/admin/paper/${encodeURIComponent(paperId(c))}`), net: false };
-  } else if (c.kind === "paper") others.push({ id: "readAgain", word: "Read them again", icon: "eye", press: () => open(`/admin/paper/${encodeURIComponent(paperId(c))}`), net: false });
+  } else if (c.kind === "paper" && !c.about.noCase) others.push({ id: "readAgain", word: "Read them again", icon: "eye", press: () => open(`/admin/paper/${encodeURIComponent(paperId(c))}`), net: false });
   if (c.kind === "call") main = { id: "callNow", word: "Call now", icon: "phone", press: () => void openLink(`tel:${c.about.phone.replace(/[^+\d]/g, "")}`), net: false };
   if (c.kind === "deletion" && c.who) {
     main = student("talk", `Talk to ${first} first`, "message", `/admin/message/new?to=${encodeURIComponent(c.who.userId)}`);

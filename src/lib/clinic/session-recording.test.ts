@@ -32,6 +32,8 @@ function world(session: Row = {}, column = true): World {
       lessons: [lesson(1), lesson(2), lesson(3), lesson(4, { status: "hidden" }), lesson(5, { video_storage_path: null }), lesson(6, { courses: { title: "Draft", is_published: false } }), lesson(7)],
       lesson_cohorts: [...[1, 2, 3, 4, 5, 6].map((n) => ({ lesson_id: les(n), cohort_id: COHORT })), { lesson_id: les(1), cohort_id: OTHER }, { lesson_id: les(7), cohort_id: OTHER }],
       lesson_grants: [],
+      courses: [{ id: "k", is_published: true }],
+      course_enrollments: [],
       media_assets: [{ lesson_id: les(1), created_at: "2026-12-16T15:00:00Z" }, { lesson_id: les(2), created_at: "2026-12-01T15:00:00Z" }],
     },
   }) as unknown as World;
@@ -69,7 +71,7 @@ describe("the recording of a class", () => {
     expect(page.lectures.find((l) => l.id === les(1))).not.toHaveProperty("only");
     expect(page.lectures.find((l) => l.id === les(7))?.only).toEqual(["Batch 2"]);
     const row = [{ id: SES, recordingLessonId: les(2) }];
-    expect(await onlyOpenRecordings(db, sid(0), row)).toEqual(row);
+    expect(await onlyOpenRecordings(db, sid(0), row)).toEqual([{ ...row[0], recordingCourseId: "k" }]);
     expect(await onlyOpenRecordings(db, sid(1), row)).toEqual([{ id: SES }]);
   });
 
@@ -85,6 +87,49 @@ describe("the recording of a class", () => {
     db.missing.add("lessons");
     expect(await mine(db)).toBeTruthy();
     expect(await mine(db)).not.toHaveProperty("recordingLessonId");
+  });
+
+  describe("who missed it is told", () => {
+    const told = (db: World) => (db.tables.notifications ?? []) as { user_id: string; title: string; body: string; body_html: string }[];
+    // Student 0 missed it, 1 was there, 2 has leave.
+    const class3 = (session: Row = {}) => {
+      const db = world(session);
+      db.tables.notifications = [];
+      db.tables.clinic_attendance = [{ id: "a1", session_id: SES, user_id: sid(1), in_at: new Date(instant(DAY, "11:00")).toISOString(), out_at: new Date(instant(DAY, "13:00")).toISOString() }];
+      db.tables.clinic_leave_requests = [{ id: "l1", user_id: sid(2), cohort_id: COHORT, kind: "leave", session_ids: [SES], status: "approved", created_at: "2026-12-10T10:00:00Z" }];
+      return db;
+    };
+
+    it("only the one who missed it, and once: another lecture later sends nothing and only changes where the notice leads", async () => {
+      const db = class3();
+      await writeSessionRecording(db, SES, les(1), NOW);
+      expect(told(db).map((n) => [n.user_id, n.title])).toEqual([[sid(0), "The recording of Mood is here"]]);
+      expect(told(db)[0]!.body).toContain("You missed it on Wed 16 Dec.");
+      expect(told(db)[0]!.body_html).toContain(`/courses/k/lessons/${les(1)}`);
+      await writeSessionRecording(db, SES, les(2), NOW);
+      await writeSessionRecording(db, SES, null, NOW);
+      await writeSessionRecording(db, SES, les(2), NOW);
+      expect(told(db)).toHaveLength(1);
+      expect(told(db)[0]!.body_html).toContain(`/courses/k/lessons/${les(2)}`);
+    });
+
+    it("nobody who can not open the lecture", async () => {
+      const db = class3({ cohort_ids: [COHORT, OTHER] });
+      db.tables.cohort_members!.find((m) => m.user_id === sid(1))!.cohort_id = OTHER;
+      db.tables.clinic_attendance = [];
+      const send = vi.fn(async () => ({ error: null, created: 1, emailed: 0, emailFailed: 0, batchId: null }));
+      await writeSessionRecording(db, SES, les(2), NOW, send);
+      expect(send).toHaveBeenCalledWith(expect.objectContaining({ userIds: [sid(0)], sentBy: null, link: `/courses/k/lessons/${les(2)}` }));
+      expect(send.mock.calls[0]).not.toContainEqual(expect.objectContaining({ alsoEmail: true }));
+    });
+
+    it("nobody for an optional class, and a notice that fails never loses the link", async () => {
+      const send = vi.fn(async () => Promise.reject(new Error("down")));
+      await writeSessionRecording(class3({ compulsory: false }), SES, les(1), NOW, send);
+      expect(send).not.toHaveBeenCalled();
+      expect((await writeSessionRecording(class3(), SES, les(1), NOW, send)).linked).toMatchObject({ id: les(1) });
+      expect(send).toHaveBeenCalledTimes(1);
+    });
   });
 
   it("shows nothing before the database step, for an OPD, a cancelled session, or one that is not over", async () => {

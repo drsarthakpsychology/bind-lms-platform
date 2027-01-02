@@ -48,6 +48,7 @@ export const POLICY = {
   "student.pause": { mode: "undo" },
   "student.allow": { mode: "none" },
   "student.reopen": { mode: "ask" },
+  "student.link": { mode: "ask" },
   "student.remind": { mode: "undo" },
   "student.end": { mode: "ask" },
   "student.firstDay": { mode: "ask" },

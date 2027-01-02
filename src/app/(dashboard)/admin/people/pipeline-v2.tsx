@@ -474,7 +474,7 @@ export function QuickActions({
   const [stage, setStageValue] = React.useState<StageId>(p.stage);
   const [amount, setAmount] = React.useState("");
   const link = waLink(p.phone, waMessage("Hi {first_name}, ", p));
-  // They gave only a phone number: a call button stands where the email button would.
+  // With a number, Call stands first. Without an email there is no email button.
   const noEmail = phoneOnly(p.email);
   const tel = p.phone ? `tel:${p.phone.replace(/[^\d+]/g, "")}` : undefined;
 
@@ -506,7 +506,7 @@ export function QuickActions({
   return (
     <div className={cn("flex items-center justify-end gap-1", compact && "flex-col items-end")}>
       <div className="flex items-center gap-1">
-        {noEmail && tel && !hideContact ? (
+        {tel && !hideContact ? (
           <a href={tel} className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label={`Call ${p.name}`}>
             <Phone aria-hidden />
           </a>
@@ -542,11 +542,6 @@ export function QuickActions({
                 <Link href={`/admin/people/${p.key}`}>Open record</Link>
               </DropdownMenuItem>
             )}
-            {p.phone && !hideContact ? (
-              <DropdownMenuItem asChild className="min-h-11 lg:pointer-fine:min-h-9">
-                <a href={tel}>Call</a>
-              </DropdownMenuItem>
-            ) : null}
             {compact && canWrite ? (
               <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={onEmail} disabled={noEmail}>
                 {noEmail ? ASK_EMAIL : "Email"}

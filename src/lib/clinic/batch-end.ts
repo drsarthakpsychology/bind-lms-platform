@@ -3,6 +3,7 @@ import type { BatchEndCheck } from "@/lib/app-api/contract-day";
 import { ApiFail } from "@/lib/app-api/respond";
 import { cohortStudents, must, requireCohort, todayOf, type Db, type Person } from "./data";
 import type { DayRes } from "./day-settings";
+import { waitingNoCases } from "./no-case-read";
 import { softAll } from "./papers/records";
 
 /**
@@ -12,7 +13,8 @@ import { softAll } from "./papers/records";
  */
 async function waitingPapers(db: Db, cohortId: string): Promise<Map<Person, number>> {
   const papers = await softAll<{ case_id: string; user_id: string }>(() => db.from("clinic_case_papers").select("id, case_id, user_id").eq("cohort_id", cohortId).in("status", ["submitted", "under_review"]).order("id"));
-  if (!papers?.length) return new Map();
+  const empty = await waitingNoCases(db, [cohortId]).catch(() => []);
+  if (!papers?.length && !empty.length) return new Map();
   const [records, days, people] = await Promise.all([
     softAll<{ id: string; source: string; assignment_id: string | null; completion: string }>(() => db.from("clinic_case_records").select("id, source, assignment_id, completion").eq("cohort_id", cohortId).neq("completion", "void").order("id")),
     softAll<{ id: string }>(() => db.from("clinic_opd_assignments").select("id").eq("cohort_id", cohortId).eq("state", "published").order("id")),
@@ -22,7 +24,7 @@ async function waitingPapers(db: Db, cohortId: string): Promise<Map<Person, numb
   const open = new Set((records ?? []).filter((r) => r.source !== "opd" || (r.assignment_id && live.has(r.assignment_id))).map((r) => r.id));
   const out = new Map<Person, number>();
   for (const p of people) {
-    const n = papers.filter((x) => x.user_id === p.userId && open.has(x.case_id)).length;
+    const n = (papers ?? []).filter((x) => x.user_id === p.userId && open.has(x.case_id)).length + empty.filter((c) => c.userId === p.userId).length;
     if (n) out.set(p, n);
   }
   return out;

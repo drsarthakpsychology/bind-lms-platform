@@ -149,8 +149,8 @@ function OneGroup({ group }: { group: string | null }) {
     );
   return (
     <Screen
-      title={group ?? `All ${n}, A to Z`}
-      under={group ? count(n) : undefined}
+      title={group ?? "A to Z"}
+      under={count(n)}
       back="/medicines"
       onRefresh={() => q.refetch()}
       testID="medicine-group"

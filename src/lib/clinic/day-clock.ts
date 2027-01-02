@@ -88,7 +88,7 @@ async function papersOf(db: Db, cohortId: string, s: OpdDaySettings, now: number
   for (const m of due) {
     if (!ok.has(m.person.userId)) continue;
     // Its own key, so the card can say when they were reminded.
-    const r = await send({ userIds: [m.person.userId], title: "Send your OPD cases", html: `<p>Your cases of ${fmtDay(m.visit.date)} are not here yet. Send one PDF for each case. If you saw no patient or could not come, write to the admin.</p><p><a href="https://vibhapsychology.com/opd?view=papers">Send my cases</a></p>`, type: "nudge", sentBy: null, alsoEmail: true, batchId: reminderBatch(m.visit.assignmentId) });
+    const r = await send({ userIds: [m.person.userId], title: "Send your OPD cases", html: `<p>Your cases of ${fmtDay(m.visit.date)} are not here yet. Send one PDF for each case. If you got no case, say so on the same page. If you could not come, write to the admin.</p><p><a href="https://vibhapsychology.com/opd?view=papers">Send my cases</a></p>`, type: "nudge", sentBy: null, alsoEmail: true, batchId: reminderBatch(m.visit.assignmentId) });
     if (r.error) out.errors.push(r.error);
     out.papers += r.created;
   }

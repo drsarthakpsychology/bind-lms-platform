@@ -1012,7 +1012,7 @@ async function decideLeaveIn(db: Db, id: string, body: { decision: "approve" | "
   const changing = row.status !== "pending";
   if (changing) {
     if (!body.change || (row.status !== "approved" && row.status !== "rejected")) throw new ApiFail("conflict", row.status === "cancelled" ? "The student cancelled this request." : "This request was already decided.");
-    if ((row.status === "approved") === approve) throw new ApiFail("conflict", approve ? "This request is already approved." : "This request is already not approved.");
+    if ((row.status === "approved") === approve) throw new ApiFail("conflict", approve ? "This request is already accepted." : "This request is already declined.");
     if (!body.note?.trim()) throw new ApiFail("bad_request", "Write a short note for the student: why it changed.", { fields: ["note"] });
   }
   const b = await loadBundle(db, row.cohort_id, row.user_id);
@@ -1020,7 +1020,7 @@ async function decideLeaveIn(db: Db, id: string, body: { decision: "approve" | "
     // Two requests for the same session (a double tap before the fix): only one can be approved.
     const mine = new Set(row.session_ids);
     const covered = b.leaves.some((l) => l.id !== row.id && l.user_id === row.user_id && l.kind === row.kind && l.status === "approved" && l.session_ids.some((x) => mine.has(x)));
-    if (covered) throw new ApiFail("conflict", "Another approved request already covers this session. Reject this one instead.");
+    if (covered) throw new ApiFail("conflict", "Another accepted request already covers this session. Reject this one instead.");
   }
   // A change: a leave no longer approved is not over the limit; one approved now is checked like a new approval.
   const over = changing ? approve && overLimitOnApprove(balanceOf(b, row.user_id), row) : row.over_limit || (approve && overLimitOnApprove(balanceOf(b, row.user_id), row));
@@ -1035,8 +1035,8 @@ async function decideLeaveIn(db: Db, id: string, body: { decision: "approve" | "
   if (approve) await approveDays(db, done, isOpdLeave(row, b), actor, now);
   const daysBack = !approve && changing ? await unapproveDays(db, row, done, isOpdLeave(row, b), b, now) : null;
   const what = row.kind === "early" ? `Leaving early at ${timeWords(view.leaveAt ?? "")}` : view.sessions.length === 1 ? `Leave for ${view.sessions[0]!.title} on ${fmtDay(view.sessions[0]!.date)}` : `Leave for ${view.sessions.length} sessions`;
-  const word = `${changing ? "changed to " : ""}${approve ? "approved" : "not approved"}`;
-  const { failed } = await notifyClinicResult({ userIds: [row.user_id], title: changing ? "Leave decision changed" : approve ? "Leave approved" : "Leave not approved", text: `${what}: ${word}.${patch.decision_note ? ` ${patch.decision_note}` : ""}`, sentBy: actor });
+  const word = `${changing ? "changed to " : ""}${approve ? "accepted" : "declined"}`;
+  const { failed } = await notifyClinicResult({ userIds: [row.user_id], title: changing ? "Leave decision changed" : approve ? "Leave accepted" : "Leave declined", text: `${what}: ${word}.${patch.decision_note ? ` ${patch.decision_note}` : ""}`, sentBy: actor });
   return { ...view, ...(failed > 0 ? { notifyFailed: true } : {}), ...(daysBack ? { daysBack } : {}) };
 }
 

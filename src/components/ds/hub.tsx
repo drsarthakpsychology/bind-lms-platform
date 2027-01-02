@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { Award, BarChart3, Medal, Bell, BookOpen, ClipboardCheck, Gamepad2, Layers, MessageCircleQuestion, NotebookPen, Pill, Play, Route, Settings, Sparkles, Stethoscope, Sun, Target, Trophy, CalendarDays, CalendarX2, ScanLine, FileUp, Users, type LucideIcon } from "lucide-react";
 import type { HubGroup } from "@/components/navigation/v2-config";
 import { Row, RowList, Section, Tile, TileBones, TileGrid, TileProgress, tileCols } from "./index";
@@ -73,11 +74,11 @@ const HUB_ART: Record<string, ArtKind> = {
 const hubArt = (href: string): ArtKind | undefined => HUB_ART[href] ?? (href.startsWith("/courses/") ? "lectures" : undefined);
 
 /** One tile per page: its picture and its name. `first` puts the one to start with on top, wide and blue. The odd one out takes the full row. */
-export function HubTileGrid({ rows, label, meta = {}, first }: { rows: HubGroup["rows"]; label?: string; /** A quiet line under a tile, by address. */ meta?: Record<string, string | undefined>; first?: boolean }) {
+export function HubTileGrid({ rows, label, meta = {}, first, className }: { rows: HubGroup["rows"]; label?: string; className?: string; /** A quiet line under a tile, by address. */ meta?: Record<string, string | undefined>; first?: boolean }) {
   const rest = first ? rows.length - 1 : rows.length;
   const cells = rows.length + (first ? 1 : 0) + (rest % 2);
   return (
-    <TileGrid label={label} className={tileCols(cells)}>
+    <TileGrid label={label} className={cn(tileCols(cells), className)}>
       {rows.map((r, i) => {
         const Icon = HUB_ICONS[r.icon] ?? BookOpen;
         const art = hubArt(r.href);

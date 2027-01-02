@@ -552,7 +552,7 @@ describe("OPD rounds: after publish", () => {
     expect(ok.status).toBe(200);
     expect(days(STUDENT_ID)).toContain(to);
     expect(days(STUDENT_ID)).not.toContain(from);
-    expect(String(tables().notifications!.at(-1)!.title)).toBe("OPD change approved");
+    expect(String(tables().notifications!.at(-1)!.title)).toBe("OPD change accepted");
     // Approved is finished: the student may ask again.
     vi.setSystemTime(NOW + 120_000);
     const again = await send(askChange, "/clinic/opd/change-request", T.student, { kind: "batch", toBatch: "evening", reason: "College timing changed" });
@@ -560,7 +560,7 @@ describe("OPD rounds: after publish", () => {
     const id2 = again.data.change.id as string;
     const no = await send(decide, `/clinic/admin/opd/day-requests/${id2}`, T.admin, { decision: "reject", note: "Evening is full" }, "POST", { id: id2 });
     expect(no.status).toBe(200);
-    expect(String(tables().notifications!.at(-1)!.body)).toContain("not approved. Evening is full.");
+    expect(String(tables().notifications!.at(-1)!.body)).toContain("declined. Evening is full.");
     vi.setSystemTime(NOW + 180_000);
     const third = await send(askChange, "/clinic/opd/change-request", T.student, { kind: "other", reason: "Something else" });
     const gone = await send(withdrawChange, `/clinic/opd/change-request/${third.data.change.id}`, T.student, undefined, "DELETE", { id: third.data.change.id });
@@ -1009,7 +1009,7 @@ describe("OPD change requests: changing a decision (round 15)", () => {
     return { from, id: asked.data.change.id as string };
   }
 
-  it("approved with a replacement date, then not approved: the old date comes back and the new one goes; older apps, view admins and no note are refused", async () => {
+  it("approved with a replacement date, then declined: the old date comes back and the new one goes; older apps, view admins and no note are refused", async () => {
     await published();
     const { from, id } = await askDate();
     const q = await get(queue, `/clinic/admin/opd/day-requests?cohort=${COHORT}&kinds=all`, T.admin);
@@ -1031,10 +1031,10 @@ describe("OPD change requests: changing a decision (round 15)", () => {
     expect(notices()).toBe(before + 1);
     const last = tables().notifications!.at(-1)!;
     expect(last.title).toBe("OPD change request changed");
-    expect(String(last.body)).toContain("changed to not approved. Seat freed on the first date.");
+    expect(String(last.body)).toContain("changed to declined. Seat freed on the first date.");
   });
 
-  it("no replacement: not approved puts the date back; approved again takes it off again", async () => {
+  it("no replacement: declined puts the date back; approved again takes it off again", async () => {
     await published();
     const { from, id } = await askDate();
     expect((await dec(id, { decision: "approve", apply: { toDate: null } })).status).toBe(200);
@@ -1089,7 +1089,7 @@ describe("OPD change requests: changing a decision (round 15)", () => {
     expect(reqRow(id).status).toBe("approved");
   });
 
-  it("not approved to approved is refused while another request is waiting or approved (no double move)", async () => {
+  it("declined to approved is refused while another request is waiting or approved (no double move)", async () => {
     await published();
     const { id } = await askDate();
     expect((await dec(id, { decision: "reject" })).status).toBe(200);
@@ -1130,7 +1130,7 @@ describe("OPD change requests: changing a decision (round 15)", () => {
     expect(reqRow(bid).status).toBe("rejected");
   });
 
-  it("a time of day move, then not approved: back to the team they came from, from tomorrow on", async () => {
+  it("a time of day move, then declined: back to the team they came from, from tomorrow on", async () => {
     await published();
     const was = tables().clinic_team_members!.find((m) => m.user_id === sid(1))!.team_id;
     const asked = await send(askChange, "/clinic/opd/change-request", T.other, { kind: "batch", reason: "Job in the mornings" });

@@ -20,7 +20,7 @@ export const liveOf = (d: TodayData): Live[] => {
   return [...ahead.slice(0, 4), ...d.live.filter((l) => l.state === "over")].slice(0, 5);
 };
 const firsts = (list: Live["people"], most = 4) => names(list.map((p) => firstName(p.name)), most);
-type Do = { icon: IconName; word: string; run: () => unknown; net?: boolean };
+type Do = { icon: IconName; word: string; run: () => unknown; net?: boolean; /** What the button says while it works. */ works?: string };
 type Said = { sub: string; more?: string; /** The one button on the row. */ main?: Do; /** Behind the three dots. */ rest: Do[]; go: () => void };
 
 /** The classes of today and the next ones, each one small row: the row opens it, one button does what is due now. */
@@ -48,9 +48,7 @@ export function LiveRows({ d }: { d: TodayData }) {
               main || x.rest.length ? (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
                   {main ? (
-                    <Quiet icon={main.icon} onPress={() => void main.run()} needsNet={main.net} testID="live-main">
-                      {main.word}
-                    </Quiet>
+                    <Main key={main.word} {...main} />
                   ) : null}
                   {x.rest.length ? <Round icon="more" label={`More for ${l.title}`} onPress={() => setDots(l)} testID={`live-more-${l.id}`} /> : null}
                 </View>
@@ -64,6 +62,29 @@ export function LiveRows({ d }: { d: TodayData }) {
         <Options items={(at ? say1(at).rest : []).map((o) => ({ icon: o.icon, title: o.word, onPress: () => (setDots(null), void o.run()) }))} />
       </Panel>
     </Group>
+  );
+}
+
+/** The one button on a row. A second tap while it works does nothing. */
+function Main({ icon, word, works, run, net }: Do) {
+  const running = React.useRef(false);
+  const [busy, setBusy] = React.useState(false);
+  const press = async () => {
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
+    try {
+      await run();
+    } finally {
+      running.current = false;
+      setBusy(false);
+    }
+  };
+  const shows = busy && !!works;
+  return (
+    <Quiet icon={shows ? "clock" : icon} off={shows} onPress={() => void press()} needsNet={net} testID="live-main">
+      {shows ? works : word}
+    </Quiet>
   );
 }
 
@@ -125,7 +146,7 @@ function useSaid(d: TodayData): (l: Live) => Said {
       sub: l.state === "now" ? [`Should have started at ${timeWords(l.start)}`, l.place].filter(Boolean).join(". ") : when(l),
       more: l.date === d.today ? `${plural(l.counts.expected, "student")}${leave ? `, ${leave} on leave` : ""}` : undefined,
       // When its card stands first on Today, Start is there already.
-      main: t?.canStart === true && !d.cards.slice(0, 1).some((c) => c.kind === "sessionStart" && c.about.sessionId === l.id) ? { icon: "play", word: "Start", run: start, net: true } : undefined,
+      main: t?.canStart === true && !d.cards.slice(0, 1).some((c) => c.kind === "sessionStart" && c.about.sessionId === l.id) ? { icon: "play", word: "Start", works: "Starting", run: start, net: true } : undefined,
       rest: [],
       go,
     };

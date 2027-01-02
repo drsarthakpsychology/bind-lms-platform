@@ -70,7 +70,7 @@ describe("grouped notices for the admins", () => {
     await ask();
     t.tables.clinic_case_papers!.push({ id: "p1", cohort_id: "c1", kind: "case", status: "submitted" }, { id: "p2", cohort_id: "c1", kind: "case", status: "under_review" }, { id: "p3", cohort_id: "c1", kind: "case", status: "approved" });
     expect(await ask(NOW + MIN, { kind: "case_pdfs" })).toMatchObject({ added: 2, rang: 2 });
-    const mine = notices().filter((n) => n.title === "2 case PDFs to accept");
+    const mine = notices().filter((n) => n.title === "2 case papers to accept");
     expect(mine.map((n) => n.user_id).sort()).toEqual(["a1", "v2"]);
   });
 

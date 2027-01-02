@@ -17,8 +17,8 @@ import type { Card, CardAction, CardOf, Live, TodayData } from "@/next/api/today
  *   empty    a morning without anything            one      one single thing
  *   many     200 things                            broken   some parts could not be read
  */
-type Moment = "day" | "start" | "opd" | "session" | "evening" | "empty" | "one" | "many" | "broken";
-const CLOCK: Record<Moment, string> = { day: "10:42", start: "10:42", opd: "17:22", session: "11:46", evening: "20:20", empty: "09:30", one: "10:42", many: "10:42", broken: "10:42" };
+type Moment = "day" | "start" | "opd" | "session" | "evening" | "empty" | "one" | "many" | "broken" | "nocase";
+const CLOCK: Record<Moment, string> = { day: "10:42", start: "10:42", opd: "17:22", session: "11:46", evening: "20:20", empty: "09:30", one: "10:42", many: "10:42", broken: "10:42", nocase: "10:42" };
 const wish = typeof window !== "undefined" && window.location?.search ? new URLSearchParams(window.location.search).get("today") : null;
 let moment: Moment = wish && wish in CLOCK ? (wish as Moment) : "day";
 let START = Date.parse(at(0, CLOCK[moment]));
@@ -133,6 +133,11 @@ function every(): Card[] {
 }
 function waitingFor(m: Moment): Card[] {
   if (m === "empty" || m === "evening") return [];
+  if (m === "nocase") {
+    const c = paper("Isha Verma", 1, 22, 1, { reached: ["16:52", "19:58"] }) as CardOf<"paper">;
+    const send = c.actions[0]!.body as Record<string, unknown>;
+    return [{ ...c, actions: [hold("accept", { ...send, cases: 0 }, main), c.actions[1]!], about: { ...c.about, cases: 0, noCase: { note: "Two patients came, and the others took both." } } }, ...every().filter((x) => x.kind === "paper").slice(1, 2)];
+  }
   if (m === "one") return every().filter((c) => c.kind === "leave").slice(0, 1);
   if (m === "start") return [sessionStart(), ...every()];
   if (m === "opd" || m === "session") return every().filter((c) => ["paper", "dayChange", "letter", "opdDay"].includes(c.kind));
@@ -218,7 +223,7 @@ function begin(m: Moment): void {
     for (const [i, c] of [paper("Kabir Mehta", 1, 1300, 2), paper("Dev Patel", 2, 1350, 2), leave("le-0", "Ishaan Kulkarni", opdDate(6), "Exam.", { since: 900, place: 10 })].entries()) done.push({ key: c.key, kind: c.kind, who: c.who, at: before(moment === "evening" ? 40 + i * 9 : 12 + i * 4), yes: i !== 2, card: c, index: 0, undo: null });
 }
 begin(moment);
-const MOMENTS: [string, Moment][] = [["Today: a morning", "day"], ["Today: start the role play", "start"], ["Today: session running", "session"], ["Today: OPD running", "opd"], ["Today: evening, all done", "evening"], ["Today: nothing waits", "empty"], ["Today: one thing", "one"], ["Today: 150 things", "many"], ["Today: a part is missing", "broken"]];
+const MOMENTS: [string, Moment][] = [["Today: a morning", "day"], ["Today: start the role play", "start"], ["Today: session running", "session"], ["Today: OPD running", "opd"], ["Today: one got no case", "nocase"], ["Today: evening, all done", "evening"], ["Today: nothing waits", "empty"], ["Today: one thing", "one"], ["Today: 150 things", "many"], ["Today: a part is missing", "broken"]];
 for (const [name, m] of MOMENTS) addMoment(name, () => begin(m));
 
 const LATER: [TodayLaterChoice, () => number | null][] = [

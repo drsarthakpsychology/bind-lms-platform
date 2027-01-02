@@ -21,8 +21,9 @@ import { uiV2For } from "@/lib/ui/v2";
 import { HomeBody } from "./home-view";
 import { RefreshOnSave } from "@/components/save/refresh-on-save";
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
-import { TodayBlock } from "@/components/clinic/sessions";
-import { loadToday } from "../_clinic/bridge";
+import { MissedRow, TodayBlock } from "@/components/clinic/sessions";
+import { latestMiss } from "@/lib/clinic/missed";
+import { loadMyAttendance, loadToday } from "../_clinic/bridge";
 import { loadMyRound } from "../_clinic/round-bridge";
 import { KeepToday } from "@/components/offline/keep-today";
 import { PrefPopup } from "@/components/clinic/pref-popup";
@@ -82,7 +83,7 @@ async function HomeData({ v2, sectionOff = false }: { v2: boolean; sectionOff?: 
   const preview = profile.role === "admin" && viewingAsStudent;
   // The same model the mobile app's Home is built from (src/lib/home/model.ts).
   // Today's clinic schedule loads beside the Home model; a clinic that is not set up shows nothing.
-  const [{ step, goal, strengths, studyOpen, progress, dateLine, welcomeBack, allDone, upNext, tasksRow }, today, myRound, opd, ended] = await Promise.all([
+  const [{ step, goal, strengths, studyOpen, progress, dateLine, welcomeBack, allDone, upNext, tasksRow }, today, myRound, opd, ended, attended] = await Promise.all([
     loadHomeModel(profile, { preview }),
     loadToday().catch(() => null),
     // The OPD preference popup (invited students with an open, unsaved preference).
@@ -91,7 +92,10 @@ async function HomeData({ v2, sectionOff = false }: { v2: boolean; sectionOff?: 
     myOpdPlan().catch(() => null),
     // Every batch of theirs has ended: one calm line, and nothing more is asked of them.
     myBatchEnded(),
+    // The class they missed this week, if any.
+    loadMyAttendance().catch(() => null),
   ]);
+  const miss = !ended && today?.ok && attended?.ok ? latestMiss(attended.data.sessions, today.data.date) : null;
   const opdPlan = opd?.ok && opd.data ? homeCardOf(opd.data) : null;
   const clinic =
     ended || today?.ok || opdPlan ? (
@@ -102,6 +106,7 @@ async function HomeData({ v2, sectionOff = false }: { v2: boolean; sectionOff?: 
           </p>
         ) : null}
         {today?.ok ? <TodayBlock today={today.data} /> : null}
+        {miss && today?.ok ? <MissedRow s={miss} today={today.data.date} /> : null}
         {opdPlan ? <OpdHomeCard plan={opdPlan} /> : null}
       </div>
     ) : null;
@@ -165,11 +170,11 @@ async function TodayData({ sectionOff }: { sectionOff: boolean }) {
   // Started with the rest and not waited for. With a clinic it is there before the tiles are; without one (lectures
   // only, an ended batch) it comes a moment later, into the place kept free for it.
   const assignments = AssignmentsBlock({ profile });
-  const [home, ended, { clinic, changed, round, keep }, team, call] = await Promise.all([
+  const [home, ended, { clinic, changed, missed, round, keep, today }, team, call] = await Promise.all([
     loadHomeModel(profile, { preview }),
     endedP,
     // Lectures only and ended batches have no clinic to come to: nothing is read for them.
-    endedP.then(async (over): Promise<Pick<ClinicTiles, "clinic" | "changed" | "round" | "keep">> => (lecturesOnly || over ? { clinic: null, changed: null, round: null, keep: [] } : loadClinicTiles(nowMs()))),
+    endedP.then(async (over): Promise<Pick<ClinicTiles, "clinic" | "changed" | "missed" | "round" | "keep" | "today">> => (lecturesOnly || over ? { clinic: null, changed: null, missed: null, round: null, keep: [], today: null } : loadClinicTiles(nowMs()))),
     // My lead's newest message (My team). Nothing shows when there is none, or it did not load.
     endedP.then((over) => (lecturesOnly || over ? null : teamPageAction().catch(() => null))),
     // The call I booked with the admin (Get help). Not switched on yet: no tiles.
@@ -193,6 +198,7 @@ async function TodayData({ sectionOff }: { sectionOff: boolean }) {
         tasksRow={home.tasksRow}
         sectionOff={sectionOff}
         clinic={clinic}
+        missed={missed && today ? <MissedRow s={missed} today={today.date} href={`/clinic?day=${missed.date}#clinic-day`} /> : null}
         updates={changed ? <UpdateTile href="/opd" label="Your OPD changed" text={changed} /> : null}
         teamUpdate={message ? <UpdateTile href="/team" label={`From ${message.authorName ?? "your lead"}`} text={message.text} /> : null}
         assignments={

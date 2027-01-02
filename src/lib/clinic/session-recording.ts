@@ -2,11 +2,17 @@ import "server-only";
 import { z } from "zod";
 import type { AdminRecordingLecture, AdminSessionRecording } from "@/lib/app-api/contract-day";
 import { ApiFail } from "@/lib/app-api/respond";
+import { dayShort } from "@/components/clinic/format";
 import { loadStudentAccess } from "@/lib/cohorts/access";
+import { loadTaskRosterAll } from "@/lib/admin/task-roster";
 import { closedWhy } from "@/lib/cohorts/held";
+import { quietUserIds } from "@/lib/cohorts/joining";
 import { canWatch } from "@/lib/cohorts/rules";
 import { allRowsIn } from "@/lib/db/all-rows";
-import { assertSandbox, must, type Db } from "./data";
+import { sanitizeRich } from "@/lib/email/rich-html";
+import { batchIdFor, sendNotifications } from "@/lib/notify/send";
+import { assertSandbox, cohortStudents, loadBundle, must, mySessions, type Db } from "./data";
+import { isMissed } from "./missed";
 import { isOpdKind } from "./scannable";
 import { toSession } from "./timetable";
 import { sessionTimes, trackingOf } from "./tracking";
@@ -76,8 +82,8 @@ export async function sessionRecording(db: Db, sessionId: string, canWrite: bool
   return { ...page, ready: true, lectures, linked: was ? { id, title: was.title, closed: true } : null };
 }
 
-/** PUT /clinic/admin/sessions/:id/recording. Tells nobody. */
-export async function writeSessionRecording(db: Db, sessionId: string, lessonId: string | null, now: number): Promise<AdminSessionRecording> {
+/** PUT /clinic/admin/sessions/:id/recording. Who missed the session is told once (tellMissed). */
+export async function writeSessionRecording(db: Db, sessionId: string, lessonId: string | null, now: number, send: Send = sendNotifications): Promise<AdminSessionRecording> {
   const s = await read(db, sessionId);
   await assertSandbox(s.cohort_ids);
   if (!hasColumn(s)) throw new ApiFail("unavailable", "This is not switched on yet. It starts once the database update for recordings is run.", { reason: "not_ready" });
@@ -88,25 +94,66 @@ export async function writeSessionRecording(db: Db, sessionId: string, lessonId:
     if (!(await choices(db, s)).some((l) => l.id === lessonId)) throw new ApiFail("conflict", "The students of this session cannot open that lecture. Choose another one.", { reason: "not_open" });
   }
   must(await db.from("clinic_sessions").update({ recording_lesson_id: lessonId }).eq("id", sessionId), null);
+  if (lessonId !== null) await tellMissed(db, s, lessonId, now, send);
   return sessionRecording(db, sessionId, true, now);
+}
+
+type Send = typeof sendNotifications;
+
+/** The students who missed this session, as they see it themselves. In two of its batches: only when both say so. */
+async function whoMissed(db: Db, s: SessionRow, now: number): Promise<Set<string>> {
+  const missed = new Set<string>();
+  const not = new Set<string>();
+  for (const cohortId of s.cohort_ids) {
+    const [b, people] = await Promise.all([loadBundle(db, cohortId, undefined, { now }), cohortStudents(db, cohortId)]);
+    for (const p of people) (mySessions(b, p.userId, [s], now).some(isMissed) ? missed : not).add(p.userId);
+  }
+  return new Set([...missed].filter((u) => !not.has(u)));
+}
+
+/**
+ * "The recording of ... is here", to each student who missed it and can open
+ * the lecture. One notice a person for this session, ever: another lecture
+ * chosen later only changes where that notice leads. No email. Never throws,
+ * the link is saved whatever happens here.
+ */
+async function tellMissed(db: Db, s: SessionRow, lessonId: string, now: number, send: Send): Promise<void> {
+  try {
+    const [[lesson], missed, canOpen] = await Promise.all([lessonsIn(db, [lessonId]), whoMissed(db, s, now), loadTaskRosterAll(lessonId)]);
+    if (!lesson) return;
+    const batchId = batchIdFor(`session-recording:${s.id}`);
+    const link = `/courses/${lesson.course_id}/lessons/${lessonId}`;
+    const html = `<p>You missed it on ${dayShort(s.date)}. You can watch it now.</p><p><a href="${link}">Watch the recording</a></p>`;
+    must(await db.from("notifications").update({ body_html: sanitizeRich(html) }).eq("batch_id", batchId), null);
+    const ids = canOpen.map((p) => p.id).filter((u) => missed.has(u));
+    const quiet = ids.length ? await quietUserIds(db, ids, now) : new Set<string>();
+    const userIds = ids.filter((u) => !quiet.has(u));
+    if (!userIds.length) return;
+    const r = await send({ userIds, title: `The recording of ${s.title || "your class"} is here`, html, sentBy: null, batchId, link });
+    if (r.error) console.warn("recording notice not sent:", r.error);
+  } catch (e) {
+    console.warn("recording notice not sent:", e instanceof Error ? e.message : e);
+  }
 }
 
 /**
  * A student's sessions, with a recording only where this student can open it
  * now. When that can not be read the link is left out, so they see "All lectures".
  */
-export async function onlyOpenRecordings<T extends { recordingLessonId?: string }>(db: Db, userId: string, sessions: T[]): Promise<T[]> {
+export async function onlyOpenRecordings<T extends { recordingLessonId?: string; recordingCourseId?: string }>(db: Db, userId: string, sessions: T[]): Promise<T[]> {
   const ids = [...new Set(sessions.flatMap((s) => s.recordingLessonId ?? []))];
   if (!ids.length) return sessions;
-  let open = new Set<string>();
+  let open = new Map<string, string>();
   try {
     const [access, lessons] = await Promise.all([loadStudentAccess(userId), lessonsIn(db, ids)]);
-    open = new Set(lessons.filter((l) => isOpenVideo(l) && canWatch(access, l.id, false)).map((l) => l.id));
+    open = new Map(lessons.filter((l) => isOpenVideo(l) && canWatch(access, l.id, false)).map((l) => [l.id, l.course_id]));
   } catch (e) {
     console.warn("recordings not read:", e instanceof Error ? e.message : e);
   }
   return sessions.map((s) => {
-    if (!s.recordingLessonId || open.has(s.recordingLessonId)) return s;
+    if (!s.recordingLessonId) return s;
+    const recordingCourseId = open.get(s.recordingLessonId);
+    if (recordingCourseId) return { ...s, recordingCourseId };
     const { recordingLessonId: _closed, ...rest } = s;
     void _closed;
     return rest as T;

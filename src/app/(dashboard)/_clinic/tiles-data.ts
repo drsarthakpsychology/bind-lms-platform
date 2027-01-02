@@ -5,12 +5,13 @@ import { dayLong, timeRange } from "@/components/clinic/format";
 import { casesText, statusLine } from "@/components/clinic/opd-plan-card";
 import type { LastLine } from "@/components/offline/keep-today";
 import { prefCard } from "@/components/clinic/round-format";
-import type { ClinicDay, ClinicToday, ClinicTodayRoundFields } from "@/lib/app-api/contract";
+import type { ClinicDay, ClinicMySession, ClinicToday, ClinicTodayRoundFields } from "@/lib/app-api/contract";
+import { latestMiss } from "@/lib/clinic/missed";
 import { addDays, localDate, mondayOf } from "@/lib/clinic/time";
 import type { HomeBlocksProps } from "../dashboard/home-blocks";
 import { casesTile, classTile, nextClass, opdTile, scanTile, teamTile } from "../dashboard/today-tiles";
 import { myOpdPlan } from "../opd/actions";
-import { loadMyOpd, loadMyOpdDay, loadToday, loadWeek } from "./bridge";
+import { loadMyAttendance, loadMyOpd, loadMyOpdDay, loadToday, loadWeek } from "./bridge";
 import { loadMyRound } from "./round-bridge";
 import { loadMyTeam } from "./team-bridge";
 
@@ -19,6 +20,8 @@ export type ClinicTiles = {
   clinic: HomeBlocksProps["clinic"];
   /** The newest change to my OPD days, in words. */
   changed: string | null;
+  /** The newest class they missed this week. */
+  missed: ClinicMySession | null;
   round: Awaited<ReturnType<typeof myRoundOrNull>>;
   today: (ClinicToday & ClinicTodayRoundFields) | null;
   /** This week, and with `twoWeeks` the next one too. */
@@ -38,7 +41,7 @@ const myRoundOrNull = async () => {
 /** What the clinic tiles say, for Today and for the Clinic page: one loader, so the two never disagree. */
 export async function loadClinicTiles(now: number, { twoWeeks = false }: { twoWeeks?: boolean } = {}): Promise<ClinicTiles> {
   const nextMonday = addDays(mondayOf(localDate(now)), 7);
-  const [todayRes, weekRes, nextRes, planRes, teamRes, round, opdRes] = await Promise.all([
+  const [todayRes, weekRes, nextRes, planRes, teamRes, round, opdRes, attRes] = await Promise.all([
     loadToday().catch(() => null),
     loadWeek().catch(() => null),
     twoWeeks ? loadWeek(nextMonday).catch(() => null) : null,
@@ -46,13 +49,14 @@ export async function loadClinicTiles(now: number, { twoWeeks = false }: { twoWe
     loadMyTeam().catch(() => null),
     myRoundOrNull(),
     loadMyOpd().catch(() => null),
+    loadMyAttendance().catch(() => null),
   ]);
   const today = todayRes?.ok ? todayRes.data : null;
   const plan = planRes?.ok ? planRes.data : null;
   const team = teamTile(teamRes?.ok ? teamRes.data : null);
   const days = [...(weekRes?.ok ? weekRes.data.days : []), ...(nextRes?.ok ? nextRes.data.days : [])];
   const opdDays = opdRes?.ok ? opdRes.data.visits.filter((v) => v.state !== "on_leave").map((v) => ({ date: v.date, start: v.start, end: v.end })) : [];
-  const none = { keep: [] as LastLine[], changed: null, round, today, days, opdDays, error: todayRes && !todayRes.ok ? todayRes.error : null };
+  const none = { keep: [] as LastLine[], changed: null, missed: null, round, today, days, opdDays, error: todayRes && !todayRes.ok ? todayRes.error : null };
   // "unavailable" is a clinic that is not set up; any other failure is said, not hidden.
   if (!today) return { ...none, clinic: todayRes && !todayRes.ok && todayRes.code === "unavailable" ? null : "failed" };
   let coming = nextClass(weekRes?.ok ? days.flatMap((d) => d.sessions) : today.sessions, now);
@@ -62,10 +66,11 @@ export async function loadClinicTiles(now: number, { twoWeeks = false }: { twoWe
     coming = more?.ok ? nextClass(more.data.days.flatMap((d) => d.sessions), now) : null;
   }
   const opd = opdTile(today, plan, team?.title ?? null, plan ? statusLine(plan.status, { startDate: plan.startDate, required: plan.cases.required }) : null);
+  const miss = attRes?.ok ? latestMiss(attRes.data.sessions, today.date) : null;
   const form = today.prefDue && !today.prefDue.filled ? prefCard(today.prefDue, false) : null;
   // In no batch, or a batch with no sessions, OPD or team: this person has no clinic, so no empty tiles.
   const day = opdRes?.ok ? await withReach(opdDayData(opdRes.data.visits, now), loadMyOpdDay) : null;
-  if (!today.cohortId || !(coming || opd || day || team || form || today.sessions.length)) return { ...none, clinic: null };
+  if (!today.cohortId || !(coming || opd || day || team || form || today.sessions.length)) return { ...none, missed: miss, clinic: null };
   return {
     ...none,
     clinic: {
@@ -85,6 +90,8 @@ export async function loadClinicTiles(now: number, { twoWeeks = false }: { twoWe
       ...(coming ? [{ label: "Next class", text: `${dayLong(coming.date)}, ${timeRange(coming.start, coming.end)}. ${coming.title || "Class"}` }] : []),
       ...(plan?.cases.required ? [{ label: "My cases", text: casesText(plan.cases) }] : []),
     ],
+    // While its class is still the next one on the page it is not said twice.
+    missed: miss && miss.id !== coming?.id ? miss : null,
     changed: plan?.updates[0]?.text ?? null,
   };
 }

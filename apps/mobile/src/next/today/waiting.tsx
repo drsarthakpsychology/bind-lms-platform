@@ -173,7 +173,7 @@ export function WaitList({ kind, setKind, tab: first, top, batch: picked }: { /*
 
 /** Where a line leads: a paper and a private concern to the thing itself, the rest to its card. */
 export function lineHref(c: Card): string {
-  if (c.kind === "paper" && c.readFirst.length) return `/admin/paper/${encodeURIComponent(paperId(c))}?one=1`;
+  if (c.kind === "paper" && c.readFirst.length && !c.about.noCase) return `/admin/paper/${encodeURIComponent(paperId(c))}?one=1`;
   if (c.kind === "concern") return `/admin/conversation/${encodeURIComponent(c.about.doubtId)}?one=1`;
   return `/admin/queue?key=${encodeURIComponent(c.key)}&one=1`;
 }

@@ -84,7 +84,7 @@ export async function loadThisWeek(backIn = 0, now: number = Date.now()): Promis
             }
             if (w.missed) names.class.push({ userId: id, name, note: `Missed ${s(w.missed, "class", "classes")}` });
             if (w.opdDue > w.opdCame) names.opd.push({ userId: id, name, note: "Absent" });
-            else if (w.waits) names.opd.push({ userId: id, name, note: "Not approved yet" });
+            else if (w.waits) names.opd.push({ userId: id, name, note: "Not accepted yet" });
             if (w.cases) names.cases.push({ userId: id, name, note: s(w.cases, "case") });
           }
           if (!back) {

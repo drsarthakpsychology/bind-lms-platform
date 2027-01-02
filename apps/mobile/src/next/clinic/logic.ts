@@ -106,6 +106,8 @@ export function casesOf(o: { total: number; done: number; offline: number; perVi
     const paper = s?.state ?? (v.status === "logged" ? "accepted" : v.status === "sent" ? "waiting" : v.back ? "sent_back" : "to_send");
     const state: CaseState = paper === "accepted" ? "accepted" : paper === "waiting" ? "waiting" : paper === "sent_back" ? "back" : v.date < o.today ? "send" : "day";
     const many = paper === "to_send" ? (state === "day" ? Math.max(1, o.perVisit) : 1) : Math.max(1, s?.cases ?? v.cases ?? 1);
+    // Went and got no case: it waits for Kavya as a day, never as a case.
+    if (state === "waiting" && s?.noCase) continue;
     // Accepted with 0 cases: the day counts, no case.
     if (state === "accepted" && (s?.cases ?? v.cases) === 0) continue;
     // Of several PDFs of one day only some may be wrong: the reason stands at those.
@@ -196,7 +198,7 @@ export function thingOf(s: ClinicSession, visits: readonly OpdVisitRound[]): Thi
     note: s.note,
     moved: s.status === "moved",
     off: s.status === "cancelled",
-    state: m === "leave" || visit?.status === "leave" ? "leave" : m === "missed" || visit?.status === "absent" ? "missed" : m === "in" || m === "open" ? "open" : opd && visit && ["to_log", "sent", "unmarked"].includes(visit.status) ? "done" : m === "done" || m === "no_out" || m === "left_early" ? "came" : "ahead",
+    state: m === "leave" || visit?.status === "leave" ? "leave" : (m === "missed" && s.required !== false) || visit?.status === "absent" ? "missed" : m === "in" || m === "open" ? "open" : opd && visit && ["to_log", "sent", "unmarked"].includes(visit.status) ? "done" : m === "done" || m === "no_out" || m === "left_early" ? "came" : "ahead",
     late: !!s.mine?.late,
     online: !!s.mine?.online || !!s.mine?.onlineHeld,
     inAt: s.mine?.inAt ?? null,

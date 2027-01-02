@@ -9,7 +9,7 @@ import { roundCalls } from "@/clinic/rounds";
 import { api } from "@/auth";
 import { Button, Card, confirmed, Empty, Group, Load, open, Quiet, Screen, T, Tabs, Waiting, type Action } from "@/next/kit";
 import { useAsks, useEnded, useNotSent, useToday } from "./data";
-import { askWord, plural, type Ask } from "./logic";
+import { askWord, type Ask } from "./logic";
 import { Say } from "./parts";
 
 /** What I asked Kavya for, and his answers. Each waiting one can be taken back. */
@@ -53,7 +53,7 @@ function Requests() {
   const total = waiting.length + notSent.length;
   return (
     <Screen
-      title={total ? `${plural(total, "request")} waiting` : "My requests"}
+      title="My requests"
       under={q.data && !ended ? (left > 0 ? `${left} of ${q.data.allowance} leaves left` : "No leaves left. You can still ask.") : undefined}
       back="/clinic"
       onRefresh={refetch}

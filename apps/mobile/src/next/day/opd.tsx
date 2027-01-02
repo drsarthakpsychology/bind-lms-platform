@@ -8,9 +8,9 @@ import { changed } from "@/next/connections";
 import { Avatar, Badge, Beside, BlueCard, Button, Card, Empty, Facts, goBack, Huge, Link, Lines, Load, open, openTab, PathSteps, Quiet, Row, say, Screen, Skeleton, Stack, T, Tick, type Fact, type PathStep } from "@/next/kit";
 import { useActs, useRead } from "./acts";
 import { WhatIsOpd } from "@/next/clinic/what-is-opd";
-import { back, cantComeHref, caseWords, clock, clockAt, dayLine, dueWord, first, onWord, opdFace, opdOf, reachFact, reflectionHref, seen, type OpdThing, span } from "./logic";
+import { back, cantComeHref, caseWords, clock, clockAt, dayLine, dueWord, first, noCaseFact, onWord, opdFace, opdOf, reachFact, reflectionHref, seen, type OpdThing, span } from "./logic";
 import { pack, setOnWay } from "./local";
-import { Arrived, ChangeFile, PapersBox, PapersButton, usePapers } from "./papers-box";
+import { Arrived, ChangeFile, NoCaseActs, PapersBox, PapersButton, usePapers } from "./papers-box";
 import { useDay, type Day } from "./use-day";
 
 /** The way of one OPD day: get ready, on the way, at the OPD, send papers, reflection. One step is open, the blue one. */
@@ -47,7 +47,7 @@ export function OpdDay() {
     );
   if (!t)
     return (
-      <Screen title="No OPD day yet" back="/clinic" onRefresh={d.refetch} testID="opd-day">
+      <Screen title="OPD day" back="/clinic" onRefresh={d.refetch} testID="opd-day">
         <Empty title="Your day comes here" button="See my month" onPress={() => open("/clinic/schedule")}>
           When Kavya has given you an OPD day, you find the way of the day here: what to bring, the room, and your papers.
         </Empty>
@@ -56,42 +56,23 @@ export function OpdDay() {
   const over = t.step === "cancelled" || t.step === "leave" || t.step === "notgone";
   const face = over ? opdFace(t, d.now, { way: d.local.way, packed: false, list: false, ...read }) : null;
   return (
-    <Screen title={titleOf(t, d)} back="/home" onRefresh={d.refetch} dock={<Dock d={d} t={t} p={p} acts={acts} read={read} />} aside={over ? undefined : <Mates t={t} today={d.now.today} />} testID="opd-day">
-      {(d.opd?.done ?? 0) > 0 ? null : <WhatIsOpd />}
-      {face ? <BlueCard icon={t.step === "cancelled" ? "cross" : "clinic"} kind="OPD" lead={face.lead} big={face.big} tone={face.tone} facts={face.facts.map((f) => acts.fact(t, f))} /> : <Way d={d} t={t} p={p} acts={acts} />}
-      {t.step === "cancelled" ? <Row icon="calendar" title="See my month" sub="Your other OPD days and sessions" to="/clinic/schedule" /> : null}
-      {acts.panels}
-      <Arrived d={d} />
+    <Screen title="OPD day" under={newsOf(t, d)} back="/home" onRefresh={d.refetch} dock={<Dock d={d} t={t} p={p} acts={acts} read={read} />} aside={over ? undefined : <Mates t={t} today={d.now.today} />} testID="opd-day">
+      {/* One part of the page: a panel that is closed leaves no empty space behind. */}
+      <Stack>
+        {(d.opd?.done ?? 0) > 0 ? null : <WhatIsOpd />}
+        {face ? <BlueCard icon={t.step === "cancelled" ? "cross" : "clinic"} kind="OPD" lead={face.lead} big={face.big} tone={face.tone} facts={face.facts.map((f) => acts.fact(t, f))} /> : <Way d={d} t={t} p={p} acts={acts} />}
+        {t.step === "cancelled" ? <Row icon="calendar" title="See my month" sub="Your other OPD days and sessions" to="/clinic/schedule" /> : null}
+        {acts.panels}
+        <Arrived d={d} />
+      </Stack>
     </Screen>
   );
 }
 
-function titleOf(t: OpdThing, d: Day): string {
-  const { now } = d;
-  switch (t.step) {
-    case "cancelled":
-      return "Your OPD is cancelled";
-    case "leave":
-      return "You have leave";
-    case "ready":
-      return t.date === now.today ? `OPD today at ${clock(t.start)}` : `OPD ${onWord(t.date, now.today)} at ${clock(t.start)}`;
-    case "way":
-      return `Your OPD starts at ${clock(t.start)}`;
-    case "there":
-      return "You are at OPD";
-    case "left?":
-      return "When did you leave?";
-    case "papers":
-      return "Send your papers";
-    case "going":
-      return t.pack?.state === "sending" ? "Sending your papers" : "Your papers wait";
-    case "back":
-      return "Send a new PDF";
-    case "notgone":
-      return "You did not go";
-    default:
-      return t.pack ? "Change the file" : t.step === "write" ? "Now the reflection" : "OPD is finished";
-  }
+/** The line under "OPD day": when it is, until you are there. After that the blue step says where you stand. */
+function newsOf(t: OpdThing, d: Day): string | undefined {
+  const when = `${t.date === d.now.today ? "Today" : up(onWord(t.date, d.now.today))} at ${clock(t.start)}`;
+  return t.step === "ready" || t.step === "way" ? when : undefined;
 }
 
 type Acts = ReturnType<typeof useActs>;
@@ -201,7 +182,7 @@ function Way({ d, t, p, acts }: { d: Day; t: OpdThing; p: P; acts: Acts }) {
       id: "papers",
       icon: "send",
       title: "Send papers",
-      sub: at > 3 ? (t.sent?.state === "accepted" ? `${cases}, accepted` : `${cases}, Kavya reads ${n > 1 ? "them" : "it"}`) : "One PDF for each case",
+      sub: at > 3 ? (t.sent?.noCase ? "No case that day" : t.sent?.state === "accepted" ? `${cases}, accepted` : `${cases}, Kavya reads ${n > 1 ? "them" : "it"}`) : "One PDF for each case",
       lead: t.step === "back" ? `Kavya sent it back: ${t.sent?.note || "look at it again"}` : "One PDF for each case",
       body: (
         <View style={{ gap: 10, marginTop: 4 }}>
@@ -214,15 +195,17 @@ function Way({ d, t, p, acts }: { d: Day; t: OpdThing; p: P; acts: Acts }) {
     },
     {
       id: "done",
-      icon: "pen",
-      title: t.step === "done" ? "All done" : "Reflection",
-      sub: "Three short answers, in the two days after",
+      icon: t.sent?.noCase && t.step === "done" ? "eye" : "pen",
+      title: t.sent?.noCase && t.step === "done" ? (t.sent.state === "accepted" ? "Present" : "Kavya checks it") : t.step === "done" ? "All done" : "Reflection",
+      sub: t.sent?.noCase ? "Then you are present" : "Three short answers, in the two days after",
       lead: t.step === "done" ? undefined : t.write[0]?.state === "late" ? "It was due" : "Due",
-      big: t.step === "done" ? "Done" : t.write[0]?.state === "late" || !due ? "Late" : up(dueWord(due, now.today)),
+      big: t.sent?.noCase && t.step === "done" ? "No case" : t.step === "done" ? "Done" : t.write[0]?.state === "late" || !due ? "Late" : up(dueWord(due, now.today)),
       body: (
         <View style={{ gap: 10 }}>
-          <Facts items={[t.sent?.state === "accepted" ? { icon: "check", text: `${cases} ${n > 1 ? "are" : "is"} accepted` } : { icon: "send", text: `${cases} ${n > 1 ? "are" : "is"} sent, waiting for Kavya` }, t.write.length > 1 ? { icon: "pen", text: `${t.write.length} reflections to write` } : null, reachLine]} />
+          {t.sent?.noCase?.note ? <T>{t.sent.noCase.note}</T> : null}
+          <Facts items={[t.sent?.noCase ? noCaseFact(t) : t.sent?.state === "accepted" ? { icon: "check", text: `${cases} ${n > 1 ? "are" : "is"} accepted` } : { icon: "send", text: `${cases} ${n > 1 ? "are" : "is"} sent, waiting for Kavya` }, t.write.length > 1 ? { icon: "pen", text: `${t.write.length} reflections to write` } : null, reachLine]} />
           <ChangeFile t={t} />
+          <NoCaseActs t={t} p={p} />
         </View>
       ),
     },

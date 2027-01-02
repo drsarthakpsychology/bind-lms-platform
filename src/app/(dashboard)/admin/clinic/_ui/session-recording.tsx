@@ -53,6 +53,7 @@ export function SessionRecording({ first, canWrite, save }: { first: AdminSessio
                   {busy === "none" ? "Saving..." : "Remove the link"}
                 </button>
               ) : null}
+              {now ? null : <p className="type-small text-muted-foreground">Who missed it gets one notice that it is here.</p>}
               {page.lectures.length > 8 ? <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Name of the lecture" aria-label="Find a lecture" className={cn(control, "w-full")} /> : null}
               {rows.length ? (
                 <ul aria-label="Lectures" className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)]">

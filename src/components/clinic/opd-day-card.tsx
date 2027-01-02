@@ -19,7 +19,7 @@ export type OpdDayData = OpdDay & {
   reach?: { said: Reached | null };
 };
 
-const asDay = (v: ClinicVisit & ClinicVisitRoundFields): OpdDayVisit => ({ id: v.assignmentId, date: v.date, start: v.start, end: v.end, state: v.state, sent: v.sent, back: v.back, notMarked: v.notMarked, who: v.teamMateNames, travel: v.travelsWith });
+const asDay = (v: ClinicVisit & ClinicVisitRoundFields): OpdDayVisit => ({ id: v.assignmentId, date: v.date, start: v.start, end: v.end, state: v.state, sent: v.sent, back: v.back, noCase: v.noCase, notMarked: v.notMarked, who: v.teamMateNames, travel: v.travelsWith });
 
 /** The card's data from my OPD days, at this moment in India. Null when there is no day to show. */
 export function opdDayData(visits: readonly (ClinicVisit & ClinicVisitRoundFields)[], now: number): OpdDayData | null {
@@ -62,7 +62,7 @@ const button = "relative z-10 inline-flex min-h-12 min-w-0 items-center justify-
  * the card shows the four steps to Present.
  */
 export function OpdDayCard({ d, href, as: As = "li", children }: { d: OpdDayData; /** Where the card itself opens. Left out on My OPD: it is already there. */ href?: string; as?: "li" | "section"; children?: React.ReactNode }) {
-  const steps = opdSteps(d.moment);
+  const steps = opdSteps(d.moment, d.noCase);
   const reached = Boolean(d.reach?.said);
   // Until the OPD ends the big button is "I have reached"; after that, sending the cases.
   const reachFirst = Boolean(d.reach) && !reached && !d.over && d.moment !== "back";
@@ -107,7 +107,7 @@ export function OpdDayCard({ d, href, as: As = "li", children }: { d: OpdDayData
               ))}
             </ol>
           ) : null}
-          {d.moment === "back" ? <span className="type-small font-semibold [overflow-wrap:anywhere]">{d.note ? `The admin says: ${d.note}` : "Fix the PDF and send it again."}</span> : null}
+          {d.moment === "back" ? <span className="type-small font-semibold [overflow-wrap:anywhere]">{d.note ? `The admin says: ${d.note}` : d.noCase ? "Look at it and send it again." : "Fix the PDF and send it again."}</span> : null}
           {d.reach ? <ReachedButton date={d.date} said={d.reach.said} big={reachFirst} /> : null}
           {act ? (
             <Link href={opdHref(d)} className={cn(button, "mt-3 w-full sm:w-fit", lime ? "border-[#111111] bg-primary text-primary-foreground" : "border-current")}>

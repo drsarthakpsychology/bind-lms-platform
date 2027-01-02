@@ -9,7 +9,7 @@ import { Beside, BlueCard, Button, Card, changed, confirmed, DateField, dayWords
 import { firstOf, readyWords } from "./logic";
 import { MovePanel } from "./list";
 import { call, mail, write } from "./open";
-import { act, LookOnly, MenuPanel, studentAt, useId } from "./parts";
+import { act, LookOnly, MenuPanel, sendLink, studentAt, useId } from "./parts";
 
 type What = "name" | "email" | "mobile" | "roll" | "city" | "study" | "work" | "firstDay";
 const FIELD: Record<What, { label: string; type?: "email" | "phone" }> = { name: { label: "Name" }, email: { label: "Email", type: "email" }, mobile: { label: "Mobile", type: "phone" }, roll: { label: "Roll number" }, city: { label: "City" }, study: { label: "Study" }, work: { label: "Work" }, firstDay: { label: "First day" } };
@@ -103,23 +103,20 @@ function Login({ p, may }: { p: S.StudentPage; may: boolean }) {
     return <Row icon="check" tone="good" title={p.loginLine} sub={p.lastSeen ? "They have a password of their own" : undefined} />;
   if (p.state !== "active") return <Notice tone="careful" onPress={() => open(studentAt(p.id))} word="Open">{p.state === "paused" ? "Sign in is paused." : "This student has ended and cannot sign in."}</Notice>;
   const send = async (copy: boolean) => {
-    const ok = await act(
-      async () => {
-        const r = await studentsApi.loginLinks([p.id]);
-        if (!r.sent) throw new ApiFailure("server_error", "The email did not go. Try again later.", 500);
-        setUrl(r.url);
-        if (copy && r.url) await Clipboard.setStringAsync(readyWords.link(p.name, r.url));
+    const ok = await sendLink(p, {
+      done: copy ? "Copied. Paste it in WhatsApp" : undefined,
+      then: async (link) => {
+        setUrl(link);
+        if (copy && link) await Clipboard.setStringAsync(readyWords.link(p.name, link));
       },
-      { done: copy ? "Copied. Paste it in WhatsApp" : `Sent to ${p.email}`, changes: "student.edit" },
-    );
+    });
     if (ok && copy && p.mobile) write(p.mobile);
-    return ok;
   };
   return (
     <BlueCard icon="key" kind={p.loginLine} lead="The link works once, for 3 days. A new one stops the old one." testID="login">
       {may ? (
         <Beside min={8}>
-          <Button icon="mail" needsNet done="Sent" onPress={() => send(false)} testID="send-link">
+          <Button icon="mail" needsNet onPress={() => void send(false)} testID="send-link">
             Send login link
           </Button>
           {has("copyLink") ? <Quiet icon="copy" needsNet onPress={() => (url ? void Clipboard.setStringAsync(readyWords.link(p.name, url)).then(() => say("Copied")) : void send(true))} testID="copy-link">

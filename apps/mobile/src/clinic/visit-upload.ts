@@ -106,5 +106,10 @@ export async function sendVisit(assignmentId: string, pdfs: readonly CasePdf[], 
   return done;
 }
 
+/** "I didn't get a case": no PDF, only what happened. Sending it again is safe. */
+export const sendNoCase = async (assignmentId: string, note: string): Promise<W.ClinicVisitCase | null> => readVisitCase(await api.post<unknown>(`/clinic/opd/visits/${enc(assignmentId)}/no-case`, (note.trim() ? { note: note.trim() } : {}) satisfies W.ClinicNoCaseBody));
+/** Taken back while it waits. */
+export const takeBackNoCase = async (assignmentId: string): Promise<W.ClinicVisitCase | null> => readVisitCase(await api.del<unknown>(`/clinic/opd/visits/${enc(assignmentId)}/no-case`));
+
 /** Which case the server's answer is about, when it says. */
 export const caseNoOf = (e: unknown): number | null => (e instanceof ApiFailure && typeof e.details?.caseNo === "number" ? e.details.caseNo : null);

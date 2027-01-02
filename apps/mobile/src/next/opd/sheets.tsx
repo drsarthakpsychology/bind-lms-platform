@@ -103,12 +103,13 @@ function Person({ open: on, close, set, v, s }: Base & { v: Visit; s: Session })
           v.note ? { icon: "message", text: v.note } : null,
           v.oftenLate ? { icon: "late", text: "Late more than twice this month. Only you see this" } : null,
           v.same ? { icon: "paper", tone: "careful", text: v.same } : null,
+          v.noCase ? { icon: "info", text: `Went, got no case${v.noCase.note ? `: ${v.noCase.note}` : ""}` } : null,
           v.backNote && v.papers === "sent_back" ? { icon: "undo", text: `Sent back: ${v.backNote}` } : null,
         ]}
       />
-      {over && v.paperId ? (
+      {over && v.paperId && (!v.noCase || v.papers === "waiting") ? (
         <Button icon="eye" onPress={() => go(paperHref(v.paperId, v.name))} testID="person-papers">
-          {v.papers === "waiting" ? "Read the papers" : "Open the papers"}
+          {v.noCase ? "Accept or send back" : v.papers === "waiting" ? "Read the papers" : "Open the papers"}
         </Button>
       ) : null}
       {change ? (
@@ -122,7 +123,7 @@ function Person({ open: on, close, set, v, s }: Base & { v: Visit; s: Session })
           ...(mayReach ? [{ icon: "pin" as const, title: `${name} has reached`, sub: "Only information, never attendance", testID: "person-reached", onPress: () => { close(); act({ policy: "opd.small", word: `${name} has reached`, run: () => opd.markReached(v.userId, s.date), changes: "opd.reached" }); } }] : []),
           ...(over && v.mark === "absent" ? [{ icon: "check" as const, title: `${name} came`, sub: "Papers can be sent again", onPress: () => mark("came"), testID: "person-came" }] : []),
           ...(over && v.papers === "none" && v.mark !== "leave" ? [{ icon: "clinic" as const, title: "Came, saw no patient", sub: "Counts as present with 0 cases", testID: "person-zero", onPress: () => { close(); act({ policy: "opd.small", word: `${name} is present, 0 cases`, run: () => opd.zeroCases(v.id, v.paperId), changes: "papers.zeroCases" }); } }] : []),
-          ...(over && v.mark !== "absent" && v.mark !== "leave" ? [{ icon: "cross" as const, title: "Did not come", sub: `${name} is first when a seat is free`, onPress: () => (v.papers === "accepted" ? set({ is: "absent", v, s }) : (close(), act({ policy: "opd.mark", word: `${name} did not come`, run: () => opd.markOne(s.id, v.id, "absent"), changes: "opd.markAbsent" }))), testID: "person-absent" }] : []),
+          ...(over && v.mark !== "absent" && v.mark !== "leave" ? [{ icon: "cross" as const, title: "Did not come", sub: `${name} is first when a seat is free`, onPress: () => (v.papers === "accepted" || (v.noCase && v.papers === "zero") ? set({ is: "absent", v, s }) : (close(), act({ policy: "opd.mark", word: `${name} did not come`, run: () => opd.markOne(s.id, v.id, "absent"), changes: "opd.markAbsent" }))), testID: "person-absent" }] : []),
           ...(v.reflectionText ? [{ icon: "pen" as const, title: "Read the reflection", onPress: () => set({ is: "reflection", v }), testID: "person-reflection" }] : []),
           ...(change ? [{ icon: "minus" as const, title: `Take off ${short(s.date)}`, sub: mate.length ? `${list(mate)} still comes. The seat is free then` : "The seat is free then", testID: "person-off", onPress: () => { close(); void sure({ policy: "opd.takeOff", ask: { title: `Take ${name} off ${short(s.date)}?`, body: `${name} is told. The seat is free then.`, yes: "Take off" }, word: `${name} is off ${short(s.date)}`, note: `${name} is told`, run: () => opd.takeOff(v.userId, s.date), changes: "opd.move" }); } }] : []),
           { icon: "me", title: `Everything about ${name}`, onPress: () => go(`/admin/student/${v.userId}`), testID: "person-open" },
@@ -157,7 +158,7 @@ function Absent({ open: on, close, v, s }: Base & { v: Visit; s: Session }) {
         </Beside>
       }
     >
-      <T>{`${name} has ${count(v.cases ?? v.caseNos.length, "accepted case")} on this day. Take ${(v.cases ?? 1) === 1 ? "it" : "them"} back too?`}</T>
+      <T>{v.noCase ? `You accepted this day with no case. Take that back too?` : `${name} has ${count(v.cases ?? v.caseNos.length, "accepted case")} on this day. Take ${(v.cases ?? 1) === 1 ? "it" : "them"} back too?`}</T>
     </Panel>
   );
 }

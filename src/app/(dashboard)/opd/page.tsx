@@ -24,7 +24,7 @@ import { askRoundChange, loadMyRound, saveChatLink, saveRoundPref, withdrawRound
 import { askFixedDay, loadMyTeam, withdrawFixedDay } from "../_clinic/team-bridge";
 import { ClinicNotReady } from "../_clinic/not-ready";
 import { getSession } from "@/lib/auth/session";
-import { finishMyPaper, myOpdCases, myOpdPlan, myPaperLink, myVisits, removeMyAwayStretch, saveMyAvailability, saveMyAwayStretch, sendMyVisit, startMyPaper, startMyVisit, takeBackMyPaper, tellAdminOpdProblem } from "./actions";
+import { finishMyPaper, myOpdCases, myOpdPlan, myPaperLink, myVisits, removeMyAwayStretch, saveMyAvailability, saveMyAwayStretch, sendMyNoCase, sendMyVisit, startMyPaper, startMyVisit, takeBackMyNoCase, takeBackMyPaper, tellAdminOpdProblem } from "./actions";
 import { saveInterest } from "./extras-actions";
 
 export const metadata: Metadata = { title: "My OPD days" };
@@ -168,7 +168,7 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
       {view === "papers" ? (
         <div id="case-papers" className="flex min-w-0 scroll-mt-24 flex-col gap-[var(--ds-section)]">
           {res.ok ? <CaseCount data={res.data} /> : null}
-          {visits ? <VisitSend key={openDay} day={openDay} data={visits} actions={{ start: startMyVisit, send: sendMyVisit, link: myPaperLink }} /> : <p className="type-small text-muted-foreground">Sending cases is not switched on yet.</p>}
+          {visits ? <VisitSend key={openDay} day={openDay} data={visits} actions={{ start: startMyVisit, send: sendMyVisit, link: myPaperLink, noCase: sendMyNoCase, takeBackNoCase: takeBackMyNoCase }} /> : <p className="type-small text-muted-foreground">Sending cases is not switched on yet.</p>}
           {offline?.cases.length ? (
             <CasePapers data={offline} actions={{ start: startMyPaper, finish: finishMyPaper, link: myPaperLink, takeBack: takeBackMyPaper }} />
           ) : null}

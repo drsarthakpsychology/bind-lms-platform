@@ -53,7 +53,7 @@ describe("stretches: reading and words", () => {
     expect(rs[0]!.days).toBe(38);
     expect(rangeLine(rs[0]!)).toBe("Mon 4 Jan to Wed 10 Feb, 38 days");
     expect(RANGE_STATE.pending).toBe("Waiting for the admin's OK");
-    expect(RANGE_STATE.declined).toBe("Not approved");
+    expect(RANGE_STATE.declined).toBe("Declined");
   });
   it("take back: a waiting one, or a counted one that has not reached the notice days", () => {
     const r = (status: W.ClinicOpdAwayRangeStatus, from: string): W.ClinicOpdAwayRange => ({ id: "x", from, to: from, days: 1, status, reason: null, byAdmin: false, createdAt: "" });
@@ -296,7 +296,7 @@ describe("admin: each student's stretches", () => {
     await wf(() => expect(patch).toHaveBeenLastCalledWith(expect.stringMatching(/^\/clinic\/admin\/opd\/away-ranges\//), expect.objectContaining({ status: "approved" })));
     await wf(() => expect(screen.getByText(rangeLine({ from: a, to: addDays(a, 9) }))).toBeTruthy());
   });
-  it("approved and not approved stretches on the student's row can be changed and removed", async () => {
+  it("approved and declined stretches on the student's row can be changed and removed", async () => {
     const board = (await api.get<W.ClinicOpdBoard>("/clinic/admin/opd/board")) as W.ClinicOpdBoard;
     const row = board.rows.find((r) => (r.ranges ?? []).length)!;
     const g = row.ranges![0]!;
@@ -311,7 +311,7 @@ describe("admin: each student's stretches", () => {
     await fireEvent.press(screen.getByTestId(`opd-range-${g.id}`));
     expect(screen.queryByTestId("opd-range-approve")).toBeNull();
     await fireEvent.press(await screen.findByTestId("opd-range-decline"));
-    await wf(() => expect(screen.getByText(/^Not approved/)).toBeTruthy());
+    await wf(() => expect(screen.getByText(/^Declined/)).toBeTruthy());
     await fireEvent.press(screen.getByTestId(`opd-range-${g.id}`));
     await fireEvent.press(await screen.findByTestId("opd-range-change"));
     const to = addDays(g.from, 3);

@@ -353,7 +353,7 @@ describe("clinic: leave", () => {
     expect(ok.data.status).toBe("approved");
     expect((await send(decide, `/clinic/admin/leave/${asked.data.id}`, T.admin, { decision: "reject" }, "POST", { id: asked.data.id })).status).toBe(409);
     const bell = G.db.tables.notifications!.filter((n) => n.user_id === STUDENT_ID);
-    expect(bell.map((n) => n.title)).toEqual(["Leave approved"]);
+    expect(bell.map((n) => n.title)).toEqual(["Leave accepted"]);
     expect(String(bell[0]!.body)).toContain("Take care");
 
     // The session shows "on leave"; the balance counts it.
@@ -376,7 +376,7 @@ describe("clinic: leave", () => {
     expect(flipped.data.status).toBe("rejected");
     const told = G.db.tables.notifications!.filter((n) => n.user_id === STUDENT_ID);
     expect(told.at(-1)).toMatchObject({ title: "Leave decision changed" });
-    expect(String(told.at(-1)!.body)).toContain("changed to not approved. No certificate came");
+    expect(String(told.at(-1)!.body)).toContain("changed to declined. No certificate came");
     expect((await get(myLeave, "/clinic/leave", T.student)).data.balance).toMatchObject({ used: 0, left: 3 });
     const back = await change({ decision: "approve", change: true, note: "Certificate came" });
     expect(back.data.status).toBe("approved");

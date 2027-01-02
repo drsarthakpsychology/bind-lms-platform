@@ -9,7 +9,8 @@ import { UNDO_MS } from "@/next/undo";
 import { Arrive, Beside, Blocks, Button, Empty, goBack, leaveTo, Notice, Quiet, Round, Screen, Skeleton, T, useLook, useRoom } from "@/next/kit";
 import { radius } from "@/next/kit/tokens";
 import { lifted } from "@/next/kit/card";
-import { paperId, readFiles, useDecide } from "./decide";
+import { Acts, paperId, readFiles, useDecide } from "./decide";
+import { FrontCard } from "./face";
 import { usePage, usePdf, type Doc } from "./pdf";
 import { firstName, plural, said } from "./words";
 import { Zoom } from "./zoom";
@@ -61,8 +62,22 @@ export function Paper() {
         <Skeleton kind="card" />
       </Screen>
     );
+  if (c?.about.noCase && q.data) return <NoCase key={c.key} c={c} d={q.data} left={left.length} onAnswered={answered} />;
   if (c && q.data) return <Waiting key={c.key} c={c} d={q.data} left={left.length} onAnswered={answered} />;
   return <Reader files={[{ path: `/clinic/admin/opd/papers/${encodeURIComponent(id)}/file`, name: null, caseNo: null }]} who={p.name ? firstName(p.name) : null} />;
+}
+
+/** Went and got no case: the words in the place of a PDF, and the same two answers. */
+function NoCase({ c, d, left, onAnswered }: { c: CardOf<"paper">; d: NonNullable<ReturnType<typeof useTodayNow>["data"]>; left: number; onAnswered: () => void }) {
+  const x = useDecide(c, d, onAnswered);
+  return (
+    <>
+      <Screen title="No case" still back={BACK} testID="no-case" strip={left ? <T v="small" center>{`${left} more after this`}</T> : undefined} dock={<Acts x={x} />}>
+        <FrontCard c={c} d={d} />
+      </Screen>
+      {x.panels}
+    </>
+  );
 }
 
 function Waiting({ c, d, left, onAnswered }: { c: CardOf<"paper">; d: NonNullable<ReturnType<typeof useTodayNow>["data"]>; left: number; onAnswered: () => void }) {

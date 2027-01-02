@@ -45,7 +45,7 @@ export function PapersPage({ show }: { show?: string }) {
   const row = (r: CaseRow) => {
     const n = nameOf(r.state);
     const sub = [near(r.date, today), r.half, r.state === "read" && r.sentAt ? `sent ${ago(r.sentAt, now)}` : r.state === "missing" ? missingWords(r, today) : ""].filter(Boolean).join(", ");
-    const words = r.state === "back" ? r.backNote : (filter === "accepted" || filter === "late") && r.reflectionText ? `“${/^[\s\S]*?\.(?=\s)/.exec(r.reflectionText)?.[0] ?? r.reflectionText}”` : null;
+    const words = r.noCase && r.state !== "back" ? ["Went, got no case", r.noCase.note].filter(Boolean).join(": ") : r.state === "back" ? r.backNote : (filter === "accepted" || filter === "late") && r.reflectionText ? `“${/^[\s\S]*?\.(?=\s)/.exec(r.reflectionText)?.[0] ?? r.reflectionText}”` : null;
     const body = (
       <Row
         lead={<Face name={r.name} photo={r.photo} />}
@@ -61,7 +61,7 @@ export function PapersPage({ show }: { show?: string }) {
         }
         end={
           <Badge tone={n.tone === "plain" ? "plain" : n.tone} icon={r.state === "read" ? "eye" : r.state === "back" ? "undo" : r.state === "reflection" ? "pen" : r.state === "missing" ? "paper" : undefined}>
-            {r.state === "read" ? caseWords(r.caseNos) || "Read" : r.state === "missing" ? "Missing" : r.state === "back" ? "Sent back" : r.state === "reflection" ? "Reflection" : r.state === "late" ? "Late" : "Accepted"}
+            {r.state === "read" ? (r.noCase ? "No case" : caseWords(r.caseNos) || "Read") : r.state === "missing" ? "Missing" : r.state === "back" ? "Sent back" : r.state === "reflection" ? "Reflection" : r.state === "late" ? "Late" : "Accepted"}
           </Badge>
         }
         testID={`paper-${r.id}`}
@@ -155,13 +155,14 @@ function OneCase({ r, close, can, remind, today }: { r: CaseRow | null; close: (
           <Button icon="bell" needsNet done="Reminded" onPress={async () => { const ok = await remind([x]); if (ok) close(); return ok; }} testID="case-remind">
             {`Remind ${name}`}
           </Button>
-        ) : x.paperId ? (
+        ) : x.paperId && !x.noCase ? (
           <Button icon="eye" onPress={() => { close(); open(paperHref(x.paperId, x.name)); }} testID="case-open">Open the papers</Button>
         ) : undefined
       }
     >
       <T>{[caseWords(x.caseNos), `${near(x.date, today)}, ${x.half}`].filter(Boolean).join(". ")}</T>
       {x.state === "missing" ? <T tone="careful" v="bold">{["No papers yet", missingWords(x, today)].filter(Boolean).join(", ")}</T> : null}
+      {x.noCase ? <T>{["Went, got no case", x.noCase.note].filter(Boolean).join(": ")}</T> : null}
       {x.same ? <T tone="careful">{x.same}</T> : null}
       {x.state === "back" ? <T>{`Sent back: ${x.backNote ?? "no reason written"}. ${name} has not sent it again.`}</T> : null}
       {x.reflectionText ? <T v="read">{x.reflectionText}</T> : CAN.reflections && (x.state === "reflection" || x.state === "read") ? <T tone="soft">The reflection is not written yet.</T> : null}
@@ -170,7 +171,7 @@ function OneCase({ r, close, can, remind, today }: { r: CaseRow | null; close: (
       <Options
         items={[
           ...(can && CAN.moreTime && x.state === "missing" ? [{ icon: "clock" as const, title: "2 more days", onPress: () => more(2), testID: "case-more" }, { icon: "calendar" as const, title: "A week more", onPress: () => more(7) }] : []),
-          ...(nag && x.paperId ? [{ icon: "eye" as const, title: "Open the papers", onPress: () => { close(); open(paperHref(x.paperId, x.name)); } }] : []),
+          ...(nag && x.paperId && !x.noCase ? [{ icon: "eye" as const, title: "Open the papers", onPress: () => { close(); open(paperHref(x.paperId, x.name)); } }] : []),
           ...(can && decided && x.paperId ? [{ icon: "undo" as const, title: "Take back the decision", sub: x.state === "back" ? `${name} does not have to send it again` : "The cases and that day do not count until you accept again", onPress: () => { close(); void sure({ policy: "opd.save", word: `Taken back for ${name}`, note: "The papers wait for you again", run: () => opd.takeBackPaper(x), changes: "papers.accept" }); }, testID: "case-take-back" }] : []),
           { icon: "me", title: `All cases of ${name}`, onPress: () => { close(); open(`/admin/student/${x.userId}/cases`); } },
         ]}

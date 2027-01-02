@@ -1,3 +1,6 @@
+import Link from "next/link";
+
+import { isMissed } from "@/lib/clinic/missed";
 import type { ClinicAttendanceSummary, ClinicMySession } from "@/lib/clinic/types";
 import { KIND_LABEL, dayShort, duration, instantClock, timeRange } from "./format";
 import { StatusText, myLine } from "./sessions";
@@ -46,7 +49,15 @@ export function AttendanceList({ sessions }: { sessions: ClinicMySession[] }) {
         return (
           <li key={s.id} className="flex min-h-14 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
             <span className="flex min-w-0 flex-col">
-              <span className="type-body font-semibold [overflow-wrap:anywhere]">{s.title || KIND_LABEL[s.kind]}</span>
+              <span className="type-body font-semibold [overflow-wrap:anywhere]">{isMissed(s) ? (
+                  // Its day: the recording, and "Were you there?".
+                  <Link href={`/schedule?start=${s.date}`} className="text-link underline-offset-4 hover:underline focus-visible:underline">
+                    {s.title || KIND_LABEL[s.kind]}
+                  </Link>
+                ) : (
+                  s.title || KIND_LABEL[s.kind]
+                )}
+              </span>
               <span className="type-small text-muted-foreground type-num">
                 {dayShort(s.date)}, {timeRange(s.start, s.end)}
                 {s.my.inAt ? `. In ${instantClock(s.my.inAt)}` : ""}

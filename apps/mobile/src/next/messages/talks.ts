@@ -231,6 +231,22 @@ export function titleWords(list: Talk[]): string {
   if (peopleWaiting(list) > 1) return `${list.length} wait for you`;
   return list.length === 1 ? `${first(list[0]!.who)} waits for you` : `${first(list[0]!.who)} asked ${list.length} things`;
 }
+/** The line above the list: it counts what the list shows now, and names the batch when one is chosen. */
+export function listWords(rows: Talk[], show: Show, batch: string | null, q: string): string | undefined {
+  const where = batch ? ` in ${batch}` : "";
+  if (show === "answered" || show === "later") return rows.length ? `${rows.length} ${show === "later" ? "put off" : "answered"}${where}` : undefined;
+  const due = waiting(rows);
+  // An empty list says by itself what it looked for.
+  if (!due.length) return q.trim() || show !== "all" ? undefined : batch ? `Nobody waits${where}` : titleWords(due);
+  if (!batch) return titleWords(due);
+  const one = first(due[0]!.who);
+  return peopleWaiting(due) > 1 ? `${due.length} wait${where}` : due.length === 1 ? `${one} waits${where}` : `${one} asked ${due.length} things${where}`;
+}
+/** What waits outside the chosen batch, for the line under its list. Some of it belongs to no batch. */
+export function elsewhere(list: Talk[], batch: string | null): string | null {
+  const out = batch ? waiting(list).filter((t) => t.batch !== batch) : [];
+  return !out.length ? null : out.some((t) => t.batch) ? "More in other batches" : "More without a batch";
+}
 
 /** "2 days", "5 hours", "20 minutes". */
 export function since(iso: string, now = Date.now()): string {

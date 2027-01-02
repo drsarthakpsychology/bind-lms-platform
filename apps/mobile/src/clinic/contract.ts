@@ -54,6 +54,8 @@ export type ClinicSession = {
   /** The lecture that is its recording, when one is linked. */
   recording?: string;
   compulsory: boolean;
+  /** This student had to come: not for an optional class or one before their first day. Absent from older servers. */
+  required?: boolean;
   status: "scheduled" | "moved" | "cancelled";
   /** The admin's note to students ("Moved to 11 because of the holiday"). */
   note: string | null;
@@ -190,7 +192,7 @@ export type MyAttendance = {
   total: number;
   minutes: number;
   /** `start`/`end`: the session's planned times ("08:20"). */
-  rows: { sessionId: string; date: string; title: string; kind: SessionKind; state: AttendState; inAt: string | null; outAt: string | null; late: boolean; missedOpd?: boolean; notMarked?: boolean; casesSent?: boolean; start?: string; end?: string; online?: boolean; onlineHeld?: boolean; recording?: string }[];
+  rows: { sessionId: string; date: string; title: string; kind: SessionKind; state: AttendState; inAt: string | null; outAt: string | null; late: boolean; missedOpd?: boolean; notMarked?: boolean; casesSent?: boolean; start?: string; end?: string; online?: boolean; onlineHeld?: boolean; recording?: string; required?: boolean }[];
   /** Of the sessions came to, the ones present online (already in `came` and `present`). Absent from older servers. */
   online?: number;
 };
@@ -215,7 +217,7 @@ export type AdminSession = ClinicSession & { counts: SessionCounts; tracking: Tr
 export type AdminClinicToday = { cohorts: Ref[]; /** Ended or hidden batches: only to look at. */ older?: Ref[]; cohortId: string | null; date: string; today: string; sessionDays: string[]; note: string | null; sessions: AdminSession[]; pendingLeaves: number; logsDue: number; /** OPD sessions that are over and not fully marked, oldest first. */ toMark?: { sessionId: string; label: string; waiting: number }[]; /** Students whose OPD day was taken off and who have no other yet. */ needsDay?: { userId: string; name: string | null; dates: string[] }[]; canWrite: boolean; lastSession: ClinicSession | null };
 
 export type RosterState = "in" | "out" | "missing" | "leave" | "no_out" | "left_early";
-export type SessionVisit = { state: "to_send" | "waiting" | "sent_back" | "accepted"; cases: number | null; paperId: string | null; note: string | null; files: { paperId: string; name: string | null; caseNo?: number | null }[]; /** The same PDF came before. */ same?: string };
+export type SessionVisit = { state: "to_send" | "waiting" | "sent_back" | "accepted"; cases: number | null; paperId: string | null; note: string | null; files: { paperId: string; name: string | null; caseNo?: number | null }[]; /** The same PDF came before. */ same?: string; /** Went and saw no patient: 0 cases, no PDF. */ noCase?: { note: string | null } };
 export type RosterRow = {
   studentId: string;
   name: string;

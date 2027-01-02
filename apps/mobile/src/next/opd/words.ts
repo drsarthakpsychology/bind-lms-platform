@@ -136,6 +136,8 @@ export function visitWords(v: Visit, m: Moment, marked: boolean, cancelled = fal
   if (m === "over") {
     const line = (...more: (string | false)[]) => [caseWords(v.caseNos), ...more, at || (v.notThere ? "Says: I did not go" : "")].filter(Boolean).join(", ") || who;
     const came = (words: string, tone: BadgeTone = "good", icon?: IconName): Said => ({ line: line(words), state: "Came", tone, icon });
+    if (v.noCase && v.papers === "waiting") return came("got no case, waits for you", "word", "eye");
+    if (v.noCase && v.papers === "sent_back") return came(v.backNote ? `no case, sent back: ${v.backNote}` : "no case, sent back", "careful", "undo");
     if (v.papers === "zero") return came("saw no patient");
     if (v.papers === "waiting") return came("papers to read", "word", "eye");
     if (v.papers === "sent_back") return came(v.backNote ? `papers sent back: ${v.backNote}` : "papers sent back", "careful", "undo");

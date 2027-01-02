@@ -15,6 +15,7 @@ import { requireSession } from "@/lib/auth/guards";
 import type { Profile } from "@/lib/auth/session";
 import { clinicDb } from "@/lib/clinic/db";
 import { myOpdPlanCard, removeMyOpdAwayRange, saveMyOpdAvailability, saveMyOpdAwayRange } from "@/lib/clinic/engine/actions";
+import { NO_CASE_MAX, noCaseSchema, sendNoCase, takeBackNoCase } from "@/lib/clinic/no-case";
 import { finishUpload, listMyCases, myPaperFile, removeMyPaper, startUpload, uploadSchema } from "@/lib/clinic/papers/docs";
 import { paperStore } from "@/lib/clinic/papers/storage";
 import { idOrNull, isUuid } from "@/lib/clinic/schemas";
@@ -109,6 +110,22 @@ export async function sendMyVisit(assignmentId: unknown, body: unknown): Promise
     if (!b.success) throw new ApiFail("bad_request", (body as { detailsRemoved?: unknown } | null)?.detailsRemoved === true ? "Write how many cases you took, from 1 to 20, and add one PDF for each." : "Remove the patient's details from the PDF, then tick the box.");
     return sendVisit(clinicDb(), paperStore(), p.id, id(assignmentId, "That OPD day was not found. Reload the page."), b.data, Date.now());
   }, true);
+  if (r.ok) fresh();
+  return r;
+}
+
+/** "I didn't get a case": no PDF, only what happened. */
+export async function sendMyNoCase(assignmentId: unknown, body: unknown): Promise<MyPapersResult<ClinicVisitCase>> {
+  const r = await run((p) => {
+    const b = noCaseSchema.safeParse(body);
+    if (!b.success) throw new ApiFail("bad_request", `Write at most ${NO_CASE_MAX} letters.`);
+    return sendNoCase(clinicDb(), p.id, id(assignmentId, "That OPD day was not found. Reload the page."), b.data, Date.now());
+  }, true);
+  if (r.ok) fresh();
+  return r;
+}
+export async function takeBackMyNoCase(assignmentId: unknown): Promise<MyPapersResult<ClinicVisitCase>> {
+  const r = await run((p) => takeBackNoCase(clinicDb(), p.id, id(assignmentId, "That OPD day was not found. Reload the page."), Date.now()), true);
   if (r.ok) fresh();
   return r;
 }

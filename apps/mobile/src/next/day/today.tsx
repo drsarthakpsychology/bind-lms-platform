@@ -231,12 +231,14 @@ function BatchOver() {
   return (
     <Screen title="Today" under="Your batch has ended" testID="student-over">
       {update}
-      <BlueCard icon="certificate" kind="Your internship" lead="From the first day to the last" big="Done" facts={[{ icon: "book", text: "Lectures stay open" }]} side={<Soch pose="win" width={104} />}>
-        <Button icon="certificate" onPress={() => open("/certificates")}>
-          See my certificates
-        </Button>
-      </BlueCard>
-      <WordsAsk />
+      <Stack>
+        <BlueCard icon="certificate" kind="Your internship" lead="From the first day to the last" big="Done" facts={[{ icon: "book", text: "Lectures stay open" }]} side={<Soch pose="win" width={104} />}>
+          <Button icon="certificate" onPress={() => open("/certificates")}>
+            See my certificates
+          </Button>
+        </BlueCard>
+        <WordsAsk />
+      </Stack>
       <Row icon="map" title="My journey" sub="Cases, sessions and hours" to="/journey" />
       <Row icon="mail" title="Letter for your college" sub="Ask for it here" to="/requests" />
       {step && href ? <Row icon="play" title={step.title} sub={stepLine(step)} to={nextHref(href)} /> : <Row icon="play" title="Lectures" sub="All of them stay open" to="/lectures" />}

@@ -45,6 +45,8 @@ export type Visit = {
   /** They said in the evening that they did not go. */
   notThere: boolean;
   papers: Papers;
+  /** They sent "I didn't get a case": what happened, or null when they wrote nothing. */
+  noCase?: { note: string | null };
   paperId: string | null;
   sentAt: string | null;
   backNote: string | null;
@@ -145,6 +147,8 @@ export type CaseRow = {
   caseNos: number[];
   cases: number | null;
   state: PaperFilter;
+  /** Went and got no case, with what happened. */
+  noCase?: { note: string | null };
   sentAt: string | null;
   /** Sent, or the reflection written, after its last day. */
   late: boolean;

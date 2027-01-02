@@ -95,7 +95,7 @@ export type TodayCard =
   | Base<"call", TodayCall>
   | Base<"callAfter", TodayCall>
   | Base<"freeSeat", { day: TodayDay; seats: number; free: number; coming: TodayPerson[]; /** Best first. He chooses. */ suggest: SeatSuggestion[] }>
-  | Base<"paper", { source: "visit" | "offline"; date: string; batch: ClinicBatch | null; sessionId: string | null; sentAt: string | null; /** The number to send back with Accept. */ cases: number; progress: { done: number; total: number } | null; check: ClinicPaperCheck | null; /** What they told us, never attendance. Null: nothing. */ reached: { reachedAt: string | null; leftAt: string | null } | null }>
+  | Base<"paper", { source: "visit" | "offline"; date: string; batch: ClinicBatch | null; sessionId: string | null; sentAt: string | null; /** The number to send back with Accept. */ cases: number; progress: { done: number; total: number } | null; check: ClinicPaperCheck | null; /** What they told us, never attendance. Null: nothing. */ reached: { reachedAt: string | null; leftAt: string | null } | null; /** Went and saw no patient: 0 cases and nothing to read. */ noCase?: { note: string | null } }>
   | Base<"opdDay", { sessionId: string; day: TodayDay; /** `actions` here are for this one student. */ people: (TodayPerson & { assignmentId: string | null; reachedAt: string | null; leftAt: string | null; /** Said in the evening that they were not there. */ notThere: boolean; remindedAt: string | null; actions: TodayAction[] })[] }>
   | Base<"cancelledOpd", { sessionId: string; title: string; day: TodayDay; /** Why no day can be given here. */ blocked: string | null; people: CancelledPerson[] }>
   | Base<"needsDay", { dates: string[]; /** Null: could not be read. */ free: (TodayDay & { seats: number })[] | null }>

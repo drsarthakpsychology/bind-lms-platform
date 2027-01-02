@@ -211,7 +211,7 @@ describe("mySessions + summaryOf: real situations", () => {
     expect(r.by("s1").my.mark).toBe("left_early");
     expect(r.sum).toMatchObject({ percent: 100, leftEarly: 1, noScanOut: 0, absent: 0, onLeave: 0 });
   });
-  it("early leave not approved yet and no scan out: came, flagged no scan out", () => {
+  it("early leave not accepted yet and no scan out: came, flagged no scan out", () => {
     const r = run(bundle({ sessions: [sess("s1", d1)], att: [att("s1", "07:58", null, d1)], leaves: [leave({ kind: "early", session_ids: ["s1"], leave_at: "09:00:00", status: "pending" })] }));
     expect(r.by("s1").my.mark).toBe("present");
     expect(r.sum).toMatchObject({ percent: 100, noScanOut: 1 });

@@ -1,7 +1,7 @@
 import type { NewMessage } from "@/next/api/messages";
 import { isAway } from "@/next/messages/act";
 import { asksFirst, designProblems, mailWords, problem, sendWord, titleOr } from "@/next/messages/to";
-import { peopleWaiting, pick, putAside, sameQuestion, talkAt, talksFrom, titleWords, waiting } from "@/next/messages/talks";
+import { elsewhere, listWords, peopleWaiting, pick, putAside, sameQuestion, talkAt, talksFrom, titleWords, waiting } from "@/next/messages/talks";
 import type { DoubtRow } from "@/api/contract";
 
 const row = (id: string, title: string, o: Partial<DoubtRow> = {}): DoubtRow => ({ id, title, topic: null, kind: "doubt", status: "open", cohortId: "c", author: id, mine: false, replies: 0, lastReplyBy: null, createdAt: `2026-12-2${id.slice(-1)}T10:00:00Z`, ...o });
@@ -58,4 +58,23 @@ test("a send says its number, asks for a batch or everyone, and stops what is no
   expect(problem({ kind: "form", formId: "f", name: "F", ids: "all", count: 2 }, { title: "", text: "b" }, null)).toBe("Write a subject first");
   expect(mailWords(42, 38)).toBe("38 go today, 4 tomorrow morning");
   expect(designProblems({ subject: "Hi {first nam}", parts: [{ id: "1", kind: "text", text: "x" }, { id: "2", kind: "button", text: "Go", link: "https://" }] })).toHaveLength(2);
+});
+
+test("the line counts what the list shows and names the chosen batch; what waits outside it is said", () => {
+  const people = new Map([["a1", { id: "r", batch: "Batch 1", body: "", reason: "" }], ["a2", { id: "k", batch: "Batch 2", body: "", reason: "" }], ["a3", { id: "m", batch: "Batch 2", body: "", reason: "" }]]);
+  const made = talksFrom({ ...none, people, doubts: [row("a1", "One about sleep"), row("a2", "Two about lithium"), row("a3", "Three about memory")] });
+  const list = made.map((t) => ({ ...t, batch: t.ref === "a1" ? "Batch 1" : "Batch 2" }));
+  const line = (batch: string | null, q = "", show: "all" | "email" = "all") => listWords(pick(list, show, batch, q), show, batch, q);
+  expect(line(null)).toBe("3 wait for you");
+  expect(line("Batch 2")).toBe("2 wait in Batch 2");
+  expect(line("Batch 1")).toBe("a1 waits in Batch 1");
+  expect(line("Batch 3")).toBe("Nobody waits in Batch 3");
+  expect(line("Batch 2", "lithium")).toBe("a2 waits in Batch 2");
+  // Nothing found is not the same as everybody answered.
+  expect(line(null, "zzz")).toBeUndefined();
+  expect(line(null, "", "email")).toBeUndefined();
+  expect(elsewhere(list, "Batch 2")).toBe("More in other batches");
+  expect(elsewhere(list, null)).toBeNull();
+  expect(elsewhere(list.filter((t) => t.batch === "Batch 2"), "Batch 2")).toBeNull();
+  expect(elsewhere(list.map((t) => ({ ...t, batch: t.batch === "Batch 1" ? null : t.batch })), "Batch 2")).toBe("More without a batch");
 });

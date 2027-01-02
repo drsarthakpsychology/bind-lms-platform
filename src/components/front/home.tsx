@@ -200,7 +200,7 @@ function Come({ v }: V) {
   );
 }
 
-/** Three real screens of the platform, with a sample student (src/app/blocks-fixture). Files: public/front/app. */
+/** Three real screens of the app, with a sample student. Files: public/front/app, from the preview (apps/mobile/scripts/preview-next.sh, `?as=student&scene=both`) at 390 x 844, 1.5 times. */
 const SCREENS = [["today", "Today"], ["clinic", "Clinic"], ["practise", "Practise"]] as const;
 function Platform() {
   return (

@@ -39,10 +39,10 @@ export function WriteReflection() {
   const no = useCaseNumber();
   const c = q.data?.cases.find((x) => x.caseId === id);
   const n = c ? no(c) : null;
-  const title = n ? `Reflection, Case ${n}` : "Reflection";
-  if (q.data?.ready && c) return <Page key={id} title={title} c={c} all={q.data} />;
+  const line = n ? `Case ${n}, ` : "";
+  if (q.data?.ready && c) return <Page key={id} line={line} c={c} all={q.data} />;
   return (
-    <Screen title={title} back="/home" testID="reflection">
+    <Screen title="Reflection" back="/home" testID="reflection">
       <Load q={q} what="this case" skeleton="card">
         {() => (
           <Empty title="This case is not here" button="See my cases" onPress={() => open("/clinic/cases")}>
@@ -54,7 +54,7 @@ export function WriteReflection() {
   );
 }
 
-function Page({ title, c, all }: { title: string; c: ReflectionCase; all: MyReflections }) {
+function Page({ line, c, all }: { line: string; c: ReflectionCase; all: MyReflections }) {
   const now = useNow();
   const name = useMe().data?.name;
   const [edit, setEdit] = React.useState(!c.written);
@@ -103,7 +103,7 @@ function Page({ title, c, all }: { title: string; c: ReflectionCase; all: MyRefl
 
   if (!edit)
     return (
-      <Screen title={title} back="/home" under={dayLine(c.date)} dock={<Button onPress={() => openTab("/home")}>Back to Today</Button>} testID="reflection">
+      <Screen title="Reflection" back="/home" under={`${line}${dayLine(c.date)}`} dock={<Button onPress={() => openTab("/home")}>Back to Today</Button>} testID="reflection">
         <Facts items={[{ icon: "check", text: c.written ? `Written ${dayLine(dayOf(c.written.at))} at ${clockAt(c.written.at)}` : "Written" }]} />
         {c.written?.late ? <Badge tone="careful">Written late</Badge> : null}
         {all.questions.map((x) => (
@@ -121,9 +121,9 @@ function Page({ title, c, all }: { title: string; c: ReflectionCase; all: MyRefl
     );
   return (
     <Screen
-      title={title}
+      title="Reflection"
       back="/home"
-      under={dayLine(c.date)}
+      under={`${line}${dayLine(c.date)}`}
       dock={
         <Button icon="send" onPress={() => send()} testID="reflection-send">
           {c.written ? "Save my words" : "Send reflection"}

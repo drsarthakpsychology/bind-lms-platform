@@ -113,6 +113,7 @@ function wordsOf(c: TodayCard, d: At): { icon: string; title: string; meta: (str
     case "freeSeat":
       return { icon: "calendar", title: "A seat is free", meta: [opdOf(c.about.day, today)] };
     case "paper":
+      if (c.about.noCase) return { icon: "stethoscope", title: `${who} went, got no case`, meta: [c.about.batch ? opdOf({ date: c.about.date, batch: c.about.batch }, today) : null, c.about.noCase.note, c.about.reached?.reachedAt ? `Reached ${instantClock(c.about.reached.reachedAt)}` : "Did not tap reached"] };
       return { icon: "fileCheck", title: `${who} sent ${plural(c.about.cases, "case")}`, meta: [c.about.batch ? opdOf({ date: c.about.date, batch: c.about.batch }, today) : `Done outside the OPD, ${near(c.about.date, today)}`, c.about.check?.found.length || c.about.check?.scan ? "Look for names first" : null, c.batch?.ended ? `${c.batch.name} has ended` : null] };
     case "opdDay":
       return { icon: "stethoscope", title: `${plural(c.about.people.length, "student has", "students have")} sent no papers`, meta: [opdOf(c.about.day, today)] };

@@ -2,6 +2,7 @@ import "server-only";
 import type { TodayDone, TodayKind, TodayRecord } from "@/lib/app-api/contract-today";
 import { tableMissing } from "@/lib/app-api/devices";
 import { namesOf, type Db } from "@/lib/clinic/data";
+import { asPaperRow, noCasesOf } from "@/lib/clinic/no-case-read";
 import { instant, localDate } from "@/lib/clinic/time";
 import { DECIDE } from "./cards";
 import { readRecords } from "./record";
@@ -30,6 +31,16 @@ const SOURCES: Source[] = [
   { kind: "written", table: "answer_reviews", cols: "id, user_id, status, marked_at", by: "marked_by", at: "marked_at", only: ["marked"], no: [], key: (r) => `written:${r.id}`, back: none },
   { kind: "deletion", table: "app_deletion_requests", cols: "id, user_id, status, handled_at", by: "handled_by", at: "handled_at", only: ["done", "declined"], no: ["declined"], key: (r) => `deletion:${r.id}`, back: none },
 ];
+/** "I got no case" that was answered since `from`, as paper rows. Never costs the list. */
+async function emptyDays(db: Db, from: string): Promise<Row[]> {
+  try {
+    const r = (await db.from("clinic_opd_events").select("cohort_id").in("action", ["no_case_accepted", "no_case_back"]).gte("created_at", from).limit(500)) as { data: { cohort_id: string }[] | null };
+    const cohorts = [...new Set((r.data ?? []).map((x) => x.cohort_id))];
+    return [...(await noCasesOf(db, cohorts)).values()].filter((c) => (c.state === "accepted" || c.state === "back") && c.at! >= from).map(asPaperRow);
+  } catch {
+    return [];
+  }
+}
 const SHOWN = 100;
 /** How far back "Done" goes, and how many it shows. */
 const DONE_DAYS = 30;
@@ -38,11 +49,12 @@ const DONE_SHOWN = 300;
 /** Done: what any admin decided in the last 30 days, newest first. Each with who decided it and how it stands now. */
 export async function doneRecords(db: Db, me: { id: string; role: string }, keep: (userId: string) => boolean, now = Date.now()): Promise<TodayRecord[]> {
   const from = new Date(now - DONE_DAYS * 86_400_000).toISOString();
-  const [lists, leaving] = await Promise.all([
+  const [lists, leaving, empty] = await Promise.all([
     Promise.all(SOURCES.map((s) => quiet(db.from(s.table).select(`id, user_id, status, ${s.at}`).gte(s.at, from).in("status", [...s.only]).order(s.at, { ascending: false }).limit(DONE_SHOWN)).then((rows) => rows.filter((r) => keep(r.user_id)).map((r) => ({ key: s.key(r), at: String(r[s.at]) }))))),
     quiet(db.from("clinic_session_leaves").select("session_id, user_id, decision, decided_at").gte("decided_at", from).not("decision", "is", null).order("decided_at", { ascending: false }).limit(DONE_SHOWN)).then((rows) => rows.filter((r) => keep(r.user_id)).map((r) => ({ key: `leaving:${String(r.session_id)}:${r.user_id}`, at: String(r.decided_at) }))),
+    emptyDays(db, from).then((rows) => rows.filter((r) => keep(r.user_id)).map((r) => ({ key: `paper:${r.id}`, at: String(r.reviewed_at) }))),
   ]);
-  const keys = [...lists.flat(), ...leaving].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, DONE_SHOWN).map((x) => x.key);
+  const keys = [...lists.flat(), ...leaving, ...empty].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, DONE_SHOWN).map((x) => x.key);
   return (await readRecords(db, me, keys, now)).filter((r) => r.state === "yes" || r.state === "no");
 }
 /** A part that cannot be read leaves the others standing. */
@@ -61,7 +73,8 @@ export async function doneToday(db: Db, adminId: string, now: number, keep: (use
         const q = db.from(s.table).select(s.cols);
         const r = (await (s.by ? q.eq(s.by, adminId) : q).gte(s.at, from).in("status", [...s.only]).order(s.at, { ascending: false }).limit(500)) as Res;
         if (r.error) throw r.error;
-        return (r.data ?? []).filter((x) => x.kind !== "missed" && keep(x.user_id)).map((r) => ({ s, r }));
+        const empty = s.kind === "paper" ? (await emptyDays(db, from)).filter((x) => x.reviewer_id === adminId) : [];
+        return [...(r.data ?? []), ...empty].filter((x) => x.kind !== "missed" && keep(x.user_id)).map((r) => ({ s, r }));
       } catch (e) {
         // Not in the database yet: nobody can have decided it.
         if (!tableMissing(e as never)) failed.add(s.kind);
@@ -90,7 +103,7 @@ export async function doneToday(db: Db, adminId: string, now: number, keep: (use
     at: String(r[s.at]),
     yes: !s.no.includes(String(r.status)),
     // Only the papers of an OPD day can be taken back; an offline case is decided again on its page.
-    takeBack: s.kind === "paper" ? (visits.has(String(r.case_id)) ? { path: DECIDE, body: { door: "paper", paperId: r.id, decision: "take_back" }, tells: true } : null) : s.back(r),
+    takeBack: s.kind === "paper" ? (r.no_case || visits.has(String(r.case_id)) ? { path: DECIDE, body: { door: "paper", paperId: r.id, decision: "take_back" }, tells: true } : null) : s.back(r),
   }));
   return { count: rows.length, items, failed: [...failed] };
 }

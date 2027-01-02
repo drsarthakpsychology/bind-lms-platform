@@ -73,7 +73,7 @@ export function RequestsPage() {
   const old = items.filter((r) => !open(r));
   const busy = (k: W.CourseRequestKind) => now.some((r) => r.kind === k);
   return (
-    <Screen title={now.length === 1 ? `Your ${now[0]!.kind === "data" ? "data" : now[0]!.kind} is on its way` : now.length ? `${now.length} on their way` : "Letters"} back={home} onRefresh={() => q.refetch()} testID="requests">
+    <Screen title="Letters" back={home} onRefresh={() => q.refetch()} testID="requests">
       <Load q={q} what="your letters" isEmpty={(d) => !d.ready} empty={<Empty title="This opens soon" button="Write to Kavya" icon="pen" onPress={() => go("/help/message")}>Write to Kavya if you need a letter now.</Empty>}>
         {(d) => (
           <>

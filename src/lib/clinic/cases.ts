@@ -25,6 +25,8 @@ export type VisitFacts = {
   onLeave: boolean;
   /** A case PDF for that day waits for the admin, or was sent back to fix. */
   sent?: "waiting" | "back";
+  /** What was sent is "I didn't get a case". */
+  noCase?: true;
   /** The admin marked the student absent that day. */
   markedAbsent?: boolean;
   /** The day's OPD session (null when none was made or it is cancelled). */
@@ -60,6 +62,8 @@ export function toVisit(f: VisitFacts): ClinicVisit {
     log: f.log ? { cases: f.log.cases, absent: f.log.absent, note: f.log.note } : null,
     ...(f.sent === "waiting" && !f.log ? { sent: true as const } : {}),
     ...(f.sent === "back" && !f.log ? { back: true as const } : {}),
+    ...(f.noCase && f.sent && !f.log ? { noCase: true as const } : {}),
+    ...(f.session?.cancelled ? { cancelled: true as const } : {}),
     ...(waitsForMark(f) ? { notMarked: true as const } : {}),
     extra: f.assignment.kind === "extra" ? true : undefined,
   };
@@ -87,7 +91,8 @@ export function quotaOf(input: {
   // Came, PDF not accepted yet: not counted as done, only left out of what still has to be planned.
   let expected = 0;
   for (const v of input.visits) {
-    if (!v.log && v.state === "due" && (v.sent || v.notMarked || input.attended.has(v.assignmentId))) expected += input.casesPerVisit;
+    // "I got no case": nothing is coming from that day.
+    if (!v.log && !v.noCase && v.state === "due" && (v.sent || v.notMarked || input.attended.has(v.assignmentId))) expected += input.casesPerVisit;
   }
   return { base: input.base, extras, total, done, pending: Math.max(0, total - done - expected) };
 }

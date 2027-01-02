@@ -34,14 +34,26 @@ export async function act(run: () => Promise<unknown>, o: { done?: string; chang
   }
 }
 
-/** A new login link for one student. */
-export const sendLink = (p: Pick<S.Student, "id" | "email">) =>
-  act(
-    async () => {
-      if (!(await studentsApi.loginLinks([p.id])).sent) throw new ApiFailure("server_error", "The email did not go. Try again later.", 500);
+/** Whose link is asked about or on its way: a second tap is the same tap. */
+const linking = new Map<string, Promise<boolean>>();
+/** A new login link for one student. The one way to send it: it asks first, in the words of the website. */
+export function sendLink(p: Pick<S.Student, "id" | "name" | "email">, o: { done?: string; /** With the link, once it went. */ then?: (url: string | null) => unknown } = {}): Promise<boolean> {
+  const on = linking.get(p.id);
+  if (on) return on;
+  const run = confirmed({
+    policy: "student.link",
+    ask: { title: `Email ${p.name || "this student"} a login link?`, body: `It goes to ${p.email}. Older links stop working. A password they already set stays.`, yes: "Send the link" },
+    word: o.done ?? `Login link sent to ${p.email}`,
+    run: async () => {
+      const r = await studentsApi.loginLinks([p.id]);
+      if (!r.sent) throw new ApiFailure("server_error", "The email did not go. Try again later.", 500);
+      await o.then?.(r.url);
     },
-    { done: `Login link sent to ${p.email}`, changes: "student.edit" },
-  );
+    changes: "student.edit",
+  }).finally(() => linking.delete(p.id));
+  linking.set(p.id, run);
+  return run;
+}
 
 /** One line for a view admin, on every page. */
 export function LookOnly() {

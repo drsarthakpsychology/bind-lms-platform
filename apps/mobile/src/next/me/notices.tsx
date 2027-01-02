@@ -42,7 +42,7 @@ export function NoticesPage() {
   };
   const student = !me?.access?.lecturesOnly;
   return (
-    <Screen title={q.data ? (q.data.notifications.push && !cannot ? "Notices are on" : "Notices are off") : "Notices"} back="/settings" onRefresh={() => q.refetch()} testID="notices">
+    <Screen title="Notices" back="/settings" onRefresh={() => q.refetch()} testID="notices">
       {blocked ? (
         <Card tone="careful" gap={12}>
           <T v="h3">This phone blocks VIBHA notices</T>
