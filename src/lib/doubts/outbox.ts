@@ -9,7 +9,7 @@ export type SendDoubt = (d: KeptDoubt) => Promise<{ error: string | null }>;
 
 const KEY = "vibha.ask.outbox";
 /** Refusals that may pass later; any other answer means it will never be taken. */
-export const keepFor = (error: string) => /slow down|sign in|couldn't|isn't set up/i.test(error);
+export const keepFor = (error: string) => /slow down|(sign|log) in|couldn't|isn't set up/i.test(error);
 
 export function readKept(): KeptDoubt[] {
   try {

@@ -1,18 +1,18 @@
 import * as React from "react";
 
 import type * as S from "../api/students";
-import { patchOne, studentsApi, useBatch, useCanWrite } from "../api/students";
-import { Badge, Beside, Button, Card, DateField, dayWords, Empty, Field, Group, later, Load, Notice, open, Panel, Quiet, Round, Row, Screen, T, todayIn } from "../kit";
+import { studentsApi, useBatch, useCanWrite } from "../api/students";
+import { Badge, Button, confirmed, DateField, dayWords, Empty, Field, Group, later, Load, Notice, open, Panel, Quiet, Round, Row, Screen, T, todayIn } from "../kit";
 import { many } from "./logic";
 import { ChoiceWrap } from "./list";
 import { act, LookOnly, MenuPanel, useId } from "./parts";
 
-function titleOf(b: S.BatchPage): string {
-  if (b.state === "ended") return `${b.name} ended${b.ends ? ` on ${dayWords(b.ends).split(" ").slice(1).join(" ")}` : ""}`;
-  if (b.state === "soon") return `${b.name} starts ${b.starts ? `on ${dayWords(b.starts).split(" ").slice(1).join(" ")}` : "soon"}`;
-  if (!b.ends) return `${b.name} is running`;
+function newsOf(b: S.BatchPage): string {
+  if (b.state === "ended") return `Ended${b.ends ? ` on ${dayWords(b.ends).split(" ").slice(1).join(" ")}` : ""}`;
+  if (b.state === "soon") return `Starts ${b.starts ? `on ${dayWords(b.starts).split(" ").slice(1).join(" ")}` : "soon"}`;
+  if (!b.ends) return "Running";
   const days = Math.round((Date.parse(b.ends) - Date.parse(todayIn())) / 86_400_000);
-  return days < 0 ? `${b.name} is past its last day` : days < 14 ? `${b.name} has ${many(days, "day")} left` : `${b.name} has ${Math.round(days / 7)} weeks left`;
+  return days < 0 ? "Past its last day" : days < 14 ? `${many(days, "day")} left` : `${Math.round(days / 7)} weeks left`;
 }
 
 /** S10. Dates, size and state of a batch. */
@@ -23,12 +23,13 @@ export default function BatchPage() {
   const [panel, setPanel] = React.useState<"dots" | "edit" | "end" | null>(null);
   const b = q.data;
   const close = () => setPanel(null);
-  const hide = (hidden: boolean) => later({ word: hidden ? "Hidden from your lists" : "Back in your lists", run: () => studentsApi.hideBatch(id, hidden), undo: () => studentsApi.hideBatch(id, !hidden), changes: "batch.change" });
-  const back = () => later({ word: `${b?.name ?? "The batch"} runs again`, note: "What was closed stays closed", run: () => studentsApi.reopenBatch(id), changes: "batch.end" });
+  const hide = (hidden: boolean) => later({ policy: "batch.hide", word: hidden ? "Hidden from your lists" : "Back in your lists", run: () => studentsApi.hideBatch(id, hidden), changes: "batch.change" });
+  const back = () => confirmed({ policy: "batch.reopen", button: true, word: `${b?.name ?? "The batch"} runs again`, note: "What was closed stays closed", run: () => studentsApi.reopenBatch(id), changes: "batch.end" });
   return (
     <>
       <Screen
-        title={b ? titleOf(b) : "Batch"}
+        title={b?.name ?? "Batch"}
+        under={b ? newsOf(b) : undefined}
         back="/admin/students"
         side={b && may ? <Round icon="more" label="More" onPress={() => setPanel("dots")} testID="batch-dots" /> : undefined}
         onRefresh={q.refetch}
@@ -39,18 +40,6 @@ export default function BatchPage() {
         <Load q={q} what="this batch">
           {(d) => (
             <>
-              <Beside min={8.6}>
-                <Card to={`/admin/students?batch=${id}`} gap={2} style={{ flexGrow: 1 }}>
-                  <T v="h2">{String(d.size)}</T>
-                  <T v="small">{d.size === 1 ? "student" : "students"}</T>
-                </Card>
-                {d.state === "running" ? (
-                  <Card to={`/admin/students?batch=${id}&show=help`} gap={2} style={{ flexGrow: 1 }}>
-                    <T v="h2">{String(d.needHelp)}</T>
-                    <T v="small">{d.needHelp === 1 ? "needs help" : "need help"}</T>
-                  </Card>
-                ) : null}
-              </Beside>
               <Row icon="calendar" title={d.starts || d.ends ? `${d.starts ? dayWords(d.starts, true) : "No start"} to ${d.ends ? dayWords(d.ends, true) : "no last day"}` : "No dates yet"} sub={d.course ?? "No course"} onPress={may && d.state !== "ended" ? () => setPanel("edit") : undefined} testID="batch-dates" />
               {d.notIn ? <Row icon="key" tone="careful" title={`${d.notIn} not signed in yet`} sub="Send them a new login link" to={`/admin/students?batch=${id}&show=notIn`} /> : null}
               {d.next.length ? (
@@ -61,7 +50,8 @@ export default function BatchPage() {
                 </Group>
               ) : null}
               <Group title="In this batch">
-                <Row icon="people" title="Students" sub={many(d.size, "student")} to={`/admin/students?batch=${id}`} />
+                <Row icon="people" title="Students" sub={many(d.size, "student")} to={`/admin/students?batch=${id}`} testID="batch-students" />
+                {d.state === "running" ? <Row icon="warn" title="Who needs help" sub={d.needHelp ? many(d.needHelp, "student") : "Nobody now"} to={`/admin/students?batch=${id}&show=help`} testID="batch-help" /> : null}
                 <Row icon="play" title="Lectures they can see" sub={many(d.lectures, "lecture")} to={`/admin/lectures?batch=${id}`} />
                 {d.size ? <Row icon="lock" title="What they can open" sub="The same for all, or part by part" to={`/admin/access?batch=${id}`} /> : null}
                 {d.state === "running" ? <Row icon="eye" title="This week" sub="Who came, who did not" to="/admin/week" /> : null}
@@ -105,10 +95,10 @@ export default function BatchPage() {
 function EndBatch({ b, open: on, onClose }: { b: S.BatchPage; open: boolean; onClose: () => void }) {
   const papers = b.open.find((o) => o.papers);
   const rest = b.open.filter((o) => !o.papers);
-  const end = () => {
-    onClose();
-    let back = () => {};
-    later({ word: `${b.name} ended`, note: "Reminders and notices stop", show: () => (back = patchOne<S.BatchInfo[]>("batches", (l) => l.map((x) => (x.id === b.id ? { ...x, state: "ended" } : x)))), back: () => back(), run: () => studentsApi.endBatch(b.id), changes: "batch.end" });
+  const end = async () => {
+    const ok = await confirmed({ policy: "batch.end", asked: true, button: true, word: `${b.name} ended`, note: "Reminders and notices stop", run: () => studentsApi.endBatch(b.id), changes: "batch.end" });
+    if (ok) onClose();
+    return ok;
   };
   return (
     <Panel

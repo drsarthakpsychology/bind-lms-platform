@@ -3,19 +3,18 @@ import * as React from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import type { RequestInvitationBody, RequestInvitationResult } from "@/api/contract";
+import type { AskCallBody, RequestInvitationResult } from "@/api/contract";
 import { messageOf } from "@/api/errors";
 import { api } from "@/auth";
 import { BRAND } from "@/lib/brand";
 import { openLink } from "@/lib/open";
 import { useHomeWords } from "@/visitor/home-data";
-import { validateRequest } from "@/visitor/request-rules";
-import { Arrive, Beside, Button, Card, Field, forgetField, goBack, Grain, Group, Lines, Link, OnGround, open, Quiet, Room, Round, Row, Screen, Soch, Stack, StepLine, T, Tick, useLook, Won } from "@/next/kit";
+import { validateCall } from "@/visitor/request-rules";
+import { Arrive, Beside, Button, Card, Field, forgetField, goBack, Grain, Group, Link, OnGround, open, Quiet, Room, Round, Row, Screen, Soch, Stack, T, useLook, Won } from "@/next/kit";
 import { font } from "@/next/kit/tokens";
 import { Wordmark } from "@/next/frame/wordmark";
 import { CareParts } from "./care";
-import { Answer, Door, Words } from "./parts";
-import { useStepBack } from "./use-back";
+import { Answer, Door } from "./parts";
 
 /** New here? What VIBHA is in one breath, how a day with a patient goes, and the way to join. Opened from the first page. */
 export function AboutPage() {
@@ -63,8 +62,8 @@ export function AboutPage() {
                   </View>
                 )}
                 <View style={{ gap: 8 }}>
-                  <Button icon="send" onPress={() => open("/request")} testID="about-request">
-                    Ask to join
+                  <Button icon="phone" onPress={() => open("/request")} testID="about-request">
+                    Ask for a call
                   </Button>
                   <Quiet onPress={() => open("/sign-in")} testID="about-sign-in">
                     I am a student already
@@ -129,96 +128,59 @@ export function AboutPage() {
   );
 }
 
-type Status = RequestInvitationBody["status"];
-const YOU: { id: Status; title: string }[] = [
-  { id: "student", title: "I study" },
-  { id: "early_career", title: "I just began to work" },
-  { id: "practitioner", title: "I work in the field" },
-  { id: "other", title: "Something else" },
-];
-const NEXT = ["We read it, usually within a few days.", "Kavya writes or calls, answers your questions and tells you your exact fee.", "When you join, you get a link to choose your password and sign in here."];
-
-/** Asking to join, in two short steps. */
+/** Ask for a call: a name and a number, as on the website. The email only if they like. */
 export function RequestPage() {
-  const [step, setStep] = React.useState(0);
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [phone, setPhone] = React.useState("");
-  const [status, setStatus] = React.useState<Status>("student");
-  const [message, setMessage] = React.useState("");
-  const [agreed, setAgreed] = React.useState(false);
-  const [fault, setFault] = React.useState<ReturnType<typeof validateRequest> & { all?: string }>({});
+  const [fault, setFault] = React.useState<ReturnType<typeof validateCall> & { all?: string }>({});
   const [sent, setSent] = React.useState(false);
-  useStepBack(step > 0 && !sent, () => setStep(0));
   const clear = () => setFault({});
-  const next = () => {
-    const { name: a, email: b, phone: c } = validateRequest({ name, email, phone, agreed: true });
-    const e = Object.fromEntries(Object.entries({ name: a, email: b, phone: c }).filter((x) => x[1]));
-    setFault(e);
-    if (!Object.keys(e).length) setStep(1);
-  };
   const send = async () => {
-    const e = validateRequest({ name, email, phone, agreed });
+    const e = validateCall({ name, email, phone });
     setFault(e);
     if (Object.keys(e).length) return false;
     try {
-      const body: RequestInvitationBody = { name: name.trim(), email: email.trim().toLowerCase(), phone: phone.trim() || undefined, status, message: message.trim() || undefined, policyAccepted: true };
+      const body: AskCallBody = { name: name.trim(), phone: phone.trim(), ...(email.trim() ? { email: email.trim().toLowerCase() } : {}) };
       await api.post<RequestInvitationResult>("/public/request-invitation", body, { auth: false });
     } catch (err) {
       setFault({ all: `Not sent. ${messageOf(err)}` });
       return false;
     }
-    ["join.name", "join.message"].forEach(forgetField);
+    forgetField("join.name");
     setTimeout(() => setSent(true), 500);
     return true;
   };
   const first = name.trim().split(/\s+/)[0];
   return (
     <Screen
-      title="Ask to join"
+      title="Ask for a call"
+      under="Kavya calls you and answers your questions."
       back="/welcome"
       still
       testID="request"
       dock={
-        step === 0 ? (
-          <Button key="n" onPress={next} testID="request-next">
-            Next
-          </Button>
-        ) : (
-          <Button key="s" icon="send" done="Sent" needsNet onPress={send} testID="request-send">
-            Send
-          </Button>
-        )
+        <Button icon="phone" done="Sent" needsNet onPress={send} testID="request-send">
+          Ask for a call
+        </Button>
       }
     >
-      <StepLine words={["You", "A little more"]} on={step} onPress={setStep} />
-      {step === 0 ? (
-        <Stack gap={16}>
-          <Field label="Your name" value={name} onChange={(t) => (setName(t), clear())} error={fault.name} keep="join.name" doneWord="next" testID="request-name" />
-          <Field label="Email" type="email" value={email} onChange={(t) => (setEmail(t), clear())} error={fault.email} doneWord="next" testID="request-email" />
-          <Field label="WhatsApp number" help="You can leave this empty." type="phone" value={phone} onChange={(t) => (setPhone(t), clear())} error={fault.phone} testID="request-phone" />
-        </Stack>
-      ) : (
-        <Stack gap={16}>
-          <View style={{ gap: 8 }}>
-            <T v="bold">What do you do?</T>
-            <Words label="What do you do" items={YOU} on={status} onChange={setStatus} testID="request-status" />
-          </View>
-          <Field label="Do you want to tell us more?" help="You can leave this empty." value={message} onChange={setMessage} lines={4} max={1000} keep="join.message" testID="request-message" />
-          <View style={{ gap: 6 }}>
-            <Tick on={agreed} title="I am 16 or older. If I am under 18, a parent agrees. I agree to the privacy policy." onPress={() => (setAgreed(!agreed), clear())} testID="request-agree" />
-            {fault.agreed ? <T v="small" tone="problem">{fault.agreed}</T> : null}
-            <Link onPress={() => void openLink(BRAND.privacyUrl)}>Read the privacy policy</Link>
-          </View>
-        </Stack>
-      )}
-      {fault.all ? (
-        <Card tone="problem">
-          <T>{fault.all}</T>
-        </Card>
-      ) : null}
+      <Stack gap={16}>
+        <Field label="Your name" value={name} onChange={(t) => (setName(t), clear())} error={fault.name} keep="join.name" doneWord="next" max={80} testID="request-name" />
+        <Field label="WhatsApp number" type="phone" value={phone} onChange={(t) => (setPhone(t), clear())} error={fault.phone} testID="request-phone" />
+        <Field label="Email" help="You can leave this empty." type="email" value={email} onChange={(t) => (setEmail(t), clear())} error={fault.email} testID="request-email" />
+        {fault.all ? (
+          <Card tone="problem">
+            <T>{fault.all}</T>
+          </Card>
+        ) : null}
+        <View>
+          <T v="small">We use this only to answer you. You must be 16 or over. Under 18, a parent or guardian must agree before you join.</T>
+          <Link onPress={() => void openLink(BRAND.privacyUrl)}>Privacy</Link>
+        </View>
+      </Stack>
       <Won open={sent} title={first ? `Thank you, ${first}` : "Thank you"} button="Back to the start" onClose={() => (setSent(false), goBack("/welcome"))}>
-        <Lines items={NEXT} icon="next" />
+        <T v="lead">Kavya will call you.</T>
       </Won>
     </Screen>
   );
@@ -232,8 +194,8 @@ export function FreePage() {
       <Card gap={12}>
         <T v="h3">Learn to do this for others</T>
         <T tone="soft">VIBHA trains you with real patients, supervised by psychiatrists.</T>
-        <Quiet icon="send" onPress={() => open("/request")}>
-          Ask to join
+        <Quiet icon="phone" onPress={() => open("/request")}>
+          Ask for a call
         </Quiet>
       </Card>
     </Screen>

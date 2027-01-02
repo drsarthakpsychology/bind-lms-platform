@@ -41,6 +41,7 @@ export function DoubtAnswer({
   position,
   total,
   left,
+  tools,
 }: {
   id: string;
   /** Who is signed in: a draft belongs to one admin, also on a shared computer. */
@@ -63,6 +64,8 @@ export function DoubtAnswer({
   position: number;
   total: number;
   left?: string;
+  /** Under the reply box of a private concern: the admins' notes and closing it. */
+  tools?: React.ReactNode;
 }) {
   const router = useRouter();
   const goUp = useGoUp();
@@ -204,6 +207,8 @@ export function DoubtAnswer({
         ) : (
           <p className="type-small text-muted-foreground">View only. A Super Admin replies.</p>
         )}
+
+        {tools}
 
         {joinable.length ? (
           <fieldset className="flex min-w-0 flex-col gap-1">

@@ -9,7 +9,7 @@ import type { ClinicRoundPublishResult } from "@/lib/app-api/contract";
 export const runtime = "nodejs";
 
 /** POST /api/app/v1/clinic/admin/opd/round/:id/publish { notify? }: write the teams and OPD days; each student is told once. A second press does nothing. */
-export const POST = appRoute<{ id: string }>({ auth: "superAdmin", sandbox: true }, async ({ user, params, body, limitWrite }): Promise<ClinicRoundPublishResult> => {
+export const POST = appRoute<{ id: string }>({ auth: "superAdmin", sandbox: true, once: true }, async ({ user, params, body, limitWrite }): Promise<ClinicRoundPublishResult> => {
   if (!isUuid(params.id)) throw new ApiFail("not_found");
   const b = await body(publishSchema, 1024);
   await limitWrite(`app:clinic-admin:${user.profile.id}`, 120);

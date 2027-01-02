@@ -3,7 +3,7 @@ import * as React from "react";
 import { CAN, opd, useNews, useTeams, type Team, type TeamNews, type TeamPerson } from "@/next/api/opd";
 import { Badge, Button, Card, Confirm, Empty, Field, forgetField, goBack, Group, Load, Notice, open, Options, Panel, Quiet, Round, Row, Screen, Search, Segmented, Stack, SwipeRow, T } from "@/next/kit";
 import { todayOf, useClock } from "./clock";
-import { act, Face, INSIDE, lookOnly, Reach, send, useBatchTop } from "./parts";
+import { act, Face, INSIDE, lookOnly, Reach, send, sure, useBatchTop } from "./parts";
 import { Sheets, type Sheet } from "./sheets";
 import { ago, count, first, HALF, list, near, short } from "./words";
 
@@ -49,7 +49,7 @@ export function TeamsPage() {
   };
   return (
     <>
-      <Screen title={!q.data ? "Teams" : `${count(all.length, "team")}${noLead ? `, ${noLead} without a lead` : ""}`} over={top.over} onOver={top.onOver} back="/admin/opd" onRefresh={() => q.refetch()} side={can && CAN.makeTeam ? <Round icon="plus" label="Make a team" onPress={() => setMake(true)} testID="team-make" /> : undefined} testID="page-teams">
+      <Screen title="Teams" under={q.data ? `${count(all.length, "team")}${noLead ? `, ${noLead} without a lead` : ""}` : undefined} over={top.over} onOver={top.onOver} back="/admin/opd" onRefresh={() => q.refetch()} side={can && CAN.makeTeam ? <Round icon="plus" label="Make a team" onPress={() => setMake(true)} testID="team-make" /> : undefined} testID="page-teams">
         {lookOnly(top.o)}
         {all.length > 5 || f ? <Search value={find} onChange={setFind} hint="A team or a student" /> : null}
         <Load q={q} skeleton="rows" what="the teams" isEmpty={(d) => !d.teams.length && !d.without.length} empty={<Empty title="No teams yet" button="Make the schedule" onPress={() => open("/admin/opd/ask")}>Teams are made with the schedule.</Empty>}>
@@ -83,7 +83,7 @@ function MakeTeam({ open: on, close, n }: { open: boolean; close: () => void; n:
   const [name, setName] = React.useState("");
   const [h, setH] = React.useState(0);
   return (
-    <Panel open={on} onClose={close} title="A new team" testID="sheet-maketeam" foot={<Button icon="plus" off={name.trim() ? false : "Give it a name"} onPress={() => { close(); act({ word: `${name.trim()} is made`, run: () => opd.makeTeam(h ? "evening" : "morning", name.trim()), changes: "team.change" }); setName(""); }}>Make the team</Button>}>
+    <Panel open={on} onClose={close} title="A new team" testID="sheet-maketeam" foot={<Button icon="plus" off={name.trim() ? false : "Give it a name"} onPress={async () => { const ok = await sure({ policy: "opd.save", button: true, word: `${name.trim()} is made`, run: () => opd.makeTeam(h ? "evening" : "morning", name.trim()), changes: "team.change" }); if (ok) { close(); setName(""); } return ok; }}>Make the team</Button>}>
       <Field label="Name" hint={`Team ${n + 1}`} value={name} onChange={setName} max={40} />
       <Segmented label="When they come" items={["Morning", "Evening"]} on={h} onChange={setH} />
     </Panel>
@@ -113,7 +113,7 @@ function ToTeam({ p, close, from, teams }: { p: TeamPerson | null; close: () => 
       foot={
         <>
           {to ? <T v="small">{`The coming days change to the days of ${to.name}${to.half !== from?.half && from ? `, in the ${to.half}` : ""}.${mates.length ? ` ${list(mates)} ${mates.length === 1 ? "travels" : "travel"} with ${name} and ${mates.length === 1 ? "moves" : "move"} too.` : ""}`}</T> : null}
-          <Button off={to ? false : "Choose a team"} onPress={() => { if (!to) return; close(); act({ word: `${list(who)} ${who.length > 1 ? "are" : "is"} in ${to.name}`, note: `${who.length > 1 ? "They are" : `${name} is`} told`, run: () => opd.moveTeam(x.id, to.id), changes: "team.change" }); }} testID="toteam-go">{to ? `${mates.length ? "Move both" : "Move"} to ${to.name}` : "Move"}</Button>
+          <Button off={to ? false : "Choose a team"} onPress={async () => { if (!to) return false; const ok = await sure({ policy: "opd.team", asked: true, button: true, word: `${list(who)} ${who.length > 1 ? "are" : "is"} in ${to.name}`, note: `${who.length > 1 ? "They are" : `${name} is`} told`, run: () => opd.moveTeam(x.id, to.id), changes: "team.change" }); if (ok) close(); return ok; }} testID="toteam-go">{to ? `${mates.length ? "Move both" : "Move"} to ${to.name}` : "Move"}</Button>
         </>
       }
     >
@@ -149,7 +149,7 @@ export function TeamPage({ id }: { id: string }) {
         side={t && can ? <Round icon="more" label="More" onPress={() => setPanel("more")} testID="team-more" /> : undefined}
         onRefresh={() => Promise.all([q.refetch(), news.refetch()])}
         testID="page-team"
-        dock={t && can && t.members.length ? <Button icon="message" onPress={write} testID="team-write">Write to the team</Button> : undefined}
+        dock={t && can && t.members.length ? <Button icon="message" onPress={write} testID="team-write">Message the team</Button> : undefined}
       >
         <Load q={q} skeleton="rows" what="this team" isEmpty={() => !t} empty={<Empty title="This team is gone" button="All teams" onPress={() => goBack("/admin/opd/teams")} />}>
           {() =>
@@ -193,10 +193,10 @@ export function TeamPage({ id }: { id: string }) {
             <Reach userId={x.id} phone={x.phone} name={first(x.name)} onMessage={() => { setOne(null); setSheet({ is: "message", to: [{ id: x.id, name: x.name }] }); }} />
             <Options
               items={[
-                ...(can && !x.lead ? [{ icon: "star" as const, title: `${first(x.name)} leads the team`, onPress: () => { setOne(null); act({ word: `${first(x.name)} leads ${t.name}`, note: "The team is told", run: () => opd.setLead(t.id, x.id), changes: "team.change" }); }, testID: "member-lead" }] : []),
+                ...(can && !x.lead ? [{ icon: "star" as const, title: `${first(x.name)} leads the team`, onPress: () => { setOne(null); void sure({ policy: "opd.team", ask: { title: `${first(x.name)} leads ${t.name}?`, body: "The team is told.", yes: "Yes" }, word: `${first(x.name)} leads ${t.name}`, note: "The team is told", run: () => opd.setLead(t.id, x.id), changes: "team.change" }); }, testID: "member-lead" }] : []),
                 ...(can ? [{ icon: "people" as const, title: "Move to another team", onPress: () => { setOne(null); setMove(x); }, testID: "member-move" }] : []),
                 { icon: "me", title: `Everything about ${first(x.name)}`, onPress: () => { setOne(null); open(`/admin/student/${x.id}`); } },
-                ...(can ? [{ icon: "minus" as const, tone: "problem" as const, title: "Take out of the team", sub: "The planned days stay", onPress: () => { setOne(null); act({ word: `${first(x.name)} is in no team`, run: () => opd.outOfTeam(t.id, x.id), changes: "team.change" }); }, testID: "member-out" }] : []),
+                ...(can ? [{ icon: "minus" as const, tone: "problem" as const, title: "Take out of the team", sub: "The planned days stay", onPress: () => { setOne(null); act({ policy: "opd.small", word: `${first(x.name)} is in no team`, run: () => opd.outOfTeam(t.id, x.id), changes: "team.change" }); }, testID: "member-out" }] : []),
               ]}
             />
           </>
@@ -206,11 +206,11 @@ export function TeamPage({ id }: { id: string }) {
       <Panel open={panel === "more"} onClose={() => setPanel(null)} title="More">
         <Options items={[{ icon: "pen", title: "Change the name", onPress: () => { setName(t?.name ?? ""); setPanel("name"); } }, { icon: "refresh", title: "Swap the lead with another team", sub: "Both leads change team", onPress: () => setPanel("swap") }, ...(t && !t.members.length ? [{ icon: "trash" as const, tone: "problem" as const, title: "Delete this team", onPress: () => setPanel("delete") }] : [])]} />
       </Panel>
-      <Panel open={panel === "name"} onClose={() => setPanel(null)} title="Name of the team" foot={<Button off={name.trim() && name.trim() !== t?.name ? false : "Write another name"} onPress={() => { setPanel(null); act({ word: `Now called ${name.trim()}`, run: () => opd.renameTeam(id, name.trim()), changes: "team.change" }); }}>Save</Button>}>
+      <Panel open={panel === "name"} onClose={() => setPanel(null)} title="Name of the team" foot={<Button off={name.trim() && name.trim() !== t?.name ? false : "Write another name"} onPress={() => { setPanel(null); act({ policy: "opd.small", word: `Now called ${name.trim()}`, run: () => opd.renameTeam(id, name.trim()), changes: "team.change" }); }}>Save</Button>}>
         <Field bare label="Name" value={name} onChange={setName} max={40} />
       </Panel>
       <Panel open={panel === "swap"} onClose={() => setPanel(null)} title="Swap leads with">
-        {(q.data?.teams ?? []).filter((o) => o.id !== id && o.leadId).map((o) => <Row key={o.id} icon="people" title={o.name} sub={`${first(o.members.find((m) => m.lead)?.name ?? "")} leads, ${o.half}`} onPress={() => { setPanel(null); act({ word: `The leads of ${t?.name} and ${o.name} are swapped`, note: "Both teams are told", run: () => opd.swapLeads(id, o.id), changes: "team.change" }); }} />)}
+        {(q.data?.teams ?? []).filter((o) => o.id !== id && o.leadId).map((o) => <Row key={o.id} icon="people" title={o.name} sub={`${first(o.members.find((m) => m.lead)?.name ?? "")} leads, ${o.half}`} onPress={() => { setPanel(null); void sure({ policy: "opd.team", ask: { title: "Swap the two leads?", body: "Both teams are told.", yes: "Swap them" }, word: `The leads of ${t?.name} and ${o.name} are swapped`, note: "Both teams are told", run: () => opd.swapLeads(id, o.id), changes: "team.change" }); }} />)}
       </Panel>
       <Confirm open={panel === "delete"} onClose={() => setPanel(null)} title={`Delete ${t?.name}?`} yes="Delete it" tone="problem" onYes={async () => { const ok = await send(() => opd.deleteTeam(id), "team.change"); if (ok) goBack("/admin/opd/teams"); return ok; }}>
         Nobody is in it. This cannot be taken back.
@@ -234,7 +234,7 @@ function News({ n, now, can, onReply }: { n: TeamNews; now: number; can: boolean
       {can ? <Quiet icon="undo" onPress={onReply} testID={`reply-${n.id}`}>Answer</Quiet> : null}
       </Stack>
       <Panel open={more} onClose={() => setMore(false)} title={`${first(n.author)} wrote`}>
-        <Options items={[{ icon: "undo", title: "Answer", onPress: () => { setMore(false); onReply(); } }, { icon: "eye", tone: "problem", title: "Take it away for students", onPress: () => { setMore(false); act({ word: "Students do not see it now", run: () => opd.removeNews(n.id), waits: true, changes: "team.change" }); } }]} />
+        <Options items={[{ icon: "undo", title: "Answer", onPress: () => { setMore(false); onReply(); } }, { icon: "eye", tone: "problem", title: "Take it away for students", onPress: () => { setMore(false); void sure({ policy: "message.removeUpdate", ask: { title: "Take it away for students?", body: "The team does not see it any more.", yes: "Take it away", tone: "problem" }, word: "Students do not see it now", run: () => opd.removeNews(n.id), changes: "team.change" }); } }]} />
       </Panel>
     </Card>
   );

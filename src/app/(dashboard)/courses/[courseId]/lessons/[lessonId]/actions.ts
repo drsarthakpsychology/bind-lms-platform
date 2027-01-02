@@ -15,12 +15,15 @@ import { canSaveLessonProgress } from "@/lib/enrollment";
 import { mayOpenCourseContent } from "@/lib/course/content-access";
 import { DEFAULT_TASK_SETTINGS, isMissingColumn, readQuizKey, readTaskSettings, taskDb, type TaskSettings } from "@/lib/course/assignment";
 import { allowsFor, canSend, isClosed, kindOf, type CustomPart, type TaskKind } from "@/lib/course/task";
+import { readDecisions, splitTries, tryBegan } from "@/lib/course/task-history";
 import { checkPostLink, looksLikeOnlyLink } from "@/lib/course/post-link";
 import { linkFollowingOn, resolvePostLink } from "@/lib/course/post-link-resolve";
 import { rateLimit } from "@/lib/rate-limit";
 import { wordProblem } from "@/lib/course/words";
 import { findPatientDetailsBy, patientDetailsMessage, type PatientDetail } from "@/lib/privacy/patient-details";
 import { checkPicks, markQuiz } from "@/lib/course/quiz";
+import type { Db as ClinicDb } from "@/lib/clinic/data";
+import { tellAdminsWaiting } from "@/lib/notify/admin-waiting";
 
 export type PlaybackResult =
   | { ok: true; url: string; resumeSeconds: number }
@@ -31,8 +34,8 @@ export type PlaybackResult =
  * sign-in ran out). Not exported: a "use server" file may export only async functions. Said plainly so they keep their words: the form keeps the
  * typed text, and "Not authorized." made it look like their work was refused.
  */
-const SIGNED_OUT_KEEP_ANSWER = "You were signed out. Copy your answer, then sign in again.";
-const SIGNED_OUT = "You were signed out. Sign in again.";
+const SIGNED_OUT_KEEP_ANSWER = "You were logged out. Copy your answer, then log in again.";
+const SIGNED_OUT = "You were logged out. Log in again.";
 /** The account was paused or its access ended while the student was writing. */
 const ACCESS_ENDED_KEEP_ANSWER = "Your access is paused or has ended. Copy your answer; it was not sent.";
 const ACCESS_ENDED = "Your access is paused or has ended.";
@@ -423,6 +426,8 @@ async function sendOwn(
     return { error: "Could not save your submission. Try again." };
   }
   await writeExtras(db, saved.id, profile.id, extras);
+  // Sent for the first time, or again after "do it again": it waits for a check. A change of what waits already tells nobody.
+  if (status === "pending_review" && !isChange && profile.role === "student") tellAdminsWaiting(createAdminClient() as unknown as ClinicDb, { kind: "tasks_sent", userId: profile.id, what: "task" });
   return { error: null, submissionId: saved.id, created: !existing };
 }
 
@@ -540,6 +545,15 @@ function takesFiles(task: GateTask): string | null {
   if (task.kind === "linkedin" || task.kind === "link") return "This task takes a link to your post, not a file.";
   if (task.kind === "custom" && !task.allows.includes("file")) return "This task does not take a file.";
   return null;
+}
+
+/** When the newest try of a hand-in began (the last "Do it again"), or null for a first try. */
+async function newestTry(submissionId: string): Promise<string | null> {
+  const admin = createAdminClient();
+  const r = await admin.from("submissions").select("status, redo_count, reviewed_at").eq("id", submissionId).maybeSingle();
+  const row = r.error ? null : (r.data as { status?: string; redo_count?: number | null; reviewed_at?: string | null } | null);
+  if (!row || !(Number(row.redo_count) > 0)) return null;
+  return tryBegan({ status: row.status, redoCount: Number(row.redo_count), reviewedAt: row.reviewed_at ?? null }, (await readDecisions(admin, [submissionId])).get(submissionId));
 }
 
 export async function prepareSubmissionUpload(
@@ -676,11 +690,15 @@ export async function submitWithFiles(
   // flip is refused, those rows and the uploads are taken away again, so the
   // hand-in stays exactly as it was.
   const existing = files.length || edit ? await readExisting(gate.db, assignmentId, profile.id) : null;
+  // Asked to do a file task again: without a new file there is no new try.
+  if (!files.length && !edit && gate.task.kind === "file" && (await readExisting(gate.db, assignmentId, profile.id))?.status === "redo") return { error: "Add a file before you send." };
   // An edit is of work that is still there and waiting: never a new hand-in without the files it meant to keep.
   if (edit && (!existing || existing.status === "redo")) {
     await dropUploads();
     return { error: CHANGED };
   }
+  // Files of an earlier try ("Do it again") stay as they are and are no part of this one.
+  const began = existing ? await newestTry(existing.id) : null;
   if (existing) {
     // The same send again (a double tap, or a retry after the answer was lost):
     // every file is already on this hand-in and it waits for review. Answer as
@@ -696,12 +714,12 @@ export async function submitWithFiles(
     // The sent files this edit takes out, listed before anything is written (a file another tab adds meanwhile stays).
     let leaving: { id: string; storage_path: string }[] = [];
     if (edit) {
-      const before = await admin.from("submission_files").select("id, storage_path").eq("submission_id", existing.id);
+      const before = await admin.from("submission_files").select("id, storage_path, created_at").eq("submission_id", existing.id);
       if (before.error) {
         await dropUploads();
         return { error: NOT_SAVED };
       }
-      const old = ((before.data ?? []) as { id: string; storage_path: string }[]).filter((r) => !files.some((f) => f.path === r.storage_path));
+      const old = splitTries((before.data ?? []) as { id: string; storage_path: string; created_at?: string | null }[], began).now.filter((r) => !files.some((f) => f.path === r.storage_path));
       leaving = old.filter((r) => !edit.keep.includes(r.id));
       if (!files.length && leaving.length === old.length) return { error: "Add a file before you send." };
     }
@@ -764,6 +782,18 @@ export async function submitWithFiles(
   return { error: null, submissionId: submission.id };
 }
 
+/** Take back a second try: only what was sent after "Do it again" goes. */
+async function backToRedo(admin: ReturnType<typeof createAdminClient>, id: string, assignmentId: string, userId: string, files: { id: string; storage_path: string }[]): Promise<{ error: string | null }> {
+  const r = await admin.from("submissions").update({ status: "redo" }).eq("id", id).eq("user_id", userId).eq("status", "pending_review").select("id");
+  if (r.error) return { error: "Could not take back your submission. Try again." };
+  if (!(r.data ?? []).length) return { error: CHANGED };
+  if (!files.length) return { error: null };
+  const gone = await admin.from("submission_files").delete().in("id", files.map((f) => f.id));
+  const own = files.map((f) => f.storage_path).filter((p) => isOwnSubmissionPath(p, assignmentId, userId));
+  if (!gone.error && own.length) await admin.storage.from("submissions").remove(own);
+  return { error: null };
+}
+
 /**
  * Unsubmit: clears the student's own sent work back to a blank state so they
  * can send again. Only while it waits for review, and only when the task
@@ -793,10 +823,13 @@ export async function unsubmitAssignment(
   }
 
   const admin = createAdminClient();
+  const began = await newestTry(existing.id);
   const { data: files } = await admin
     .from("submission_files")
-    .select("storage_path")
+    .select("id, storage_path, created_at")
     .eq("submission_id", existing.id);
+  // Sent again after "Do it again": it goes back to that, with the note and everything of the earlier try still there.
+  if (began) return backToRedo(admin, existing.id, assignmentId, profile.id, splitTries((files ?? []) as { id: string; storage_path: string; created_at?: string | null }[], began).now);
   // The row goes first, and only while it is still pending review: a grade
   // given a moment ago keeps its submission and files. The file rows follow
   // it (on delete cascade).

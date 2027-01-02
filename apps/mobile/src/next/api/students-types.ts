@@ -48,7 +48,29 @@ export type Student = {
   wrote: boolean;
   oftenLate: boolean;
 };
-export type StudentList = { students: Student[]; batches: BatchInfo[]; /** A part that could not be checked: "cases". */ unchecked: string[] };
+export type StudentList = {
+  students: Student[];
+  batches: BatchInfo[];
+  /** A part that could not be checked: "cases". */
+  unchecked: string[];
+  /** Batches he has hidden, and who is left out because of it. */
+  hidden?: HiddenBatches | null;
+  /** False until it is known who needs help, so nobody is called on track too early. */
+  helpKnown?: boolean;
+};
+export type HiddenPerson = { id: string; name: string; email: string; roll: string | null; mobile: string | null; batch: string };
+export type HiddenBatches = { batches: Named[]; students: number; /** Empty on an older server: then only the number is known. */ people: HiddenPerson[] };
+
+/** The facts that stand beside the names. Each is read by itself: a slow or failing one never holds up the list. */
+export type HelpFact = { id: string; reasons: Reason[]; wrote: string | null };
+export type OpdFact = { id: string; onList: boolean; cases: { done: number; asked: number; extra: number }; left: number; papersDue: number; next: { date: string; with: Named | null } | null };
+export type StudentSides = {
+  batches(): Promise<BatchInfo[]>;
+  help(): Promise<HelpFact[]>;
+  /** People whose access ended. */
+  gone(): Promise<Student[]>;
+  board(batchId: string): Promise<OpdFact[]>;
+};
 
 export type StudentPage = Student & {
   waits: {
@@ -208,7 +230,9 @@ export type EnquiryChange = { stage?: Stage; callBack?: string | null; note?: st
 
 /** Everything the screens can ask or do. */
 export interface StudentsSource {
+  /** The names, from one read. With `sides`, the rest is filled in when it arrives. */
   list(): Promise<StudentList>;
+  sides?: StudentSides;
   one(id: string): Promise<StudentPage>;
   messages(id: string): Promise<Message[]>;
   days(id: string): Promise<StudentDays>;
@@ -232,14 +256,16 @@ export interface StudentsSource {
   reopen(id: string): Promise<unknown>;
   loginLinks(ids: string[]): Promise<{ sent: number; /** Who did not get one yet. */ left: string[]; url: string | null }>;
   allowPhone(id: string): Promise<unknown>;
-  save(id: string, what: Partial<{ name: string; email: string; mobile: string; roll: string; city: string; study: string; work: string; firstDay: string }>): Promise<{ note: string | null }>;
+  save(id: string, what: Partial<{ name: string; email: string; mobile: string; roll: string; city: string; study: string; work: string; firstDay: string }>, /** From `detailsRev`, when the field was opened. */ rev?: string): Promise<{ note: string | null }>;
+  /** A mark of how the details stand now: saved with it, nothing another admin wrote is lost. */
+  detailsRev(id: string): Promise<string | undefined>;
   move(ids: string[], to: string | null, from: string | null): Promise<unknown>;
   setPhoto(id: string, dataUrl: string): Promise<unknown>;
   askPhoto(id: string): Promise<unknown>;
   teamNumber(id: string, hidden: boolean): Promise<unknown>;
   askDetails(id: string): Promise<unknown>;
   setNote(id: string, note: string): Promise<unknown>;
-  remind(ids: string[], about: "papers" | "tasks" | "quiet"): Promise<unknown>;
+  remind(ids: string[], about: "papers" | "tasks" | "quiet", /** So a second try repeats nothing. */ key?: string): Promise<unknown>;
   setOpd(id: string, on: boolean, batchId: string): Promise<unknown>;
   setExtra(id: string, n: number, batchId: string): Promise<unknown>;
   setAway(id: string, a: { id?: string; from: string; to: string; reason: string } | { remove: string }, batchId: string): Promise<unknown>;
@@ -291,3 +317,6 @@ export interface StudentsSource {
 
 /** Parts the server can not do yet. In the live app the screens leave them out. */
 export type Needs = "reflections" | "hours" | "firstDay" | "askDetails" | "note" | "namesInAdd" | "refuseWords" | "dayFixed" | "quietMail" | "newKind" | "move" | "copyLink";
+
+/** The ready message of a reminder, as the server takes it. */
+export const remindBody = (ids: string[], about: "papers" | "tasks" | "quiet") => ({ to: "students", userIds: ids, title: about === "papers" ? "Your case papers" : about === "tasks" ? "Your lecture task" : "How are you?", body: about === "papers" ? "Your case papers have not arrived yet. Please send them in VIBHA. If something is in the way, write to me." : about === "tasks" ? "A lecture task is still open. Please send it in VIBHA. If something is in the way, write to me." : "I have not seen you in VIBHA for some days. Is everything fine? Write to me if I can help." });

@@ -24,7 +24,8 @@ export const WAYS = [
 export const CALL = {
   /** Under the form. */
   promise: "We use your number only to answer you.",
-  thanks: "Thank you. Kavya will call you.",
+  /** His own hours (Kavya, 2 January 2027). */
+  thanks: "Thank you. Kavya will call you on a working day, 11 am to 5 pm.",
   /** After these three stand two links: WhatsApp and the phone number. */
   away: "That did not send. You can reach us here:",
   failed: "We are not sure that it was sent. Your words are still here. Try again, or reach us here:",

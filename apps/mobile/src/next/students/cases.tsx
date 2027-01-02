@@ -114,7 +114,7 @@ function CasePanel({ id, c, may, first, onClose }: { id: string; c: S.CaseRow | 
   const set = (b: { off: string | null }, word: string) => {
     let back = () => {};
     onClose();
-    later({ word, show: () => (back = patchOne<S.StudentCases>({ cases: id }, (o) => ({ ...o, done: Math.max(0, o.done + (x.papers === "accepted" ? (b.off ? -1 : 1) : 0)), rows: o.rows.map((y) => (y.id === x.id ? { ...y, off: b.off } : y)) }))), back: () => back(), run: () => studentsApi.changeCase(id, x.id, b), changes: ["papers.accept"] });
+    later({ policy: "case.off", word, keep: [{ method: "PATCH", path: `/clinic/admin/opd/cases/${encodeURIComponent(x.id)}`, body: { void: b.off !== null, ...(b.off ? { reason: b.off } : {}) } }], show: () => (back = patchOne<S.StudentCases>({ cases: id }, (o) => ({ ...o, done: Math.max(0, o.done + (x.papers === "accepted" ? (b.off ? -1 : 1) : 0)), rows: o.rows.map((y) => (y.id === x.id ? { ...y, off: b.off } : y)) }))), back: () => back(), run: () => studentsApi.changeCase(id, x.id, b), changes: ["papers.accept"] });
   };
   return (
     <>

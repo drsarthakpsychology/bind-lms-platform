@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 const schema = z.object({ title: z.string().trim().min(1).max(200), published: z.boolean().optional() });
 
 /** POST /api/app/v1/admin/courses: a new course (the website's "New course"). Drafts are hidden from students. Super Admin only. */
-export const POST = appRoute({ auth: "superAdmin" }, async ({ user, body, limitWrite }): Promise<CourseCreateResult> => {
+export const POST = appRoute({ auth: "superAdmin", once: true }, async ({ user, body, limitWrite }): Promise<CourseCreateResult> => {
   const b = await body(schema, 2048);
   await limitWrite(`app:course:${user.profile.id}`, 20);
   const published = b.published === true;

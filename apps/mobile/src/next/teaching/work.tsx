@@ -5,7 +5,8 @@ import * as React from "react";
 import { adminCalls, getLectureReview } from "@/admin/api";
 import { shareCsvFile } from "@/clinic/admin/csv-share";
 import { useLabList, useLectures, useWork, workId, type Work } from "@/next/api/teaching";
-import { Avatar, Badge, Beside, Button, Confirm, Empty, FilterButton, later, Load, open, Options, Panel, Picker, Quiet, Round, Row, Rows, say, Screen, Search, Showing, Skeleton, Stack, SwipeRow, T, Tabs, type BadgeTone } from "@/next/kit";
+import { Avatar, Badge, Beside, Button, Confirm, confirmed, Empty, FilterButton, Load, open, Options, Panel, Picker, Quiet, Round, Row, Rows, say, Screen, Search, Showing, Skeleton, Stack, SwipeRow, T, Tabs, type BadgeTone } from "@/next/kit";
+import { laterHeld } from "@/next/held";
 import { attempt, patch, useMay } from "./shared";
 import { agoWords, plural, startOf } from "./words";
 
@@ -24,20 +25,31 @@ export const WORD: Record<Work["state"], { word: string; tone: BadgeTone }> = {
 export const showWork = (ids: string[], state: Work["state"]) => patch<Work[]>(WORK_KEY, (l) => l.map((w) => (ids.includes(w.id) ? { ...w, state } : w)));
 const rawId = (w: Work) => w.id.split("~")[2] ?? "";
 
-export function acceptWork(list: Work[]): void {
-  const ids = list.map((w) => w.id);
-  let back = () => {};
-  later({
-    word: list.length === 1 ? `Accepted, ${list[0]!.name}` : `${plural(list.length, "piece")} accepted`,
-    note: list.length === 1 ? "They are told" : "All of them are told",
-    show: () => {
-      back = showWork(ids, "accepted");
-    },
-    back: () => back(),
-    run: () => (list.length === 1 ? adminCalls.acceptTask(rawId(list[0]!), {}) : adminCalls.acceptMany(list.map(rawId))),
+/** One has Undo. Many are asked first. */
+export function acceptWork(list: Work[]): Promise<boolean> {
+  const one = list.length === 1 ? list[0]! : null;
+  if (one) {
+    let back = () => {};
+    laterHeld({
+      policy: "work.decide",
+      word: `Accepted, ${one.name}`,
+      note: "They are told",
+      show: () => {
+        back = showWork([one.id], "accepted");
+      },
+      back: () => back(),
+      changes: "work.answer",
+    }, { door: "task", id: rawId(one), decision: "accept" });
+    return Promise.resolve(true);
+  }
+  return confirmed({
+    policy: "work.acceptMany",
+    ask: { title: `Accept ${plural(list.length, "piece")}?`, body: "All of them are told.", yes: `Accept ${list.length}` },
+    word: `${plural(list.length, "piece")} accepted`,
+    run: () => adminCalls.acceptMany(list.map(rawId)),
     changes: "work.answer",
     then: (r) => {
-      const changed = list.length > 1 ? (r as { changed?: number } | undefined)?.changed : 0;
+      const changed = (r as { changed?: number } | undefined)?.changed;
       if (changed) say(`${changed} of ${list.length} changed in the meantime and ${changed === 1 ? "was" : "were"} not accepted. Look at ${changed === 1 ? "it" : "them"} again.`, 6000);
     },
   });
@@ -76,11 +88,12 @@ export function WorkList() {
   };
   type Item = { key: string; w?: Work; s?: { id: string; name: string }; lab?: (typeof labRows)[number] };
   const data: Item[] = tab === "notsent" ? notSent.map((r) => ({ key: r.studentId, s: { id: r.studentId, name: r.name } })) : tab === "lab" ? labRows.map((r) => ({ key: `${r.userId}~${r.exp}`, lab: r })) : list.map((w) => ({ key: w.id, w }));
-  const title = !q.data ? "Work students sent" : wait.length ? `${wait.length} to check` : "Nothing to check";
+  const news = !q.data ? undefined : wait.length ? `${wait.length} to check` : "Nothing to check";
   return (
     <>
       <Screen
-        title={title}
+        title="Work to check"
+        under={news}
         over={lecture ? names.get(lecture) : undefined}
         back="/admin/teaching"
         testID="work"
@@ -89,7 +102,7 @@ export function WorkList() {
         dock={
           !may ? undefined : picked.length ? (
             <Beside min={8}>
-              <Button icon="check" onPress={() => (acceptWork(pickedWork), setPicked([]))} testID="accept-many">{`Accept ${picked.length}`}</Button>
+              <Button icon="check" onPress={() => void acceptWork(pickedWork).then((ok) => ok && setPicked([]))} testID="accept-many">{`Accept ${picked.length}`}</Button>
               <Quiet onPress={() => setPicked([])}>Stop picking</Quiet>
             </Beside>
           ) : tab === "notsent" && notSent.length ? (
@@ -153,7 +166,7 @@ export function WorkList() {
                   testID={`work-${w.id}`}
                 />
               );
-              return task && !picked.length ? <SwipeRow yes={{ word: "Accept", run: () => acceptWork([w]) }}>{row}</SwipeRow> : row;
+              return task && !picked.length ? <SwipeRow yes={{ word: "Accept", run: () => void acceptWork([w]) }}>{row}</SwipeRow> : row;
             }}
           />
         }

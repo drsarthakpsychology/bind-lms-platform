@@ -25,7 +25,7 @@ export type TeamActions = {
 
 const REQ: Record<NonNullable<ClinicMyTeam["request"]>["status"], { text: string; tone: "ok" | "warn" | "alert" | "quiet" }> = {
   pending: { text: "Waiting", tone: "warn" },
-  approved: { text: "Approved", tone: "ok" },
+  approved: { text: "Accepted", tone: "ok" },
   rejected: { text: "Not approved", tone: "alert" },
   withdrawn: { text: "Withdrawn", tone: "quiet" },
 };

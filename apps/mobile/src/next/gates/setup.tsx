@@ -15,7 +15,7 @@ import { PasswordField, signInWords } from "./sign-in";
 
 export const MIN_LETTERS = 12;
 const WHY = {
-  used: { t: "This link was used already", b: "Sign in with the password you chose. If you do not know it, ask for a new link." },
+  used: { t: "This link was used already", b: "Log in with the password you chose. If you do not know it, ask for a new link." },
   expired: { t: "This link is too old", b: "Links work for 3 days. We send you a new one." },
   unknown: { t: "This link does not work", b: "Open the newest link in your email, or ask for a new one." },
 } as const;
@@ -60,7 +60,7 @@ export function BadLink({ why }: { why: keyof typeof WHY }) {
           <Button icon="message" onPress={() => void openLink(`${BRAND.whatsapp}?text=${encodeURIComponent("Hi, my VIBHA setup link does not work. Please send me a new one.")}`)}>
             Ask for a new link
           </Button>
-          <Quiet onPress={() => router.replace("/sign-in")}>Sign in</Quiet>
+          <Quiet onPress={() => router.replace("/sign-in")}>Log in</Quiet>
         </>
       }
     />
@@ -93,7 +93,7 @@ export function ChoosePassword({ token, email }: { token: string; email: string 
     <FormPage testID="setup" title="Choose your password" lead="Three or four words you remember are better than one hard word.">
       {email ? (
         <Card gap={2}>
-          <T v="small">You sign in with</T>
+          <T v="small">You log in with</T>
           <T v="bold">{email}</T>
         </Card>
       ) : null}

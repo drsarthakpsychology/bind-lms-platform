@@ -8,7 +8,7 @@ import { changed } from "@/next/connections";
 import { Avatar, Badge, Beside, BlueCard, Button, Card, Empty, Facts, goBack, Huge, Link, Lines, Load, open, openTab, PathSteps, Quiet, Row, say, Screen, Skeleton, Stack, T, Tick, type Fact, type PathStep } from "@/next/kit";
 import { useActs, useRead } from "./acts";
 import { WhatIsOpd } from "@/next/clinic/what-is-opd";
-import { back, cantComeHref, caseWords, clock, clockAt, dayLine, dueWord, first, onWord, opdFace, opdOf, reflectionHref, seen, type OpdThing, span } from "./logic";
+import { back, cantComeHref, caseWords, clock, clockAt, dayLine, dueWord, first, onWord, opdFace, opdOf, reachFact, reflectionHref, seen, type OpdThing, span } from "./logic";
 import { pack, setOnWay } from "./local";
 import { Arrived, ChangeFile, PapersBox, PapersButton, usePapers } from "./papers-box";
 import { useDay, type Day } from "./use-day";
@@ -57,7 +57,7 @@ export function OpdDay() {
   const face = over ? opdFace(t, d.now, { way: d.local.way, packed: false, list: false, ...read }) : null;
   return (
     <Screen title={titleOf(t, d)} back="/home" onRefresh={d.refetch} dock={<Dock d={d} t={t} p={p} acts={acts} read={read} />} aside={over ? undefined : <Mates t={t} today={d.now.today} />} testID="opd-day">
-      <WhatIsOpd />
+      {(d.opd?.done ?? 0) > 0 ? null : <WhatIsOpd />}
       {face ? <BlueCard icon={t.step === "cancelled" ? "cross" : "clinic"} kind="OPD" lead={face.lead} big={face.big} tone={face.tone} facts={face.facts.map((f) => acts.fact(t, f))} /> : <Way d={d} t={t} p={p} acts={acts} />}
       {t.step === "cancelled" ? <Row icon="calendar" title="See my month" sub="Your other OPD days and sessions" to="/clinic/schedule" /> : null}
       {acts.panels}
@@ -100,11 +100,15 @@ const AT: Partial<Record<OpdThing["step"], number>> = { ready: 0, way: 1, there:
 
 function Way({ d, t, p, acts }: { d: Day; t: OpdThing; p: P; acts: Acts }) {
   const { now, bring, local, info } = d;
-  const [list, setList] = React.useState(false);
+  const [asked, setList] = React.useState<boolean | null>(null);
   const changing = !!t.pack && (t.step === "write" || t.step === "done");
   const at = changing ? 3 : (AT[t.step] ?? 0);
   const packed = bring.filter((b) => local.packed[t.date]?.includes(b));
   const today = t.date === now.today;
+  // On the morning itself what is still to pack lies open under the way.
+  const list = asked ?? (t.step === "way" && packed.length < bring.length && now.minute < minutes(t.start));
+  const reach = reachFact(t, now);
+  const reachLine: Fact | null = reach ? acts.fact(t, reach) : null;
   const late = t.life?.late;
   const lateFact: Fact | null = late ? acts.fact(t, { icon: "late", text: `Kavya knows, you come at ${clock(late.newTime)}`, undo: late.undoUntil && Date.parse(late.undoUntil) > now.ms ? "late" : undefined }) : null;
   const leaveFact: Fact | null = t.leave?.status === "pending" ? acts.fact(t, { icon: "leave", text: "Leave asked, no answer yet", undo: "leave" }) : t.leave?.status === "rejected" ? { icon: "cross", text: `Kavya said no to leave${t.leave.adminNote ? `. ${t.leave.adminNote}` : ""}` } : null;
@@ -151,7 +155,7 @@ function Way({ d, t, p, acts }: { d: Day; t: OpdThing; p: P; acts: Acts }) {
       id: "way",
       icon: "map",
       title: "On the way",
-      sub: at > 1 ? (t.life?.reached ? `You reached at ${clockAt(t.life.reached.at)}` : "Finished") : `Leave by ${clock(back(t.start, local.way))}`,
+      sub: at > 1 ? "Done" : `Leave by ${clock(back(t.start, local.way))}`,
       lead: now.minute < minutes(t.start) ? "Leave by" : "It started at",
       big: now.minute < minutes(t.start) ? clock(back(t.start, local.way)) : clock(t.start),
       body: (
@@ -176,13 +180,16 @@ function Way({ d, t, p, acts }: { d: Day; t: OpdThing; p: P; acts: Acts }) {
       id: "opd",
       icon: "clinic",
       title: "At the OPD",
-      sub: at > 2 ? (t.life?.left ? `You left at ${clockAt(t.life.left.at)}` : "Finished") : [t.place, t.partners[0] ? `with ${first(t.partners[0])}` : null].filter(Boolean).join(", ") || undefined,
+      sub: at > 2 ? [t.life?.reached ? `You reached at ${clockAt(t.life.reached.at)}` : null, t.life?.left ? `${t.life.reached ? "left" : "You left"} at ${clockAt(t.life.left.at)}` : null].filter(Boolean).join(", ") || "Done" : [t.place, t.partners[0] ? `with ${first(t.partners[0])}` : null].filter(Boolean).join(", ") || undefined,
       lead: t.step === "left?" ? (t.life?.reached ? `You reached at ${clockAt(t.life.reached.at)}` : `It was at ${clock(t.start)}`) : "You reached at",
       big: t.step === "left?" ? "Left?" : t.life?.reached ? clockAt(t.life.reached.at) : undefined,
       body: (
         <View style={{ gap: 10 }}>
           {t.step === "left?" ? (
-            <T v="lead">When did you leave the OPD?</T>
+            <>
+              <T v="lead">When did you leave the OPD?</T>
+              {reachLine ? <Facts items={[reachLine]} /> : null}
+            </>
           ) : (
             <Facts items={[{ icon: "clock", text: `Until ${clock(t.end)}` }, t.life?.reached ? acts.fact(t, seen(t.life.reached, "reached", now, t.partners[0] ? `Kavya and ${first(t.partners[0])} see it` : "Kavya sees it")) : null, { icon: "paper", text: "The day counts when Kavya accepts your papers" }]} />
           )}
@@ -199,6 +206,8 @@ function Way({ d, t, p, acts }: { d: Day; t: OpdThing; p: P; acts: Acts }) {
       body: (
         <View style={{ gap: 10, marginTop: 4 }}>
           <PapersBox t={t} p={p} />
+          {reachLine ? <Facts items={[reachLine]} /> : null}
+          {t.life?.reached && !t.life.left && t.step === "papers" ? <Facts items={[acts.fact(t, { icon: "pin", text: `You reached at ${clockAt(t.life.reached.at)}`, undo: t.life.reached.undoUntil && Date.parse(t.life.reached.undoUntil) > now.ms ? "reached" : undefined })]} /> : null}
           {t.life?.left && t.step === "papers" ? <Facts items={[acts.fact(t, { icon: "leave", text: `You left at ${clockAt(t.life.left.at)}`, undo: t.life.left.undoUntil && Date.parse(t.life.left.undoUntil) > now.ms ? "left" : undefined })]} /> : null}
         </View>
       ),
@@ -212,7 +221,7 @@ function Way({ d, t, p, acts }: { d: Day; t: OpdThing; p: P; acts: Acts }) {
       big: t.step === "done" ? "Done" : t.write[0]?.state === "late" || !due ? "Late" : up(dueWord(due, now.today)),
       body: (
         <View style={{ gap: 10 }}>
-          <Facts items={[t.sent?.state === "accepted" ? { icon: "check", text: `${cases} ${n > 1 ? "are" : "is"} accepted` } : { icon: "send", text: `${cases} ${n > 1 ? "are" : "is"} sent, waiting for Kavya` }, t.write.length > 1 ? { icon: "pen", text: `${t.write.length} reflections to write` } : null]} />
+          <Facts items={[t.sent?.state === "accepted" ? { icon: "check", text: `${cases} ${n > 1 ? "are" : "is"} accepted` } : { icon: "send", text: `${cases} ${n > 1 ? "are" : "is"} sent, waiting for Kavya` }, t.write.length > 1 ? { icon: "pen", text: `${t.write.length} reflections to write` } : null, reachLine]} />
           <ChangeFile t={t} />
         </View>
       ),

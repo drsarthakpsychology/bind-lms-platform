@@ -28,7 +28,7 @@ function Page() {
   const list = q.data?.items ?? [];
   const inside = list.filter((p) => !p.waiting);
   const waiting = list.filter((p) => p.waiting);
-  const title = !q.data ? "Admins" : inside.length === 1 ? "Only you can enter this side" : `${inside.length} people can enter this side`;
+  const news = !q.data ? undefined : inside.length === 1 ? "Only you can enter this side" : `${inside.length} people can enter this side`;
   const line = (p: TeamAdmin) => (
     <Row
       key={p.id}
@@ -43,7 +43,8 @@ function Page() {
   );
   return (
     <Screen
-      title={title}
+      title="Admins"
+      under={news}
       back="/admin/more"
       testID="page-admins"
       onRefresh={q.refetch}
@@ -92,7 +93,7 @@ function Changes() {
         isEmpty={(d) => !d.items.length}
         empty={
           <Empty title="Nothing yet" pose={null}>
-            When another admin approves, moves or changes something, it stands here with the time.
+            When another admin accepts, moves or changes something, it stands here with the time.
           </Empty>
         }
       >

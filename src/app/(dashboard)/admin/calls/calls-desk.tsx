@@ -20,8 +20,11 @@ export type CallActions = { decide: (b: CallDecideBody) => Promise<Res<CallResul
 const LOST = { ok: false as const, error: "Could not reach the server. Try again." };
 type Run = (b: CallDecideBody, undo?: boolean) => Promise<boolean>;
 
-export function CallsDesk({ data, actions }: { data: AdminCalls; actions: CallActions }) {
+export function CallsDesk({ data: all, actions, first }: { data: AdminCalls; actions: CallActions; /** The call a notice is about: it stands on top, once. */ first?: string }) {
   const router = useRouter();
+  const named = first ? [...all.toMark, ...all.upcoming, ...all.past].find((c) => c.id === first) : undefined;
+  const rest = (list: AdminCall[]) => (named ? list.filter((c) => c.id !== named.id) : list);
+  const data = { ...all, toMark: rest(all.toMark), upcoming: rest(all.upcoming), past: rest(all.past) };
   const [busy, setBusy] = React.useState<string | null>(null);
   const [find, setFind] = React.useState("");
   const run: Run = async (b, undo = false) => {
@@ -44,13 +47,18 @@ export function CallsDesk({ data, actions }: { data: AdminCalls; actions: CallAc
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-6)]">
       {none ? <Setup setup={data.setup} today={data.today} write={data.canWrite} save={actions.save} first /> : null}
+      {named ? (
+        <Block title="From your notice">
+          <Rows label="The call from your notice">{row(named)}</Rows>
+        </Block>
+      ) : null}
       {data.toMark.length ? (
         <Block title="How did it go?" count={data.toMark.length}>
           <Rows label="Calls to write down">{data.toMark.map(row)}</Rows>
         </Block>
       ) : null}
       <Block title="Coming up" count={data.upcoming.length || undefined}>
-        {data.upcoming.length ? <Rows label="Calls coming up">{data.upcoming.map(row)}</Rows> : <Empty>{data.setup.paused ? "No calls booked. New bookings are paused." : "No calls booked."}</Empty>}
+        {data.upcoming.length ? <Rows label="Calls coming up">{data.upcoming.map(row)}</Rows> : <Empty>{data.setup.paused ? "No calls booked. New bookings are paused." : named?.status === "booked" ? "No other calls booked." : "No calls booked."}</Empty>}
       </Block>
       {data.past.length ? (
         <More summary={`Earlier calls (${data.past.length})`}>

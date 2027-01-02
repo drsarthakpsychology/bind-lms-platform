@@ -2,6 +2,7 @@ import "server-only";
 import type { NextResponse } from "next/server";
 import type { z } from "zod";
 import { isAdminLike, isSuperAdmin } from "@/lib/auth/guards";
+import { once } from "@/lib/idempotency";
 import { rateLimitResult, rateLimitWrite } from "@/lib/rate-limit";
 import { rateLimitFast } from "@/lib/rate-limit-fast";
 import { runInAppContext } from "./context";
@@ -19,6 +20,11 @@ import { TEST_MODE_REFUSED } from "@/lib/test-mode/rules";
  *
  * `sandbox: true` lets an admin in test mode call a write route; only for
  * routes whose code keeps to the test student (src/lib/test-mode).
+ *
+ * `once: true` for a write that tells people or makes something new: a second
+ * try with the same `Idempotency-Key` gets the first answer and does nothing
+ * (src/lib/idempotency.ts). The answer is kept for two days, so never on a
+ * route that answers with a sign-in link or another secret.
  *
  *   export const GET = appRoute({ auth: "student", gates: { path: "/courses" } }, async ({ user, params }) => {
  *     return await loadSomething(user.profile, params.courseId);   // answered as { ok: true, data }
@@ -107,11 +113,11 @@ export function onError(e: unknown, where: string): NextResponse {
 
 export function appRoute<P = Record<string, never>>(opts: { auth: "public" }, handler: PublicHandler<P>): (req: Request, ctx: Ctx<P>) => Promise<Response>;
 export function appRoute<P = Record<string, never>>(
-  opts: { auth: Exclude<Auth, "public">; gates?: ApiGate | readonly ApiGate[]; sandbox?: boolean },
+  opts: { auth: Exclude<Auth, "public">; gates?: ApiGate | readonly ApiGate[]; sandbox?: boolean; once?: boolean },
   handler: UserHandler<P>,
 ): (req: Request, ctx: Ctx<P>) => Promise<Response>;
 export function appRoute<P>(
-  opts: { auth: Auth; gates?: ApiGate | readonly ApiGate[]; sandbox?: boolean },
+  opts: { auth: Auth; gates?: ApiGate | readonly ApiGate[]; sandbox?: boolean; once?: boolean },
   handler: PublicHandler<P> | UserHandler<P>,
 ): (req: Request, ctx: Ctx<P>) => Promise<Response> {
   return async (req, ctx) => {
@@ -132,7 +138,9 @@ export function appRoute<P>(
         throw new ApiFail("forbidden", TEST_MODE_REFUSED);
       }
       if (user.context) user.context.reading = req.method === "GET";
-      return await runInAppContext(user.context, async () => finish(req, await (handler as UserHandler<P>)({ ...h, user })));
+      const run = () => (handler as UserHandler<P>)({ ...h, user });
+      const named = opts.once && req.method !== "GET" ? { req, userId: user.profile.id, scope: where, input: await req.clone().text().catch(() => "") } : null;
+      return await runInAppContext(user.context, async () => finish(req, await (named ? once(named, run) : run())));
     } catch (e) {
       return onError(e, where);
     }

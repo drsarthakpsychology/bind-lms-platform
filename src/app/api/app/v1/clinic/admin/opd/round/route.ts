@@ -13,7 +13,7 @@ export const runtime = "nodejs";
 export const GET = appRoute({ auth: "admin" }, async ({ user, query }): Promise<ClinicRoundAdmin> => roundAdmin(clinicDb(), idOrNull(query.get("cohort")), isSuperAdmin(user.profile), Date.now()));
 
 /** POST { cohortId, startDate, endDate, closesAt? | closesOn + closesTime?, maxUnavailable?, copyFromRoundId?, notify? }: open preferences (students are told once). */
-export const POST = appRoute({ auth: "superAdmin", sandbox: true }, async ({ user, body, limitWrite }): Promise<ClinicRoundAdmin> => {
+export const POST = appRoute({ auth: "superAdmin", sandbox: true, once: true }, async ({ user, body, limitWrite }): Promise<ClinicRoundAdmin> => {
   const b = await body(roundOpenSchema, 128 * 1024);
   await limitWrite(`app:clinic-admin:${user.profile.id}`, 120);
   return openRound(clinicDb(), b, user.profile.id, Date.now());

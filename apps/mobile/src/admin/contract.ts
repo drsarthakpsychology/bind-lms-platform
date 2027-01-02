@@ -114,7 +114,8 @@ export type AdminHomeData = {
 };
 
 /** GET /admin/students?search=&q=&cohort=&flag= (paged, default 50, max 200) */
-export type AdminStudentList = Page<AdminStudentRow> & { total: number; cohorts: { id: string; name: string }[] };
+export type AdminStudentList = Page<AdminStudentRow> & { total: number; cohorts: { id: string; name: string }[]; /** First page only: running batches not ticked in "Batches I see", and who is left out because of them. Absent on older servers. */ hidden?: AdminHiddenBatches };
+export type AdminHiddenBatches = { batches: { id: string; name: string }[]; students: number; people: { id: string; name: string; email: string; roll: string | null; mobile: string | null; batch: string }[] };
 
 /** GET /admin/students/:id */
 export type AdminStudent = AdminStudentRow & {
@@ -137,6 +138,8 @@ export type AdminStudent = AdminStudentRow & {
 /** GET /admin/students/:id/details : the personal details an admin can change for a student. */
 export type AdminDetailsValues = { full_name: string; phone: string; city: string; state: string; country: string; qualification: string; institution: string; occupation: string };
 export type AdminStudentDetails = {
+  /** Sent back with a save: 409 when somebody saved in between. */
+  rev?: string;
   v: 1;
   /** The sign-in email. It changes through /sign-in, not here. */
   email: string;
@@ -309,6 +312,10 @@ export type AdminTaskRow = {
   redoCount: number;
   reviewedAt: string | null;
   flags: AdminTaskFlag[];
+  /** Sent before "Do it again": to look at, opened like the others. */
+  earlierFiles?: { id: string; name: string; format: string | null }[];
+  /** Decisions before the one that stands, newest first. */
+  earlier?: { at: string; decision: "accepted" | "redo" | "rejected" | "returned" | "reopened" | "taken_back"; note: string | null }[];
 };
 /** GET /admin/submissions/lessons/:lessonId?tab&q&cohort&page&pageSize */
 export type AdminLectureReview = {
@@ -815,7 +822,7 @@ export type SignOffBody = { decision: "signed" | "rejected" };
 export type SignOffResult = { id: string; status: "signed" | "rejected" };
 
 /** GET and PUT /admin/push-preferences : this admin's own phone notices. */
-export type AdminPushPrefs = { newDoubt: boolean; newEnquiry: boolean; fallingBehind: boolean; requests: boolean; casePdfs: boolean };
+export type AdminPushPrefs = { newDoubt: boolean; newEnquiry: boolean; fallingBehind: boolean; requests: boolean; casePdfs: boolean; work: boolean };
 
 /** GET /admin/people/:key : one person's record with the whole history, newest first. */
 export type AdminPersonEvent = { at: string; kind: string; title: string; body: string | null; tone: "ok" | "info" | "warn" | "quiet" };

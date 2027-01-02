@@ -662,7 +662,7 @@ export const FEES = {
 } as const;
 
 export const JOIN_STEPS = [
-  { title: "Reach out", text: "Request an invitation online, or call or WhatsApp +91 78770 49920." },
+  { title: "Reach out", text: "Ask for a call, or call or WhatsApp +91 78770 49920." },
   { title: "Talk to Kavya", text: "He answers your questions and tells you your exact fee." },
   { title: "Confirm your seat", text: "Choose online or in person and your internship hours, then pay." },
 ] as const;

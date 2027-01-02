@@ -206,13 +206,23 @@ export function hrefFromPush(data: unknown): string {
   return "/notifications";
 }
 
+/** The tap opens the thing itself, so the notice about it is read too: the server marks it when it is opened. Its own page does that by itself. */
+export function readByTap(data: unknown, href: string): void {
+  const id = (data as Partial<PushData> | null | undefined)?.notificationId;
+  if (!id || href.startsWith("/notification/")) return;
+  void api.get<unknown>(`/notifications/${encodeURIComponent(String(id))}`).then(
+    () => noticeArrived("/notifications"),
+    () => undefined,
+  );
+}
+
 /** Notifications already opened in this run of the app. */
 const handledTaps = new Set<string>();
 
 /** Mounted once: opens the right screen when a notification is tapped, also when the tap started the app. */
 export function usePushRouting(map: (href: string) => string = (h) => h): void {
   const phase = session.store.use((s) => s.phase);
-  const pending = React.useRef<string | null>(null);
+  const pending = React.useRef<{ href: string; data: unknown } | null>(null);
   /** The new app gives its own addresses for the admin pages (src/next/nav/links.ts). */
   const mapped = React.useRef(map);
   React.useEffect(() => {
@@ -233,9 +243,12 @@ export function usePushRouting(map: (href: string) => string = (h) => h): void {
         } catch {
           /* older native part */
         }
-        const href = mapped.current(hrefFromPush(r.notification?.request?.content?.data));
-        if (session.store.get().phase === "ready") router.push(href);
-        else pending.current = href;
+        const data: unknown = r.notification?.request?.content?.data;
+        const href = mapped.current(hrefFromPush(data));
+        if (session.store.get().phase === "ready") {
+          router.push(href);
+          readByTap(data, href);
+        } else pending.current = { href, data };
       } catch {
         /* a tap that cannot be opened is ignored */
       }
@@ -299,10 +312,11 @@ export function usePushRouting(map: (href: string) => string = (h) => h): void {
   // A tap that arrived while the app was locked opens once the PIN is in.
   React.useEffect(() => {
     if (phase === "ready" && pending.current) {
-      const href = pending.current;
+      const { href, data } = pending.current;
       pending.current = null;
       try {
         router.push(href);
+        readByTap(data, href);
       } catch {
         /* ignore */
       }

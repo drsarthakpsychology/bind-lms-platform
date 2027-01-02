@@ -52,7 +52,8 @@ export function pickStudents(list: S.Student[], o: { batch: string | null; filte
     if (f.show === "help" && !s.reasons.length) return false;
     if (f.show === "notIn" && (s.login === "in" || s.state !== "active")) return false;
     if (f.show === "paused" && s.state !== "paused") return false;
-    if (f.show === "noOpd" && (s.opd || s.lecturesOnly)) return false;
+    // Not known yet is not the same as no OPD.
+    if (f.show === "noOpd" && (s.opd || s.lecturesOnly || s.nextOpd === undefined)) return false;
     if (f.show === "lectures" && !s.lecturesOnly) return false;
     if (f.show === "later" && !s.startsOn) return false;
     if (f.why && !s.reasons.some((r) => r.key === f.why)) return false;
@@ -82,7 +83,7 @@ export function facts(s: S.Student, f: Filter = NO_FILTER): string {
   if (s.state === "ended") return s.since ? `Ended ${dayWords(s.since, true)}` : "Ended";
   if (s.state === "paused") return s.since ? `Paused since ${dayWords(s.since, true)}` : "Paused";
   if (f.fix === "mobile") return s.email;
-  if (f.fix === "mail") return `Emails to ${s.email} come back`;
+  if (f.fix === "mail") return s.email;
   if (s.login === "expired") return s.loginDay ? `Login link ran out ${ago(s.loginDay)}` : "The login link ran out";
   if (s.startsOn) return `Starts ${dayWords(s.startsOn, true)}${s.login === "invited" ? ", link not opened yet" : ""}`;
   if (s.login === "invited") return s.loginDay ? `Login link sent ${ago(s.loginDay)}, not opened` : "Not signed in yet";
@@ -96,11 +97,15 @@ export function facts(s: S.Student, f: Filter = NO_FILTER): string {
   const cases = s.cases ? `${s.cases.done} of ${s.cases.asked} cases` : l;
   return s.nextOpd === undefined ? cases : `${cases}, ${s.nextOpd ? `OPD ${dayWords(s.nextOpd.date, true).split(" ").slice(1).join(" ")}` : s.cases && s.cases.done >= s.cases.asked ? "all done" : "no OPD day"}`;
 }
-export function listTitle(all: S.Student[], shown: S.Student[], f: Filter): string {
+/** "1 batch is hidden (70 students)." The website says the same words. */
+export const hiddenLine = (h: S.HiddenBatches): string => `${many(h.batches.length, "batch is", "batches are")} hidden (${many(h.students, "student")}).`;
+/** Somebody he looks for who is only in a hidden batch. */
+export const findHidden = (h: S.HiddenBatches | null | undefined, q: string): S.HiddenPerson[] => (q.trim() ? (h?.people ?? []).filter((p) => matches(p, q)) : []);
+/** `known` false: who needs help has not answered, so nobody is called on track. */
+export function listNews(all: S.Student[], shown: S.Student[], f: Filter, known = true): string {
   if (f.show === "ended") return `${many(shown.length, "student")} ended`;
-  if (all.length === 1) return all[0]!.name;
   const n = all.filter((s) => s.reasons.length && !s.wrote).length;
-  if (!all.length) return "Students";
+  if (!known) return many(all.length, "student");
   return n ? `${many(n, "student needs", "students need")} you` : `All ${all.length} are on track`;
 }
 /** Letters for the edge of a long list, each with its first row. */

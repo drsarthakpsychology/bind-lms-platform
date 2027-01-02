@@ -28,6 +28,11 @@ export function ago(iso: string, now: string): string {
   if (dayOf(iso) === dayOf(now)) return min < 100 ? "1 hour ago" : `${Math.round(min / 60)} hours ago`;
   return `${near(dayOf(iso), dayOf(now))}, ${timeWords(clockOf(iso))}`;
 }
+/** The title above lines that follow each other, as in every list of notices. */
+export function groupOf(iso: string | null, today: string): string {
+  const day = iso ? dayOf(iso) : "";
+  return !day ? "Earlier" : day >= today ? "Today" : day === addDays(today, -1) ? "Yesterday" : day > addDays(today, -7) ? "This week" : "Earlier";
+}
 /** "Sat 2 January, morning" */
 export const seatWords = (d: TodayDay, today: string): string => `${cap(near(d.date, today, ""))}, ${d.batch}`;
 /** "Sat 2": the month is on the card above the button. */
@@ -69,33 +74,24 @@ export const kindTitle = (k: TodayKind): string => cap(KIND[k].many);
 
 /* ---------------------------------------------------- the top of Today */
 
-export type Part = { text: string; kind?: TodayKind; to?: string };
-export type Top = { title: string; parts: Part[]; tail?: string };
 const liveNow = (d: TodayData) => d.live.find((l) => l.state === "now");
 export const inside = (l: Live): number => l.people.filter((p) => (l.type === "opd" ? p.reachedAt : p.state === "in" || p.state === "out")).length;
 /** Somebody tapped "I have reached". */
 export const reached = (l: Live): boolean => l.people.some((p) => p.reachedAt);
 export const due = (l: Live): number => l.people.filter((p) => p.state !== "off" && p.state !== "leave").length;
 
-/** The sentence of Today. What is true now decides, the first that fits wins. */
-export function topOf(d: TodayData, me: string): Top {
+/** The one line under Today. It says the same number as the tab; what is true now decides, the first that fits wins. */
+export function newsOf(d: TodayData, me: string): string {
   const n = d.counts.waiting;
-  const kinds = KINDS.filter((k) => d.counts.byKind[k]);
-  const parts: Part[] = kinds.slice(0, kinds.length > 3 ? 2 : 3).map((k) => ({ text: plural(d.counts.byKind[k]!, KIND[k].one, KIND[k].many), kind: k }));
-  if (kinds.length > 3) parts.push({ text: `${kinds.slice(2).reduce((a, k) => a + d.counts.byKind[k]!, 0)} more`, to: "/admin/waiting" });
-  const today = d.counts.dueToday;
-  if (today?.count) {
-    return { title: `${today.count === 1 ? "1 thing needs" : `${today.count} things need`} you before ${timeWords(clockOf(today.last))}`, parts };
-  }
-  if (n) return { title: n === 1 ? "1 thing needs your yes" : `${n} things need your yes`, parts };
+  const by = d.counts.dueToday;
+  if (n) return `${n} ${n === 1 ? "waits" : "wait"} for you${by?.count ? `, ${by.count >= n ? "" : "some "}before ${timeWords(clockOf(by.last))}` : ""}`;
   const l = liveNow(d);
-  if (l && (l.type === "session" || reached(l))) return { title: `${inside(l)} of ${due(l)} ${l.type === "opd" ? "have reached" : "are in"}`, parts: [], tail: `${l.title}, until ${timeWords(l.end)}` };
+  if (l && (l.type === "session" || reached(l))) return `Nothing waits. ${inside(l)} of ${due(l)} ${l.type === "opd" ? "have reached" : "are in"}`;
   const hour = Number(clockOf(d.now).slice(0, 2));
   const { count } = d.done;
-  const away = d.counts.laterTomorrow;
-  if (count && (hour >= 16 || d.live.some((x) => x.type === "opd" && x.state === "over"))) return { title: closing(count, away), parts: [], tail: `Good evening, ${firstName(me)}.` };
+  if (count && (hour >= 16 || d.live.some((x) => x.type === "opd" && x.state === "over"))) return `Good evening, ${firstName(me)}. ${closing(count, d.counts.laterTomorrow)}`;
   const next = d.live.find((x) => x.state === "next");
-  return { title: "Nothing waits for you", parts: [], tail: next ? `Next: ${next.title} ${near(next.date, d.today)} at ${timeWords(next.start)}.` : undefined };
+  return next ? `Nothing waits for you. Next: ${next.title} ${near(next.date, d.today)} at ${timeWords(next.start)}` : "Nothing waits for you";
 }
 export const closing = (done: number, away: number): string => (away ? `${done} done, ${away} ${away === 1 ? "waits" : "wait"} for tomorrow` : `${done} done`);
 
@@ -300,10 +296,10 @@ export function buttonWord(c: Card, a: CardAction, day: TodayDay | null, today: 
     case "read":
       return c.kind === "concern" ? "Read it" : c.kind === "written" ? "Read it all" : "Open it";
     case "approve":
-      if (c.kind === "leave" && c.about.leaves?.over) return "Approve anyway";
+      if (c.kind === "leave" && c.about.leaves?.over) return "Accept anyway";
       if (c.kind === "online") return "Allow online";
-      if (c.kind === "letter") return c.about.type === "letter" ? "Start the letter" : c.about.type === "certificate" ? "Approve printing" : "Allow the download";
-      return c.kind === "dayChange" && day ? `Move to ${seatShort(day, today)}` : "Approve";
+      if (c.kind === "letter") return c.about.type === "letter" ? "Start the letter" : c.about.type === "certificate" ? "Accept printing" : "Allow the download";
+      return c.kind === "dayChange" && day ? `Move to ${seatShort(day, today)}` : "Accept";
     case "together":
       return day ? `Move both to ${seatShort(day, today)}` : "Move both";
     case "give":
@@ -331,7 +327,7 @@ const WORD: Record<Exclude<ActionKey, "start" | "read" | "approve" | "together" 
   askAgain: "Ask again",
   hide: "Hide it",
   leaveIt: "Leave it",
-  redo: "Ask to redo",
+  redo: "Send back",
   refuse: "Not accepted",
   mark: "Send marks",
   sendAgain: "Send again",
@@ -352,7 +348,7 @@ export function doneWords(c: Card, a: CardAction): { word: string; note: string 
   const hears = `${first} hears it in 10 seconds`;
   switch (a.key) {
     case "approve":
-      return { word: c.kind === "online" ? "Online is allowed" : c.kind === "letter" && c.about.type !== "letter" ? "Approved" : "Approved", note: hears };
+      return { word: c.kind === "online" ? "Online is allowed" : "Accepted", note: hears };
     case "together":
       return { word: "Both move", note: "Both hear it in 10 seconds" };
     case "give":
@@ -372,7 +368,7 @@ export function doneWords(c: Card, a: CardAction): { word: string; note: string 
     case "callDone":
       return { word: "Written down", note: `You spoke to ${first}` };
     case "callMissed":
-      return { word: "Written down", note: `${first} did not pick up` };
+      return { word: "Did not pick up", note: `${first} is told in 10 seconds` };
     case "callNote":
       return { word: "Note saved", note: "Only you can read it" };
     case "callCancel":
@@ -435,7 +431,7 @@ export function askOf(c: Card, a: CardAction, today: string): Ask {
   if (c.kind === "leave") return one(`Why not, for ${first}?`, [r("Too late to change", "It is too late to change this day."), r("No leaves left", "You have no leaves left."), r("Needed for your cases", "You need this day to finish your cases."), r("Talk to me first", "Please talk to me first.")], c.about.date ? `Leave ${near(c.about.date, today)} is not possible. ` : "This leave is not possible. ");
   if (c.kind === "dayChange") return one(`Why not, for ${first}?`, [r("No free seat", "There is no free seat on another day."), r("Too close to the day", "It is too close to the day."), r("The partner cannot", "The person you travel with cannot move.")], "Your OPD day stays. ");
   if (c.kind === "online") return one(`Why not, for ${first}?`, [r("Come, it is practical", "Please come, we practise together this time."), r("Was online last time", "You were online last time, so please come this time.")], "Joining online is not possible. ");
-  if (a.key === "callCancel") return one("Why cancel the call?", [r("Something came up", "Something came up. Please choose another time."), r("Write to me instead", "Please write to me instead, I will answer.")], "", "Cancel the call");
+  if (a.key === "callCancel") return one("Why cancel the call?", [r("Something came up", "Something came up. Please choose another time."), r("Message me instead", "Please message me instead, I will answer.")], "", "Cancel the call");
   if (c.kind === "leftEarly") return one(`Why not, for ${first}?`, [r("Too short to count", "You were there too short for it to count."), r("No good reason", "The reason is not enough."), r("Talk to me", "Please talk to me about it.")], "This session counts as missed. ", "Not accepted");
   if (c.kind === "letter") return one(`Why not, for ${first}?`, [r("Finish the cases first", "Please finish your cases first."), r("The college has its own form", "Your college needs its own form. Please send it to me.")], "I cannot do this yet. ");
   if (c.kind === "task") return one(a.key === "redo" ? `What should ${first} change?` : `Why not, for ${first}?`, [r("Too short", "Please write more."), r("Not in own words", "Please write it in your own words."), r("A part is missing", "A part of the task is missing.")], "");

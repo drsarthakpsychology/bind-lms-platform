@@ -49,7 +49,7 @@ export function Welcome() {
               </Arrive>
               <Arrive i={5} style={{ gap: 8, marginTop: 18 }}>
                 <Button onPress={() => open("/sign-in")} testID="welcome-sign-in">
-                  Sign in
+                  Log in
                 </Button>
                 <Quiet onPress={() => open("/about")} testID="welcome-about">
                   New here? See what VIBHA is

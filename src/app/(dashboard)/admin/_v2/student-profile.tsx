@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CheckCircle2, Circle, ShieldAlert } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { mobileDisplay, waNumber } from "@/lib/crm/views";
+import { telOf } from "@/components/admin/phone-links";
 import { AdminPage, Block, Empty, Facts, Figures, Meter, Status, Tag, ViewTabs, btn, link, table, type Tone } from "./kit";
 
 /**
@@ -46,13 +46,7 @@ export function StudentProfileV2({ head, tabs, tab, children }: { head: ProfileH
           {" · "}
           {p.email}
           {" · "}
-          {p.mobile ? (
-            <a className={link} href={`https://wa.me/${waNumber(p.mobile)}`} target="_blank" rel="noopener noreferrer">
-              WhatsApp {mobileDisplay(p.mobile)}
-            </a>
-          ) : (
-            "No mobile"
-          )}
+          <span className="type-num">{telOf(p.mobile)?.words ?? (p.mobile || "No mobile")}</span>
         </>
       }
     >
@@ -341,7 +335,7 @@ export type CredentialRow = { id: string; title: string; kind: string; code: str
 export function CredentialsV2({ rows, manageHref, notReady, recordHref }: { rows: CredentialRow[]; manageHref: string; notReady: boolean; /** Their one page course record as a PDF. */ recordHref?: string }) {
   return (
     <Block
-      title="Credentials"
+      title="Certificates"
       count={rows.length || undefined}
       action={
         <Link href={manageHref} className={link}>

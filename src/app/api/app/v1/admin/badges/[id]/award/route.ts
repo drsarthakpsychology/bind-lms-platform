@@ -13,7 +13,7 @@ const uuid = z.string().uuid();
 const schema = z.object({ userIds: z.array(uuid).min(1).max(MAX_BADGE_RECIPIENTS) });
 
 /** POST /api/app/v1/admin/badges/:id/award { userIds }: give a badge by hand (the website's awardBadge; already-holders skipped; super admin only). */
-export const POST = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ user, params, body, limitWrite }): Promise<AwardBadgeResult> => {
+export const POST = appRoute<{ id: string }>({ auth: "superAdmin", once: true }, async ({ user, params, body, limitWrite }): Promise<AwardBadgeResult> => {
   if (!uuid.safeParse(params.id).success) throw new ApiFail("not_found");
   const { userIds } = await body(schema, 32 * 1024);
   await limitWrite(`app:badgeaward:${user.profile.id}`, 20);

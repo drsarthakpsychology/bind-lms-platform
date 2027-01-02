@@ -1,12 +1,12 @@
 import * as React from "react";
 
 import { shareCsvFile } from "@/clinic/admin/csv-share";
-import { CAN, opd, useSeats, type Half, type Session, type Slot, type Visit } from "@/next/api/opd";
+import { CAN, opd, useOverview, useSeats, type Half, type Session, type Slot, type Visit } from "@/next/api/opd";
 import { Beside, Button, Calendar, Card, Chips, Counter, Facts, Field, forgetField, Link, Notice, open, Options, Panel, Quiet, Row, say, Segmented, Skeleton, T, Tick, Ticks, TimeField, Toggle } from "@/next/kit";
 import { messageOf } from "@/api/errors";
 import { todayOf, useClock } from "./clock";
-import { act, Face, Reach, send } from "./parts";
-import { caseWords, clock, coming, count, dayFor, first, HALF, hour, list, momentOf, newDays, paperHref, short, slotWords, weekday, span } from "./words";
+import { act, Face, Reach, send, sure } from "./parts";
+import { canReach, caseWords, clock, coming, count, dayFor, first, HALF, hour, list, momentOf, newDays, paperHref, short, slotWords, weekday, span } from "./words";
 
 /** What slides up over an OPD day. One at a time; the page says which. */
 export type Sheet =
@@ -71,7 +71,7 @@ type Base = { open: boolean; close: () => void; set: SetSheet };
 function Person({ open: on, close, set, v, s }: Base & { v: Visit; s: Session }) {
   const now = useClock();
   const m = momentOf(s, now, todayOf(now));
-  const over = m === "over";
+  const over = m === "over" && !s.cancelled;
   const mate = v.with.map(first);
   const name = first(v.name);
   const go = (href: string) => {
@@ -80,19 +80,21 @@ function Person({ open: on, close, set, v, s }: Base & { v: Visit; s: Session })
   };
   const mark = (as: "came") => {
     close();
-    act({ word: `${name} came`, run: () => opd.markOne(s.id, v.id, as), changes: "opd.markAbsent" });
+    act({ policy: "opd.mark", word: `${name} came`, run: () => opd.markOne(s.id, v.id, as), changes: "opd.markAbsent" });
   };
   const tapBack = (what: "reached" | "left" | "late") => () => {
     close();
-    act({ word: what === "reached" ? "Reached is taken back" : what === "left" ? "Left is taken back" : "Late is taken back", run: () => opd.undoTap(v.userId, s.date, what), changes: "opd.reached" });
+    act({ policy: "opd.small", word: what === "reached" ? "Reached is taken back" : what === "left" ? "Left is taken back" : "Late is taken back", run: () => opd.undoTap(v.userId, s.date, what), changes: "opd.reached" });
   };
-  const change = !over && v.mark !== "leave" && !s.cancelled;
+  const o = useOverview().data;
+  const mayReach = !!o?.canWrite && !o.ended && canReach(s, v, todayOf(now));
+  const change = m !== "over" && v.mark !== "leave" && !s.cancelled;
   return (
     <Panel open={on} onClose={close} title={v.name} testID="sheet-person" gap={10}>
       <Facts
         items={[
           { icon: "clinic", text: [caseWords(v.caseNos), v.with.length ? `with ${list(v.with)}` : "comes alone"].filter(Boolean).join(", ") },
-          v.reached ? { icon: "pin", text: `Reached ${clock(v.reached)}`, undo: tapBack("reached") } : null,
+          v.reached ? { icon: "pin", text: `Reached ${clock(v.reached)}${v.reachedByAdmin ? ", marked by an admin" : ""}`, undo: tapBack("reached") } : null,
           v.left ? { icon: "leave", text: `Left ${clock(v.left.at)}${v.left.later ? ", said in the evening" : ""}`, undo: tapBack("left") } : null,
           v.late && !v.reached ? { icon: "late", tone: "careful", text: `Reaching ${hour(v.late.time)}${v.late.reason ? `. ${v.late.reason}` : ""}`, undo: tapBack("late") } : null,
           v.notThere ? { icon: "info", text: `${name} said in the evening: I did not go` } : null,
@@ -117,11 +119,12 @@ function Person({ open: on, close, set, v, s }: Base & { v: Visit; s: Session })
       <Reach userId={v.userId} phone={v.phone} name={name} onMessage={() => set({ is: "message", to: [{ id: v.userId, name: v.name }], s })} />
       <Options
         items={[
+          ...(mayReach ? [{ icon: "pin" as const, title: `${name} has reached`, sub: "Only information, never attendance", testID: "person-reached", onPress: () => { close(); act({ policy: "opd.small", word: `${name} has reached`, run: () => opd.markReached(v.userId, s.date), changes: "opd.reached" }); } }] : []),
           ...(over && v.mark === "absent" ? [{ icon: "check" as const, title: `${name} came`, sub: "Papers can be sent again", onPress: () => mark("came"), testID: "person-came" }] : []),
-          ...(over && v.papers === "none" && v.mark !== "leave" ? [{ icon: "clinic" as const, title: "Came, saw no patient", sub: "Counts as present with 0 cases", testID: "person-zero", onPress: () => { close(); act({ word: `${name} is present, 0 cases`, run: () => opd.zeroCases(v.id, v.paperId), waits: true, changes: "papers.zeroCases" }); } }] : []),
-          ...(over && v.mark !== "absent" && v.mark !== "leave" ? [{ icon: "cross" as const, title: "Did not come", sub: `${name} is told, and is first when a seat is free`, onPress: () => (v.papers === "accepted" ? set({ is: "absent", v, s }) : (close(), act({ word: `${name} did not come`, note: `${name} is told`, run: () => opd.markOne(s.id, v.id, "absent"), changes: "opd.markAbsent" }))), testID: "person-absent" }] : []),
+          ...(over && v.papers === "none" && v.mark !== "leave" ? [{ icon: "clinic" as const, title: "Came, saw no patient", sub: "Counts as present with 0 cases", testID: "person-zero", onPress: () => { close(); act({ policy: "opd.small", word: `${name} is present, 0 cases`, run: () => opd.zeroCases(v.id, v.paperId), changes: "papers.zeroCases" }); } }] : []),
+          ...(over && v.mark !== "absent" && v.mark !== "leave" ? [{ icon: "cross" as const, title: "Did not come", sub: `${name} is first when a seat is free`, onPress: () => (v.papers === "accepted" ? set({ is: "absent", v, s }) : (close(), act({ policy: "opd.mark", word: `${name} did not come`, run: () => opd.markOne(s.id, v.id, "absent"), changes: "opd.markAbsent" }))), testID: "person-absent" }] : []),
           ...(v.reflectionText ? [{ icon: "pen" as const, title: "Read the reflection", onPress: () => set({ is: "reflection", v }), testID: "person-reflection" }] : []),
-          ...(change ? [{ icon: "minus" as const, title: `Take off ${short(s.date)}`, sub: mate.length ? `${list(mate)} still comes. The seat is free then` : "The seat is free then", testID: "person-off", onPress: () => { close(); act({ word: `${name} is off ${short(s.date)}`, note: `${name} is told`, run: () => opd.takeOff(v.userId, s.date), changes: "opd.move" }); } }] : []),
+          ...(change ? [{ icon: "minus" as const, title: `Take off ${short(s.date)}`, sub: mate.length ? `${list(mate)} still comes. The seat is free then` : "The seat is free then", testID: "person-off", onPress: () => { close(); void sure({ policy: "opd.takeOff", ask: { title: `Take ${name} off ${short(s.date)}?`, body: `${name} is told. The seat is free then.`, yes: "Take off" }, word: `${name} is off ${short(s.date)}`, note: `${name} is told`, run: () => opd.takeOff(v.userId, s.date), changes: "opd.move" }); } }] : []),
           { icon: "me", title: `Everything about ${name}`, onPress: () => go(`/admin/student/${v.userId}`), testID: "person-open" },
         ]}
       />
@@ -131,9 +134,15 @@ function Person({ open: on, close, set, v, s }: Base & { v: Visit; s: Session })
 
 function Absent({ open: on, close, v, s }: Base & { v: Visit; s: Session }) {
   const name = first(v.name);
-  const go = (take: boolean) => {
-    close();
-    act({ word: `${name} did not come`, note: `${name} is told`, run: () => opd.markOne(s.id, v.id, "absent", take), changes: "opd.markAbsent" });
+  const go = async (take: boolean) => {
+    if (!take) {
+      close();
+      act({ policy: "opd.mark", word: `${name} did not come`, run: () => opd.markOne(s.id, v.id, "absent", false), changes: "opd.markAbsent" });
+      return true;
+    }
+    const ok = await sure({ policy: "opd.markTake", asked: true, button: true, word: `${name} did not come`, note: "The cases are taken back", run: () => opd.markOne(s.id, v.id, "absent", true), changes: "opd.markAbsent" });
+    if (ok) close();
+    return ok;
   };
   return (
     <Panel
@@ -143,7 +152,7 @@ function Absent({ open: on, close, v, s }: Base & { v: Visit; s: Session }) {
       testID="sheet-absent"
       foot={
         <Beside min={8}>
-          <Quiet onPress={() => go(false)} testID="absent-keep">Keep the cases</Quiet>
+          <Quiet onPress={() => void go(false)} testID="absent-keep">Keep the cases</Quiet>
           <Button onPress={() => go(true)} testID="absent-take">Take them back</Button>
         </Beside>
       }
@@ -190,7 +199,7 @@ export function MoveBody({ userId, name, from, mates, done }: { userId: string; 
     if (!date || !h) return;
     const to = { date, half: h };
     done();
-    act({ word: `${list(who)} ${who.length > 1 ? "come" : "comes"} ${short(date)}`, note: `${who.length > 1 ? "Both are" : `${who[0]} is`} told`, run: () => opd.give(ids, to, from ? Object.fromEntries(ids.map((id) => [id, from.date])) : undefined), changes: "opd.move" });
+    act({ policy: "opd.give", word: `${list(who)} ${who.length > 1 ? "come" : "comes"} ${short(date)}`, note: `${who.length > 1 ? "Both are" : `${who[0]} is`} told`, run: () => opd.give(ids, to, from ? Object.fromEntries(ids.map((id) => [id, from.date])) : undefined), changes: "opd.move" });
   };
   return (
     <>
@@ -224,7 +233,7 @@ function MarkCame({ open: on, close, s }: Base & { s: Session }) {
   const absent = people.filter((v) => !came.includes(v.userId));
   const go = () => {
     close();
-    act({ word: `${came.length} came`, note: absent.length ? `${list(absent.map((v) => first(v.name)))} ${absent.length === 1 ? "is" : "are"} told` : "Now they send their papers", run: () => opd.markDay(s.id, absent.map((v) => v.userId), true), changes: "opd.markAbsent" });
+    act({ policy: "opd.mark", word: `${came.length} came`, note: absent.length ? `${list(absent.map((v) => first(v.name)))} did not` : "Now they send their papers", run: () => opd.markDay(s.id, absent.map((v) => v.userId), true), changes: "opd.markAbsent" });
   };
   return (
     <Panel
@@ -258,9 +267,10 @@ function Cancel({ open: on, close, s }: Base & { s: Session }) {
   const days = q.data ? newDays(people.map((v) => v.userId), q.data, today, s.date) : {};
   const none = q.data ? people.filter((v) => !days[v.userId]) : [];
   const n = people.length;
-  const go = () => {
-    close();
-    act({ word: `${weekday(s.date)} ${s.half} is cancelled`, note: n ? `${n} are told${give ? ", each with a new day" : ""}` : undefined, run: () => opd.cancel(s, why.trim(), give ? days : {}), changes: "opd.cancel" });
+  const go = async () => {
+    const ok = await sure({ policy: "opd.cancel", asked: true, button: true, word: `${weekday(s.date)} ${s.half} is cancelled`, note: n ? `${n} are told${give ? ", each with a new day" : ""}` : undefined, run: () => opd.cancel(s, why.trim(), give ? days : {}), changes: "opd.cancel" });
+    if (ok) close();
+    return ok;
   };
   return (
     <Panel
@@ -320,7 +330,7 @@ function Message({ open: on, close, to, s }: Base & { to: { id: string; name: st
     <Panel
       open={on}
       onClose={close}
-      title={to.length === 1 ? `Write to ${first(to[0]!.name)}` : `Write to these ${who.length}`}
+      title={to.length === 1 ? `Message ${first(to[0]!.name)}` : `Message these ${who.length}`}
       testID="sheet-message"
       foot={
         <Button icon="send" needsNet done="Sent" onPress={go} off={!who.length ? "Choose somebody" : !words.trim() ? "Write something first" : false} testID="message-send">
@@ -359,9 +369,9 @@ function Menu({ open: on, close, set, s }: Base & { s: Session }) {
     <Panel open={on} onClose={close} title={`${HALF[s.half]}, ${short(s.date)}`} testID="sheet-menu">
       <Options
         items={[
-          ...(s.cancelled && m !== "over" ? [{ icon: "undo" as const, title: "Put it back on", sub: "Free seats, you fill them again", testID: "menu-back", onPress: () => { close(); act({ word: "The OPD is on again", run: () => opd.putBack(s), changes: "opd.cancel" }); } }] : []),
+          ...(s.cancelled && m !== "over" ? [{ icon: "undo" as const, title: "Put it back on", sub: "Free seats, you fill them again", testID: "menu-back", onPress: () => { close(); void sure({ policy: "opd.putBack", ask: { title: "Put this OPD back on?", body: "The seats are free. You fill them again.", yes: "Put it back on" }, word: "The OPD is on again", run: () => opd.putBack(s), changes: "opd.cancel" }); } }] : []),
           ...(m === "over" || m === "running" ? [{ icon: "check" as const, title: "Mark who came", onPress: () => set({ is: "mark", s }), testID: "menu-mark" }] : []),
-          ...(people.length ? [{ icon: "message" as const, title: people.length === 1 ? `Write to ${first(people[0]!.name)}` : `Write to these ${people.length}`, onPress: () => set({ is: "message", to: people.map((v) => ({ id: v.userId, name: v.name })), s }), testID: "menu-message" }] : []),
+          ...(people.length ? [{ icon: "message" as const, title: people.length === 1 ? `Message ${first(people[0]!.name)}` : `Message these ${people.length}`, onPress: () => set({ is: "message", to: people.map((v) => ({ id: v.userId, name: v.name })), s }), testID: "menu-message" }] : []),
           ...(before && !s.cancelled ? [
             ...(CAN.bring ? [{ icon: "bag" as const, title: "What to bring this day", sub: s.bring ?? "Only the usual list", onPress: () => set({ is: "bring", s }), testID: "menu-bring" }] : []),
             { icon: "clock" as const, title: "Change the time", sub: span(s), onPress: () => set({ is: "time", s }), testID: "menu-time" },
@@ -378,7 +388,7 @@ function Seats({ open: on, close, s }: Base & { s: Session }) {
   const n = coming(s).length;
   const [seats, setSeats] = React.useState(s.seats);
   return (
-    <Panel open={on} onClose={close} title="How many can come?" testID="sheet-seats" foot={<Button onPress={() => { close(); act({ word: `${count(seats, "seat")} on ${short(s.date)}`, run: () => opd.setSeats(s, seats), changes: "opd.openDay" }); }} off={seats === s.seats ? "Change the number" : false} testID="seats-save">{`Set ${count(seats, "seat")}`}</Button>}>
+    <Panel open={on} onClose={close} title="How many can come?" testID="sheet-seats" foot={<Button onPress={() => { close(); act({ policy: "opd.small", word: `${count(seats, "seat")} on ${short(s.date)}`, run: () => opd.setSeats(s, seats), changes: "opd.openDay" }); }} off={seats === s.seats ? "Change the number" : false} testID="seats-save">{`Set ${count(seats, "seat")}`}</Button>}>
       <Counter label="Seats" sub={`${n} come already. Only this day changes`} value={seats} min={Math.max(1, n)} max={12} onChange={setSeats} testID="seats" />
     </Panel>
   );
@@ -389,7 +399,7 @@ function Time({ open: on, close, s }: Base & { s: Session }) {
   const n = coming(s).length;
   const wrong = b <= a ? "The end is before the start" : a === s.start && b === s.end ? "Change a time" : false;
   return (
-    <Panel open={on} onClose={close} title={`When is it on ${short(s.date)}?`} testID="sheet-time" foot={<Button off={wrong} onPress={() => { close(); act({ word: `${span({ start: a, end: b })} on ${short(s.date)}`, note: n ? `${n} are told` : undefined, run: () => opd.setTime(s.id, a, b), changes: "session.change" }); }} testID="time-save">{`Set ${span({ start: a, end: b })}`}</Button>}>
+    <Panel open={on} onClose={close} title={`When is it on ${short(s.date)}?`} testID="sheet-time" foot={<Button off={wrong} onPress={async () => { const ok = await sure({ policy: "opd.time", asked: true, button: true, word: `${span({ start: a, end: b })} on ${short(s.date)}`, note: n ? `${n} are told` : undefined, run: () => opd.setTime(s.id, a, b), changes: "session.change" }); if (ok) close(); return ok; }} testID="time-save">{`Set ${span({ start: a, end: b })}`}</Button>}>
       <TimeField label="Starts at" value={a} onChange={setA} />
       <TimeField label="Ends at" value={b} onChange={setB} />
       <T v="small">Only this day changes. The usual times are in OPD settings.</T>
@@ -398,9 +408,10 @@ function Time({ open: on, close, s }: Base & { s: Session }) {
 }
 function Bring({ open: on, close, s }: Base & { s: Session }) {
   const [w, setW] = React.useState(s.bring ?? "");
-  const go = () => {
-    close();
-    act({ word: w.trim() ? "They see it on their OPD day" : "Only the usual list", run: () => opd.setBring(s.id, w.trim()), changes: "opd.note" });
+  const go = async () => {
+    const ok = await sure({ policy: "opd.save", button: true, word: w.trim() ? "They see it on their OPD day" : "Only the usual list", run: () => opd.setBring(s.id, w.trim()), changes: "opd.note" });
+    if (ok) close();
+    return ok;
   };
   return (
     <Panel open={on} onClose={close} title={`Also bring, ${short(s.date)}`} testID="sheet-bring" foot={<Button onPress={go} off={w.trim() === (s.bring ?? "") ? "Write something first" : false} testID="bring-save">Save</Button>}>
@@ -421,9 +432,10 @@ function OpenDay({ open: on, close, date }: Base & { date: string }) {
   const [out, setOut] = React.useState<string[]>([]);
   const who = behind.filter((p) => !out.includes(p.id));
   const n = ask ? who.length : 0;
-  const go = () => {
-    close();
-    act({ word: `${short(date)} is open`, note: n ? `${n} are asked: can you come?` : undefined, run: () => opd.openDay(date, half, seats, ask ? who.map((p) => p.id) : []), changes: "opd.openDay" });
+  const go = async () => {
+    const ok = await sure({ policy: "opd.save", button: true, word: `${short(date)} is open`, note: n ? `${n} are asked: can you come?` : undefined, run: () => opd.openDay(date, half, seats, ask ? who.map((p) => p.id) : []), changes: "opd.openDay" });
+    if (ok) close();
+    return ok;
   };
   return (
     <Panel open={on} onClose={close} title={`Open ${short(date)}`} testID="sheet-open" foot={<Button onPress={go} testID="open-go">{n ? `Open it and ask ${n}` : "Open the day"}</Button>}>

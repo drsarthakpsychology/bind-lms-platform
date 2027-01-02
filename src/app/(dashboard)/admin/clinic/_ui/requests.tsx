@@ -15,7 +15,7 @@ import { Block, Empty, Field, More, Rows, RowItem, Status, Tag, btn, control } f
 
 /**
  * The one Requests page: Leave, OPD leave, Online. Waiting first, decided
- * folded under it. Approve acts at once and offers Undo; Decline asks for an
+ * folded under it. Accept acts at once and offers Undo; Decline asks for an
  * optional reason; a decided one has Take back (it waits again, and the
  * leaves, attendance and OPD days go back as they were).
  */
@@ -26,7 +26,7 @@ export const SECTIONS: { id: ClinicRequestSection; title: string; none: string }
   { id: "online", title: "Online", none: "No online requests waiting." },
 ];
 const TONE = { waiting: "warn", approved: "ok", declined: "alert" } as const;
-const WORD = { waiting: "Waiting", approved: "Approved", declined: "Declined" } as const;
+const WORD = { waiting: "Waiting", approved: "Accepted", declined: "Declined" } as const;
 
 /** "Uses 1 leave, 2 left" or, with none left, "Uses 1 leave, none left". */
 export function leavesLine(l: ClinicRequestItem["leaves"]): string | null {
@@ -61,7 +61,7 @@ export function Requests({ data, decide, onlineLink }: { data: ClinicRequests; d
     }
     const who = item.name ?? "Student";
     if (decision === "take_back") toast.success(`${who}: ${r.data.message}`);
-    else toast.success(`${who}: ${r.data.message}`, { duration: 10_000, action: { label: "Undo", onClick: () => void run({ ...item, status: r.data.status }, "take_back") } });
+    else toast.success(`${who}: ${r.data.message}`, { duration: 10_000, action: { label: "Take it back", onClick: () => void run({ ...item, status: r.data.status }, "take_back") } });
     // Days that are still missing: they also stay as a row on this page until one is given.
     if (r.data.giveDay) toast.warning(`${who} needs an OPD day.`, { duration: 20_000, action: { label: "Give a day", onClick: () => router.push(giveDayHref(data.cohortId, r.data.giveDay!.userId)) } });
     router.refresh();
@@ -180,8 +180,8 @@ function Waiting({ x, canWrite, busy, locked, run }: { x: ClinicRequestItem; can
         </form>
       ) : (
         <span className="flex flex-wrap gap-2">
-          <button type="button" disabled={locked} onClick={() => void run(x, "approve", x.partners ? { partners: "together" } : {})} className={btn.ink} aria-label={`Approve ${x.name ?? "student"}${x.partners ? ` together with ${x.partners.names}` : ""}, ${x.what}`}>
-            {busy ? "Approving" : x.partners ? "Approve together" : "Approve"}
+          <button type="button" disabled={locked} onClick={() => void run(x, "approve", x.partners ? { partners: "together" } : {})} className={btn.ink} aria-label={`Accept ${x.name ?? "student"}${x.partners ? ` together with ${x.partners.names}` : ""}, ${x.what}`}>
+            {busy ? "Accepting" : x.partners ? "Accept together" : "Accept"}
           </button>
           <button type="button" disabled={locked} onClick={() => setDeclining(true)} className={btn.quiet} aria-label={`Decline ${x.name ?? "student"}, ${x.what}`}>
             Decline

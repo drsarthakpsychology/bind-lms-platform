@@ -3,10 +3,11 @@ import { Plus } from "lucide-react";
 
 import { BATCH_LABEL, dayShort } from "@/components/clinic/format";
 import type { ClinicBatch } from "@/lib/app-api/contract";
-import { opensSession, weekDates, type SeatDay } from "@/lib/clinic/place";
+import { opensSession, weekDates } from "@/lib/clinic/place";
 import { addDays } from "@/lib/clinic/time";
 import { cn } from "@/lib/utils";
 import { btn, nameLink } from "../../_v2/kit";
+import { StandWord, type StandDay } from "./opd-stand";
 
 const BATCHES: ClinicBatch[] = ["morning", "evening"];
 const focus = "rounded outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -18,7 +19,7 @@ const focus = "rounded outline-none focus-visible:ring-2 focus-visible:ring-ring
  * running opens its own page.
  */
 export function OpdWeekWide({ days, today, start, sessionHref, addHref, weekHref, freeAt, canWrite }: {
-  days: readonly SeatDay[];
+  days: readonly StandDay[];
   today: string;
   /** Any day of the week to show; left out, this week (on a Sunday, the next). */
   start?: string | null;
@@ -88,9 +89,9 @@ export function OpdWeekWide({ days, today, start, sessionHref, addHref, weekHref
   );
 }
 
-function Cell({ s, today, label, page, add }: { s: SeatDay | null; today: string; label: string; page: string | null; add: string | null }) {
+function Cell({ s, today, label, page, add }: { s: StandDay | null; today: string; label: string; page: string | null; add: string | null }) {
   if (!s) return <span className="text-muted-foreground">No OPD</span>;
-  const session = opensSession(s, today) && s.people.length ? page : null;
+  const session = (opensSession(s, today) || s.cancelled) && s.people.length ? page : null;
   return (
     <div className="flex min-w-0 flex-col gap-2">
       {s.people.length ? (
@@ -100,10 +101,13 @@ function Cell({ s, today, label, page, add }: { s: SeatDay | null; today: string
               <Link href={`/admin/students/${p.userId}`} className={cn(nameLink, focus, "[overflow-wrap:anywhere]")}>
                 {p.name ?? "A student"}
               </Link>
+              {p.stand ? <StandWord stand={p.stand} /> : null}
             </li>
           ))}
         </ul>
-      ) : add ? null : (
+      ) : add ? null : s.cancelled ? (
+        <span className="font-semibold">Cancelled</span>
+      ) : (
         <span className="text-muted-foreground">{s.date < today ? "Nobody" : "Nobody yet"}</span>
       )}
       {session ? (

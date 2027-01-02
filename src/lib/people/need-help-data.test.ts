@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTestDb, type TestDb } from "@/lib/app-api/test-db";
 
-const h = vi.hoisted(() => ({ db: null as unknown, roster: vi.fn() }));
+const h = vi.hoisted(() => ({ db: null as unknown, roster: vi.fn(), hidden: vi.fn(async () => new Set<string>(["robot"])) }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => h.db, createClient: async () => h.db }));
 vi.mock("@/lib/people/roster-data", () => ({ loadRoster: h.roster }));
-vi.mock("@/lib/people/hidden-ids", () => ({ loadHiddenIds: async () => new Set<string>(["robot"]) }));
+vi.mock("@/lib/people/hidden-ids", () => ({ loadHiddenIds: h.hidden }));
 vi.mock("@/lib/analytics/activity", () => ({ loadActivity: async () => ({ rows: [] }) }));
 vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null }));
 
@@ -53,6 +53,11 @@ describe("students who need help", () => {
       ["late", ["1 assignment not sent"], ["c1"]],
       ["quiet", ["Not opened for 9 days"], ["c1"]],
     ]);
+  });
+
+  it("still answers when the hidden accounts cannot be read", async () => {
+    h.hidden.mockRejectedValueOnce(new Error("down"));
+    expect((await loadNeedHelp(NOW)).students.map((s) => s.id)).toEqual(expect.arrayContaining(["both", "late", "quiet"]));
   });
 
   it("flags low attendance against the batch's own rule and OPD days given but not done", async () => {

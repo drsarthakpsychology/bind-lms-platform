@@ -190,6 +190,12 @@ export type OpenSessionQuestion = { v: 1; open: { sessionId: string; title: stri
 export type AdminSessionQuestion = { v: 1; ready: boolean; canWrite: boolean; sessionId: string; question: string | null; /** Nothing was written: ask him once, now. */ askNow: boolean; /** He can still change the words (nobody answered yet). */ canChange: boolean; present: number; skipped: number; answers: (DayPerson & { answer: string; at: string })[] };
 /** PUT. Null: no question for this session, and he is not asked again. */
 export type AdminSessionQuestionBody = { question: string | null };
+/** One lecture to choose. `only`: a session of several batches, and only these can open it. */
+export type AdminRecordingLecture = { id: string; title: string; week: number | null; courseTitle: string; only?: string[] };
+/** GET /clinic/admin/sessions/:id/recording. `ready` false: nothing to show (before the database step, an OPD, or a session that is not over). `closed`: students can not open it now and see "All lectures". */
+export type AdminSessionRecording = { v: 1; ready: boolean; canWrite: boolean; sessionId: string; linked: (Omit<AdminRecordingLecture, "week" | "courseTitle"> & { closed?: true }) | null; /** Newest first. */ lectures: AdminRecordingLecture[] };
+/** PUT /clinic/admin/sessions/:id/recording. Null takes the link away. */
+export type AdminSessionRecordingBody = { lessonId: string | null };
 
 /* ------------------------------------------------ batch and people */
 

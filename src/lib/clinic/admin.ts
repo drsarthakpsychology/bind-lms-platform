@@ -60,6 +60,7 @@ import {
   myVisits,
   mySessions,
   namesOf,
+  olderCohorts,
   quotaFor,
   requireCohort,
   todayOf,
@@ -133,7 +134,8 @@ export async function overview(db: Db, cohort: string | null | undefined, canWri
   const owed = await needsDay(db, cohortId, people, today);
   // "Add next session" copies this one (any day, not just the day shown).
   const last = lastSessionOf(b.sessions.map(toSession));
-  return { v: 1, cohorts, cohortId, today, date: day, sessionDays, sessions: bySchedule(sessions), pendingLeave, logsDue, canWrite, ...(toMark.length ? { toMark } : {}), ...(owed.length ? { needsDay: owed } : {}), ...(last ? { lastSession: last } : {}) };
+  const older = await olderCohorts(db).catch(() => []);
+  return { v: 1, cohorts, ...(older.length ? { older } : {}), cohortId, today, date: day, sessionDays, sessions: bySchedule(sessions), pendingLeave, logsDue, canWrite, ...(toMark.length ? { toMark } : {}), ...(owed.length ? { needsDay: owed } : {}), ...(last ? { lastSession: last } : {}) };
 }
 
 /** Someone has an attendance mark on the session, or a leave request for it that still counts. */
@@ -1557,14 +1559,34 @@ export async function discardDraft(db: Db, cohort: string | null | undefined): P
   return { deleted: rows.length };
 }
 
-export async function remindLogs(db: Db, cohort: string, actor: string, now: number): Promise<{ notified: number }> {
+/**
+ * A notice to everyone who still has to send the cases of an OPD day. Once for each day: the day is claimed first
+ * (reminded_at), so a second press, or a second admin in the same moment, sends nothing twice. A new day that is owed,
+ * or the same day given for a later date, is new and is told again.
+ */
+export async function remindLogs(db: Db, cohort: string, actor: string, now: number): Promise<{ notified: number; already?: number }> {
   const cohortId = await requireCohort(db, cohort);
   const today = todayOf(now);
   const b = await loadBundle(db, cohortId);
   const people = await cohortStudents(db, cohortId);
-  const due = people.filter((p) => myVisits(b, p.userId, today).some((v) => owesCases(v) || (v.state === "today" && !v.sent && !v.log && localTime(now) >= (v.end ?? "23:59"))));
-  const notified = await notifyClinic({ userIds: due.map((p) => p.userId), title: "Send your OPD cases", text: "Send how many cases you took on your OPD day, with one PDF for each case.", sentBy: actor, link: "/opd?view=papers" });
-  return { notified };
+  const last = new Map(b.assignments.map((a) => [a.id, a.reminded_at ?? null]));
+  const owed = people.flatMap((p) => myVisits(b, p.userId, today).filter((v) => owesCases(v) || (v.state === "today" && !v.sent && !v.log && localTime(now) >= (v.end ?? "23:59"))).map((v) => ({ userId: p.userId, id: v.assignmentId, date: v.date })));
+  const isNew = (v: { id: string; date: string }) => !last.get(v.id) || todayOf(Date.parse(last.get(v.id)!)) < v.date;
+  const due = owed.filter(isNew);
+  const claimed = new Set<string>();
+  const stamp = { reminded_at: new Date(now).toISOString() };
+  const claim = async (q: PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>, ids: readonly string[]) => {
+    const r = await q;
+    // Before the database step there is no mark to keep: remind as before.
+    if (r.error && (r.error.code === "42703" || r.error.code === "PGRST204")) return void ids.forEach((x) => claimed.add(x));
+    for (const x of must(r, []) as { id: string }[]) claimed.add(x.id);
+  };
+  for (const ids of chunk(due.filter((v) => !last.get(v.id)).map((v) => v.id))) await claim(db.from("clinic_opd_assignments").update(stamp).in("id", ids).is("reminded_at", null).select("id"), ids);
+  for (const v of due.filter((x) => last.get(x.id))) await claim(db.from("clinic_opd_assignments").update(stamp).eq("id", v.id).eq("reminded_at", last.get(v.id)!).select("id"), [v.id]);
+  const userIds = [...new Set(due.filter((v) => claimed.has(v.id)).map((v) => v.userId))];
+  const already = new Set(owed.map((v) => v.userId).filter((u) => !userIds.includes(u))).size;
+  const notified = userIds.length ? await notifyClinic({ userIds, title: "Send your OPD cases", text: "Send how many cases you took on your OPD day, with one PDF for each case.", sentBy: actor, link: "/opd?view=papers" }) : 0;
+  return { notified, ...(already ? { already } : {}) };
 }
 
 /* ---------------------------------------------------------- trackers */

@@ -10,6 +10,10 @@ import type { AssignmentView, SubmissionView } from "@/lib/course/assignment";
 
 export type StudentSubmission = Pick<SubmissionView, "state" | "submittedAt" | "isLate" | "text" | "note" | "score" | "feedback" | "editable" | "linkUrl"> & {
   files: { id: string; name: string }[];
+  /** Sent before "Do it again". */
+  earlierFiles: { id: string; name: string }[];
+  /** Decisions before the one that stands. */
+  earlier: SubmissionView["earlier"];
   /** The saved quiz attempt; `review` (right answers) only once no attempt is left. */
   quiz: { right: number; total: number; picks: (number | null)[]; review: { id: string; picked: number | null; answer: number; correct: boolean; why: string | null }[] | null } | null;
 };
@@ -37,6 +41,8 @@ export function toStudentSubmission(s: SubmissionView | null): StudentSubmission
     editable: s.editable,
     linkUrl: s.linkUrl,
     files: s.files.map((f) => ({ id: f.id, name: f.name })),
+    earlierFiles: s.earlierFiles.map((f) => ({ id: f.id, name: f.name })),
+    earlier: s.earlier.map((d) => ({ at: d.at, decision: d.decision, note: d.note })),
     quiz: q
       ? {
           right: q.right,

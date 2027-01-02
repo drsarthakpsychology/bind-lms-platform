@@ -13,7 +13,7 @@ import { daysBetween, indiaDayOf, todayIST } from "@/clinic/logic";
 import { openLink, openWebsite } from "@/lib/open";
 import { hrefFor } from "@/nav/targets";
 import { changed } from "@/next/connections";
-import { Button, Empty, Facts, Load, open, Quiet, Round, Row, Rows, say, Screen, Stack, T, useLook, type IconName } from "@/next/kit";
+import { Button, Empty, Facts, Load, open, Press, Quiet, Round, Row, Rows, say, Screen, Stack, T, useLook, type IconName } from "@/next/kit";
 import { nextHref } from "@/next/nav/links";
 import { clockAt, dayMonth } from "./logic";
 
@@ -38,7 +38,7 @@ function to(t: AppTarget | null | undefined): string | null {
 const groupOf = (n: NotificationRow, now: number): string => {
   const d = indiaDayOf(n.createdAt);
   const days = d ? daysBetween(d, todayIST(now)) : 99;
-  return days <= 0 ? "Today" : days < 7 ? "This week" : "Earlier";
+  return days <= 0 ? "Today" : days === 1 ? "Yesterday" : days < 7 ? "This week" : "Earlier";
 };
 const whenOf = (iso: string, now: number): string => {
   const d = indiaDayOf(iso);
@@ -67,7 +67,13 @@ export function Notices() {
     );
   };
   const title = unread ? `${unread} new ${unread === 1 ? "notice" : "notices"}` : "Notices";
-  const side = unread ? <Round icon="check" label="Mark all as read" onPress={readAll} testID="read-all" /> : <Round icon="settings" label="Which notices I get" onPress={() => open("/notification-settings")} testID="notice-settings" />;
+  const side = unread ? (
+    <Press onPress={readAll} label="Read all" testID="read-all" style={{ justifyContent: "center", paddingHorizontal: 10 }}>
+      <T v="bold" tone="word">
+        Read all
+      </T>
+    </Press>
+  ) : <Round icon="settings" label="Which notices I get" onPress={() => open("/notification-settings")} testID="notice-settings" />;
   if (!q.data?.items.length)
     return (
       <Screen title={title} back side={side} onRefresh={q.refetch} testID="notices">

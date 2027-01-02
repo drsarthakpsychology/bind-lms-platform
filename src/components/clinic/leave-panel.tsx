@@ -380,7 +380,7 @@ export function daysOffText(r: { from: string; to: string; days: number }): stri
     : `${dayShort(r.from)} to ${dayShort(r.to)}, ${r.days} days`;
 }
 
-const RANGE_WORD = { pending: "Waiting", approved: "Approved", declined: "Declined" } as const;
+const RANGE_WORD = { pending: "Waiting", approved: "Accepted", declined: "Declined" } as const;
 const RANGE_TONE = { pending: "warn", approved: "ok", declined: "alert" } as const;
 
 /** One stretch of days off in My requests. Take back while it waits, or before it starts. */

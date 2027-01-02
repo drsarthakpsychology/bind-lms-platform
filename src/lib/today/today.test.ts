@@ -170,9 +170,9 @@ describe("one answer", () => {
     await expect(world().load({ cohort: OLD })).rejects.toMatchObject({ code: "not_found" });
   });
 
-  it("the batch filter keeps that batch only", async () => {
+  it("the batch filter keeps that batch only, and every private concern", async () => {
     const r = await world().load({ cohort: TWO });
-    expect(kinds(r.cards)).toEqual(["call", "deletion", "doubtReport", "task"]);
+    expect(kinds(r.cards)).toEqual(["concern", "call", "deletion", "doubtReport", "task"]);
     expect(r.live).toEqual([]);
     expect(kinds((await world().load({ cohort: ONE })).cards)).not.toContain("task");
   });

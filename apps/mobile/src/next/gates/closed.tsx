@@ -58,7 +58,7 @@ export function ClosedPage({ closed, sample, onLeave, onAgain }: { closed: Close
               Look again
             </Button>
             <Quiet onPress={() => void session.signOut()} testID="closed-other">
-              Sign in with another account
+              Log in with another account
             </Quiet>
           </>
         )

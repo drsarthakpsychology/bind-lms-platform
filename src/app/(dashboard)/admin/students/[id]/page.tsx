@@ -58,7 +58,7 @@ const TABS = [
   { id: "clinic", label: "Clinic" },
   { id: "access", label: "Access & login" },
   { id: "activity", label: "Activity" },
-  { id: "credentials", label: "Credentials" },
+  { id: "credentials", label: "Certificates" },
   { id: "messages", label: "Messages" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
@@ -195,7 +195,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
           next,
           nextAction,
           actions: (
-            <StudentActionRail id={id} email={email} name={name} canWrite={canWrite} />
+            <StudentActionRail id={id} email={email} name={name} mobile={p.mobile_number ? String(p.mobile_number) : null} canWrite={canWrite} />
           ),
         }}
       >
@@ -240,7 +240,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
         nextAction={nextAction}
         actions={
           <div className="space-y-2">
-            <StudentActionRail id={id} email={email} name={name} canWrite={canWrite} />
+            <StudentActionRail id={id} email={email} name={name} mobile={p.mobile_number ? String(p.mobile_number) : null} canWrite={canWrite} />
           </div>
         }
       />

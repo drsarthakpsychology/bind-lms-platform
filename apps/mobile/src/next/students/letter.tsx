@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import type * as S from "../api/students";
 import { studentsApi, useCanWrite, useLetter } from "../api/students";
-import { AskLeave, Badge, Beside, Button, Card, changed, Counter, dayWords, Field, goBack, Group, Icon, later, Load, Notice, open, Panel, Press, Quiet, Round, Row, Screen, StepLine, T, useLook } from "../kit";
+import { AskLeave, Badge, Beside, Button, Card, confirmed, Counter, dayWords, Field, goBack, Group, Icon, Load, Notice, open, Panel, Press, Quiet, Round, Row, Screen, StepLine, T, useLook } from "../kit";
 import { firstOf, many } from "./logic";
 import { openPdf } from "./certificates";
 import { act, LookOnly, MenuPanel, ReasonPanel, Some, studentAt, useId } from "./parts";
@@ -57,22 +57,20 @@ export default function LetterPage() {
     if (ok) setText(null);
     return ok;
   };
-  const ready = () => {
-    later({
+  const ready = async () => {
+    const ok = await confirmed({
+      policy: "letter.ready",
+      ask: { title: "Signed and ready?", body: `${l ? firstOf(l.name) : "The student"} is told to collect it.`, yes: "Yes, tell them" },
       word: "Signed and ready",
       note: `${l ? firstOf(l.name) : "The student"} is told to collect it`,
-      run: async () => {
-        await studentsApi.saveLetter(id, { stage: "ready" });
-        changed("letter.answer");
-      },
+      run: () => studentsApi.saveLetter(id, { stage: "ready" }),
       changes: "letter.answer",
     });
-    // Now, not after the ten seconds: by then he is on another page, and that one would close.
-    goBack("/admin/certificates");
+    if (ok) goBack("/admin/certificates");
   };
   const dock = !may || !l ? undefined : stage === "hours" ? (
     <Button icon="check" off={total ? false : "Write the hours"} onPress={approveHours} testID="letter-hours">
-      {`Approve ${many(total, "hour")}`}
+      {`Accept ${many(total, "hour")}`}
     </Button>
   ) : stage === "text" ? (
     <Button
@@ -85,7 +83,7 @@ export default function LetterPage() {
       }}
       testID="letter-text"
     >
-      Approve the letter
+      Accept the letter
     </Button>
   ) : stage === "print" ? (
     <Beside min={8} grow={[2, 3]}>
@@ -142,7 +140,7 @@ export default function LetterPage() {
                     </Card>
                   )}
                   {stage === "print" && may ? (
-                    <Quiet icon="pen" onPress={() => void save({ stage: "text" }, "Approve it again when you are done")}>
+                    <Quiet icon="pen" onPress={() => void save({ stage: "text" }, "Accept it again when you are done")}>
                       Change the words
                     </Quiet>
                   ) : null}
@@ -175,7 +173,7 @@ export default function LetterPage() {
               { icon: "me", title: `Open ${first}`, run: () => open(studentAt(l.studentId)) },
               stage === "text" ? { icon: "check", title: "Save for later", run: () => void save({ body }, "Saved") } : null,
               stage === "text" ? { icon: "refresh", title: "Start the text again", sub: "From the hours and what they wrote", run: () => setText(fresh(l)) } : null,
-              stage === "ready" ? { icon: "undo", title: "Go one step back", sub: `${first} was told it is ready. Write to them too`, run: () => void save({ stage: "print" }) } : null,
+              stage === "ready" ? { icon: "undo", title: "Go one step back", sub: `${first} was told it is ready. Message them too`, run: () => void save({ stage: "print" }) } : null,
               stage !== "ready" ? { icon: "cross", title: "Say no", tone: "problem", run: () => setNo(true) } : null,
             ]}
           />

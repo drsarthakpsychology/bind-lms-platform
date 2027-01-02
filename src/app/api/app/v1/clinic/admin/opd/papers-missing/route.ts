@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 export const GET = appRoute({ auth: "admin" }, async ({ user, query }): Promise<PapersMissingList> => papersMissing(clinicDb(), idOrNull(query.get("cohort")), isSuperAdmin(user.profile), Date.now()));
 
 /** POST { assignmentId, action: more_days | leave_it | undo, days? }. */
-export const POST = appRoute({ auth: "superAdmin", sandbox: true }, async ({ user, body, limitWrite }): Promise<PapersMissingResult> => {
+export const POST = appRoute({ auth: "superAdmin", sandbox: true, once: true }, async ({ user, body, limitWrite }): Promise<PapersMissingResult> => {
   const b = await body(papersMissingSchema, 512);
   await limitWrite(`app:clinic-admin:${user.profile.id}`, 60);
   return decidePapersMissing(clinicDb(), b, user.profile.id, Date.now());

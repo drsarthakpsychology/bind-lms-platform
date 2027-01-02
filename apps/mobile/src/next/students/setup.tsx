@@ -25,7 +25,7 @@ export default function SetupPage() {
   const line = (k: S.Kind) => <Row key={k.id} icon={k.type === "badge" ? "trophy" : "certificate"} tone={k.on ? undefined : "soft"} title={k.name} sub={`${k.rule}. Given ${k.given} times`} more={!k.on ? <Badge icon="lock">Switched off</Badge> : k.earned ? <Badge tone="word" icon="star">{`${many(k.earned, "student")} earned it`}</Badge> : undefined} onPress={() => setOne(k)} testID={`kind-${k.id}`} />;
   return (
     <>
-      <Screen title={d ? `${many(c.length, "certificate")} and ${many(b.length, "badge")}` : "Kinds and signatures"} back="/admin/certificates" onRefresh={q.refetch} dock={may && has("newKind") ? <Button icon="plus" onPress={() => setMake(true)} testID="kind-make">Make a new kind</Button> : undefined} testID="setup">
+      <Screen title="Kinds and signatures" under={d ? `${many(c.length, "certificate")} and ${many(b.length, "badge")}` : undefined} back="/admin/certificates" onRefresh={q.refetch} dock={may && has("newKind") ? <Button icon="plus" onPress={() => setMake(true)} testID="kind-make">Make a new kind</Button> : undefined} testID="setup">
         <LookOnly />
         <Load q={q} n={7} what="the kinds">
           {(x) => (

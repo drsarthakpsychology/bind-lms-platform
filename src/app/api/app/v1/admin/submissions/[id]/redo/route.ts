@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 const schema = z.object({ note: z.string().max(2000) });
 
 /** POST /api/app/v1/admin/submissions/:id/redo {note}: Ask to redo, with a note (super admin only). */
-export const POST = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ user, params, body, limitWrite }): Promise<TaskReviewResult> => {
+export const POST = appRoute<{ id: string }>({ auth: "superAdmin", once: true }, async ({ user, params, body, limitWrite }): Promise<TaskReviewResult> => {
   if (!uuid.safeParse(params.id).success) throw new ApiFail("not_found");
   const { note } = await body(schema, 8_000);
   await limitWrite(`app:review:${user.profile.id}`, 120);

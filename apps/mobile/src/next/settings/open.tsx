@@ -18,7 +18,7 @@ export function OpenParts() {
   const all = (q.data ?? []).flatMap((g) => g.items);
   const isOn = (i: Switch) => over(`part-${i.key}`, i.state === "unlocked");
   const off = all.filter((i) => !isOn(i));
-  const title = !q.data ? "What students can open" : off.length ? `${all.length - off.length} parts on, ${off.length} off` : "Everything is open";
+  const news = !q.data ? undefined : off.length ? `${all.length - off.length} parts on, ${off.length} off` : "Everything is open";
 
   const press = (i: Switch) => {
     const on = isOn(i);
@@ -28,7 +28,8 @@ export function OpenParts() {
       to: !on,
       word: `${i.name} is ${on ? "off" : "on"}`,
       note: on ? "Students keep their progress" : undefined,
-      run: () => setPart(i.key, !on),
+      ask: on ? { title: `Turn ${i.name} off for students?`, body: "They do not see it any more. What they did is kept.", yes: "Turn it off" } : undefined,
+      run: () => setPart(i.key, !on, on ? "unlocked" : i.state === "unlocked" ? "off" : i.state),
       keep: () => queryClient.setQueriesData<SwitchGroup[]>({ queryKey: ["admin", "switches"] }, (gs) => gs?.map((g) => ({ ...g, items: g.items.map((x) => (x.key === i.key ? { ...x, state: on ? ("off" as const) : ("unlocked" as const) } : x)) }))),
     });
   };
@@ -43,7 +44,7 @@ export function OpenParts() {
     />
   );
   return (
-    <Screen title={title} back="/admin/more" testID="page-open" onRefresh={q.refetch}>
+    <Screen title="What students can open" under={news} back="/admin/more" testID="page-open" onRefresh={q.refetch}>
       <NeedsNet />
       <Load q={q} what="the parts" n={6}>
         {(groups) => (

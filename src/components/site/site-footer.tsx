@@ -52,11 +52,11 @@ export function SiteFooter() {
               href="/waitlist"
               className="inline-flex min-h-11 min-w-11 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground"
             >
-              Request an invitation
+              Ask for a call
             </Link>
           </nav>
           <p className="text-caption text-muted-foreground">
-            © 2026 {BRAND.name}
+            © {new Date().getFullYear()} {BRAND.name}
           </p>
         </div>
 

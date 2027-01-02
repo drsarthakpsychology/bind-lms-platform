@@ -112,10 +112,10 @@ class Query implements PromiseLike<Result> {
     this.filters.push((r) => String(r[col] ?? "") <= v);
     return this;
   }
-  /** "a.eq.1,b.eq.\"x\"": any of them (only eq). */
+  /** "a.eq.1,b.eq.\"x\"": any of them (only eq and gte). */
   or(expr: string) {
-    const any = expr.split(",").map((e) => /^([^.]+)\.eq\."?([^"]*)"?$/.exec(e)!);
-    this.filters.push((r) => any.some((m) => String(r[m[1]!] ?? "") === m[2]));
+    const any = expr.split(",").map((e) => /^([^.]+)\.(eq|gte)\."?([^"]*)"?$/.exec(e)!);
+    this.filters.push((r) => any.some((m) => (m[2] === "eq" ? String(r[m[1]!] ?? "") === m[3] : String(r[m[1]!] ?? "") >= m[3]!)));
     return this;
   }
   /** Array column holds every value given. As text: a JSON column holding these objects, whatever else they have. */

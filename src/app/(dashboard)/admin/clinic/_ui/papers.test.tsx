@@ -117,11 +117,11 @@ describe("PaperReview", () => {
     const a = actions();
     const d = data();
     render(<PaperReview paper={d.papers[0]} list={d.papers} filters={filters} query={null} write actions={a} today="2026-12-20" />);
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Ask for changes" })));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send back" })));
     expect(a.review).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert").textContent).toBe("Write what the student should change.");
+    expect(screen.getByRole("alert").textContent).toBe("Write what the student has to fix.");
     fireEvent.change(screen.getByPlaceholderText("Note for the student"), { target: { value: "Page 2 is missing." } });
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Ask for changes" })));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send back" })));
     expect(a.review).toHaveBeenCalledWith("p1", { decision: "changes", note: "Page 2 is missing." });
   });
 

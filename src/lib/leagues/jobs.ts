@@ -111,7 +111,7 @@ export async function runStandingJob(now: Date = new Date(), opts: { notify?: bo
     const quiet = await endedOnly(admin, students);
     const failed = await inChunks(students.filter((s) => points(last, s.id) > 0 && !quiet.has(s.id)), 8, async (s) => {
       const note = mondayNote(points(last, s.id), points(previousWeek(last), s.id));
-      const res = await sendNotifications({ userIds: [s.id], title: note.title, html: `<p>${esc(note.body)}</p><p><a href="/leaderboard">See the leaderboard</a></p>`, type: "message", sentBy: null, alsoEmail: false, batchId });
+      const res = await sendNotifications({ userIds: [s.id], title: note.title, html: `<p>${esc(note.body)}</p><p><a href="/leaderboard">See the leaderboard</a></p>`, type: "message", sentBy: null, alsoEmail: false, batchId, link: "/leaderboard" });
       if (!res.error) {
         if (res.created) report.notified++;
       } else if (!errors.includes(res.error)) errors.push(res.error);
@@ -241,7 +241,7 @@ export async function runMonthlyJob(now: Date = new Date()): Promise<MonthlyRepo
       continue;
     }
     report.titles++;
-    const n = await sendNotifications({ userIds: [id], title: `You came first in ${label}`, html: `<p>Most points in your batch for ${esc(label)}. It now shows next to your name.</p><p><a href="/leaderboard">See the leaderboard</a></p>`, type: "message", sentBy: null, batchId: batchIdFor(`champion:${month}`) }).catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }));
+    const n = await sendNotifications({ userIds: [id], title: `You came first in ${label}`, html: `<p>Most points in your batch for ${esc(label)}. It now shows next to your name.</p><p><a href="/leaderboard">See the leaderboard</a></p>`, type: "message", sentBy: null, batchId: batchIdFor(`champion:${month}`), link: "/leaderboard" }).catch((e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }));
     if (n.error) errors.push(`title notice: ${n.error}`);
   }
   // Finished only when everything was saved; otherwise the next run goes on with the same winners.

@@ -71,7 +71,7 @@ export function SubmissionsV2({
           tabs={[
             { id: "all", label: "All", href: keep("all") },
             { id: "pending", label: "To check", href: keep("pending"), count: pending },
-            { id: "redo", label: "Do it again", href: keep("redo") },
+            { id: "redo", label: "Sent back", href: keep("redo") },
             { id: "accepted", label: "Accepted", href: keep("accepted") },
             { id: "rejected", label: "Not accepted", href: keep("rejected") },
             { id: "graded", label: "Graded", href: keep("graded") },
@@ -133,7 +133,7 @@ export function TaskStatsStrip({ stats, maxMarks, rosterLabel = "on the roster",
     { value: stats.sent, label: "sent" },
     { value: stats.toCheck, label: "to check" },
     { value: stats.accepted, label: "accepted" },
-    { value: stats.redo, label: "do it again" },
+    { value: stats.redo, label: "sent back" },
     { value: stats.rejected, label: "not accepted" },
     { value: stats.notSent, label: "not sent" },
     { value: `${stats.onTime} / ${stats.late}`, label: "on time / late" },
@@ -194,7 +194,7 @@ export function LectureReviewV2({
   /** "LinkedIn post · Due 16 Dec, 6:00 pm · Must do". */
   facts: string;
   hasTask: boolean;
-  /** The database update is not pasted: Do it again and Not accepted wait for it. */
+  /** The database update is not pasted: Send back and Not accepted wait for it. */
   notReady: boolean;
   stats: TaskStatsV2;
   maxMarks: number | null;
@@ -214,7 +214,7 @@ export function LectureReviewV2({
         <Empty>This lecture has no task. Switch one on from the lecture&apos;s edit form.</Empty>
       ) : (
         <>
-          {notReady ? <Notice>Do it again and Not accepted work once the database update 2026_12_13_lecture_tasks.sql is pasted. Accept works now.</Notice> : null}
+          {notReady ? <Notice>Send back and Not accepted work once the database update 2026_12_13_lecture_tasks.sql is pasted. Accept works now.</Notice> : null}
           <TaskStatsStrip stats={stats} maxMarks={maxMarks} />
           <div className="flex min-w-0 flex-col gap-3">
             <ViewTabs label="Task status" current={tab} tabs={tabs} />

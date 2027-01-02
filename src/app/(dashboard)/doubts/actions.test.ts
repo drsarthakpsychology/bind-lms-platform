@@ -10,6 +10,9 @@ const h = vi.hoisted(() => ({
   writes: [] as string[],
   inserted: [] as Record<string, unknown>[],
   duplicate: false,
+  updates: [] as Record<string, unknown>[],
+  toAdmins: [] as Record<string, unknown>[],
+  toAsker: [] as Record<string, unknown>[],
 }));
 
 vi.mock("server-only", () => ({}));
@@ -23,7 +26,7 @@ vi.mock("@/lib/auth/api-guard", () => ({
   denyUnlessGate: async (_p: unknown, g: { path: string }) => (h.gatedPaths.push(g.path), h.blocked ? { status: 403 } : null),
 }));
 vi.mock("@/lib/rate-limit", () => ({ rateLimitWrite: async () => true }));
-vi.mock("@/lib/notify/doubts", () => ({ notifyAdminsOfDoubt: async () => undefined, notifyAskerOfReply: async () => undefined }));
+vi.mock("@/lib/notify/doubts", () => ({ notifyAdminsOfDoubt: async (n: Record<string, unknown>) => void h.toAdmins.push(n), notifyAskerOfReply: async (n: Record<string, unknown>) => void h.toAsker.push(n) }));
 vi.mock("@/lib/cohorts/access", () => ({ loadMyCohorts: async () => [] }));
 vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => h.scope }));
 vi.mock("@/lib/supabase/server", () => {
@@ -41,7 +44,7 @@ vi.mock("@/lib/supabase/server", () => {
       maybeSingle: async () => ({ data: table === "doubts" ? h.doubt : { doubt_id: "11111111-1111-4111-8111-111111111111", hidden: false }, error: null }),
       single: async () => (h.duplicate ? { data: null, error: { code: "23505" } } : { data: { id: "new" }, error: null }),
       insert: (row: Record<string, unknown>) => (h.writes.push(`insert:${table}`), h.inserted.push(row), chain),
-      update: (..._a: unknown[]) => (h.writes.push(`update:${table}`), chain),
+      update: (v: Record<string, unknown>) => (h.writes.push(`update:${table}`), h.updates.push(v), chain),
       upsert: async () => (h.writes.push(`upsert:${table}`), { error: null }),
       delete: () => (h.writes.push(`delete:${table}`), chain),
       then: (r: (v: unknown) => unknown) => r({ error: h.duplicate && table === "doubt_replies" ? { code: "23505" } : null }),
@@ -65,6 +68,9 @@ beforeEach(() => {
   h.writes = [];
   h.inserted = [];
   h.duplicate = false;
+  h.updates = [];
+  h.toAdmins = [];
+  h.toAsker = [];
 });
 
 describe("a long question with an emoji", () => {
@@ -184,5 +190,50 @@ describe("patient details in a doubt", () => {
     expect((await askDoubt({ title: "Fees", body: "My number is 98765 43210", markAs: "complaint" })).error).toBeNull();
     h.me = { id: "boss", role: "admin" };
     expect((await replyToDoubt(D, "Write to help@vibha.in")).error).toBeNull();
+  });
+});
+
+describe("a private concern", () => {
+  const concern = (over: object = {}) => ({ user_id: "asker", kind: "complaint", status: "open", cohort_id: null, ...over });
+
+  it("the student writes again: the admins are told, the student is not", async () => {
+    h.doubt = concern();
+    expect((await replyToDoubt(D, "It is still not solved")).error).toBeNull();
+    expect(h.toAdmins).toEqual([expect.objectContaining({ doubtId: D, kind: "complaint", again: true })]);
+    expect(h.toAsker).toEqual([]);
+    expect(h.updates).toEqual([]);
+  });
+
+  it("solved and the student writes again: it waits again", async () => {
+    h.doubt = concern({ status: "solved" });
+    expect((await replyToDoubt(D, "It came back")).error).toBeNull();
+    expect(h.updates).toEqual([expect.objectContaining({ status: "open", solved_reply_id: null })]);
+  });
+
+  it("the team's answer on a solved one leaves it solved, and is named so it is told once", async () => {
+    h.me = { id: "owner", role: "admin" };
+    h.doubt = concern({ status: "solved" });
+    await replyToDoubt(D, "Good to hear");
+    expect(h.updates).toEqual([]);
+    expect(h.toAdmins).toEqual([]);
+    expect(h.toAsker).toEqual([expect.objectContaining({ teamReplyId: h.inserted[0]!.id })]);
+  });
+
+  it("can be written and answered with Doubts switched off, by the one who wrote it only", async () => {
+    h.blocked = true;
+    expect((await askDoubt({ title: "Problem: My studies", body: "The page stays white", markAs: "complaint" })).error).toBeNull();
+    h.doubt = concern();
+    expect((await replyToDoubt(D, "One more thing")).error).toBeNull();
+    expect((await markSolved(D, R)).error).toBeNull();
+    h.me = { id: "other", role: "student" };
+    expect((await replyToDoubt(D, "Hello")).error).toBe("Doubts is switched off for your account.");
+  });
+
+  it("never becomes a doubt the batch can read, for nobody", async () => {
+    h.doubt = concern();
+    expect((await reclassifyMine(D, "doubt", null)).error).toMatch(/stays private/);
+    h.me = { id: "owner", role: "admin" };
+    expect((await reclassifyMine(D, "doubt", null)).error).toMatch(/stays private/);
+    expect(h.writes).toEqual([]);
   });
 });

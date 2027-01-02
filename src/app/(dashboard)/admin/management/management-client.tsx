@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Ask } from "../_v2/ask";
 import { addAdmin, removeAdmin, resendAdminInvite, setAdminRole, type AdminRow } from "./actions";
 
 type Role = "admin" | "view_admin";
@@ -19,6 +20,16 @@ export function ManagementClient({ admins, me }: { admins: AdminRow[]; me: { id:
 
   /** A student's email: we ask here with their name before anything changes. */
   const [ask, setAsk] = React.useState<NonNullable<Awaited<ReturnType<typeof addAdmin>>["confirm"]> | null>(null);
+
+  /** The admin he pressed Remove on. */
+  const [going, setGoing] = React.useState<AdminRow | null>(null);
+  async function remove(a: AdminRow) {
+    setBusy(true);
+    const res = await removeAdmin(a.id).catch(() => ({ error: "Could not reach the server. Check your internet, then try again." }));
+    setBusy(false);
+    setGoing(null);
+    setMessage(res.error ?? "Removed.");
+  }
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -132,11 +143,7 @@ export function ManagementClient({ admins, me }: { admins: AdminRow[]; me: { id:
                   </button>
                   <button
                     type="button"
-                    onClick={async () => {
-                      if (!confirm(`Remove ${a.email}? This deletes their account.`)) return;
-                      const res = await removeAdmin(a.id);
-                      setMessage(res.error ?? "Removed.");
-                    }}
+                    onClick={() => setGoing(a)}
                     className="min-h-9 rounded-md border-2 border-foreground bg-card px-3 text-sm font-semibold text-red-600"
                   >
                     Remove
@@ -147,6 +154,7 @@ export function ManagementClient({ admins, me }: { admins: AdminRow[]; me: { id:
           ))}
         </ul>
       </section>
+      <Ask open={going !== null} title={`Remove ${going?.email ?? ""}?`} body="This deletes their account. They lose access at once. It cannot be undone." confirm="Remove" danger busy={busy} onConfirm={() => going && void remove(going)} onClose={() => setGoing(null)} />
     </div>
   );
 }

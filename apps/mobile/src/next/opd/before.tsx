@@ -3,7 +3,7 @@ import { Image, View } from "react-native";
 
 import { opd, useBefore, type Before, type Step } from "@/next/api/opd";
 import { Button, Card, Confirm, Empty, Field, Group, Load, Options, Panel, PhotoPicker, Quiet, Row, Screen, T, Toggle, useLook, useRoom, type Picked } from "@/next/kit";
-import { act, lookOnly, useBatchTop } from "./parts";
+import { lookOnly, sure, useBatchTop } from "./parts";
 import { count } from "./words";
 
 /** What students read before they come: the list, the steps to the room, the first OPD. Written once. */
@@ -17,7 +17,13 @@ export function BeforePage() {
   const [fresh, setFresh] = React.useState<Picked | null>(null);
   const b = q.data;
   const can = top.canWrite;
-  const save = (word: string, p: Partial<Before>) => act({ word, run: () => opd.saveBefore(p), changes: "opd.rules" });
+  const save = (word: string, p: Partial<Before>) => sure({ policy: "opd.save", word, run: () => opd.saveBefore(p), changes: "opd.rules" });
+  /** From a panel with words in it: it closes only when they are saved. */
+  const keep = async (word: string, p: Partial<Before>) => {
+    const ok = await sure({ policy: "opd.save", button: true, word, run: () => opd.saveBefore(p), changes: "opd.rules" });
+    if (ok) close();
+    return ok;
+  };
   const close = () => {
     setLine(null);
     setStep(null);
@@ -32,11 +38,10 @@ export function BeforePage() {
   };
   const photo = fresh ? fresh.uri : step?.s.photo;
   const saveStep = () => {
-    if (!b || !step) return;
+    if (!b || !step) return false;
     const s: Step = { ...step.s, text: step.s.text.trim(), photo: fresh ? (fresh.base64 ? `data:${fresh.mimeType};base64,${fresh.base64}` : fresh.uri) : step.s.photo };
     const steps = step.i < b.steps.length ? b.steps.map((x, i) => (i === step.i ? s : x)) : [...b.steps, s];
-    close();
-    save(`Step ${step.i + 1} is saved`, { steps });
+    return keep(`Step ${step.i + 1} is saved`, { steps });
   };
   return (
     <>
@@ -59,7 +64,7 @@ export function BeforePage() {
                 <T v="small">For one day only: open the day, the three dots, What to bring this day.</T>
               </Group>
               <Group title="Steps to the room">
-                {d.steps.length ? <Row icon="eye" title={d.showSteps ? "Students see the steps" : "Students do not see them yet"} sub={d.steps.every((s) => s.photo) ? undefined : "Every step needs a photo first"} end={<Toggle on={d.showSteps} off={!can || (!d.showSteps && !d.steps.every((s) => s.photo))} onChange={(on) => save(on ? "Students see the steps" : "The steps are hidden", { showSteps: on })} label="Show the steps to students" testID="steps-show" />} grow={false} /> : null}
+                {d.steps.length ? <Row icon="eye" title={d.showSteps ? "Students see the steps" : "Students do not see them yet"} sub={d.steps.every((s) => s.photo) ? undefined : "Every step needs a photo first"} end={<Toggle on={d.showSteps} off={!can || (!d.showSteps && !d.steps.every((s) => s.photo))} onChange={(on) => void save(on ? "Students see the steps" : "The steps are hidden", { showSteps: on })} label="Show the steps to students" testID="steps-show" />} grow={false} /> : null}
                 {d.steps.map((s, i) => <Row key={s.id} lead={<StepPhoto uri={s.photo} n={i + 1} />} title={s.text || "No words yet"} sub={`Step ${i + 1}`} onPress={can ? () => setStep({ i, s }) : undefined} testID={`step-${i}`} />)}
                 {!d.steps.length ? (
                   <Card>
@@ -77,21 +82,21 @@ export function BeforePage() {
         </Load>
       </Screen>
 
-      <Panel open={!!line} onClose={close} title={line && b && line.i >= b.bring.length ? "One more thing to bring" : "What to bring"} testID="sheet-line" foot={<Button off={line?.words.trim() ? false : "Write something first"} onPress={() => { if (!b || !line) return; const bring = line.i < b.bring.length ? b.bring.map((x, i) => (i === line.i ? line.words.trim() : x)) : [...b.bring, line.words.trim()]; close(); save("Saved", { bring }); }} testID="line-save">Save</Button>}>
+      <Panel open={!!line} onClose={close} title={line && b && line.i >= b.bring.length ? "One more thing to bring" : "What to bring"} testID="sheet-line" foot={<Button off={line?.words.trim() ? false : "Write something first"} onPress={() => { if (!b || !line) return false; const bring = line.i < b.bring.length ? b.bring.map((x, i) => (i === line.i ? line.words.trim() : x)) : [...b.bring, line.words.trim()]; return keep("Saved", { bring }); }} testID="line-save">Save</Button>}>
         <Field bare label="Thing" hint="White coat" value={line?.words ?? ""} onChange={(words) => line && setLine({ ...line, words })} max={80} testID="line-words" />
-        {b && line && line.i < b.bring.length ? <Options items={[...(line.i ? [{ icon: "up" as const, title: "Move up", onPress: () => { const bring = shift(b.bring, line.i, -1); close(); save("Moved up", { bring }); } }] : []), ...(line.i < b.bring.length - 1 ? [{ icon: "down" as const, title: "Move down", onPress: () => { const bring = shift(b.bring, line.i, 1); close(); save("Moved down", { bring }); } }] : []), { icon: "trash", tone: "problem", title: "Take it off", onPress: () => { const bring = b.bring.filter((_, i) => i !== line.i); close(); save(`${line.words} is off the list`, { bring }); } }]} /> : null}
+        {b && line && line.i < b.bring.length ? <Options items={[...(line.i ? [{ icon: "up" as const, title: "Move up", onPress: () => { const bring = shift(b.bring, line.i, -1); close(); void save("Moved up", { bring }); } }] : []), ...(line.i < b.bring.length - 1 ? [{ icon: "down" as const, title: "Move down", onPress: () => { const bring = shift(b.bring, line.i, 1); close(); void save("Moved down", { bring }); } }] : []), { icon: "trash", tone: "problem", title: "Take it off", onPress: () => { const bring = b.bring.filter((_, i) => i !== line.i); close(); void save(`${line.words} is off the list`, { bring }); } }]} /> : null}
       </Panel>
 
       <Panel open={!!step && !fresh} onClose={close} title={`Step ${(step?.i ?? 0) + 1}`} testID="sheet-step" foot={<Button off={step?.s.text.trim() ? false : "Write one sentence"} onPress={saveStep} testID="step-save">Save the step</Button>}>
         <PhotoPicker label="Photo" why="Show the way, not people. No patient may be in the picture." value={photo} onPick={setFresh} />
         <Field label="One sentence" hint="Enter by the main gate." lines={2} value={step?.s.text ?? ""} onChange={(t) => step && setStep({ ...step, s: { ...step.s, text: t } })} max={140} testID="step-words" />
-        {b && step && step.i < b.steps.length ? <Options items={[...(step.i ? [{ icon: "up" as const, title: "Earlier", onPress: () => { const steps = shift(b.steps, step.i, -1); close(); save("Moved", { steps }); } }] : []), ...(step.i < b.steps.length - 1 ? [{ icon: "down" as const, title: "Later", onPress: () => { const steps = shift(b.steps, step.i, 1); close(); save("Moved", { steps }); } }] : []), { icon: "trash", tone: "problem", title: "Take this step out", onPress: () => { const steps = b.steps.filter((_, i) => i !== step.i); close(); save("The step is out", { steps, ...(steps.length ? {} : { showSteps: false }) }); } }]} /> : null}
+        {b && step && step.i < b.steps.length ? <Options items={[...(step.i ? [{ icon: "up" as const, title: "Earlier", onPress: () => { const steps = shift(b.steps, step.i, -1); close(); void save("Moved", { steps }); } }] : []), ...(step.i < b.steps.length - 1 ? [{ icon: "down" as const, title: "Later", onPress: () => { const steps = shift(b.steps, step.i, 1); close(); void save("Moved", { steps }); } }] : []), { icon: "trash", tone: "problem", title: "Take this step out", onPress: () => { const steps = b.steps.filter((_, i) => i !== step.i); close(); void save("The step is out", { steps, ...(steps.length ? {} : { showSteps: false }) }); } }]} /> : null}
       </Panel>
       <Confirm open={!!fresh} onClose={() => setFresh(null)} title="No patient in the picture?" yes="No patient, use it" no="Take another" onYes={() => { if (step && fresh) setStep({ ...step, s: { ...step.s, photo: fresh.base64 ? `data:${fresh.mimeType};base64,${fresh.base64}` : fresh.uri } }); }}>
         Look at the whole picture once more, also the back.
       </Confirm>
 
-      <Panel open={text !== null} onClose={close} title="First OPD" testID="sheet-first" foot={<Button onPress={() => { const t = (text ?? "").trim(); close(); save("Saved", { first: t }); }} testID="first-save">Save</Button>}>
+      <Panel open={text !== null} onClose={close} title="First OPD" testID="sheet-first" foot={<Button onPress={() => { const t = (text ?? "").trim(); return keep("Saved", { first: t }); }} testID="first-save">Save</Button>}>
         <Field bare label="What a new student reads" lines={9} value={text ?? ""} onChange={setText} max={1500} testID="first-words" />
       </Panel>
 

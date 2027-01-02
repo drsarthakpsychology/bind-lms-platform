@@ -94,7 +94,7 @@ export default async function SimReviewPage({ searchParams }: { searchParams: Pr
 
   if (uiV2For(await readFlags(), me.role)) {
     return (
-      <AdminPage title="Practice sessions" lead="Scores made by AI, always labelled. Your comment sits on top." back={{ href: "/admin", label: "Today" }}>
+      <AdminPage title="Practice sessions" lead="Scores made by AI, always labelled. Your comment sits on top." back={{ href: "/admin/submissions", label: "Submitted work" }}>
         <SimReviewList v2 rows={rows} initialSessionId={initialSessionId} canWrite={isSuperAdmin(me)} />
       </AdminPage>
     );

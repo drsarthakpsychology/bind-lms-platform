@@ -53,9 +53,9 @@ export default async function FormContactPage({ params }: { params: Promise<{ id
         ]}
         tags={contact.tags ?? []}
         contact={[
+          ...(contact.phone ? [{ label: "Call", href: `tel:${contact.phone.replace(/[^\d+]/g, "")}` }] : []),
           { label: "Email", href: `/admin/emails?folder=compose&to=${encodeURIComponent(contact.email)}` },
           ...(wa && wa.length >= 11 ? [{ label: "WhatsApp", href: `https://wa.me/${wa}`, external: true }] : []),
-          ...(contact.phone ? [{ label: "Call", href: `tel:${contact.phone.replace(/[^\d+]/g, "")}` }] : []),
           ...(inPipeline ? [{ label: "Pipeline record", href: `/admin/people/${personKey(contact.email)}` }] : []),
         ]}
         answers={subs.map((s) => {

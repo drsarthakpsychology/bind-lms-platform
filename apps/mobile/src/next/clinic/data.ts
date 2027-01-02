@@ -6,6 +6,7 @@ import { clinicDay, clinicKeys, clinicQo, useLeave, useMyAttendance, useOpd } fr
 import { addDays, isOpd, istParts, mondayOf } from "@/clinic/logic";
 import { useMyOnline } from "@/clinic/online";
 import { readPrefsCheck } from "@/clinic/opd-list";
+import { useMyCases } from "@/clinic/plan-api";
 import { useMyRound } from "@/clinic/rounds";
 import type { OpdVisitRound } from "@/clinic/safe";
 import { useMyVisits } from "@/clinic/visit-upload";
@@ -26,14 +27,15 @@ export function useCases() {
   const q = useOpd();
   const sent = useMyVisits();
   const written = useReflections();
+  const own = useMyCases();
   const today = useToday();
   const cases = React.useMemo<MyCases | undefined>(() => {
     const d = q.data;
     if (!d) return undefined;
-    const list = casesOf({ total: d.total, done: d.done, offline: d.plan?.cases.offline ?? 0, perVisit: d.casesPerVisit, visits: d.visits, sent: sent.data?.visits ?? NO, reflections: written.data?.ready ? written.data.cases : NO, today });
+    const list = casesOf({ total: d.total, done: d.done, offline: d.plan?.cases.offline ?? 0, perVisit: d.casesPerVisit, visits: d.visits, sent: sent.data?.visits ?? NO, reflections: written.data?.ready ? written.data.cases : NO, today, outside: own.data?.cases });
     return { list, done: d.done, total: d.total };
-  }, [q.data, sent.data, written.data, today]);
-  return { q, cases, today, /** The server knows reflections. */ writes: written.data?.ready === true, questions: written.data?.questions ?? NO, refetch: () => Promise.all([q.refetch(), sent.refetch(), written.refetch()]) };
+  }, [q.data, sent.data, written.data, own.data, today]);
+  return { q, cases, today, /** The server knows reflections. */ writes: written.data?.ready === true, questions: written.data?.questions ?? NO, refetch: () => Promise.all([q.refetch(), sent.refetch(), written.refetch(), own.refetch()]), /** The most one PDF may be. */ maxBytes: own.data?.maxBytes };
 }
 
 export function useStanding() {

@@ -6,7 +6,7 @@
  */
 
 import { LEADERBOARD } from "@/lib/standing/boards";
-import { ADMIN_MENU } from "@/components/navigation/admin-menu";
+import { ADMIN_ACTIONS, ADMIN_PAGES } from "@/components/navigation/admin-places";
 import { createIndex, type SearchDoc } from "./engine";
 
 /** Nav to Admin are built into the page; the rest come from the server search (/api/search). */
@@ -23,10 +23,14 @@ export interface PaletteEntry {
   /** Keywords beyond the label, searched too (e.g. "patient", "MSE"). */
   keywords?: string[];
   shortcut?: string;
+  /** A student's mobile number: the row gets a Call link. */
+  mobile?: string;
   /** Feature switch(es): shown only when one of them is on ("unlocked"). */
   flag?: string | string[];
   /** Admin side: offered before anything is typed (the jobs done most days). */
   start?: boolean;
+  /** Only a Super Admin may open it. */
+  superOnly?: boolean;
 }
 
 /**
@@ -73,49 +77,19 @@ const TOOLS: PaletteEntry[] = [
   { id: "notes", label: "Quick Notes", hint: "Criteria, comparisons, medicines, therapies and words", href: "/study/notes", group: "Tools", keywords: ["notes", "quick reference", "summary", "revision", "glossary", "dictionary", "a-z", "lookup", "criteria", "drug", "medicine", "meaning"], flag: "learn" },
 ];
 
-const ADMIN: PaletteEntry[] = [
-  { id: "ad-overview", label: "Admin overview", href: "/admin", group: "Admin" },
-  { id: "ad-students", label: "Students", href: "/admin/students", group: "Admin" },
-  { id: "ad-courses", label: "Courses", href: "/admin/courses", group: "Admin" },
-  { id: "ad-add-panel", label: "Add people…", hint: "Paste names or emails, pick a cohort, send login email", href: "?add=people", group: "Admin", keywords: ["add students", "add to cohort", "new student", "invite", "enrol", "bulk"] },
-  { id: "ad-add", label: "Add students (upload a file)", href: "/admin/students/add?way=file", group: "Admin", keywords: ["import", "csv", "spreadsheet", "bulk"] },
-  { id: "ad-emails", label: "Messages", href: "/admin/emails", group: "Admin", keywords: ["mail", "email", "inbox", "sent", "replies", "campaign", "send"] },
-  { id: "ad-notify", label: "Send a notification", href: "/admin/emails?folder=notify", group: "Admin", keywords: ["bell", "announce", "message students", "nudge"] },
-  { id: "ad-failed", label: "Failed emails (retry)", href: "/admin/emails?folder=failed", group: "Admin", keywords: ["retry", "bounced", "error"] },
-  { id: "ad-credentials", label: "Credentials & certificates", href: "/admin/credentials", group: "Admin", keywords: ["certificate", "badge", "achievement", "roll number", "revoke"] },
-  { id: "ad-inbox", label: "Reply to doubts", hint: "Doubts and concerns waiting for you", href: "/admin/doubts?view=open", group: "Admin", keywords: ["inbox", "doubts", "answer", "reply", "concerns", "unanswered", "questions"] },
-  { id: "ad-message", label: "Message…", hint: "Send a message to students (in-app, email optional)", href: "/admin/emails?folder=notify", group: "Admin", keywords: ["message", "notify", "tell", "announce", "send", "text students", "nudge"] },
-  { id: "ad-doubts", label: "Doubts & concerns", href: "/admin/doubts", group: "Admin", keywords: ["questions", "complaints", "reply"] },
-  { id: "ad-cohorts", label: "Cohorts", href: "/admin/cohorts", group: "Admin", keywords: ["batch", "cohort 1", "cohort 2"] },
-  { id: "ad-compose", label: "Compose email", href: "/admin/emails?folder=compose", group: "Admin", keywords: ["new email", "write", "send"] },
-  { id: "ad-logins", label: "Logins (setup links)", href: "/admin/students/logins", group: "Admin", keywords: ["password", "credentials", "setup", "invite", "login"] },
-  { id: "ad-activity", label: "Student activity", href: "/admin/activity", group: "Admin", keywords: ["hours", "time", "watched", "engagement", "ranking", "analytics", "tracker"] },
-  { id: "ad-people", label: "People pipeline", href: "/admin/people", group: "Admin", keywords: ["crm", "leads", "follow up", "enquiry", "contacted", "pipeline"] },
-  { id: "ad-flags", label: "What's live", href: "/admin/flags", group: "Admin", keywords: ["flags", "features", "tools"] },
-  { id: "ad-infra", label: "Infrastructure", href: "/admin/infra", group: "Admin" },
-];
-
-/**
- * Every admin page from the admin menu (admin-menu.ts), so search finds any
- * of them by its name or the words people use. The hand-made entries above
- * come first (they carry extra words and actions); a page already there is
- * not listed twice.
- */
-const MENU_ADMIN: PaletteEntry[] = ADMIN_MENU.flatMap((g) =>
-  g.rows.map((r) => ({
-    id: `am-${r.href}`,
-    label: r.label,
-    hint: [g.title, r.hint].filter(Boolean).join(" · "),
-    href: r.href,
-    group: "Admin" as const,
-    keywords: [...(r.keywords ?? []), g.title.toLowerCase()],
-    start: r.start,
-  })),
-);
+/** The admin side: what can be started at once, then every page of the one menu list (admin-places.ts), so search and the menu always agree. */
 const ADMIN_ALL: PaletteEntry[] = [
-  // The hand-made row takes the menu row's "start" mark, so the most used pages are offered first.
-  ...ADMIN.map((a) => (MENU_ADMIN.some((m) => m.href === a.href && m.start) ? { ...a, start: true } : a)),
-  ...MENU_ADMIN.filter((m) => !ADMIN.some((a) => a.href === m.href)),
+  ...ADMIN_ACTIONS.map((a) => ({ ...a, group: "Admin" as const })),
+  ...ADMIN_PAGES.map((p) => ({
+    id: `am-${p.href}`,
+    label: p.label,
+    hint: [p.under === p.label ? null : p.under, p.hint].filter(Boolean).join(" · "),
+    href: p.href,
+    group: "Admin" as const,
+    keywords: [...(p.keywords ?? []), p.under.toLowerCase()],
+    start: p.start,
+    superOnly: p.superOnly,
+  })),
 ];
 
 export const STATIC_ENTRIES: PaletteEntry[] = [...TOOLS, ...ADMIN_ALL];
@@ -127,10 +101,11 @@ export const STATIC_ENTRIES: PaletteEntry[] = [...TOOLS, ...ADMIN_ALL];
  */
 export function visibleEntries(
   entries: PaletteEntry[],
-  { flags = {}, blocked = () => false, isAdmin = false, allowed = () => true }: { flags?: Record<string, string>; blocked?: (href: string) => boolean; isAdmin?: boolean; /** The account's own reach (a lecture-only account: lectures, doubts, alerts). */ allowed?: (href: string) => boolean },
+  { flags = {}, blocked = () => false, isAdmin = false, viewOnly = false, allowed = () => true }: { flags?: Record<string, string>; blocked?: (href: string) => boolean; isAdmin?: boolean; /** A View Admin. */ viewOnly?: boolean; /** The account's own reach (a lecture-only account: lectures, doubts, alerts). */ allowed?: (href: string) => boolean },
 ): PaletteEntry[] {
   return entries.filter((e) => {
     if (!isAdmin && (e.group === "Admin" || e.href.startsWith("/admin"))) return false;
+    if (viewOnly && e.superOnly) return false;
     if (e.flag && ![e.flag].flat().some((f) => flags[f] === "unlocked")) return false;
     const path = e.href.split(/[?#]/)[0];
     if (e.href.startsWith("/") && !allowed(path)) return false;
@@ -226,10 +201,10 @@ export function searchPalette(entries: PaletteEntry[], query: string, max = 12):
 }
 
 /** A server search result (/api/search) as a row of the palette. */
-export type ServerHit = { id: string; type: string; title: string; meta: string; href: string };
+export type ServerHit = { id: string; type: string; title: string; meta: string; href: string; mobile?: string };
 const SERVER_GROUP: Record<string, PaletteGroup> = { lecture: "Lectures", file: "Files", module: "Study", section: "Topics", note: "Notes", medicine: "Medicines", glossary: "Reference", case: "Cases", student: "Students" };
 export function serverEntries(hits: readonly ServerHit[]): PaletteEntry[] {
-  return hits.map((h) => ({ id: `srv-${h.id}`, label: h.title, hint: h.meta || undefined, href: h.href, group: SERVER_GROUP[h.type] ?? "Tools" }));
+  return hits.map((h) => ({ id: `srv-${h.id}`, label: h.title, hint: h.meta || undefined, href: h.href, group: SERVER_GROUP[h.type] ?? "Tools", ...(h.mobile ? { mobile: h.mobile } : {}) }));
 }
 
 /** The page's own matches and the server's, one row per page, the page's first. */

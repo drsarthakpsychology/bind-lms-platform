@@ -27,6 +27,7 @@ const STATUS_TONE: Record<Status, string> = {
 const ERROR_LINE = {
   offline: "Not saved, the switch went back. Could not reach the server: check your internet, then pick it again.",
   server: "Not saved, the switch went back. Try again in a minute.",
+  changed: "Changed by someone else just now. The switch shows how it stands. Pick again if you still want to.",
 } as const;
 
 /**
@@ -73,7 +74,9 @@ export function FlagToggle({
   );
   const [busy, setBusy] = React.useState(false);
   /** What went wrong: the server was not reached, or it was and said no. */
-  const [error, setError] = React.useState<"offline" | "server" | null>(null);
+  const [error, setError] = React.useState<keyof typeof ERROR_LINE | null>(null);
+  /** As stored when last seen: it goes along with the change. */
+  const last = React.useRef<string | undefined>(status);
   // The latest value and busy state, for an Undo pressed after later renders.
   const now = React.useRef({ value, busy });
   React.useLayoutEffect(() => {
@@ -96,10 +99,21 @@ export function FlagToggle({
       const res = await fetch("/api/admin/flags", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key: flagKey, status: stored }),
+        body: JSON.stringify({ key: flagKey, status: stored, ...(last.current ? { from: last.current } : {}) }),
       }).catch(() => null);
       if (!res) throw new Error("offline");
+      if (res.status === 409) {
+        const b = (await res.json().catch(() => null)) as { now?: string } | null;
+        if (b?.now) {
+          last.current = b.now;
+          setValue(normalizeStatus(b.now, undefined, undefined));
+          setError("changed");
+          haptic("warning");
+          return;
+        }
+      }
       if (!res.ok) throw new Error("server");
+      if (last.current) last.current = stored;
       haptic("success");
       if (next === "unlocked" && undo) toast.success(`${label} is on for students.`, { duration: 8000, action: { label: "Undo", onClick: () => void handleChange(prev, false, status === "live" ? "live" : prev) } });
       if (next === "off" && undo) toast.success(`${label} is off. Students no longer see it, and their progress is kept.`, { duration: 8000, action: { label: "Undo", onClick: () => void handleChange(prev, false) } });

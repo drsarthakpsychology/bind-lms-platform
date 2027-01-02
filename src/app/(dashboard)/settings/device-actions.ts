@@ -18,7 +18,7 @@ import { signOutAllPhones, signOutPhoneById } from "@/lib/app-api/devices";
 
 type R = { error: string | null };
 
-const NOT_DONE = "That device was not signed out. Reload the page and try again.";
+const NOT_DONE = "That device was not logged out. Reload the page and try again.";
 const BROWSER_ID = /^[0-9a-f]{16}$/;
 const PHONE_ID = /^[A-Za-z0-9._-]{1,80}$/;
 
@@ -32,7 +32,7 @@ async function me() {
 /** Sign out one other browser or one phone. */
 export async function signOutOneDevice(kind: "browser" | "phone", id: string): Promise<R> {
   const m = await me();
-  if (!m) return { error: "Please sign in again." };
+  if (!m) return { error: "Please log in again." };
   if (!(await rateLimitWrite(`web:devices:${m.profile.id}`, 30))) return { error: "Slow down a moment and try again." };
   if (kind === "browser") {
     if (!BROWSER_ID.test(id)) return { error: NOT_DONE };
@@ -55,12 +55,12 @@ export async function signOutOneDevice(kind: "browser" | "phone", id: string): P
  */
 export async function signOutOtherDevices(): Promise<R> {
   const m = await me();
-  if (!m) return { error: "Please sign in again." };
+  if (!m) return { error: "Please log in again." };
   if (!(await rateLimitWrite(`web:devices:${m.profile.id}`, 30))) return { error: "Slow down a moment and try again." };
   // The list must be saved before anything else changes; "legacy" (no list
   // store here) falls back to the one-browser token set just below.
   const browsers = await endOtherAdminBrowsers(m.profile.id, m.token).catch(() => "failed" as const);
-  if (browsers === "failed") return { error: "The other devices were not signed out on our side. Try again in a minute." };
+  if (browsers === "failed") return { error: "The other devices were not logged out on our side. Try again in a minute." };
   await setProfileToken(m.profile.id, m.token).catch(() => undefined);
   await signOutAllPhones(m.profile.id);
   const supabase = await createClient();

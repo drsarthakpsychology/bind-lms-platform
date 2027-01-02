@@ -53,6 +53,8 @@ function task(over: Partial<StudentTask> = {}): StudentTask {
 function sub(over: Partial<SubmissionView> = {}): SubmissionView {
   return {
     id: "s1",
+    earlierFiles: [],
+    earlier: [],
     status: "pending_review",
     state: "sent",
     submittedAt: "2026-12-14T10:00:00Z",

@@ -48,7 +48,7 @@ export function CourseRequestList({ data, actions, title = SECTION_TITLE }: { da
       return false;
     }
     if (decision === "take_back") toast.success(`${who}: ${r.data.message}`);
-    else toast.success(`${who}: ${r.data.message}`, { duration: 10_000, action: { label: "Undo", onClick: () => void run({ ...x, status: r.data.status, step: r.data.step }, "take_back") } });
+    else toast.success(`${who}: ${r.data.message}`, { duration: 10_000, action: { label: "Take it back", onClick: () => void run({ ...x, status: r.data.status, step: r.data.step }, "take_back") } });
     router.refresh();
     return true;
   };
@@ -152,7 +152,7 @@ function Item({ x, canWrite, busy, locked, run, actions }: { x: AdminCourseReque
           ) : null}
           {!canWrite ? null : x.status === "waiting" ? (
             <>
-              {go("approve", "Approve", "Approving")}
+              {go("approve", "Accept", "Accepting")}
               <button type="button" disabled={locked} onClick={() => setDeclining(true)} className={btn.quiet} aria-label={`Decline ${who}`}>
                 Decline
               </button>

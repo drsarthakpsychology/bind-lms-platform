@@ -8,6 +8,7 @@ import { appUrl } from "@/lib/app-url";
 import { explainFailure } from "@/lib/email/pace";
 import { suppressedAddresses } from "@/lib/email/suppress";
 import { quietUserIds } from "@/lib/cohorts/joining";
+import { claimAnswer, doubtsWithOpenNotice, dropAnswer, keepAnswer } from "@/lib/notify/answer-log";
 import { CLAIM_STALE_MS, CATCH_UP_MS, answerPreview, answersNeedingNotice, emailDecision, esc, makeThrottle, type AnswerRow, type DoubtRef, type FollowupRow } from "./rules";
 
 /**
@@ -34,58 +35,36 @@ async function adminIds(admin: Admin): Promise<Set<string>> {
   return new Set((data ?? []).map((p) => p.id as string));
 }
 
-/** Doubts with a notice still waiting to be opened (so new answers fold into it). */
-async function doubtsWithOpenNotice(admin: Admin, doubtIds: string[]): Promise<Set<string>> {
-  if (!doubtIds.length) return new Set();
-  const { data } = await admin
-    .from("doubt_followups")
-    .select("doubt_id, notification_id")
-    .in("doubt_id", doubtIds)
-    .not("notification_id", "is", null)
-    .is("emailed_at", null)
-    .is("email_status", null);
-  const rows = data ?? [];
-  if (!rows.length) return new Set();
-  const { data: notes } = await admin.from("notifications").select("id, opened_at, read_at").in("id", rows.map((r) => r.notification_id as string));
-  const opened = new Set((notes ?? []).filter((n) => n.opened_at || n.read_at).map((n) => n.id as string));
-  return new Set(rows.filter((r) => !opened.has(r.notification_id as string)).map((r) => r.doubt_id as string));
-}
-
 /** Create the in-app notice for one answer. Records first (claims the answer), then sends. */
 async function noticeFor(admin: Admin, a: AnswerRow, doubt: { user_id: string; title: string; kind: string | null }, body: string): Promise<boolean> {
-  const { data: claimed, error } = await admin
-    .from("doubt_followups")
-    .upsert({ reply_id: a.id, doubt_id: a.doubt_id, user_id: doubt.user_id }, { onConflict: "reply_id", ignoreDuplicates: true })
-    .select("reply_id");
-  if (error || !claimed?.length) return false; // already recorded by another run
+  if ((await claimAnswer(admin, { replyId: a.id, doubtId: a.doubt_id, userId: doubt.user_id })) !== "mine") return false; // already recorded by another run, or told when it was written
   const isConcern = doubt.kind === "complaint";
   const title = isConcern ? "The VIBHA team replied to your message" : "Your doubt has an answer";
   // Of a private concern nothing is repeated: the notice also shows on a locked phone.
   const html =
     (isConcern ? "" : `<p><strong>${esc(doubt.title)}</strong></p><blockquote>${esc(answerPreview(body))}</blockquote>`) +
     `<p><a href="/doubts/${a.doubt_id}">${isConcern ? "Read the reply" : "See the full answer"}</a></p>`;
-  const res = await sendNotifications({ userIds: [doubt.user_id], title, html, type: "message", sentBy: a.user_id });
+  const res = await sendNotifications({ userIds: [doubt.user_id], title, html, type: "message", sentBy: a.user_id, link: `/doubts/${a.doubt_id}`, pushAs: "doubtReplies" });
   if (res.error || !res.batchId || !res.created) {
-    await admin.from("doubt_followups").delete().eq("reply_id", a.id); // try again next run
+    await dropAnswer(admin, a.id); // try again next run
     return false;
   }
   const { data: note } = await admin.from("notifications").select("id").eq("batch_id", res.batchId).eq("user_id", doubt.user_id).maybeSingle();
-  await admin.from("doubt_followups").update({ notification_id: (note?.id as string | undefined) ?? null, notified_at: new Date().toISOString() }).eq("reply_id", a.id);
+  await keepAnswer(admin, a.id, (note?.id as string | undefined) ?? null);
   return true;
 }
 
 /**
- * Give every recent admin answer its notice. `doubtId` narrows it to one
- * thread (used right after an Inbox reply, so the notice is instant).
+ * Give every recent admin answer its notice. An answer normally has one from the
+ * moment it was written (src/lib/notify/doubts.ts); this catches what was missed.
  */
-async function catchUpNotices(admin: Admin, opts: { now: number; doubtId?: string; limit: number }): Promise<{ notified: number; merged: number }> {
-  let q = admin
+async function catchUpNotices(admin: Admin, opts: { now: number; limit: number }): Promise<{ notified: number; merged: number }> {
+  const q = admin
     .from("doubt_replies")
     .select("id, doubt_id, user_id, hidden, body, created_at")
     .gte("created_at", new Date(opts.now - CATCH_UP_MS).toISOString())
     .order("created_at", { ascending: true })
     .limit(500);
-  if (opts.doubtId) q = q.eq("doubt_id", opts.doubtId);
   const { data: replies } = await q;
   const answers = (replies ?? []) as (AnswerRow & { body: string })[];
   if (!answers.length) return { notified: 0, merged: 0 };
@@ -231,17 +210,6 @@ export async function runDoubtFollowups(opts: { now?: number; noticeLimit?: numb
   } catch (err) {
     console.error("[doubt-followup]", err);
     return { ...empty, errors: [err instanceof Error ? err.message : String(err)] };
-  }
-}
-
-/** Right after an admin answers in the Inbox: the notice for that thread, now. */
-export async function noticeForThread(doubtId: string): Promise<void> {
-  try {
-    const admin = createAdminClient();
-    if (!(await tableReady(admin))) return;
-    await catchUpNotices(admin, { now: Date.now(), doubtId, limit: 3 });
-  } catch (err) {
-    console.error("[doubt-followup]", err);
   }
 }
 

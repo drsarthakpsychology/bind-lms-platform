@@ -16,6 +16,7 @@ import { placeSchema } from "@/lib/clinic/round-schemas";
 import { decideLeaving, leavingDecisionSchema, takeBackLeaving } from "@/lib/clinic/session-leave";
 import { bulkMark, undoOpdMarks } from "@/lib/clinic/tracking-admin";
 import { decideVisit, visitDecideSchema } from "@/lib/clinic/visit-cases";
+import { keepDecision } from "@/lib/course/task-history";
 import { decideRequest as decideCourse, decideSchema as courseSchema } from "@/lib/course-end/store";
 import { holdDecision, undoHeld, type HoldDeps, type Send } from "@/lib/notify/hold";
 import { sendNotifications } from "@/lib/notify/send";
@@ -43,14 +44,14 @@ export const todayDecideSchema = z.discriminatedUnion("door", [
   visitDecideSchema.omit({ present: true }).extend({ door: z.literal("paper"), paperId: z.string().uuid(), decision: z.enum(["accept", "send_back", "take_back", "ask_again"]) }),
   courseSchema.extend({ door: z.literal("course") }),
   place,
-  z.object({ door: z.literal("offline"), paperId: uuid, ...reviewSchema.shape }).strict(),
+  z.object({ door: z.literal("offline"), paperId: uuid, ...reviewSchema.shape, decision: z.enum(["approve", "changes", "reject"]) }).strict(),
   z.object({ door: z.literal("task"), id: uuid, decision: z.enum(["accept", "redo", "reject"]), note: z.string().trim().max(2000).optional(), marks: z.number().int().min(0).max(1000).nullable().optional() }).strict(),
   z.object({ door: z.literal("written"), id: uuid, ticks: z.array(z.number().int().min(0).max(100)).max(100), comment: z.string().max(2000), sentAt: z.string().max(40).optional() }).strict(),
   z.object({ door: z.literal("keep"), requestId: uuid, note: z.string().trim().min(1).max(500) }).strict(),
   z.object({ door: z.literal("leaving"), sessionId: uuid, ...leavingDecisionSchema.shape }).strict(),
   z.object({ door: z.literal("absent"), sessionId: uuid, userIds: users, note: z.string().trim().max(200).optional() }).strict(),
   z.object({ door: z.literal("remind"), sessionId: uuid, userIds: users }).strict(),
-  z.object({ door: z.literal("seat"), cohortId: uuid, date: day.date, batch: day.batch, userId: uuid, instead: day.date.optional() }).strict(),
+  z.object({ door: z.literal("seat"), cohortId: uuid, date: day.date, batch: day.batch, userId: uuid, instead: day.date.optional(), others: users.max(20).optional(), swaps: z.record(uuid, day.date).optional() }).strict(),
   z.object({ door: z.literal("cancelled"), cohortId: uuid, sessionId: uuid, picks: z.array(z.object({ userId: uuid, date: day.date, batch: day.batch }).strict()).min(1).max(40) }).strict(),
   z.object({ door: z.literal("moreDays"), assignmentId: uuid, days: z.number().int().min(1).max(14) }).strict(),
 ]);
@@ -101,6 +102,8 @@ async function takeBack(db: Db, me: Profile, undo: Exclude<Undo, { door: "place"
   switch (undo.door) {
     case "rows":
       await putBack(db, undo.back);
+      // The history of a hand-in says that the decision was undone.
+      if (undo.back.table === "submissions") for (const r of undo.back.rows) await keepDecision(db, { submissionId: String(r.id), decision: "taken_back", by: me.id });
       return "Taken back. It is waiting again.";
     case "leaving":
       await takeBackLeaving(db, undo.sessionId, undo.userId, me.id, now);
@@ -126,7 +129,7 @@ async function run(db: Db, me: Profile, b: TodayDecideBody, now: number): Promis
       // A day he picked goes through the day change's own decision: the one door of the Requests page cannot carry it.
       if (b.source === "change" && b.decision === "approve" && to) {
         const r = await decideDayRequest(db, b.id, { decision: "approve", ...(b.note ? { note: b.note } : {}), apply: { toDate: to.date, toBatch: to.batch, ...(b.partners ? { partners: b.partners } : {}) } }, me.id, now);
-        return { message: `Approved.${r.told ? ` ${r.told}` : ""}`, stillOwed: r.needsDay ?? [], undo };
+        return { message: `Accepted.${r.told ? ` ${r.told}` : ""}`, stillOwed: r.needsDay ?? [], undo };
       }
       const r = await decideRequest(db, body, me.id, now);
       return { message: r.message, stillOwed: r.giveDay?.dates ?? [], undo };
@@ -171,7 +174,7 @@ async function run(db: Db, me: Profile, b: TodayDecideBody, now: number): Promis
         const r = b.decision === "accept" ? await acceptSubmission(b.id, { marks: b.marks ?? null, feedback: b.note ?? null }) : b.decision === "redo" ? await askRedo(b.id, b.note ?? "") : await rejectSubmission(b.id, b.note ?? "");
         if (r.error) throw reviewFail(r.error);
       });
-      return { message: b.decision === "accept" ? "Accepted. The student is told." : b.decision === "redo" ? "Asked to do it again. The student is told why." : "Not accepted.", stillOwed: [], undo: { door: "rows", back: x.back } };
+      return { message: b.decision === "accept" ? "Accepted. The student is told." : b.decision === "redo" ? "Asked to do it again. The student is told why." : "Not accepted. The student is told why.", stillOwed: [], undo: { door: "rows", back: x.back } };
     }
     case "written": {
       only(me);

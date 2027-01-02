@@ -119,18 +119,18 @@ export const OPD_STANDS: Record<OpdMoment, string> = {
   going: "Today",
   send: "Cases to send",
   back: "Sent back",
-  waiting: "Waiting for approval",
+  waiting: "Kavya checks it",
   present: "Present",
 };
 
 /** The line about another day: what waits, or what was decided. */
 export const alsoWords = (day: string, moment: OpdMoment): string => (moment === "before" || moment === "going" ? `Next OPD: ${day}` : `${day}: ${OPD_STANDS[moment]}`);
 
-/** Went to OPD, Cases sent, Waiting for approval, Present. Nothing before the day begins. */
+/** Went to OPD, Cases sent, Kavya checks it, Present. Nothing before the day begins. */
 export function opdSteps(m: OpdMoment): OpdStep[] | null {
   if (m === "before" || m === "going") return null;
   const at = { send: 1, back: 1, waiting: 2, present: 4 }[m];
-  return ["Went to OPD", m === "back" ? "Sent back" : "Cases sent", "Waiting for approval", "Present"].map((label, i) => ({ label, state: i < at ? "done" : i === at ? "now" : "todo" }));
+  return ["Went to OPD", m === "back" ? "Sent back" : "Cases sent", "Kavya checks it", "Present"].map((label, i) => ({ label, state: i < at ? "done" : i === at ? "now" : "todo" }));
 }
 
 const andList = (n: readonly string[]) => (n.length < 2 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`);

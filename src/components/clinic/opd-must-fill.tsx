@@ -21,7 +21,7 @@ import { OpdForm, type OpdFormActions } from "./opd-form";
 export const MUST_FILL = {
   title: "Fill your OPD preferences",
   line: "We plan your OPD days from these.",
-  signOut: "Sign out",
+  signOut: "Log out",
 };
 
 const FIELD_WORDS: Record<ClinicOpdPrefField, string> = {

@@ -24,7 +24,7 @@ const schema = z.object({
  * quality copies are made by the same job as for a website upload.
  * No task is set here: the lecture's task is set on the website.
  */
-export const POST = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ user, params, body, limitWrite }): Promise<LessonCreateResult> => {
+export const POST = appRoute<{ id: string }>({ auth: "superAdmin", once: true }, async ({ user, params, body, limitWrite }): Promise<LessonCreateResult> => {
   const courseId = idOrNotFound(params.id);
   const b = await body(schema, 16 * 1024);
   await limitWrite(`app:course:${user.profile.id}`, 30);

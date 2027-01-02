@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/clinic/actions", () => ({
   clinicToday: async () => ({ ok: false, code: "unavailable", error: "This isn't set up yet." }),
   clinicMove: async () => ({ ok: false, code: "conflict", error: "That day is full." }),

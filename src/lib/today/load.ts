@@ -18,7 +18,7 @@ import { listPapers } from "@/lib/clinic/papers/review";
 import { requestsWithDays, type RequestWithDay } from "@/lib/clinic/requests";
 import { loadRounds, publishedRound } from "@/lib/clinic/rounds";
 import { isOpdKind } from "@/lib/clinic/scannable";
-import { leavingsToSee, liveDay } from "@/lib/clinic/session-leave";
+import { leavingsToSee } from "@/lib/clinic/session-leave";
 import { notTrackedByClock } from "@/lib/clinic/start-reminder";
 import { instant, localDate } from "@/lib/clinic/time";
 import { partnersByDay } from "@/lib/clinic/travel-partners";
@@ -171,7 +171,7 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
   async function paperCards(c: TodayBatch): Promise<void> {
     const made = await part(["paper"], c, async () => {
       const [visits, offline] = await Promise.all([
-        adminVisitCases(db, me, c.id, now),
+        adminVisitCases(db, me, c.id, now, { earlier: false }),
         waitingPapers(c.id).catch((e: unknown) => {
           if (e instanceof ApiFail && e.code === "unavailable") return null;
           throw e;
@@ -274,7 +274,7 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
       ),
     );
     /** Running late, as tapped on the OPD day. The older "held up" follows for everybody else. */
-    const lateOf = (list: { userId: string; name: string | null; roll: string | null }[], life: Awaited<ReturnType<typeof liveDay>>["people"] | undefined): TodayLive["heldUp"] =>
+    const lateOf = (list: { userId: string; name: string | null; roll: string | null }[], life: Awaited<ReturnType<typeof opdPeople>>["people"] | undefined): TodayLive["heldUp"] =>
       list.flatMap((r) => {
         const x = life?.[r.userId]?.day;
         return x?.late && !x.reached ? [{ userId: r.userId, name: r.name, roll: r.roll, reachesAt: x.late.newTime, reason: x.late.reason, note: null, at: x.late.at }] : [];
@@ -293,7 +293,7 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
           if (opd && !l.counts.expected && !l.rows.length) return null;
           const ids = new Set(l.rows.map((r) => r.userId));
           // Beside the attendance, never inside it.
-          const life = opd && s.date === today ? (await orNull(liveDay(db, l, now)))?.people : undefined;
+          const life = l.session.batch && s.date === today ? (await orNull(opdPeople(db, l.session.cohortIds, s.date, l.session.batch)))?.people : undefined;
           return {
             id: s.id,
             type: opd ? "opd" : "session",
@@ -338,6 +338,8 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
     const sight = await sightP;
     const kept = list.filter((x) => {
       const u = userOf(x);
+      // A private concern always stands here, whatever batch is picked or unticked (loadInbox left out removed people).
+      if (kind === "concern") return true;
       if (u && sight.noSendPeople.has(u) && AFTER.includes(kind)) return !cohort;
       if (u && sight.noSendPeople.has(u)) return void (endedHidden[kind] = (endedHidden[kind] ?? 0) + 1);
       if (u && sight.hiddenPeople.has(u)) return false;

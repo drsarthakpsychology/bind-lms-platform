@@ -12,13 +12,18 @@ import { EmailCompose, type Allowance } from "../../forms/email-compose";
 import { emailPeople, logWhatsApp } from "../actions";
 import { QuickActions } from "../pipeline-v2";
 
-/** The person record's header: email (with merge fields and the daily allowance), WhatsApp, call, and the rest in one menu. */
+/** The person record's header: call, email (with merge fields and the daily allowance), WhatsApp, and the rest in one menu. */
 export function PersonQuick({ p, canWrite, paymentReady, allowance }: { p: Person; canWrite: boolean; paymentReady: boolean; allowance: Allowance }) {
   const router = useRouter();
   const [compose, setCompose] = React.useState(false);
   const wa = waLink(p.phone, waMessage("Hi {first_name}, ", p));
   return (
     <>
+      {p.phone ? (
+        <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`} className={btn.quiet}>
+          <Phone aria-hidden /> Call
+        </a>
+      ) : null}
       {canWrite ? (
         <button type="button" className={btn.quiet} onClick={() => setCompose(true)} disabled={phoneOnly(p.email)}>
           <Mail aria-hidden /> {phoneOnly(p.email) ? ASK_EMAIL : "Email"}
@@ -33,11 +38,6 @@ export function PersonQuick({ p, canWrite, paymentReady, allowance }: { p: Perso
           <MessageCircle aria-hidden /> WhatsApp
         </span>
       )}
-      {p.phone ? (
-        <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`} className={btn.quiet}>
-          <Phone aria-hidden /> Call
-        </a>
-      ) : null}
       <QuickActions p={p} canWrite={canWrite} paymentReady={paymentReady} onEmail={() => setCompose(true)} hideContact />
       {compose ? (
         <EmailCompose

@@ -14,6 +14,7 @@ import { adminUpdateCalls, readAdminUpdates } from "@/clinic/team-page";
 import { adminTeamCalls, readTeams } from "@/clinic/teams";
 import { readAdminTravel } from "@/clinic/travel";
 import { prefs } from "@/lib/storage";
+import { decideHeld } from "@/next/held";
 import type { Ask, AutoMessage, Before, CaseRow, DayState, Done, Half, OpdPort, OpdRules, Papers, PaperFilter, Plan, Session, Slot, Visit } from "./opd";
 
 /** The real server, read into the shapes of ./opd.ts. What it can not do yet is false in `can` and throws here. */
@@ -162,19 +163,27 @@ async function readDay(date: string): Promise<{ date: string; sessions: Session[
             // Which cases this day is for can only be told for today and the last day; further away it would be a guess.
             caseNos: c && Math.abs(apart(today(), date)) <= 1 ? Array.from({ length: Math.min(n, Math.max(0, c.opdTotal - from + 1)) }, (_, k) => from + k) : [],
             cases, mark: r.state === "leave" ? "leave" : absent ? "absent" : r.inAt || r.state === "in" || r.state === "out" || papers !== "none" ? "came" : "open",
-            reached, left: text(left.at) ? { at: text(left.at)!, later: left.later === true } : null,
+            reached, ...(rec(tap.reached).byAdmin === true ? { reachedByAdmin: true } : {}), left: text(left.at) ? { at: text(left.at)!, later: left.later === true } : null,
             late: text(late.newTime) ? { time: text(late.newTime)!, reason: text(late.reason) } : t?.held ? { time: t.held.newTime, reason: t.held.reason } : null,
             notThere: tap.notThere === true, papers, paperId: r.visit?.paperId ?? null, sentAt: null, backNote: r.visit?.state === "sent_back" ? r.visit.note : null, ...(r.visit?.same ? { same: r.visit.same } : {}), reflection: mineNotes.length ? (mineNotes.every((x) => x.state === "written") ? "done" : mineNotes.some((x) => x.state === "late") ? "missing" : "none") : "none", reflectionText,
             with: d.roster.filter((o) => mates.includes(o.studentId) && all.includes(o.studentId)).map((o) => o.name), guests: t?.guests ?? 0, goingBack: t?.returnTime ?? null, note: t?.note ?? null, first: !!c && c.casesDone === 0 && c.visits === 0, extra: false, oftenLate: false,
           };
         });
         const seats = place?.sessions.find((x) => x.date === s.date && x.batch === half)?.seats ?? Math.max(visits.length, 0);
-        return { id: s.id, date: s.date, half, batch: "", start: s.start, end: s.end, seats, cancelled: s.status === "cancelled", note: s.status === "cancelled" ? s.note : null, bring: ownList(inf, s.date, half), marked: done.includes(s.id) || (over && visits.every((v) => v.mark !== "open")), visits, told: s.status === "cancelled" ? toldOf(lost, s.id) : null, want: [] };
+        return { id: s.id, date: s.date, half, batch: "", start: s.start, end: s.end, seats, cancelled: s.status === "cancelled", ...(rec(rec(raws[i]).life).reachedOff === true ? { reachedOff: true } : {}), note: s.status === "cancelled" ? s.note : null, bring: ownList(inf, s.date, half), marked: done.includes(s.id) || (over && visits.every((v) => v.mark !== "open")), visits, gone: goneOf(raws[i]), told: s.status === "cancelled" ? toldOf(lost, s.id) : null, want: [] };
       })
       .sort((a, b) => a.start.localeCompare(b.start)),
   };
 }
 
+/** Who was planned for this day and went, in the server's words. */
+function goneOf(raw: unknown): Session["gone"] {
+  return many(rec(rec(raw).life).gone).map((g) => {
+    const to = rec(g.to);
+    const half = to.batch === "morning" || to.batch === "evening" ? to.batch : null;
+    return { userId: String(g.userId), name: text(g.name) ?? "Student", to: text(to.date) ? { date: to.date as string, half } : null };
+  });
+}
 /** What stands on this day's list and not on the usual one. */
 function ownList(inf: Record<string, unknown> | null, date: string, half: Half): string | null {
   const own = many(inf?.days).find((d) => d.date === date && d.batch === half);
@@ -190,16 +199,16 @@ const ASK_KIND = (x: W.ClinicRequestItem): Ask["kind"] => (x.section === "online
 const toAsk = (x: W.ClinicRequestItem): Ask => ({ id: x.id, userId: x.userId, name: x.name ?? x.roll ?? "Student", kind: ASK_KIND(x), what: x.what, date: null, reason: x.reason, uses: x.leaves ? { n: x.leaves.uses, left: x.leaves.left, over: x.leaves.over } : null, then: null, partner: x.partners ? { userId: "", name: x.partners.names } : null, team: null, status: x.status === "waiting" ? "waiting" : x.status === "approved" ? "yes" : "no", answer: x.note, at: x.createdAt });
 const source = (a: Ask): W.ClinicRequestSource => (a.kind === "online" ? "online" : a.kind === "day" || a.kind === "half" ? "change" : a.kind === "away" ? "range" : "leave");
 
-const visitRow = (v: W.ClinicAdminVisitCase, state: PaperFilter): CaseRow => ({ id: v.assignmentId, paperId: v.paperId, userId: v.userId, name: v.name ?? v.roll ?? "Student", phone: null, date: v.date, half: v.batch, caseNos: [], cases: v.cases, state, sentAt: v.sentAt, late: false, daysLate: v.lastDate ? Math.max(0, apart(v.lastDate, today())) : 0, reminded: 0, backNote: v.note, reflectionText: null, reflection: "none", ...(v.check?.same ? { same: v.check.same } : {}) });
+const visitRow = (v: W.ClinicAdminVisitCase, state: PaperFilter): CaseRow => ({ id: v.assignmentId, paperId: v.paperId, userId: v.userId, name: v.name ?? v.roll ?? "Student", phone: null, date: v.date, half: v.batch, caseNos: [], cases: v.cases, state, sentAt: v.sentAt, late: false, daysLate: v.lastDate ? Math.max(0, apart(v.lastDate, today())) : 0, reminded: 0, backNote: v.note, reflectionText: null, reflection: "none", ...(v.check?.same ? { same: v.check.same } : {}), ...(v.earlier ? { earlier: v.earlier } : {}) });
 
 /** One lock and his own seats on the server: a seat goes once, and a day with more seats takes more. All of them, or nothing. */
 async function putOn(ids: string[], to: Slot, instead?: Record<string, string>): Promise<Done> {
   return giveDay(await cohortId(), ids, to, instead);
 }
 export async function giveDay(id: string, ids: string[], to: Slot, instead?: Record<string, string>): Promise<Done> {
-  const r = rec(await api.post<unknown>("/clinic/admin/opd/free-seats/give", { cohortId: id, date: to.date, batch: to.half, userIds: ids, ...(instead && Object.keys(instead).length ? { instead } : {}) }));
-  const back = many(r.undo);
-  return { told: text(r.message) ?? "They are told", undo: back.length ? () => api.post<unknown>("/clinic/admin/opd/free-seats/undo", { cohortId: id, undo: back }) : undefined };
+  // Through the door that holds the notice: nobody is told before the ten seconds are over.
+  const { result, undo: back } = await decideHeld({ door: "seat", cohortId: id, date: to.date, batch: to.half, userId: ids[0]!, ...(ids.length > 1 ? { others: ids.slice(1) } : {}), ...(instead && Object.keys(instead).length ? { swaps: instead } : {}) });
+  return { told: text(result.message) ?? "They are told", undo: back };
 }
 const boardRow = async () => (await boardQo.board().queryFn()) as Board;
 const rulesOf = async (): Promise<OpdRules> => {
@@ -230,7 +239,7 @@ export const liveOpd: OpdPort = {
     const s = r.round?.status;
     const until = s === "published" ? r.round!.endDate : (r.history[0]?.endDate ?? null);
     return {
-      batches: o.cohorts.filter((c) => !c.ended || c.id === o.cohortId).map((c) => ({ id: c.id, name: c.name })), batchId: o.cohortId, canWrite: o.canWrite, ended: !!o.cohorts.find((c) => c.id === o.cohortId)?.ended,
+      batches: o.cohorts.filter((c) => !c.ended || c.id === o.cohortId).map((c) => ({ id: c.id, name: c.name })), older: o.older ?? [], batchId: o.cohortId, canWrite: o.canWrite, ended: !!o.cohorts.find((c) => c.id === o.cohortId)?.ended,
       requests: Object.values(q.sections).reduce((n, x) => n + x.waiting.length, 0) + (q.needsDay?.length ?? 0), papers: v.waiting.length,
       schedule: { state: s === "collecting" ? "asking" : s === "closed" ? "closed" : s === "draft" || s === "publishing" ? "draft" : s === "published" ? "published" : "none", until, answered: r.answered.count, of: r.answered.total, undoUntil: undo.until && Date.parse(undo.until) > api.serverNow() ? undo.until : null },
       teams: t?.teams.length ?? r.liveTeams, teamsWithoutLead: t?.teams.filter((x) => !x.leadId && x.members.length).length ?? 0, stepsReady: many(inf?.steps).length > 0, holidays: {},
@@ -366,6 +375,11 @@ export const liveOpd: OpdPort = {
     await boardCalls.correctLog(visitId, { cases: 0, present: true, reason: "No patient that day" });
     return { told: "Present, 0 cases" };
   },
+  markReached: async (userId, date) => {
+    const id = await cohortId();
+    await api.post<unknown>("/clinic/admin/opd/day/reached", { cohortId: id, userId, date });
+    return { told: "Marked as reached", undo: () => api.post<unknown>("/clinic/admin/opd/day/undo", { cohortId: id, userId, date, what: "reached" }) };
+  },
   undoTap: async (userId, date, what) => {
     await api.post<unknown>("/clinic/admin/opd/day/undo", { cohortId: await cohortId(), userId, date, what });
     return { told: "Taken back" };
@@ -457,6 +471,7 @@ export const liveOpd: OpdPort = {
     }
     return { told: told.join(" ") };
   },
+  takeBackPaper: async (row) => ({ told: (await adminClinicCalls.decideVisit(row.paperId!, { decision: "take_back" })).message }),
   moreTime: async (row, days) => {
     const post = (b: Record<string, unknown>) => api.post<unknown>("/clinic/admin/opd/papers-missing", { assignmentId: row.id, ...b });
     const r = rec(await post({ action: "more_days", days }));
@@ -468,8 +483,8 @@ export const liveOpd: OpdPort = {
   },
 
   answer: async (a, yes, o) => {
-    const r = await adminClinicCalls.decideRequest({ source: source(a), id: a.id, decision: yes ? "approve" : "decline", ...(o.note ? { note: o.note } : {}), ...(yes && a.partner ? { partners: "together" as const } : {}) });
-    return { told: r.message, undo: () => adminClinicCalls.decideRequest({ source: source(a), id: a.id, decision: "take_back" }) };
+    const { result, undo: back } = await decideHeld({ door: "request", source: source(a), id: a.id, decision: yes ? "approve" : "decline", ...(o.note ? { note: o.note } : {}), ...(yes && a.partner ? { partners: "together" as const } : {}) });
+    return { told: result.message, undo: back };
   },
   reopen: async (a) => {
     const r = await adminClinicCalls.decideRequest({ source: source(a), id: a.id, decision: "take_back" });

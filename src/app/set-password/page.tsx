@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 /** Same sign-in layout as /login and /setup, so the three feel like one flow. */
 export default function SetPasswordPage() {
   return (
-    <AuthShell title="Set your password" subtitle="You'll use it every time you sign in.">
+    <AuthShell path="/set-password" part="New password" title="Set your password" subtitle="You'll use it every time you log in.">
       <SetPasswordForm />
     </AuthShell>
   );

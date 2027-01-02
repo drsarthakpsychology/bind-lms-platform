@@ -12,7 +12,7 @@ export const maxDuration = 300;
 export const GET = appRoute({ auth: "admin" }, async ({ user }): Promise<WaitingSummary & { canWrite: boolean }> => ({ ...(await waitingSummary(createAdminClient())), canWrite: isSuperAdmin(user.profile) }));
 
 /** POST /api/app/v1/admin/emails/waiting: send what waits, most important first, up to today's allowance (super admin only). */
-export const POST = appRoute({ auth: "superAdmin" }, async ({ user, limitWrite }): Promise<WaitingRun> => {
+export const POST = appRoute({ auth: "superAdmin", once: true }, async ({ user, limitWrite }): Promise<WaitingRun> => {
   await limitWrite(`app:sendallwaiting:${user.profile.id}`, 5);
   const r = await sendWaitingEmailsAction();
   if (r.error) throw new ApiFail(r.error.startsWith("Only") ? "forbidden" : "unavailable", r.error);

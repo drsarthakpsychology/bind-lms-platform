@@ -477,7 +477,7 @@ describe("OPD teams: fixed weekday requests", () => {
     const r = await send(decide, `/clinic/admin/opd/day-requests/${id}`, T.admin, { decision: "approve" }, "POST", { id });
     G.db.from = from;
     expect(r.status).toBe(409);
-    expect(r.error!.message).toBe("Approved. The schedule did not update. Press Update schedule.");
+    expect(r.error!.message).toBe("Accepted. The schedule did not update. Press Update schedule.");
     expect((G.db.tables.clinic_day_requests![0] as { status: string }).status).toBe("approved");
     const added = (G.db.tables.notifications as unknown[]).slice(n0);
     expect(added).toHaveLength(1);

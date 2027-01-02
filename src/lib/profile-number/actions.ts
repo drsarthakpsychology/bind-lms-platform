@@ -13,7 +13,7 @@ import { askToHide, forgetNumberCheck, markTold } from "./store";
  */
 export async function continueWithNumber(raw: string, team: boolean): Promise<{ error: string | null }> {
   const me = await requireSession();
-  if (!me || me.role !== "student") return { error: "Please sign in again." };
+  if (!me || me.role !== "student") return { error: "Please log in again." };
   if (!(await rateLimitWrite(`number:${me.id}`, 20))) return { error: "Slow down a moment and try again." };
   const next = validNumber(typeof raw === "string" ? raw.slice(0, 40) : "");
   if (!next) return { error: "This number is not complete. Outside India, begin with + and the country code." };
@@ -31,7 +31,7 @@ export async function continueWithNumber(raw: string, team: boolean): Promise<{ 
 /** A reason instead of Continue: the number is hidden from the team at once, and they go on. The number as it stands there is kept when it is complete. */
 export async function hideWithReason(raw: string, reason: string, key: string): Promise<{ error: string | null }> {
   const me = await requireSession();
-  if (!me || me.role !== "student") return { error: "Please sign in again." };
+  if (!me || me.role !== "student") return { error: "Please log in again." };
   if (!(await rateLimitWrite(`number:${me.id}`, 20))) return { error: "Slow down a moment and try again." };
   const text = typeof reason === "string" ? reason.replace(/\r\n?/g, "\n").trim().slice(0, 2000) : "";
   if (!text) return { error: "Write a line first." };

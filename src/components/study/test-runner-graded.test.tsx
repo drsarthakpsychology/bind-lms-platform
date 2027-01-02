@@ -70,12 +70,12 @@ describe("server-graded module test", () => {
     expect(screen.getByText("2 / 2")).toBeInTheDocument();
   });
 
-  it("signed out: says to sign in, not to check the connection, and keeps the sitting", async () => {
+  it("logged out: says to sign in, not to check the connection, and keeps the sitting", async () => {
     const grade = vi.fn(async (): Promise<ModuleTestGrade> => ({ ok: false, signedOut: true }));
     render(<TestRunner items={withoutAnswers(full)} moduleId="mod" grade={grade} />);
     const submit = await sitAll("two");
     await act(async () => void fireEvent.click(submit));
-    expect(screen.getByRole("alert")).toHaveTextContent("You were signed out. Sign in again");
+    expect(screen.getByRole("alert")).toHaveTextContent("You were logged out. Log in again");
     expect(screen.getByRole("alert")).not.toHaveTextContent(/connection/);
     expect(screen.getByRole("button", { name: "Submit" })).toBeEnabled();
   });

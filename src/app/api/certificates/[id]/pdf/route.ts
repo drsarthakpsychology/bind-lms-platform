@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const me = await requireSession();
-  if (!me) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
+  if (!me) return NextResponse.json({ error: "Log in first." }, { status: 401 });
   const { id } = await ctx.params;
   const admin = createAdminClient();
   const row = await loadCredential(admin, normaliseCertificateId(id)).catch(() => "failed" as const);

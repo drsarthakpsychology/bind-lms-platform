@@ -85,18 +85,12 @@ export type TitleBarProps = {
   /** The words of the title are not a way to Today (a page of its own, such as Read a paper). */
   still?: boolean;
 };
-/** The title is in view, so Undo may take its place. A page that was scrolled down shows it above its foot instead. */
-const TitleSlot = React.createContext(false);
-/** Unseen, and never in the way of the Undo button that stands in its place. */
-const HIDDEN = { position: "absolute", opacity: 0, pointerEvents: "none" } as const;
-/** The title says what matters. A quick double tap on it goes to Today. */
+/** The title is the name of the page; the news is one line under it. A quick double tap on it goes to Today. */
 export function TitleBar({ title, over, onOver, under, back, side, still }: TitleBarProps) {
   const me = useSession((s) => s.me);
-  const useSlot = React.useContext(TitleSlot);
   const last = React.useRef(0);
   const looking = useViewingAsStudent();
   const home = looking ? "/home" : homeHref(me);
-  const undo = undoStore.use((s) => s.list.length > 0) && useSlot;
   const tap = () => {
     const now = Date.now();
     if (now - last.current < 320) openTab(home);
@@ -111,9 +105,8 @@ export function TitleBar({ title, over, onOver, under, back, side, still }: Titl
           </View>
         ) : null}
         {/* 8 above and below: a title of two lines begins beside the arrow and never stands on the first card. */}
-        <View style={{ flex: 1, minWidth: 0, paddingTop: undo || over ? 0 : 8, paddingBottom: undo ? 0 : 8 }}>
-          {undo ? <UndoBar /> : null}
-          {over && !undo ? (
+        <View style={{ flex: 1, minWidth: 0, paddingTop: over ? 0 : 8, paddingBottom: 8 }}>
+          {over ? (
             onOver ? (
               <Press onPress={onOver} label={`${over}. Change`} testID="title-over" style={{ flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", minHeight: target, marginTop: -4, marginBottom: -8, zIndex: 1 }}>
                 <T v="lead" tone="word">
@@ -127,7 +120,7 @@ export function TitleBar({ title, over, onOver, under, back, side, still }: Titl
               </T>
             )
           ) : null}
-          <Pressable accessible={false} onPress={still ? undefined : tap} style={[undo ? HIDDEN : null, Platform.OS === "web" ? ({ cursor: "default" } as object) : null]}>
+          <Pressable accessible={false} onPress={still ? undefined : tap} style={Platform.OS === "web" ? ({ cursor: "default" } as object) : null}>
             <T v="h1" testID="title" accessibilityRole="header" accessibilityActions={still ? undefined : [{ name: "magicTap", label: "Go to Today" }]} onAccessibilityAction={() => openTab(home)}>
               {title}
             </T>
@@ -205,22 +198,17 @@ export function Screen({ children, dock, strip, onRefresh, aside, list, scroll =
   const inner = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   React.useImperativeHandle(scrollRef, () => inner.current as React.ComponentRef<typeof ScrollView>, []);
   const y = React.useRef(0);
-  const [down, setDown] = React.useState(false);
+  // Always above the button or the bar at the bottom, never over the name of the page.
   const undoing = undoStore.use((s) => s.list.length > 0) && front;
-  const inTitle = !bare && !down && !list;
   const moved = (now: number) => {
     y.current = now;
-    // Only when the title goes out of sight or comes back, never for every step of the scroll.
-    const is = now > 36;
-    if (is !== down) setDown(is);
     onScroll?.(now);
   };
   const kb = useKeyboardHeight();
 
   const under = inTabs ? barHeight + barEdge + Math.max(0, insets.bottom - 4) : 0;
-  const undoFoot = undoing && !inTitle;
   const left = stripStore.use((s) => !!s.on) && inTabs;
-  const hasFoot = !!dock || !!strip || undoFoot || left;
+  const hasFoot = !!dock || !!strip || undoing || left;
   const bottom = under + (hasFoot ? foot : 0);
   useBottomTold(bottom || insets.bottom, front);
 
@@ -253,9 +241,7 @@ export function Screen({ children, dock, strip, onRefresh, aside, list, scroll =
   const pad = tablet ? 32 : gutter;
   const head = bare ? null : (
     <>
-      <TitleSlot.Provider value={inTitle}>
-        <TitleBar {...bar} side={inTabs && !bar.back ? <>{bar.side}<FirstActions /></> : bar.side} />
-      </TitleSlot.Provider>
+      <TitleBar {...bar} side={inTabs && !bar.back ? <>{bar.side}<FirstActions /></> : bar.side} />
       <Stroke on={busy} />
     </>
   );
@@ -317,7 +303,7 @@ export function Screen({ children, dock, strip, onRefresh, aside, list, scroll =
             <Animated.View pointerEvents="box-none" style={[{ position: "absolute", left: 0, right: 0, bottom: under }, lift]} onLayout={(e) => setFoot((was) => footHeight(e.nativeEvent.layout.height, was))}>
               <Fade height={14} colour={c.page} />
               <View style={{ backgroundColor: c.page, paddingHorizontal: pad, paddingBottom: inTabs ? 8 : 16 + insets.bottom, gap: 8 }}>
-                {undoFoot ? <UndoBar /> : null}
+                {undoing ? <UndoBar /> : null}
                 {strip ?? (left ? <Strip /> : null)}
                 {dock ? <View style={tablet ? { width: 420, alignSelf: "flex-end" } : null}>{dock}</View> : null}
               </View>

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type * as React from "react";
 import { redirect } from "next/navigation";
 import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
@@ -19,10 +20,13 @@ import { loadClock } from "@/lib/ops/clock";
 import { AdminTodayBlocks } from "./_v2/today-blocks";
 import { cookies } from "next/headers";
 import { COHORT_COOKIE, pickCohort } from "@/lib/admin/cohort-cookie";
+import { HomeWeekNow } from "./clinic/_ui/home-week-now";
 import { AdminHomeV2 } from "./_v2/home";
 import { QuickButtons, type QuickCounts } from "./_v2/quick";
 import { opdPapers } from "./clinic/opd-board/actions";
 import { btn } from "./_v2/kit";
+import { idOrNull } from "@/lib/clinic/schemas";
+import { decideTodayAction, undoTodayAction } from "./today-actions";
 
 const TODO_ICON: Record<AdminTodoIcon, React.ReactNode> = {
   shieldAlert: <ShieldAlert className="size-4" />,
@@ -41,13 +45,16 @@ const TODO_ICON: Record<AdminTodoIcon, React.ReactNode> = {
   messageCircleQuestion: <MessageCircleQuestion className="size-4" />,
 };
 
-export default async function AdminOverviewPage() {
+// A yes here keeps the student's notice back for ten seconds after the answer.
+export const maxDuration = 90;
+
+export default async function AdminOverviewPage({ searchParams }: { searchParams: Promise<{ cohort?: string }> }) {
   // Defence in depth: layouts don't re-render on every navigation, so the page
   // re-checks admin itself before reading data.
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
   const flags = await readFlags();
-  if (blocksFor(flags, me.role)) return <TodayPage me={me} />;
+  if (blocksFor(flags, me.role)) return <TodayPage me={me} cohort={idOrNull((await searchParams).cohort ?? null)} />;
   const v2 = uiV2For(flags, me.role);
   // The web Home also lists the clinic and doubt lines (todoWeb); the phone app keeps its own list.
   const [{ students, activeThisWeek, neverIn, onNow, dbPct, todoWeb, cohortCards, live, pendingSubmissions }, papers, needHelp] = await Promise.all([
@@ -73,6 +80,7 @@ export default async function AdminOverviewPage() {
     return (
       <AdminHomeV2
         quick={<QuickButtons counts={counts} />}
+        week={<Suspense fallback={null}><HomeWeekNow /></Suspense>}
         todo={todo.map((a) => ({ label: a.label, count: a.count, detail: a.detail, href: a.href }))}
         live={live}
         cohorts={cohortCards}
@@ -259,15 +267,17 @@ async function papersToReview(): Promise<number | undefined> {
   }
 }
 
-/** Rows of the older list that Blocks shows in "Waiting for you" already (by page), so nothing is counted twice. */
-const SHOWN = ["/admin/emails", "/admin/people", "/admin/submissions", "/admin/doubts", "/admin/clinic/requests"];
+/** Rows of the older list that Today shows already (by page), so nothing is counted twice. */
+const SHOWN = ["/admin/clinic", "/admin/emails", "/admin/people", "/admin/submissions", "/admin/doubts", "/admin/clinic/requests"];
 
-async function TodayPage({ me }: { me: NonNullable<Awaited<ReturnType<typeof requireAdmin>>> }) {
-  const [today, o, needHelp, clock] = await Promise.all([loadAdminToday(me, new Date().getTime()), loadAdminOverview({ clinic: true }), needHelpCount(), loadClock()]);
+async function TodayPage({ me, cohort }: { me: NonNullable<Awaited<ReturnType<typeof requireAdmin>>>; cohort: string | null }) {
+  const [today, o, needHelp, clock] = await Promise.all([loadAdminToday(me, new Date().getTime(), cohort), loadAdminOverview({ clinic: true }), needHelpCount(), loadClock()]);
   const also = o.todoWeb.filter((a) => !SHOWN.some((h) => a.href === h || a.href.startsWith(`${h}?`)));
   return (
     <AdminTodayBlocks
       today={today}
+      queue={{ decide: decideTodayAction, undo: undoTodayAction }}
+      calendar={<Suspense fallback={<div aria-hidden className="h-28" />}><HomeWeekNow /></Suspense>}
       also={also.map((a) => ({ label: a.label, count: a.count, detail: a.detail, href: a.href }))}
       dbPct={o.dbPct}
       clock={clock.state}

@@ -35,7 +35,8 @@ export function KlassPage() {
     <>
       <Screen
         {...batch.top}
-        title={tab === "people" ? (behind ? `${behind} are behind` : "Nobody is behind") : !mistakes.data ? "The class" : top ? `Many mix up ${top.label}` : "Not enough answers yet"}
+        title="The class"
+        under={tab === "people" ? (behind ? `${behind} are behind` : "Nobody is behind") : !mistakes.data ? undefined : top ? `Many mix up ${top.label}` : "Not enough answers yet"}
         back="/admin/teaching"
         testID="class"
         side={<Round icon="more" label="More" onPress={() => setPanel("more")} testID="class-more" />}
@@ -89,7 +90,7 @@ export function KlassPage() {
                         ))}
                       </Group>
                     ) : null}
-                    {behind ? <Row icon="people" title={`${plural(behind, "student")} ${behind === 1 ? "is" : "are"} behind`} sub="See who, and write to them" onPress={() => setTab("people")} testID="see-behind" /> : null}
+                    {behind ? <Row icon="people" title={`${plural(behind, "student")} ${behind === 1 ? "is" : "are"} behind`} sub="See who, and message them" onPress={() => setTab("people")} testID="see-behind" /> : null}
                   </>
                 ) : (
                   <>
@@ -98,7 +99,7 @@ export function KlassPage() {
                     {sort !== "behind" ? <Showing onClear={() => setSort("behind")}>{SORT[sort]}</Showing> : null}
                     {behind && may && sort === "behind" && !find ? (
                       <Quiet icon="message" onPress={() => open(`/admin/message/new?to=${people.filter((p) => p.behind).map((p) => p.id).join(",")}`)} testID="write-behind">
-                        {`Write to the ${behind} who are behind`}
+                        {`Message the ${behind} who are behind`}
                       </Quiet>
                     ) : null}
                   </>

@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 /** POST /api/app/v1/clinic/admin/requests/decide { source, id, decision: approve | decline | take_back, note? } */
-export const POST = appRoute({ auth: "superAdmin", sandbox: true }, async ({ user, body, limitWrite }): Promise<ClinicRequestDecideResult> => {
+export const POST = appRoute({ auth: "superAdmin", sandbox: true, once: true }, async ({ user, body, limitWrite }): Promise<ClinicRequestDecideResult> => {
   const b = await body(requestDecideSchema, 4096);
   await limitWrite(`app:clinic-admin:${user.profile.id}`, 120);
   return decideRequest(clinicDb(), b, user.profile.id, Date.now());

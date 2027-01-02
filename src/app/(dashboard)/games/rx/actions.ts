@@ -29,7 +29,7 @@ export type RxDeal = { ok: true; token: string; run: string; cases: PublicCase[]
 /** A new run: each kind's cases unseen first, then missed, right ones last (answer history). */
 export async function dealRxRun(mode: Mode): Promise<RxDeal> {
   const user = await currentUser();
-  if (!user) return { ok: false, error: "Please sign in again." };
+  if (!user) return { ok: false, error: "Please log in again." };
   const m: Mode = MODES.includes(mode) ? mode : "mixed";
   const now = Date.now();
   const run = `${now.toString(36)}${Math.floor(Math.random() * 1e9).toString(36)}`;
@@ -49,7 +49,7 @@ export type RxPick = { ok: true; token: string; step?: { right: boolean; correct
 export async function pickRxAnswer(input: { token: string; value: string }): Promise<RxPick> {
   const parsed = z.object({ token: z.string().min(10).max(2000), value: z.string().max(200) }).safeParse(input);
   const user = await currentUser();
-  if (!user) return { ok: false, error: "Please sign in again." };
+  if (!user) return { ok: false, error: "Please log in again." };
   const cur = parsed.success ? rxCurrent(user.id, parsed.data.token) : null;
   if (!parsed.success || !cur) return { ok: false, error: FAIL };
   const t = cur.token;

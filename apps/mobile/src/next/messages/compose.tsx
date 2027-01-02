@@ -32,7 +32,7 @@ const READY: { title: string; text: string }[] = [
   { title: "The OPD time has changed", text: "The next OPD starts at a different time. Please come at ... and bring your case sheets." },
   { title: "Bring your case sheets", text: "Please bring your filled case sheets tomorrow. Without them we cannot go through your cases." },
   { title: "The class has moved", text: "The next class is on ... at ... The room stays the same." },
-  { title: "Please write to me", text: "I tried to reach you. Please answer here when you see this." },
+  { title: "Please message me", text: "I tried to reach you. Please answer here when you see this." },
 ];
 
 /** Say something to one, some or all. */

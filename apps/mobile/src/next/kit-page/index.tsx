@@ -111,7 +111,7 @@ function Cards() {
       <Row lead={<Avatar name="Venkatasubramanian Raghunathan Chattopadhyay" />} title="Venkatasubramanian Raghunathan Chattopadhyay" sub="A very long name goes on the next line and is never cut" />
       <Row picked lead={<Avatar name="Kabir Mehta" />} title="Kabir Mehta" sub="Picked" onPress={() => undefined} />
       {undone ? null : (
-        <SwipeRow yes={{ word: "Approve", run: () => later({ word: "Approved", note: "Dev is told", show: () => setUndone(true), back: () => setUndone(false), run: async () => undefined, then: () => setUndone(false) }) }} more={{ run: () => say("More") }}>
+        <SwipeRow yes={{ word: "Approve", run: () => later({ policy: "draft.part", local: true, word: "Approved", note: "Dev is told", show: () => setUndone(true), back: () => setUndone(false), then: () => setUndone(false) }) }} more={{ run: () => say("More") }}>
           <Row lead={<Avatar name="Dev Patel" />} title="Dev Patel" sub="Leave, Friday. Swipe right for yes" />
         </SwipeRow>
       )}
@@ -275,7 +275,7 @@ function Telling() {
     <Stack gap={14}>
       <Beside min={9}>
         <Quiet onPress={() => say("Saved")}>One short line</Quiet>
-        <Quiet onPress={() => later({ word: "Approved", note: "Riya is told", run: async () => undefined })} testID="kit-undo">Undo for 10 seconds</Quiet>
+        <Quiet onPress={() => later({ policy: "draft.part", local: true, word: "Approved", note: "Riya is told" })} testID="kit-undo">Undo for 10 seconds</Quiet>
       </Beside>
       <Quiet onPress={() => setWon(true)} testID="kit-won">After a big step</Quiet>
       <Notice>3 emails did not arrive</Notice>

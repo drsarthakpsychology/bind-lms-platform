@@ -8,9 +8,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import nextConfig from "../../../next.config";
-import { ADMIN_ITEMS, ADMIN_SECTIONS, LECTURE_ONLY_ITEMS, STUDENT_ITEMS } from "./nav-config";
-import { ADMIN_MENU_ROWS } from "./admin-menu";
-import { ADMIN_TABS, LECTURE_ONLY_TABS, STUDENT_TABS, STUDENT_TABS_NO_STUDY } from "./bottom-tab-bar";
+import { LECTURE_ONLY_ITEMS, STUDENT_ITEMS } from "./nav-config";
+import { ADMIN_PAGES, ADMIN_PLACE_ITEMS } from "./admin-places";
+import { LECTURE_ONLY_TABS, STUDENT_TABS, STUDENT_TABS_NO_STUDY } from "./bottom-tab-bar";
 import { backTarget, defaultBack } from "./sections";
 import { STATIC_ENTRIES } from "@/lib/search/palette";
 import { BOARDS } from "@/lib/standing/boards";
@@ -66,15 +66,11 @@ describe("every menu link opens a page", () => {
   it("student menu, lecture-only menu and phone bars", () => {
     expect(missing(STUDENT_ITEMS.map((i) => i.href))).toEqual([]);
     expect(missing(LECTURE_ONLY_ITEMS.map((i) => i.href))).toEqual([]);
-    expect(missing([...STUDENT_TABS, ...STUDENT_TABS_NO_STUDY, ...LECTURE_ONLY_TABS, ...ADMIN_TABS].map((t) => t.href))).toEqual([]);
+    expect(missing([...STUDENT_TABS, ...STUDENT_TABS_NO_STUDY, ...LECTURE_ONLY_TABS].map((t) => t.href))).toEqual([]);
   });
 
-  it("admin places and their visible tabs", () => {
-    expect(missing(ADMIN_SECTIONS.flatMap((s) => [s.href, ...s.tabs.filter((t) => !t.hidden).map((t) => t.href)]))).toEqual([]);
-  });
-
-  it("every admin menu page (More screen, sidebar, search) opens a page", () => {
-    expect(missing([...ADMIN_MENU_ROWS.map((r) => r.href), ...ADMIN_ITEMS.map((i) => i.href)])).toEqual([]);
+  it("every admin page of the one menu list opens a page", () => {
+    expect(missing([...ADMIN_PAGES.map((p) => p.href), ...ADMIN_PLACE_ITEMS.map((i) => i.href)])).toEqual([]);
   });
 
   it("search entries, leaderboards, Practise and what older apps list", () => {
@@ -150,6 +146,7 @@ function isAppScreen(p: string): boolean {
 }
 // The cards of admin Today name the phone app's own server doors (under /api/app/v1): each must exist there.
 const DOOR_DIR = path.join("src", "lib", "today");
+const DOOR_FILE = path.join("src", "app", "(dashboard)", "notifications", "record-actions.ts");
 function isAppDoor(p: string): boolean {
   const walk = (dir: string, left: string[]): boolean => {
     if (!fs.existsSync(dir)) return false;
@@ -165,10 +162,8 @@ describe("no link in the source points to a missing page", () => {
   it("plain links", () => {
     const re = new RegExp(`["'\`](/(?:${PLACES})(?:/[a-z0-9-]+)*)/?(?:[?#][^"'\`]*)?["'\`]`, "g");
     const bad: string[] = [];
-    for (const { f, text } of FILES) for (const m of text.matchAll(re)) if (!resolves(m[1]) && !(f.startsWith(DOOR_DIR) && isAppDoor(m[1]))) bad.push(`${f}: ${m[1]}`);
-    // Admin tabs that only mark a place (hidden) are prefixes, not links.
-    const hidden = new Set(ADMIN_SECTIONS.flatMap((s) => s.tabs.filter((t) => t.hidden).map((t) => t.href)));
-    expect(bad.filter((b) => !hidden.has(b.split(": ")[1]))).toEqual([]);
+    for (const { f, text } of FILES) for (const m of text.matchAll(re)) if (!resolves(m[1]) && !((f.startsWith(DOOR_DIR) || f === DOOR_FILE) && isAppDoor(m[1]))) bad.push(`${f}: ${m[1]}`);
+    expect(bad).toEqual([]);
   });
 
   it("links built from a value (`/study/${id}`)", () => {
@@ -183,7 +178,7 @@ describe("no link in the source points to a missing page", () => {
           continue;
         }
         const p = `${m[1]}x${m[2].replace(/\$\{[^}]+\}/g, "x")}`;
-        if (!resolves(p) && !(f.startsWith(DOOR_DIR) && isAppDoor(p))) bad.push(`${f}: ${m[0]}`);
+        if (!resolves(p) && !((f.startsWith(DOOR_DIR) || f === DOOR_FILE) && isAppDoor(p))) bad.push(`${f}: ${m[0]}`);
       }
     }
     expect(bad).toEqual([]);

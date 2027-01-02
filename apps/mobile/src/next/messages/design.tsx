@@ -48,7 +48,7 @@ export function DesignPage() {
     const was = design;
     setAgain(false);
     if (blank) return setDesign(d);
-    later({ word: "Started new", note: "Your last email is one tap away", show: () => setDesign(d), back: () => setDesign(was), run: async () => undefined });
+    later({ policy: "draft.part", local: true, word: "Started new", note: "Your last email is one tap away", show: () => setDesign(d), back: () => setDesign(was) });
   };
   if (!write)
     return (
@@ -167,7 +167,7 @@ function PartPanel({ design, p, onClose }: { design: Design; p: DesignPart | nul
     if (!p) return;
     const was = design;
     onClose();
-    later({ word: `${PART_WORD[p.kind]} removed`, show: () => setDesign(dropPart(design, p.id)), back: () => setDesign(was), run: async () => undefined });
+    later({ policy: "draft.part", local: true, word: `${PART_WORD[p.kind]} removed`, show: () => setDesign(dropPart(design, p.id)), back: () => setDesign(was) });
   };
   return (
     <Panel

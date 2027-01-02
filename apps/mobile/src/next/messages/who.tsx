@@ -131,7 +131,7 @@ function PickPeople({ a, start, onDone, onBack }: { a: ReturnType<typeof useAudi
       onRefresh={a.refetch}
       dock={
         <Button icon="check" off={!on.length ? "Tick somebody first" : false} onPress={() => onDone(on)} testID="people-done">
-          {on.length ? `Write to ${count(on.length, "student")}` : "Write"}
+          {on.length ? `Message ${count(on.length, "student")}` : "Message"}
         </Button>
       }
       testID="message-people"

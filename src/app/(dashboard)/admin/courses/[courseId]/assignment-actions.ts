@@ -19,6 +19,7 @@ import {
   QUIZ_DB_STEP,
   type TaskSetup,
 } from "@/lib/course/task-default";
+import { CHANGED, revOf } from "@/lib/ops/seen";
 import { notifyTaskLive } from "@/lib/notify/tasks";
 
 /** Delete a task. Refused while students have sent work for it (choose No task instead). */
@@ -59,6 +60,10 @@ export type LessonTaskResult = {
   /** One plain line for the admin, when something saved only in part. */
   notice?: string | null;
   wentLive?: boolean;
+  /** Somebody else saved it since this page read it: nothing was written. */
+  changed?: boolean;
+  /** With `rev`, after a save that failed: how the task stands now. */
+  now?: LessonTaskLoaded;
 };
 
 type ExistingTask = { id: string; submission_type: string | null; is_published: boolean; due_at: string | null };
@@ -104,7 +109,17 @@ async function remarkQuiz(db: Awaited<ReturnType<typeof taskDb>>, assignmentId: 
  * and the quiz key need the SQL step and say so instead of failing. The kind
  * is locked once anyone has sent work. Going live sends the new-task notice.
  */
-export async function saveLessonTask(courseId: string, lessonId: string, title: string, setup: TaskSetup): Promise<LessonTaskResult> {
+export async function saveLessonTask(courseId: string, lessonId: string, title: string, setup: TaskSetup, /** From loadLessonTask, when the form opened. */ rev?: string): Promise<LessonTaskResult> {
+  if (typeof rev !== "string") return writeTask(courseId, lessonId, title, setup);
+  const before = await loadLessonTask(lessonId);
+  if (before.error) return { error: before.error };
+  if (before.rev !== rev) return { error: CHANGED, changed: true, now: before };
+  const r = await writeTask(courseId, lessonId, title, setup);
+  // A part may have been saved: the next Save starts from there.
+  return r.error ? { ...r, now: await loadLessonTask(lessonId) } : r;
+}
+
+async function writeTask(courseId: string, lessonId: string, title: string, setup: TaskSetup): Promise<LessonTaskResult> {
   const now = Date.now();
   try {
     const me = await requireSuperAdmin();
@@ -263,6 +278,8 @@ function revalidate(courseId: string, lessonId: string) {
 export type LessonTaskLoaded = {
   error: string | null;
   setup?: TaskSetup;
+  /** The mark of this setup. It goes back with the save. */
+  rev?: string;
   /** A task row exists (on or hidden). */
   exists?: boolean;
   /** Students can see it now. */
@@ -282,6 +299,11 @@ export type LessonTaskLoaded = {
  * ready for when the admin picks a kind.
  */
 export async function loadLessonTask(lessonId: string): Promise<LessonTaskLoaded> {
+  const r = await readTask(lessonId);
+  return r.setup ? { ...r, rev: revOf(r.setup) } : r;
+}
+
+async function readTask(lessonId: string): Promise<LessonTaskLoaded> {
   try {
     if (!(await requireSuperAdmin())) return { error: "Not authorized." };
     const db = await taskDb();

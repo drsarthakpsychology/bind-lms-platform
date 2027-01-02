@@ -9,7 +9,7 @@ import { useSunday, can } from "@/next/api/me";
 import { useUpdateNotice } from "@/next/frame/update";
 import { Beside, BlueCard, ErrorBox, Group, Notice, open, Round, Row, Screen, Skeleton, Waiting, type Fact } from "@/next/kit";
 import { MyFace } from "./character";
-import { roadTitle } from "./journey";
+import { letterLine, roadTitle } from "./journey";
 import { Door } from "./parts";
 import { Road } from "./road";
 import { useMyWords } from "@/next/api/website";
@@ -37,7 +37,7 @@ export function MePage() {
   const earned = achievements.data?.earned.filter((c) => c.status === "issued") ?? [];
   const certs = earned.filter((c) => c.type === "certificate").length;
   const badges = earned.length - certs;
-  const ask = asks?.items.find((r) => r.status === "waiting" || r.status === "preparing" || r.status === "ready");
+  const ask = letterLine(asks?.items ?? []);
   const showCerts = me?.access?.can?.achievements !== false;
   const owed = road?.missing.find((x) => x.id === "reflections" && !x.met);
   const facts: (Fact | null)[] = road
@@ -51,7 +51,7 @@ export function MePage() {
 
   if (waiting)
     return (
-      <Screen title={`You start on ${dayMonth(me?.startsOn)}`} onRefresh={() => again()} testID="me">
+      <Screen title="Me" under={`You start on ${dayMonth(me?.startsOn)}`} onRefresh={() => again()} testID="me">
         {update}
         <Who me={me} />
         <Row icon="help" title="Help" sub="Write to Kavya, or find an answer" to="/help" testID="me-help" />
@@ -59,7 +59,7 @@ export function MePage() {
       </Screen>
     );
   return (
-    <Screen title={road ? roadTitle(road) : "Me"} onRefresh={() => Promise.all([refresh(), again()])} testID="me">
+    <Screen title="Me" under={road ? roadTitle(road) : undefined} onRefresh={() => Promise.all([refresh(), again()])} testID="me">
       {update}
       <Who me={me} />
       {road ? (
@@ -88,7 +88,7 @@ export function MePage() {
       <Group title="From VIBHA">
         {showCerts ? <Row icon="certificate" title="Certificates and badges" sub={certs || badges ? [certs ? many(certs, "certificate") : null, badges ? many(badges, "badge") : null].filter(Boolean).join(", ") : "The first one comes sooner than you think"} to="/certificates" testID="me-certificates" /> : null}
         <Row icon="list" title="My record" sub={stamps ? `${many(stamps.hours.opd, "hour")} of OPD, ${many(stamps.sessions, "session")}` : "Cases, sessions and tests on one page"} to="/record" testID="me-record" />
-        <Row icon="paper" title="Letters" sub={ask ? `${KIND_TITLE[ask.kind]}: ${stateWords(ask).word.toLowerCase()}` : "Ask for a letter or a copy of your data"} to="/requests" testID="me-requests" />
+        <Row icon="paper" title="Letters" sub={ask ? `${KIND_TITLE[ask.kind]}: ${ask.status === "declined" ? "not this time. See why" : stateWords(ask).word.toLowerCase()}` : "Ask for a letter or a copy of your data"} to="/requests" testID="me-requests" />
         <Row icon="star" title="Saved" sub="Everything you kept" to="/saved" testID="me-saved" />
         {words?.mine || (words?.open && !words.ask) ? <Row icon="message" title="My words about VIBHA" sub={words.mine ? (words.mine.shown ? "On the website" : "Read it, change it, take it back") : "Three questions, when you like"} to="/my-words" testID="me-words" /> : null}
         {sunday && !fresh ? <Row icon="mail" title="The Sunday note" sub={`Up to ${dayMonth(sunday.to)}`} to="/sunday" testID="me-sunday" /> : null}

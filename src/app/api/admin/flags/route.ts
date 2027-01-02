@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireSuperAdmin } from "@/lib/auth/guards";
 import { auditQuietly } from "@/lib/auth/audit";
+import { plainState, type FlagStatus } from "@/lib/flags";
+import { CHANGED } from "@/lib/ops/seen";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -9,6 +11,8 @@ export const runtime = "nodejs";
 const schema = z.object({
   key: z.string().min(1).max(64),
   status: z.enum(["off", "live", "unlocked"]),
+  /** What the page showed. Left out: it saves as always. */
+  from: z.enum(["off", "live", "unlocked"]).optional(),
 });
 
 /**
@@ -26,6 +30,13 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "invalid body" }, { status: 400 });
 
   const admin = createAdminClient();
+  if (parsed.data.from) {
+    const { key, status, from } = parsed.data;
+    const { data } = await admin.from("feature_flags").select("status").eq("key", key).maybeSingle();
+    const now = (data as { status: FlagStatus | null } | null)?.status;
+    const plain = (x: FlagStatus) => plainState(key, x);
+    if (now && plain(now) !== plain(from) && plain(now) !== plain(status)) return NextResponse.json({ error: CHANGED, changed: true, now: plain(now) }, { status: 409 });
+  }
   const { error } = await admin
     .from("feature_flags")
     .update({

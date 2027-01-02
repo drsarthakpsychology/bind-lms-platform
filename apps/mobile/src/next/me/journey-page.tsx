@@ -1,11 +1,12 @@
 import * as React from "react";
 import { View } from "react-native";
 
+import { useAssignments } from "@/api/learn";
 import { useProgress } from "@/api/queries";
 import { daysBetween, todayIST } from "@/clinic/logic";
 import { can } from "@/next/api/me";
 import { Beside, Button, Card, Facts, Group, Link, Load, open, Panel, Press, Quiet, Row, Screen, T, useLook } from "@/next/kit";
-import { roadTitle, type Stop } from "./journey";
+import { openThings, roadTitle, type OpenThings, type Stop } from "./journey";
 import { badgeWord } from "./badge";
 import { Fig } from "./parts";
 import { InkStamp, StampGrid } from "./stamp";
@@ -21,7 +22,9 @@ const said = (s: Stop): string => {
 /** The road in full: every stamp on one sheet of paper, then what is still missing, then what you gathered on the way. */
 export function JourneyPage() {
   const l = useLook();
-  const { q, road, stamps, achievements, refresh } = useRoad();
+  const { q, road, stamps, achievements, asks, reflections, cases, refresh } = useRoad();
+  const tasks = useAssignments();
+  const now = openThings({ cases: cases ?? [], tasks: tasks.data?.items ?? [], reflections: reflections ?? [], asks: asks?.items ?? [], today: todayIST() });
   const learned = useProgress().data;
   const [at, setAt] = React.useState<Stop | null>(null);
   const badges = achievements.data?.earned.filter((c) => c.type === "badge" && c.status === "issued") ?? [];
@@ -29,14 +32,15 @@ export function JourneyPage() {
   const lectures = learned?.lectures.reduce((a, x) => a + x.completed, 0) ?? 0;
   const day = road?.from ? daysBetween(road.from, todayIST()) + 1 : 0;
   return (
-    <Screen title={road ? roadTitle(road) : "My journey"} back="/me" under={road?.from && !road.finished && day > 0 ? `Day ${day} since ${dayMonth(road.from)}` : undefined} onRefresh={refresh} testID="journey">
+    <Screen title={road ? roadTitle(road) : "My journey"} back="/me" under={road?.from && !road.finished && day > 0 ? `Day ${day} since ${dayMonth(road.from)}` : undefined} onRefresh={() => Promise.all([refresh(), tasks.refetch()])} testID="journey">
       <Load q={q} skeleton="card" what="your journey">
         {() => {
           if (!road) return null;
           const wide = l.width - 64;
           const cols = l.fit === "wide" ? (l.tablet ? 5 : 3) : 2;
           const size = Math.min(132, Math.floor(((l.tablet ? wide / 2 : wide) - (cols - 1) * 8) / cols));
-          const still = road.missing.filter((m) => !m.met);
+          // A reflection that is listed above is not said twice.
+          const still = road.missing.filter((m) => !m.met && !(m.id === "reflections" && reflections));
           const met = road.missing.filter((m) => m.met);
           return (
             <>
@@ -62,6 +66,7 @@ export function JourneyPage() {
                   })}
                 </StampGrid>
               </Card>
+              <OpenNow o={now} />
               {road.certificate ? (
                 <Button icon="certificate" onPress={() => open(`/certificate/${road.certificate!.credentialId}`)}>
                   See my certificate
@@ -114,6 +119,26 @@ export function JourneyPage() {
         {at ? <About stop={at} close={() => setAt(null)} asked={road?.of ?? 0} /> : null}
       </Panel>
     </Screen>
+  );
+}
+const SHOWN = 4;
+/** What is open: what came back, what is to do, what waits for VIBHA and what is done. Nothing when there is nothing at all. */
+function OpenNow({ o }: { o: OpenThings }) {
+  const [all, setAll] = React.useState(false);
+  const list = [...o.back.map((x) => ({ ...x, back: true })), ...o.todo.map((x) => ({ ...x, back: false }))];
+  if (!list.length && !o.waiting && !o.done) return null;
+  return (
+    <Group title="What is open">
+      {(all ? list : list.slice(0, SHOWN)).map((x) => (
+        <Row key={x.id} icon={x.back ? "undo" : x.icon} tone={x.back ? "problem" : x.late ? "careful" : undefined} title={x.title} sub={x.back ? `Sent back. ${x.sub ?? ""}`.trim() : ["To do", x.sub].filter(Boolean).join(". ")} to={x.to} testID={`open-${x.id}`} />
+      ))}
+      {list.length > SHOWN && !all ? <Quiet icon="list" onPress={() => setAll(true)} testID="open-all">{`${list.length - SHOWN} more`}</Quiet> : null}
+      {o.waiting || o.done || !list.length ? (
+        <Card>
+          <Facts items={[list.length ? null : { icon: "check", tone: "good", text: "Nothing for you to do" }, o.waiting ? { icon: "clock", text: `Waiting for VIBHA: ${o.waits}` } : null, o.done ? { icon: "check", tone: "good", text: `Done: ${o.did}` } : null]} />
+        </Card>
+      ) : null}
+    </Group>
   );
 }
 function dueLine(stops: Stop[]): string | null {

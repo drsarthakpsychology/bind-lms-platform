@@ -15,6 +15,7 @@ import { failedFrom, waitingFrom, wallFrom, type WallReport } from "@/admin/live
 import type * as W from "@/api/contract";
 import { SLOW_JOB_TIMEOUT_MS } from "@/api/client";
 import { ApiFailure } from "@/api/errors";
+import { queryClient } from "@/api/queries";
 import { queueWrite } from "@/api/queued";
 import { api } from "@/auth";
 import { readAdminCalls } from "@/calls/api";
@@ -121,6 +122,16 @@ export const useAsked = (studentId: string | null) =>
 /** One doubt or concern with all its answers. */
 export const useThread = (ref: string | null) => useQuery({ ...messagesQo.thread(ref ?? ""), enabled: !!ref });
 
+export type ConcernNotes = { ready: boolean; canWrite: boolean; notes: { id: string; body: string; author: string; createdAt: string }[] };
+const notesFrom = (v: unknown): ConcernNotes => {
+  const d = obj(v);
+  return { ready: d.ready === true, canWrite: d.canWrite === true, notes: arr(d.notes).map(obj).map((n) => ({ id: str(n.id), body: str(n.body), author: str(n.author, "An admin"), createdAt: str(n.createdAt) })).filter((n) => n.id) };
+};
+const notesKey = (ref: string) => ["next", "conversations", "notes", ref];
+/** What the admins wrote for themselves on a private concern. Not there before its database step, or on an older server: no box. */
+export const useConcernNotes = (ref: string | null) => useQuery({ queryKey: notesKey(ref ?? ""), enabled: !!ref, retry: false, queryFn: async () => notesFrom(await get(`/admin/doubts/${enc(ref!)}/notes`)) });
+export const keepNotes = (ref: string, v: ConcernNotes) => queryClient.setQueryData(notesKey(ref), v);
+
 /* ------------------------------------------------------- answering (M2) */
 
 export const HIDE_REASONS = ["It names or describes a real person", "It gives away answers", "The words hurt someone", "It does not belong here"] as const;
@@ -142,12 +153,16 @@ export const talkCalls = {
   },
   draft: async (ref: string): Promise<string> => str(obj(await api.post<unknown>(`/admin/doubts/${enc(ref)}/draft`, {})).text),
   hide: (ref: string, hidden: boolean, reason?: string) => api.post<unknown>(`/admin/doubts/${enc(ref)}/hide`, { hidden, ...(reason ? { reason } : {}) }),
+  /** A note only admins read. Answers the whole list. */
+  note: async (ref: string, text: string) => notesFrom(await queueWrite({ method: "POST", path: `/admin/doubts/${enc(ref)}/notes`, body: { text }, scope: `note:${ref}` })),
+  /** Without a reply. The reason is for the student. */
+  closeConcern: (ref: string, reason: string) => api.post<unknown>(`/admin/doubts/${enc(ref)}/close`, reason ? { reason } : {}),
   closeReport: (id: string) => api.post<unknown>(`/admin/wall-reports/${enc(id)}/close`, {}),
-  replyEmail: (id: string, text: string) => api.post<unknown>(`/admin/inbox/emails/${enc(id)}/reply`, { text }),
+  replyEmail: (id: string, text: string, key?: string) => api.post<unknown>(`/admin/inbox/emails/${enc(id)}/reply`, { text }, key ? { key } : undefined),
   /** Marked as read: it leaves the list, the email itself stays on the website. */
   archive: (id: string) => api.post<unknown>(`/admin/inbox/emails/${enc(id)}/read`, {}),
-  call: (body: W.CallDecideBody) => api.post<unknown>("/admin/calls/decide", body),
-  replyTeam: (updateId: string, text: string, memberId?: string) => api.post<unknown>(`/clinic/admin/team-updates/${enc(updateId)}/replies`, { text, ...(memberId ? { memberId } : {}) }),
+  call: (body: W.CallDecideBody, key?: string) => api.post<unknown>("/admin/calls/decide", body, key ? { key } : undefined),
+  replyTeam: (updateId: string, text: string, memberId?: string, key?: string) => api.post<unknown>(`/clinic/admin/team-updates/${enc(updateId)}/replies`, { text, ...(memberId ? { memberId } : {}) }, key ? { key } : undefined),
   removeTeam: (updateId: string) => api.del<unknown>(`/clinic/admin/team-updates/${enc(updateId)}`),
 };
 

@@ -11,8 +11,9 @@ import { readDayFacts } from "@/lib/points/data";
 import { liveAttendance } from "./admin";
 import { certAttendance, certStandings } from "./certificate-attendance";
 import { loadBundle, trackerRow, type Db } from "./data";
-import { adminUndoTap, answerLeftWhen, dayTapSchema, getOpdDay, leftWhenSchema, opdPeople, tapDay } from "./day-life";
+import { adminReached, adminUndoTap, answerLeftWhen, dayTapSchema, getOpdDay, leftWhenSchema, opdPeople, tapDay } from "./day-life";
 import { ADMIN, COHORT, opdSettings, seedOpd, sid } from "./engine/server-testkit";
+import { liveDay } from "./session-leave";
 import { getMyAttendance, getMyOpd } from "./student";
 import { attendanceCsv } from "./tracking-view";
 import { instant } from "./time";
@@ -51,6 +52,54 @@ const late = (n: number, minutes: 10 | 20 | 30 = 20) => ({ action: "late" as con
 const undo = (n: number, what: "reached" | "left" | "late") => ({ action: "undo" as const, what, date: DAY, clientId: cid(n) });
 
 beforeEach(() => notice.sent.mockClear());
+
+describe("an admin says that a student has reached", () => {
+  const body = { cohortId: COHORT, userId: A, date: DAY };
+  it("shows that an admin marked it, can be taken back, and a new tap of the student is the student's own", async () => {
+    const db = world();
+    expect((await adminReached(db, body, ADMIN, at("17:10"))).day.reached).toEqual({ at: ist("17:10"), arrivedAt: ist("17:10"), byAdmin: true });
+    expect((await getOpdDay(db, A, at("17:11"))).day!.reached).toMatchObject({ at: ist("17:10") });
+    expect((await adminUndoTap(db, { ...body, what: "reached" }, at("17:12"))).day.reached).toBeNull();
+    await tapDay(db, A, reached(1), at("17:15"));
+    const own = (await opdPeople(db, [COHORT], DAY, "evening")).people[A]!.day!.reached;
+    expect(own).toEqual({ at: ist("17:15"), arrivedAt: ist("17:15") });
+    // The student's own time stays when an admin presses after it.
+    expect((await adminReached(db, body, ADMIN, at("17:30"))).day.reached).toEqual(own);
+    expect(db.log.filter((l) => l.op !== "select" && l.table !== "clinic_day_taps")).toEqual([]);
+  });
+  it("only on the day, only for who is planned, not on leave and not when it was cancelled", async () => {
+    await expect(adminReached(world(), body, ADMIN, at("17:10", "2026-12-17"))).rejects.toMatchObject({ code: "conflict" });
+    await expect(adminReached(world(), { ...body, userId: C }, ADMIN, at("17:10"))).rejects.toMatchObject({ code: "conflict" });
+    const off = world();
+    off.tables.clinic_sessions![0]!.status = "cancelled";
+    await expect(adminReached(off, body, ADMIN, at("17:10"))).rejects.toMatchObject({ code: "conflict" });
+    const leave = world({ clinic_leave_requests: [{ id: "l", cohort_id: COHORT, user_id: A, kind: "leave", status: "approved", session_ids: [SES], created_at: ist("08:00") }] });
+    await expect(adminReached(leave, body, ADMIN, at("17:10"))).rejects.toMatchObject({ code: "conflict" });
+  });
+  it("before the column for who marked it: refused kindly and nothing is saved, and the list says so", async () => {
+    const db = world();
+    const live = await liveAttendance(db, SES, at("17:10"));
+    expect(await liveDay(db, live, at("17:10"))).not.toHaveProperty("reachedOff");
+    const from = db.from.bind(db);
+    db.from = ((t: string) => {
+      const q = from(t) as unknown as { select: (c: string) => unknown };
+      const select = q.select.bind(q);
+      q.select = (c) => (c === "reached_mark" ? { limit: async () => ({ data: null, error: { code: "42703", message: "column clinic_day_taps.reached_mark does not exist" } }) } : select(c));
+      return q;
+    }) as never;
+    await expect(adminReached(db, body, ADMIN, at("17:10"))).rejects.toMatchObject({ code: "unavailable", message: expect.stringContaining("Not switched on yet"), details: { reason: "not_ready" } });
+    expect(db.tables.clinic_day_taps ?? []).toEqual([]);
+    expect(await liveDay(db, live, at("17:10"))).toMatchObject({ dayReady: true, reachedOff: true });
+    // The student's own tap does not need it.
+    expect((await tapDay(db, A, reached(1), at("17:15"))).day!.reached).toMatchObject({ at: ist("17:15") });
+  });
+  it("who marked it is saved in the same write as the mark", async () => {
+    const db = world();
+    await adminReached(db, body, ADMIN, at("17:10"));
+    expect(db.log.filter((l) => l.op !== "select" && l.table === "clinic_day_taps")).toHaveLength(1);
+    expect(db.tables.clinic_day_taps).toMatchObject([{ reached_at: ist("17:10"), reached_mark: { by: ADMIN, at: ist("17:10") } }]);
+  });
+});
 
 describe("reached and left", () => {
   it("keeps the time of the tap and the time it arrived", async () => {
@@ -281,8 +330,8 @@ describe("never attendance", () => {
     const has = (re: RegExp) => files.filter((f) => re.test(readFileSync(f, "utf8"))).map((f) => f.slice(root.length + 1)).sort();
     // The copy of my data, deleting a person, and the list of database steps name the table; none of them counts anything. The missing papers card shows the two times next to the name.
     expect(has(/clinic_day_taps/)).toEqual(["lib/clinic/day-life.ts", "lib/clinic/papers-missing.ts", "lib/course-end/data-tables.ts", "lib/ops/pending-steps.ts", "lib/people/removal.ts"]);
-    // Admin Today only shows the two times on the live OPD card.
-    expect(has(/from "(@\/lib\/clinic|\.|\.\.)\/day-life"/)).toEqual(["app/api/app/v1/clinic/admin/opd/day/undo/route.ts", "app/api/app/v1/clinic/opd/day/left-when/route.ts", "app/api/app/v1/clinic/opd/day/route.ts", "lib/clinic/session-leave.ts", "lib/today/load.ts"]);
+    // The OPD calendar shows them beside the marks; admin Today only shows the two times on the live OPD card.
+    expect(has(/from "(@\/lib\/clinic|\.|\.\.)\/day-life"/)).toEqual(["app/api/app/v1/clinic/admin/opd/day/reached/route.ts", "app/api/app/v1/clinic/admin/opd/day/undo/route.ts", "app/api/app/v1/clinic/opd/day/left-when/route.ts", "app/api/app/v1/clinic/opd/day/route.ts", "lib/clinic/day-actions.ts", "lib/clinic/opd-days.ts", "lib/clinic/session-leave.ts", "lib/today/load.ts"]);
     const me = readFileSync(join(root, "lib/clinic/day-life.ts"), "utf8");
     expect(me).not.toMatch(/clinic_attendance|clinic_case_logs|clinic_case_records|clinic_case_papers/);
     const writes = [...me.matchAll(/from\("(\w+)"\)\s*\.(insert|update|upsert|delete)/g)].map((m) => m[1]);

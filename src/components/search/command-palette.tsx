@@ -3,8 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, ArrowRight, CornerDownLeft, Clock, X } from "lucide-react";
+import { Phone, Search, ArrowRight, CornerDownLeft, Clock, X } from "lucide-react";
 import { haptic } from "@/lib/haptics";
+import { mobileDisplay, telLink } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 import { groupEntries, mergeResults, searchPalette, serverEntries, startEntries, type PaletteEntry, type PaletteGroup, type ServerHit } from "@/lib/search/palette";
 import { addRecent } from "@/lib/search/engine";
@@ -318,8 +319,8 @@ export function CommandPalette({
                   const row = flat.indexOf(item);
                   const active = row === idx;
                   return (
+                    <div key={item.id} role="presentation" className="flex min-w-0 items-center">
                     <Link
-                      key={item.id}
                       href={item.href}
                       data-row={row}
                       id={`search-row-${row}`}
@@ -335,7 +336,7 @@ export function CommandPalette({
                       }}
                       onPointerEnter={(e) => e.pointerType === "mouse" && setIdx(row)}
                       className={cn(
-                        "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-left",
+                        "flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-2 text-left",
                         active && "bg-[color-mix(in_oklab,var(--brand)_12%,var(--card))] shadow-[inset_3px_0_0_var(--link)] dark:bg-accent",
                       )}
                     >
@@ -347,6 +348,12 @@ export function CommandPalette({
                       </span>
                       <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
                     </Link>
+                    {telLink(item.mobile) ? (
+                      <a href={telLink(item.mobile)!} aria-label={`Call ${item.label}, ${mobileDisplay(item.mobile)}`} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md px-2 text-caption font-semibold text-link hover:bg-accent">
+                        <Phone className="size-4" aria-hidden /> {mobileDisplay(item.mobile)}
+                      </a>
+                    ) : null}
+                    </div>
                   );
                 })}
               </div>

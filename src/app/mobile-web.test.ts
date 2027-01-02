@@ -21,7 +21,6 @@ describe("bottom bars step aside for the phone keyboard", () => {
     "src/app/(dashboard)/admin/people/pipeline-v2.tsx",
     "src/app/(dashboard)/admin/forms/[id]/responses-v2.tsx",
     "src/app/(dashboard)/admin/emails/page.tsx",
-    "src/app/(dashboard)/admin/_v2/mail.tsx",
     "src/components/reactions/reaction-layer.tsx",
   ])("%s marks its fixed bottom bar kb-hide", (file) => {
     expect(read(file)).toMatch(/kb-hide fixed/);

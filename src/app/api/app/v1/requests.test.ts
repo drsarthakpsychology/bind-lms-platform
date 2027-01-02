@@ -59,6 +59,11 @@ describe("POST /me/deletion-request", () => {
     const bell = G.db.tables.notifications.find((n) => n.user_id === ADMIN_ID);
     expect(bell).toMatchObject({ title: "Account deletion request", sent_by: STUDENT_ID });
     expect(h.push).toHaveBeenCalledWith(expect.any(Array), "messages");
+    // The notice has a way to the answer, and a locked phone shows neither the address nor the reason.
+    expect(bell!.body_html).toContain('href="/admin/remove"');
+    const sent = (h.push.mock.calls[0] as unknown as [{ link: string; lock: object }[]])[0][0]!;
+    expect(sent.link).toBe("/admin/remove");
+    expect(JSON.stringify(sent.lock)).not.toMatch(/finished|@/);
     expect(G.db.tables.profiles.find((p) => p.id === STUDENT_ID)).toBeTruthy();
   });
 

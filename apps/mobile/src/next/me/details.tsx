@@ -88,7 +88,7 @@ function NumberForm({ number, sees, done }: { number: string | null; sees: strin
   };
   return (
     <View style={{ gap: 14 }}>
-      <Field label="WhatsApp number" type="phone" value={v} onChange={(t) => (setV(t), setFault(null))} error={fault} auto help="For changes to your OPD, and to help you sign in." testID="number" />
+      <Field label="WhatsApp number" type="phone" value={v} onChange={(t) => (setV(t), setFault(null))} error={fault} auto help="For changes to your OPD, and to help you log in." testID="number" />
       <Button onPress={save} needsNet done="Saved" off={v.trim() === (number ?? "") ? "This is your number now" : false} testID="number-save">
         Save
       </Button>

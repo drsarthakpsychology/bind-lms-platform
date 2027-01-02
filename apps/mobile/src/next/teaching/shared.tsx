@@ -14,6 +14,7 @@ export function useBatchTop() {
   const many = b.list.length > 1;
   const panel = (
     <Panel open={open} onClose={() => setOpen(false)} title="Which batch?">
+      <T tone="soft">Teaching shows one batch at a time.</T>
       {b.list.map((x) => (
         <Row
           key={x.id}

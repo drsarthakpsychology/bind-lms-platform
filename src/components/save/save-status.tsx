@@ -8,7 +8,7 @@ import { flushOnExit, flushSaves, getSaveStatus, getServerSaveStatus, installSta
 export const SAVE_NOTE_TEXT = {
   offline: "You are offline. Your work is kept and will send when you are back.",
   retrying: "Couldn't save, retrying",
-  "signed-out": "Couldn't save. Sign in again to keep your work.",
+  "signed-out": "Couldn't save. Log in again to keep your work.",
   stale: "New version ready. Reload to keep saving.",
 } as const;
 

@@ -8,6 +8,7 @@ import { loadTaskRosterAll, type RosterStudent } from "@/lib/admin/task-roster";
 import { isMissingColumn, readTaskSettings, DEFAULT_TASK_SETTINGS } from "@/lib/course/assignment";
 import { checkPostLink } from "@/lib/course/post-link";
 import { kindOf, stateOf, TASK_KIND_LABELS, type TaskKind, type TaskState } from "@/lib/course/task";
+import { earlierDecisions, readDecisions, splitTries, tryBegan, type TaskDecision } from "@/lib/course/task-history";
 import { readStoredAnswers } from "@/lib/course/quiz";
 import { loadStudentAccess } from "@/lib/cohorts/access";
 import { decideContentAccess } from "@/lib/course/content-rules";
@@ -123,7 +124,12 @@ export type ReviewRow = {
   text: string | null;
   note: string | null;
   audioPath: string | null;
+  /** The newest try. */
   files: ReviewFile[];
+  /** Sent before "Do it again". */
+  earlierFiles: ReviewFile[];
+  /** Decisions before the one that stands, newest first. */
+  earlier: TaskDecision[];
   quiz: { right: number; total: number } | null;
   score: number | null;
   feedback: string | null;
@@ -254,7 +260,7 @@ type Admin = ReturnType<typeof createAdminClient>;
 /** Hand-ins of these tasks, with the new columns when they exist. `ready` false: the database step is not pasted. */
 async function readSubmissions(admin: Admin, assignmentIds: string[], withFiles: boolean): Promise<{ rows: Row[]; ready: boolean }> {
   if (!assignmentIds.length) return { rows: [], ready: true };
-  const files = withFiles ? ", submission_files(id, original_name, storage_path, format)" : "";
+  const files = withFiles ? ", submission_files(id, original_name, storage_path, format, created_at)" : "";
   const run = (cols: string) => allRowsIn<Row>(assignmentIds, (c) => admin.from("submissions").select(cols + files).in("assignment_id", c).order("id"));
   const full = await run(`${SUB_BASE}, ${SUB_EXTRA}`);
   if (!full.error) return { rows: full.data ?? [], ready: true };
@@ -357,12 +363,16 @@ async function buildLecture(
   for (const r of roster) people.set(r.id, r);
 
   const nameOf = (id: string) => displayName(people.get(id), id);
+  const history = await readDecisions(admin, subs.rows.filter((s) => s.reviewed_at).map((s) => String(s.id)));
   const rows: ReviewRow[] = [];
   const add = (p: RosterStudent, isOn: boolean) => {
     const s = subByUser.get(p.id) ?? null;
     const link = s ? linkOf(s, t.kind) : null;
     const me: LinkFacts | null = s && link ? { submissionId: String(s.id), userId: p.id, assignmentId: t.id, key: link.key, handle: link.handle } : null;
     const quiz = s ? readStoredAnswers(s.quiz_answers) : null;
+    const said = s ? history.get(String(s.id)) : undefined;
+    const tries = splitTries(((s?.submission_files as Row[] | null | undefined) ?? []) as (Row & { created_at?: string | null })[], s ? tryBegan({ status: str(s.status), redoCount: Number(s.redo_count) || 0, reviewedAt: str(s.reviewed_at) }, said) : null);
+    const file = (f: Row): ReviewFile => ({ id: String(f.id), name: String(f.original_name ?? "file"), format: str(f.format), storagePath: String(f.storage_path ?? "") });
     rows.push({
       studentId: p.id,
       name: displayName(p, p.id),
@@ -379,7 +389,9 @@ async function buildLecture(
       text: s && !(link && (t.kind === "linkedin" || t.kind === "link")) ? str(s.text_content) : null,
       note: s ? str(s.note) : null,
       audioPath: s ? str(s.audio_storage_path) : null,
-      files: s ? ((s.submission_files as Row[] | null) ?? []).map((f) => ({ id: String(f.id), name: String(f.original_name ?? "file"), format: str(f.format), storagePath: String(f.storage_path ?? "") })) : [],
+      files: tries.now.map(file),
+      earlierFiles: tries.earlier.map(file),
+      earlier: s ? earlierDecisions(str(s.status), said) : [],
       quiz: quiz ? { right: quiz.right, total: quiz.total } : null,
       score: s ? num(s.score) : null,
       feedback: s ? str(s.feedback) : null,
@@ -621,6 +633,15 @@ export async function loadStudentTasks(userId: string): Promise<{ tasks: Student
   return { tasks: out, mustDo: { sent: must.filter((x) => x.state !== "not_done").length, total: must.length } };
 }
 
+/** The history is read with the server key (after the page's own admin check); without the key there is none to show. */
+function serverKey(): unknown {
+  try {
+    return createAdminClient();
+  } catch {
+    return null;
+  }
+}
+
 // ===================================================== the cross-course list ===
 
 export type ReviewFilters = { courseFilter?: string | null; assignmentFilter?: string | null; statusFilter?: string | null; q?: string | null };
@@ -645,7 +666,7 @@ export async function loadSubmissionReview({ courseFilter, assignmentFilter, sta
   };
 
   const subsP = subsRead();
-  const FILE_COLS = "id, submission_id, original_name, storage_path, format";
+  const FILE_COLS = "id, submission_id, original_name, storage_path, format, created_at";
   const [{ data: submissions, error: subsError }, { data: assignments }, { data: lessons }, { data: courses }, { data: profiles }, { data: files }] = await Promise.all([
     subsP,
     supabase.from("assignments").select("id, lesson_id, title, prompt_text, submission_type"),
@@ -670,6 +691,7 @@ export async function loadSubmissionReview({ courseFilter, assignmentFilter, sta
     filesBySubmission.set(f.submission_id, list);
   }
 
+  const history = await readDecisions(serverKey(), ((submissions ?? []) as Row[]).filter((s) => s.reviewed_at).map((s) => String(s.id)));
   const needle = (q ?? "").trim().toLowerCase();
   const hidden = (await adminSight()).hiddenPeople;
   const enriched = ((submissions ?? []) as Row[])
@@ -680,6 +702,8 @@ export async function loadSubmissionReview({ courseFilter, assignmentFilter, sta
       const course = lesson ? coursesById.get(lesson.course_id) : undefined;
       const kind = kindOf((assignment?.submission_type as string | null) ?? null).kind;
       const link = linkOf(s, kind);
+      const said = history.get(s.id as string);
+      const tries = splitTries(filesBySubmission.get(s.id as string) ?? [], tryBegan({ status: s.status as string, redoCount: Number(s.redo_count) || 0, reviewedAt: str(s.reviewed_at) }, said));
       return {
         id: s.id as string,
         assignment_id: s.assignment_id as string,
@@ -706,7 +730,9 @@ export async function loadSubmissionReview({ courseFilter, assignmentFilter, sta
         courseTitle: course?.title ?? "Unknown course",
         studentEmail: emailsById.get(s.user_id) ?? (s.user_id as string),
         studentName: namesById.get(s.user_id)?.trim() || String(emailsById.get(s.user_id) ?? "").split("@")[0] || "Student",
-        files: filesBySubmission.get(s.id as string) ?? [],
+        files: tries.now,
+        earlierFiles: tries.earlier,
+        earlier: earlierDecisions(s.status as string, said),
       };
     })
     .filter((s) => {

@@ -15,6 +15,7 @@ export function PaletteWithPlaces({
   defaultOpen,
   onOpen,
   admin,
+  viewOnly = false,
 }: {
   /** Topics, medicines and the rest; null until they arrive. */
   list: PaletteEntry[] | null;
@@ -24,13 +25,15 @@ export function PaletteWithPlaces({
   defaultOpen: boolean;
   onOpen: () => void;
   admin: boolean;
+  /** A View Admin: pages for Super Admins only are left out. */
+  viewOnly?: boolean;
 }) {
   const blockedKey = blocked.join(",");
   const base = React.useMemo(() => {
     const allowed = !admin && scope === "lectures_only" ? lectureOnlyAllowed : undefined;
     const off = blockedKey ? blockedKey.split(",") : [];
-    return visibleEntries(STATIC_ENTRIES, { flags, isAdmin: admin, allowed, blocked: (href) => Boolean(blockedBy(href, off)) });
-  }, [flags, admin, scope, blockedKey]);
+    return visibleEntries(STATIC_ENTRIES, { flags, isAdmin: admin, viewOnly, allowed, blocked: (href) => Boolean(blockedBy(href, off)) });
+  }, [flags, admin, viewOnly, scope, blockedKey]);
   const entries = React.useMemo(() => (list ? [...base, ...list] : base), [base, list]);
   return <CommandPalette entries={entries} defaultOpen={defaultOpen} onOpen={onOpen} loading={!list} admin={admin} />;
 }

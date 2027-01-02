@@ -21,6 +21,8 @@ export async function tellHidden(doubtId: string, reason: string, by: string): P
       title: concern ? "Your message is closed for now" : "Your doubt is hidden for now",
       html: textToHtml(concern ? `${why}\n\nNothing else changes for you. You can write to us again.` : `We took "${String(data.title ?? "your doubt")}" off the board.\n\n${why}\n\nNothing else changes for you. You can ask it again in other words.`),
       sentBy: by,
+      // A locked phone shows no reason of a private concern.
+      ...(concern ? { lock: { body: "Open it to read more." } } : {}),
       batchId: batchIdFor(`doubt-hidden:${doubtId}:${why}`),
     });
     return !r.error && (r.created > 0 || r.alreadySent === true);

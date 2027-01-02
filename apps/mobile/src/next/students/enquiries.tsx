@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import type * as S from "../api/students";
 import { patchOne, studentsApi, useCanWrite, useEnquiries } from "../api/students";
-import { addDays, Avatar, Badge, Beside, Button, Card, Chips, Confirm, DateField, dayWords, Empty, Field, FilterButton, Group, later, Load, Notice, Options, Panel, Quiet, Round, Row, Rows, say, Screen, Search, Showing, SwipeRow, T, todayIn, useBack, useLook } from "../kit";
+import { addDays, Avatar, Badge, Beside, Button, Card, Chips, Confirm, confirmed, DateField, dayWords, Empty, Field, FilterButton, Group, later, Load, Notice, Options, Panel, Quiet, Round, Row, Rows, say, Screen, Search, Showing, SwipeRow, T, todayIn, useBack, useLook } from "../kit";
 import { ENQUIRY_SHOW, enquiryGroup, enquiryLine, firstOf, isDue, many, shownEnquiries, type EnquiryShow } from "./logic";
 import { ChoiceWrap } from "./list";
 import { write } from "./open";
@@ -12,12 +12,13 @@ import { act, LookOnly } from "./parts";
 const HOW: { id: string; title: string }[] = [{ id: "form", title: "A form" }, { id: "website", title: "The website" }, { id: "other", title: "Another way" }];
 type List = S.EnquiryList;
 
-/** Changes one enquiry at once, with Undo that puts everything back. */
+/** Changes one enquiry at once. */
 export function changeEnquiry(e: S.Enquiry, b: S.EnquiryChange, word: string, note?: string): void {
   let back = () => {};
   let backOne = () => {};
   const to = { ...(b.stage ? { stage: b.stage } : {}), ...(b.callBack !== undefined ? { callBack: b.callBack } : {}), ...(b.stage || b.touch ? { lastTouch: todayIn() } : {}) };
   later({
+    policy: "enquiry.change",
     word,
     note,
     show: () => {
@@ -29,17 +30,17 @@ export function changeEnquiry(e: S.Enquiry, b: S.EnquiryChange, word: string, no
     changes: "enquiry.change",
   });
 }
-export function payEnquiry(e: S.Enquiry, b: { amount: number | null; note: string } | null): void {
-  let back = () => {};
-  let backOne = () => {};
-  const to = { paid: b ? { amount: b.amount, day: todayIn() } : null, stage: b ? ("paid" as const) : e.stage === "paid" ? ("fee" as const) : e.stage };
-  later({
-    word: b ? `${firstOf(e.name)} paid${b.amount ? ` ₹${b.amount.toLocaleString("en-IN")}` : ""}` : `${firstOf(e.name)}: not paid`,
-    show: () => {
-      back = patchOne<List>("enquiries", (l) => ({ ...l, items: l.items.map((x) => (x.key === e.key ? { ...x, ...to } : x)) }));
-      backOne = patchOne<S.EnquiryPage>({ enquiry: e.key }, (x) => ({ ...x, ...to }));
-    },
-    back: () => (back(), backOne()),
+/** Paid, or not paid: money is asked first and shown only when the server has it. */
+export function payEnquiry(e: S.Enquiry, b: { amount: number | null; note: string } | null): Promise<boolean> {
+  const first = firstOf(e.name);
+  const sum = b?.amount ? `₹${b.amount.toLocaleString("en-IN")}` : "";
+  return confirmed({
+    policy: "enquiry.paid",
+    // For "paid" the panel with the sum is the question.
+    asked: !!b,
+    button: !!b,
+    ask: { title: `${first} has not paid?`, body: "The day, the sum and the note stay in the history.", yes: "Mark not paid" },
+    word: b ? `${first} paid${sum ? ` ${sum}` : ""}` : `${first}: not paid`,
     run: () => studentsApi.paid(e.key, b),
     changes: "enquiry.change",
   });
@@ -68,7 +69,8 @@ export default function EnquiriesPage() {
   const on = Number(show !== "contact") + Number(!!how);
   const chosen = all.filter((e) => picked?.includes(e.key));
   const pick = (key: string) => setPicked((p) => (p ? (p.includes(key) ? p.filter((x) => x !== key) : [...p, key]) : [key]));
-  const title = picking ? (picked.length ? `${picked.length} picked` : "Pick people") : !q.data ? "Enquiries" : due + fresh ? `${many(due + fresh, "person", "people")} to contact${due ? " today" : ""}` : "Nobody waits for you";
+  const title = picking ? (picked.length ? `${picked.length} picked` : "Pick people") : "Enquiries";
+  const news = picking || !q.data ? undefined : due + fresh ? `${many(due + fresh, "person", "people")} to contact${due ? " today" : ""}` : "Nobody waits for you";
   const head = q.data ? (
     <View style={{ gap: 12 }}>
       <LookOnly />
@@ -110,7 +112,7 @@ export default function EnquiriesPage() {
       body
     );
   };
-  const props = { title, back: "/admin/more", onRefresh: q.refetch, side: may && !picking && list.length > 1 ? <Round icon="check" label="Pick many" onPress={() => setPicked([])} testID="enquiry-pick" /> : undefined, testID: "enquiries" };
+  const props = { title, under: news, back: "/admin/more", onRefresh: q.refetch, side: may && !picking && list.length > 1 ? <Round icon="check" label="Pick many" onPress={() => setPicked([])} testID="enquiry-pick" /> : undefined, testID: "enquiries" };
   return (
     <>
       {q.data ? (
@@ -195,7 +197,7 @@ export function PaidPanel({ e, onClose }: { e: S.Enquiry; onClose: () => void })
   const [note, setNote] = React.useState("");
   const n = Number(amount.replace(/\D/g, "")) || null;
   return (
-    <Panel open onClose={onClose} title={`${firstOf(e.name)} paid`} foot={<Button icon="check" onPress={() => (onClose(), payEnquiry(e, { amount: n, note: note.trim() }))} testID="paid-yes">Mark paid</Button>}>
+    <Panel open onClose={onClose} title={`${firstOf(e.name)} paid`} foot={<Button icon="check" onPress={async () => { const ok = await payEnquiry(e, { amount: n, note: note.trim() }); if (ok) onClose(); return ok; }} testID="paid-yes">Mark paid</Button>}>
       <Field label="How much, in rupees" type="number" value={amount} onChange={setAmount} hint="Can stay empty" testID="paid-amount" max={9} />
       <Field label="Note" value={note} onChange={setNote} hint="By UPI, the first half" max={160} />
     </Panel>

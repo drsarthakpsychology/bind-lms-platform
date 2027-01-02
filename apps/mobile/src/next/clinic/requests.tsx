@@ -7,7 +7,7 @@ import { onlineCalls } from "@/clinic/online";
 import { planCalls } from "@/clinic/plan-api";
 import { roundCalls } from "@/clinic/rounds";
 import { api } from "@/auth";
-import { Button, Card, Empty, Group, later, Load, open, Quiet, Screen, T, Tabs, Waiting, type Action } from "@/next/kit";
+import { Button, Card, confirmed, Empty, Group, Load, open, Quiet, Screen, T, Tabs, Waiting, type Action } from "@/next/kit";
 import { useAsks, useEnded, useNotSent, useToday } from "./data";
 import { askWord, plural, type Ask } from "./logic";
 import { Say } from "./parts";
@@ -43,14 +43,13 @@ function Requests() {
   // As the form counts it: what waits for an answer is not free any more.
   const left = q.data ? q.data.left - q.data.pending : 0;
   const takeBack = (a: Ask) =>
-    later({
+    void confirmed({
+      policy: "request.takeBack",
+      ask: { title: "Take it back?", body: `${a.title}. You can ask again.`, yes: "Take it back" },
       word: "Taken back",
-      note: a.title,
-      show: () => setGone((g) => [...g, a.id]),
-      back: () => setGone((g) => g.filter((x) => x !== a.id)),
       run: () => TAKE[a.from](a.id),
       changes: CHANGES[a.from],
-    });
+    }).then((ok) => ok && setGone((g) => [...g, a.id]));
   const total = waiting.length + notSent.length;
   return (
     <Screen

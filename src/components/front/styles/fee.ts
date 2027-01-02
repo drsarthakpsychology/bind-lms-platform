@@ -17,6 +17,8 @@ export const FEE_CSS = String.raw`
 .f-chat{border:1.5px solid var(--deep);border-top:0;border-radius:0 0 3px 3px;padding:12px 14px 14px}
 .f-chat-to{font-size:15px;color:var(--deep);font-weight:600}
 .f-said{line-height:1.42;min-height:calc(5*1.42em);margin-top:2px}
+/* on a wider page the longest message takes three lines */
+@media(min-width:600px) and (max-width:999px){.f-said{min-height:calc(3*1.42em)}}
 .f-chat .btn{display:none}
 .p-refund{margin-top:16px;max-width:38em}
 @media(min-width:1000px){

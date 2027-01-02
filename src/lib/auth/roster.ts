@@ -168,15 +168,15 @@ export async function issueSetupLink(
 }
 
 /** The plain-text setup email. Carries a one-time link, never a password. */
-export function credentialsEmailBody(name: string, email: string, setupUrl: string, appUrl: string): string {
+export function credentialsEmailBody(name: string, email: string, setupUrl: string, appUrl: string, reset = false): string {
   return `Hi ${name},
 
-Your VIBHA School of Psychology account is ready.
+${reset ? "You asked for a new password. If it was not you, leave this email: nothing changes." : "Your VIBHA School of Psychology account is ready."}
 
 Set your password here (the link works once and expires in 3 days):
 ${setupUrl}
 
-Then sign in at ${appUrl}/login with ${email}.
+Then log in at ${appUrl}/login with ${email}.
 
 If the link has expired, reply to this email and we'll send a new one.
 
@@ -187,7 +187,7 @@ The VIBHA team`;
  * The setup email as ready-made HTML (inline styles only, email clients strip
  * <style> blocks). Brand colours: blue #1d44d8, lime #cdf24b, ink #111111.
  */
-export function credentialsEmailHtml(name: string, email: string, setupUrl: string, appUrl: string): string {
+export function credentialsEmailHtml(name: string, email: string, setupUrl: string, appUrl: string, reset = false): string {
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const n = esc(name);
   const e = esc(email);
@@ -201,9 +201,9 @@ export function credentialsEmailHtml(name: string, email: string, setupUrl: stri
     <tr><td style="background:#1d44d8;border:2px solid #111111;border-bottom:0;border-radius:14px 14px 0 0;padding:18px 28px;font-size:20px;font-weight:900;color:#cdf24b;">VIBHA</td></tr>
     <tr><td style="background:#ffffff;border:2px solid #111111;border-radius:0 0 14px 14px;padding:28px;">
       <h1 style="margin:0 0 8px;font-size:20px;line-height:1.3;color:#111111;">Hi ${n},</h1>
-      <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#111111;">Your VIBHA School of Psychology account is ready. Set your own password to get started.</p>
+      <p style="margin:0 0 20px;font-size:15px;line-height:1.5;color:#111111;">${reset ? "You asked for a new password. If it was not you, leave this email: nothing changes." : "Your VIBHA School of Psychology account is ready. Set your own password to get started."}</p>
       <p style="margin:0 0 20px;"><a href="${l}" style="display:inline-block;background:#cdf24b;color:#111111;border:2px solid #111111;border-radius:999px;padding:12px 24px;font-size:15px;font-weight:800;text-decoration:none;">Set my password</a></p>
-      <p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4d4d4d;">The link works once and expires in 3 days. Then sign in at <a href="${u}/login" style="color:#1d44d8;font-weight:700;">${u}/login</a> with ${e}.</p>
+      <p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#4d4d4d;">The link works once and expires in 3 days. Then log in at <a href="${u}/login" style="color:#1d44d8;font-weight:700;">${u}/login</a> with ${e}.</p>
       <p style="margin:0;font-size:13px;line-height:1.5;color:#4d4d4d;">If the button doesn't work, copy this link: ${l}</p>
       <p style="margin:16px 0 0;font-size:13px;color:#4d4d4d;">The VIBHA team</p>
     </td></tr>
@@ -356,9 +356,12 @@ export type SendDeps = {
   alreadyWaiting?: boolean;
   /** Who is sending (for the email_sends history log). Defaults to null. */
   sentBy?: string | null;
+  /** The person asked for it with "Forgot password?" (src/lib/auth/forgot.ts): the same link, other words. */
+  reset?: { name: string | null };
 };
 
 const LOGIN_SUBJECT = "Set up your VIBHA account";
+export const RESET_SUBJECT = "Your new password link for VIBHA";
 /** Shown for a login email that waits because today's allowance is used up. */
 export const LOGIN_WAITING = "Today's emails are used up. It is waiting and goes first when emails are sent again.";
 
@@ -376,7 +379,8 @@ export async function sendCredentialEmails(
   emails: string[],
   deps: SendDeps,
 ): Promise<{ sent: number; failed: number; queued: number; results: Array<{ email: string; ok: boolean; reason?: string; queued?: boolean }> }> {
-  const { admin, appUrl, sendEmail, sentBy = null, alreadyWaiting = false } = deps;
+  const { admin, appUrl, sendEmail, sentBy = null, alreadyWaiting = false, reset } = deps;
+  const subject = reset ? RESET_SUBJECT : LOGIN_SUBJECT;
   const results: Array<{ email: string; ok: boolean; reason?: string; queued?: boolean }> = [];
   let sent = 0;
   let failed = 0;
@@ -384,7 +388,7 @@ export async function sendCredentialEmails(
   // Once the allowance is used up, the rest wait without a new link (a new link would cancel the one they hold).
   let stopped = false;
   const wait = async (email: string, name: string) => {
-    if (!alreadyWaiting) await logEmailSend(admin, { recipient: email, name, subject: LOGIN_SUBJECT, templateId: "credential", status: "pending", errorReason: null, sentAt: null, sentBy });
+    if (!alreadyWaiting) await logEmailSend(admin, { recipient: email, name, subject, templateId: "credential", status: "pending", errorReason: null, sentAt: null, sentBy });
     await admin.from("credential_invites").update({ status: "pending", error_reason: null }).eq("email", email);
     queued++;
     results.push({ email, ok: false, queued: true, reason: LOGIN_WAITING });
@@ -408,7 +412,7 @@ export async function sendCredentialEmails(
       .select("name")
       .eq("email", email)
       .maybeSingle();
-    const name = (invite?.name as string | undefined) ?? email;
+    const name = (invite?.name as string | undefined) ?? (reset?.name?.trim() || email);
     if (stopped) {
       await wait(email, name);
       continue;
@@ -426,12 +430,11 @@ export async function sendCredentialEmails(
 
     // The ready-made HTML credential email: the text body is the fallback for
     // clients that can't render HTML.
-    const subject = LOGIN_SUBJECT;
     const res = await sendEmail(
       email,
       subject,
-      credentialsEmailBody(name, email, setupUrl, appUrl),
-      credentialsEmailHtml(name, email, setupUrl, appUrl),
+      credentialsEmailBody(name, email, setupUrl, appUrl, Boolean(reset)),
+      credentialsEmailHtml(name, email, setupUrl, appUrl, Boolean(reset)),
     );
 
     if (!res.ok && isAllowanceStop(res.error, res.code)) {

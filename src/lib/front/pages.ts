@@ -108,9 +108,8 @@ export const FRONT_PAGES = {
     body: CollegesPage,
   },
   "/waitlist": {
-    // The address of every older "Request an invitation" link: both names, so that nobody thinks it is another page.
-    title: "Ask for a Call, Request an Invitation",
-    description: "Ask to join VIBHA School of Psychology: practical psychology training and supervised internship in Ahmedabad and online. We call you back with your fee and dates.",
+    title: "Ask for a Call about the Internship",
+    description: "Leave your name and number. VIBHA School of Psychology calls you about the supervised psychology internship in Ahmedabad and online, with your fee and dates.",
     word: "Ask for a call",
     body: CallPage,
     css: CALL_CSS,

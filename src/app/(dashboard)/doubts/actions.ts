@@ -1,15 +1,16 @@
 "use server";
 
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireSession, requireSuperAdmin, requireSuperAdminSandbox } from "@/lib/auth/guards";
-import { denyUnlessGate } from "@/lib/auth/api-guard";
 import { createAdminClient } from "@/lib/supabase/server";
 import { loadMyCohorts } from "@/lib/cohorts/access";
 import { kindFor } from "@/lib/doubts/classify";
+import { DOUBTS_OFF, doubtsClosed } from "@/lib/doubts/gate";
 import { rateLimitWrite } from "@/lib/rate-limit";
 import { findPatientDetailsBy, patientDetailsMessage, type PatientDetail } from "@/lib/privacy/patient-details";
 import { notifyAdminsOfDoubt, notifyAskerOfReply } from "@/lib/notify/doubts";
+import { tellAdminsWaiting } from "@/lib/notify/admin-waiting";
 import { currentTestScope } from "@/lib/test-mode/server";
 import { TEST_MODE_REFUSED } from "@/lib/test-mode/rules";
 import { acceptConduct } from "@/lib/wall/conduct";
@@ -27,13 +28,11 @@ const cleanLines = (s: string, max: number) => whole(s.replace(/[^\S\n]+/g, " ")
 
 type Me = NonNullable<Awaited<ReturnType<typeof requireSession>>>;
 
-const DOUBTS_OFF = "Doubts is switched off for your account.";
-
-/** The signed-in caller, when Doubts is open to them (People -> Access can switch it off per student). */
-async function doubtsCaller(): Promise<{ me: Me } | { error: string }> {
+/** The signed-in caller, when Doubts is open to them (People -> Access can switch it off per student). Their own private concern (`doubtId`) always is. */
+async function doubtsCaller(doubtId?: string): Promise<{ me: Me } | { error: string }> {
   const me = await requireSession();
-  if (!me) return { error: "Please sign in again." };
-  if (await denyUnlessGate(me, { path: "/doubts" })) return { error: DOUBTS_OFF };
+  if (!me) return { error: "Please log in again." };
+  if (await doubtsClosed(me, isUuid(doubtId) ? doubtId : undefined)) return { error: DOUBTS_OFF };
   return { me };
 }
 
@@ -110,13 +109,16 @@ export async function askDoubt(input: {
   /** Saw the patient details warning and says it is wrong. The admin sees a mark. */
   falseAlarm?: boolean;
 }): Promise<R> {
-  const who = await doubtsCaller();
-  if ("error" in who) return { error: who.error };
-  const { me } = who;
-  if (input.expectUser && input.expectUser !== me.id) return { error: "That was written on another account." };
-  if (!(await rateLimitWrite(`doubt:${me.id}`, 20))) return { error: "Slow down a moment and try again." };
+  const me = await requireSession();
+  if (!me) return { error: "Please log in again." };
   const title = clean(input.title, 200);
   const body = cleanLines(input.body, 5000);
+  const place = cleanPlace(input.place);
+  const kind = kindFor(title, body, place?.wrong ? "doubt" : input.markAs);
+  // Doubts switched off closes the board, never a private message to the school.
+  if (kind !== "complaint" && (await doubtsClosed(me))) return { error: DOUBTS_OFF };
+  if (input.expectUser && input.expectUser !== me.id) return { error: "That was written on another account." };
+  if (!(await rateLimitWrite(`doubt:${me.id}`, 20))) return { error: "Slow down a moment and try again." };
   if (title.length < 3) return { error: "Write a short title for your doubt." };
   // A private concern goes only to the VIBHA team, and may hold the student's own number.
   const patient = input.markAs === "complaint" ? null : namesPatient(me, input.falseAlarm, title, body);
@@ -125,7 +127,6 @@ export async function askDoubt(input: {
   if (input.acceptConduct) await acceptConduct(me.id);
   // Try again after a lost answer: the same doubt from this student a moment ago is the one already posted.
   // (From the Ask button the id below does this, and two questions may get the same words.)
-  const place = cleanPlace(input.place);
   const fixedId = input.clientId ? idFor(me.id, input.clientId) : null;
   if (input.clientId && !place) {
     const same = await sameDoubtJustNow(me.id, title, body);
@@ -135,7 +136,6 @@ export async function askDoubt(input: {
   // The student picks their cohort implicitly: a doubt goes to the cohort they
   // belong to (the first one). Complaints carry no cohort. They go to the admin.
   const cohorts = await loadMyCohorts(me.id);
-  const kind = kindFor(title, body, place?.wrong ? "doubt" : input.markAs);
   const cohortId = kind === "complaint" ? null : (input.cohortId && cohorts.some((c) => c.id === input.cohortId) ? input.cohortId : cohorts[0]?.id ?? null);
 
   const admin = createAdminClient();
@@ -158,7 +158,7 @@ export async function askDoubt(input: {
  * posted a second time, also with other words (`earlier`: the words of the first try stand there).
  */
 export async function replyToDoubt(doubtId: string, body: string, falseAlarm?: boolean, key?: string): Promise<R & { earlier?: boolean }> {
-  const who = await doubtsCaller();
+  const who = await doubtsCaller(doubtId);
   if ("error" in who) return { error: who.error };
   const { me } = who;
   if (!(await rateLimitWrite(`doubtreply:${me.id}`, 40))) return { error: "Slow down a moment and try again." };
@@ -172,21 +172,29 @@ export async function replyToDoubt(doubtId: string, body: string, falseAlarm?: b
   const scope = await currentTestScope();
   if (scope && d.user_id !== scope.testUserId) return { error: TEST_MODE_REFUSED };
   const replyId = typeof key === "string" && /^[A-Za-z0-9_-]{8,100}$/.test(key) ? idFor(me.id, `reply:${doubtId}:${key}`) : null;
+  const id = replyId ?? randomUUID();
   const admin = createAdminClient();
-  const { error } = await admin.from("doubt_replies").insert({ ...(replyId ? { id: replyId } : {}), doubt_id: doubtId, user_id: me.id, body: text });
+  // The student writes again on their private concern: it waits for the school again, also when it was solved.
+  const wroteBack = d.kind === "complaint" && d.user_id === me.id;
+  if (wroteBack && d.status === "solved") {
+    const again = await admin.from("doubts").update({ status: "open", solved_reply_id: null, updated_at: new Date().toISOString() }).eq("id", doubtId).eq("status", "solved");
+    if (again.error) return { error: "Couldn't post your answer. Try again." };
+  }
+  const { error } = await admin.from("doubt_replies").insert({ id, doubt_id: doubtId, user_id: me.id, body: text });
   if (replyId && error?.code === "23505") {
     const { data: first } = await admin.from("doubt_replies").select("body").eq("id", replyId).maybeSingle();
     return { error: null, ...(first && first.body !== text ? { earlier: true } : {}) };
   }
   if (error) return { error: "Couldn't post your answer. Try again." };
-  await notifyAskerOfReply({ doubtId, replierId: me.id, body: text });
+  if (wroteBack) await notifyAdminsOfDoubt({ doubtId, title: "", body: "", kind: "complaint", askerId: me.id, again: true });
+  else await notifyAskerOfReply({ doubtId, replierId: me.id, body: text, teamReplyId: me.role === "admin" ? id : undefined });
   refresh(doubtId);
   return { error: null };
 }
 
 /** "This helped" on an answer (toggles). */
 export async function voteReply(doubtId: string, replyId: string, on: boolean): Promise<R> {
-  const who = await doubtsCaller();
+  const who = await doubtsCaller(doubtId);
   if ("error" in who) return { error: who.error };
   const { me } = who;
   if (!(await rateLimitWrite(`doubtvote:${me.id}`, 60))) return { error: "Slow down a moment and try again." };
@@ -203,7 +211,7 @@ export async function voteReply(doubtId: string, replyId: string, on: boolean): 
 
 /** The asker (or admin) marks an answer as the one that solved it. */
 export async function markSolved(doubtId: string, replyId: string | null): Promise<R> {
-  const who = await doubtsCaller();
+  const who = await doubtsCaller(doubtId);
   if ("error" in who) return { error: who.error };
   const { me } = who;
   if (!isUuid(doubtId)) return { error: "That doubt is gone." };
@@ -225,14 +233,14 @@ export async function markSolved(doubtId: string, replyId: string | null): Promi
   return { error: null };
 }
 
-/** The asker turns their own post into a complaint for the admin (or back). */
+/** The asker turns their own post into a private concern for the admin. Never back: what was written privately stays private. */
 export async function reclassifyMine(doubtId: string, kind: "doubt" | "complaint", cohortId: string | null): Promise<R> {
   const who = await doubtsCaller();
   if ("error" in who) return { error: who.error };
   const { me } = who;
   if (!isUuid(doubtId) || (kind !== "doubt" && kind !== "complaint")) return { error: "You can only change your own post." };
   const admin = createAdminClient();
-  const { data: d } = await admin.from("doubts").select("user_id").eq("id", doubtId).maybeSingle();
+  const { data: d } = await admin.from("doubts").select("user_id, kind").eq("id", doubtId).maybeSingle();
   if (!d) return { error: "You can only change your own post." };
   // Someone else's post: only the Super Admin, and in test mode only the test student's.
   if (d.user_id !== me.id) {
@@ -240,6 +248,7 @@ export async function reclassifyMine(doubtId: string, kind: "doubt" | "complaint
     const scope = await currentTestScope();
     if (scope && d.user_id !== scope.testUserId) return { error: TEST_MODE_REFUSED };
   }
+  if (d.kind === "complaint" && kind === "doubt") return { error: "A private message stays private. Ask it as a new doubt instead." };
   // Only a cohort the caller belongs to (admins: any); otherwise their first
   // cohort, like askDoubt.
   let cohort: string | null = null;
@@ -250,7 +259,9 @@ export async function reclassifyMine(doubtId: string, kind: "doubt" | "complaint
       cohort = cohortId && mine.some((c) => c.id === cohortId) ? cohortId : (mine[0]?.id ?? null);
     }
   }
-  await admin.from("doubts").update({ kind, cohort_id: cohort }).eq("id", doubtId);
+  const change = admin.from("doubts").update({ kind, cohort_id: cohort }).eq("id", doubtId);
+  const { error } = await (kind === "doubt" ? change.eq("kind", "doubt") : change);
+  if (error) return { error: "Couldn't change it. Try again." };
   refresh(doubtId);
   return { error: null };
 }
@@ -314,5 +325,6 @@ export async function reportDoubt(input: { doubtId: string; replyId?: string | n
     if (error.code === "42703" || error.code === "PGRST204" || error.code === "42P01" || /column|schema cache/i.test(error.message)) return { error: REPORT_NOT_READY };
     return { error: "Couldn't send your report. Try again." };
   }
+  tellAdminsWaiting(admin as unknown as Parameters<typeof tellAdminsWaiting>[0], { kind: "posts_reported", userId: me.id, what: "report" });
   return { error: null };
 }

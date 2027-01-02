@@ -25,7 +25,7 @@ const body = z.discriminatedUnion("op", [
  */
 export async function POST(req: Request) {
   const me = await currentPlayer();
-  if (!me) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+  if (!me) return NextResponse.json({ error: "Please log in again." }, { status: 401 });
   if (!rateLimitFast(me.id)) return NextResponse.json({ error: "Slow down." }, { status: 429 });
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Bad request." }, { status: 400 });

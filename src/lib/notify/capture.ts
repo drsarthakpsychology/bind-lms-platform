@@ -6,7 +6,7 @@ import type { NotifyInput } from "./send";
  * sendNotifications) hand their notice over here instead of sending it. Who captures decides what
  * happens to them (src/lib/notify/hold.ts: ten seconds of Undo). Outside of it nothing changes.
  */
-export type ClinicNotice = { userIds: readonly string[]; title: string; text: string; sentBy: string | null; link?: string; linkLabel?: string };
+export type ClinicNotice = { userIds: readonly string[]; title: string; text: string; sentBy: string | null; link?: string; linkLabel?: string; lock?: { title?: string; body: string } };
 export type HeldNotice = { via: "clinic"; input: ClinicNotice } | { via: "send"; input: NotifyInput };
 
 const store = new AsyncLocalStorage<HeldNotice[]>();

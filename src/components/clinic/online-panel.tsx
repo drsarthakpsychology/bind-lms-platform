@@ -23,7 +23,7 @@ export type OnlineActions = {
 
 const STATUS: Record<ClinicOnlineStatus, { text: string; tone: StatusTone }> = {
   pending: { text: "Waiting", tone: "warn" },
-  approved: { text: "Approved, present online", tone: "ok" },
+  approved: { text: "Accepted, present online", tone: "ok" },
   declined: { text: "Not approved", tone: "alert" },
   withdrawn: { text: "Withdrawn", tone: "quiet" },
 };

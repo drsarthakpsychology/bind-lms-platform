@@ -59,7 +59,9 @@ export function JournalPage() {
   };
   const remove = (e: Entry) =>
     later({
+      policy: "journal.remove",
       word: "Entry removed",
+      keep: [{ method: "DELETE", path: `/journal/${encodeURIComponent(e.id)}` }],
       show: () => setGone((g) => [...g, e.id]),
       back: () => setGone((g) => g.filter((x) => x !== e.id)),
       run: async () => {

@@ -8,7 +8,7 @@ import { CAN, opd, planKey, useBatchId, usePlan, useRound, useTeams, type Half, 
 import { Badge, Beside, BlueCard, Button, Calendar, Card, changed, Choices, Chips, Confirm, Counter, DateField, Empty, Field, Group, KeyValue, Load, Notice, open, openTab, Options, Panel, Quiet, Round as RoundButton, Row, say, Screen, Search, Segmented, StepLine, T, Tick, Ticks, TimeField, Toggle, Week } from "@/next/kit";
 import { dayOf, count, first, HALF, hour, list, plus, short, weekday, weekdayNo, batchSpan } from "./words";
 import { todayOf, useClock } from "./clock";
-import { act, Face, lookOnly, send, useBatchTop } from "./parts";
+import { act, Face, lookOnly, send, sure, useBatchTop } from "./parts";
 
 const STEPS = ["Ask", "Answers", "Check"];
 const PAGES = ["/admin/opd/ask", "/admin/opd/answers", "/admin/opd/check"];
@@ -54,7 +54,7 @@ export function AskPage() {
           </BlueCard>
           <Asked r={r} />
           {top.canWrite ? (
-            <Quiet icon="cross" onPress={() => act({ word: "Stopped asking", run: () => opd.stopRound(r.round!.id), waits: true, changes: "schedule.ask" })} testID="ask-stop">
+            <Quiet icon="cross" onPress={() => void sure({ policy: "opd.stop", ask: { title: "Stop asking?", body: "The old schedule stays.", yes: "Stop asking", tone: "problem" }, word: "Stopped asking", run: () => opd.stopRound(r.round!.id), changes: "schedule.ask" })} testID="ask-stop">
               Stop asking
             </Quiet>
           ) : null}
@@ -325,11 +325,11 @@ export function AnswersPage() {
         <Options
           items={[
             ...(open0 && waitN ? [{ icon: "calendar" as const, title: "Fill the schedule now", sub: `${waitN} have not answered`, onPress: () => setPanel("early"), testID: "more-fill" }] : []),
-            ...(open0 ? [{ icon: "lock" as const, title: "Close now", sub: "Nobody can answer after that", onPress: () => { setPanel(null); act({ word: "Closed", run: () => opd.closeRound(round!.id), changes: "schedule.ask" }); } }] : []),
+            ...(open0 ? [{ icon: "lock" as const, title: "Close now", sub: "Nobody can answer after that", onPress: () => { setPanel(null); act({ policy: "opd.small", word: "Closed", run: () => opd.closeRound(round!.id), changes: "schedule.ask" }); } }] : []),
             { icon: "clock", title: "Give more time", onPress: () => setPanel("time") },
             { icon: "plus", title: "Add students", sub: "By email", onPress: () => setPanel("add") },
             { icon: "pen", title: "Change the dates and seats", onPress: () => { setPanel(null); step(0); } },
-            { icon: "cross", tone: "problem", title: "Stop asking", sub: "The old schedule stays", onPress: () => { setPanel(null); act({ word: "Stopped asking", run: () => opd.stopRound(round!.id), waits: true, changes: "schedule.ask" }); } },
+            { icon: "cross", tone: "problem", title: "Stop asking", sub: "The old schedule stays", onPress: () => { setPanel(null); void sure({ policy: "opd.stop", ask: { title: "Stop asking?", body: "The old schedule stays.", yes: "Stop asking", tone: "problem" }, word: "Stopped asking", run: () => opd.stopRound(round!.id), changes: "schedule.ask" }); } },
           ]}
         />
       </Panel>
@@ -352,7 +352,7 @@ function LeadsPanel({ open: on, close, people, leads, roundId, need }: { open: b
   const sorted = [...people].sort((a, b) => Number(leads.includes(b.userId)) - Number(leads.includes(a.userId)));
   const side = (h: Half) => ids.filter((id) => people.find((p) => p.userId === id)?.timePref === h).length;
   return (
-    <Panel open={on} onClose={close} title="Who leads a team?" testID="sheet-leads" foot={<><T v="small">{`${side("morning")} for the morning, ${side("evening")} for the evening. About ${need} are needed.`}</T><Button off={ids.length ? false : "Choose somebody"} onPress={() => { close(); act({ word: `${count(ids.length, "lead")} chosen`, run: () => opd.setLeads(roundId, ids), changes: "schedule.change" }); }} testID="leads-save">{`Take these ${ids.length}`}</Button></>}>
+    <Panel open={on} onClose={close} title="Who leads a team?" testID="sheet-leads" foot={<><T v="small">{`${side("morning")} for the morning, ${side("evening")} for the evening. About ${need} are needed.`}</T><Button off={ids.length ? false : "Choose somebody"} onPress={() => { close(); act({ policy: "opd.small", word: `${count(ids.length, "lead")} chosen`, run: () => opd.setLeads(roundId, ids), changes: "schedule.change" }); }} testID="leads-save">{`Take these ${ids.length}`}</Button></>}>
       <Search value={find} onChange={setFind} />
       <Ticks items={sorted.filter((p) => !f || (p.name ?? "").toLowerCase().includes(f)).slice(0, 60).map((p) => ({ id: p.userId, title: p.name ?? "Student", sub: p.answered ? prefWords(p) : "Has not answered" }))} on={ids} onChange={(x) => setIds([...ids.filter((i) => x.includes(i)), ...x.filter((i) => !ids.includes(i))])} testID="leads" />
     </Panel>
@@ -362,7 +362,7 @@ function MoreTime({ open: on, close, roundId, last }: { open: boolean; close: ()
   const today = todayOf(useClock());
   const [d, setD] = React.useState(plus(today, 3));
   return (
-    <Panel open={on} onClose={close} title="Until when?" foot={<Button onPress={() => { close(); act({ word: `Open until ${short(d)}`, run: () => opd.moreTimeToAnswer(roundId, d, "21:00"), waits: true, changes: "schedule.ask" }); }}>{`Until ${short(d)}, 9 pm`}</Button>}>
+    <Panel open={on} onClose={close} title="Until when?" foot={<Button onPress={() => { close(); act({ policy: "opd.small", word: `Open until ${short(d)}`, run: () => opd.moreTimeToAnswer(roundId, d, "21:00"), changes: "schedule.ask" }); }}>{`Until ${short(d)}, 9 pm`}</Button>}>
       <Calendar value={d} onChange={setD} from={today} to={last} />
     </Panel>
   );
@@ -392,7 +392,7 @@ function OneAnswer({ p, close, roundId, from, to, weekdays }: { p: Person | null
       onClose={close}
       title={fill ? `When can ${name} come?` : (x.name ?? "Student")}
       testID="sheet-answer"
-      foot={fill ? <Button off={time === null ? "Morning, evening or either" : !days.length ? "Choose a day" : false} onPress={() => { close(); act({ word: `Saved for ${name}`, run: () => opd.answerFor(roundId, x.userId, { time: (["morning", "evening", "either"] as const)[time ?? 2]!, weekdays: days, away }), waits: true, changes: "schedule.change" }); }}>Save</Button> : undefined}
+      foot={fill ? <Button off={time === null ? "Morning, evening or either" : !days.length ? "Choose a day" : false} onPress={() => { close(); act({ policy: "opd.small", word: `Saved for ${name}`, run: () => opd.answerFor(roundId, x.userId, { time: (["morning", "evening", "either"] as const)[time ?? 2]!, weekdays: days, away }), changes: "schedule.change" }); }}>Save</Button> : undefined}
     >
       {fill ? (
         <>
@@ -407,9 +407,9 @@ function OneAnswer({ p, close, roundId, from, to, weekdays }: { p: Person | null
           <Options
             items={[
               { icon: "pen", title: x.answered ? `Change it for ${name}` : `Answer for ${name}`, onPress: () => setFill(true), testID: "answer-for" },
-              ...(x.answered && x.locked ? [{ icon: "undo" as const, title: `Let ${name} change it once more`, onPress: () => { close(); act({ word: `${name} can change it`, run: () => opd.letChange(roundId, x.userId), waits: true, changes: "schedule.change" }); } }] : []),
+              ...(x.answered && x.locked ? [{ icon: "undo" as const, title: `Let ${name} change it once more`, onPress: () => { close(); act({ policy: "opd.small", word: `${name} can change it`, run: () => opd.letChange(roundId, x.userId), changes: "schedule.change" }); } }] : []),
               { icon: "me", title: `Everything about ${name}`, onPress: () => { close(); open(`/admin/student/${x.userId}`); } },
-              { icon: "minus", tone: "problem", title: "Take off this list", sub: `${name} gets no OPD day in this schedule`, onPress: () => { close(); act({ word: `${name} is off the list`, run: () => opd.offList(roundId, x.userId), changes: "schedule.change" }); } },
+              { icon: "minus", tone: "problem", title: "Take off this list", sub: `${name} gets no OPD day in this schedule`, onPress: () => { close(); void sure({ policy: "opd.stop", ask: { title: `Take ${name} off this list?`, body: `${name} gets no OPD day in this schedule.`, yes: "Take off", tone: "problem" }, word: `${name} is off the list`, run: () => opd.offList(roundId, x.userId), changes: "schedule.change" }); } },
             ]}
           />
         </>
@@ -519,7 +519,7 @@ export function CheckPage() {
       </Screen>
       {top.panel}
       <Panel open={panel === "more"} onClose={() => setPanel(null)} title="More">
-        <Options items={[{ icon: "refresh", title: "Mix the teams again", sub: "What you changed by hand stays", onPress: () => void refill({ again: true, keepHand: true }), testID: "check-mix" }, { icon: "seat", title: "Other seats on some dates", onPress: () => setPanel("seats") }, { icon: "undo", tone: "problem", title: "Start again", sub: "This plan goes, the answers stay", onPress: () => { setPanel(null); act({ word: "The plan is gone", run: () => opd.dropPlan(id!), changes: "schedule.change" }); } }]} />
+        <Options items={[{ icon: "refresh", title: "Mix the teams again", sub: "What you changed by hand stays", onPress: () => void refill({ again: true, keepHand: true }), testID: "check-mix" }, { icon: "seat", title: "Other seats on some dates", onPress: () => setPanel("seats") }, { icon: "undo", tone: "problem", title: "Start again", sub: "This plan goes, the answers stay", onPress: () => { setPanel(null); void sure({ policy: "opd.stop", ask: { title: "Start again?", body: "This plan goes. The answers stay.", yes: "Start again", tone: "problem" }, word: "The plan is gone", run: () => opd.dropPlan(id!), changes: "schedule.change" }); } }]} />
       </Panel>
       <Panel open={panel === "publish"} onClose={() => setPanel(null)} title="Publish?" testID="sheet-publish" foot={<Button icon="send" needsNet done="Published" onPress={publish} testID="publish-go">{tell ? `Publish and tell ${people}` : "Publish"}</Button>}>
         <T>{`${people} students are told once, each with their own days. You can undo for 5 minutes, before they are told.`}</T>

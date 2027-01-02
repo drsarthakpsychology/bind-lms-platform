@@ -77,6 +77,8 @@ form?.addEventListener("submit", async (e) => {
   } else say(r?.error || note.dataset.failed, !r?.error || r.away);
 });
 form?.addEventListener("input", () => count("form_start"), { once: true });
+/* While the form is on screen the phone bar is away: it lay over the fields, and its green button stood beside the one of the form (styles/site.ts). */
+if (form && window.IntersectionObserver) new IntersectionObserver(([x]) => (root.dataset.form = x.isIntersecting ? "here" : "away"), { rootMargin: "0px 0px -60px" }).observe($("#call .c-call") ?? form);
 
 
 /* ------------------------------------------------------------ the homepage */

@@ -442,7 +442,7 @@ export function TestRunner({
       sent.current = false;
       setFailed(
         r.signedOut
-          ? "You were signed out. Sign in again in a new tab, then come back here and press Submit again."
+          ? "You were logged out. Log in again in a new tab, then come back here and press Submit again."
           : r.ended
             ? "Your access is paused or has ended, so this test can't be marked."
             : r.limited

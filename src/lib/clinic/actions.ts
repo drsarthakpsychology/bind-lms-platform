@@ -22,7 +22,7 @@ import * as scanFlow from "./scan-flow";
 import * as s from "./schemas";
 import * as requests from "./requests";
 import { waitingRequests } from "./requests-count";
-import { undoLeave } from "./session-leave";
+import { liveDay, undoLeave } from "./session-leave";
 import * as student from "./student";
 import { addDays, mondayOf } from "./time";
 import * as travel from "./travel";
@@ -180,7 +180,13 @@ export async function clinicShowCode(sessionId: string) {
   return run("admin", (p) => admin.showSessionCode(clinicDb(), id(sessionId), p.id, isSuperAdmin(p), Date.now()));
 }
 export async function clinicLiveAttendance(sessionId: string) {
-  return run("admin", () => admin.liveAttendance(clinicDb(), id(sessionId), Date.now()));
+  return run("admin", async () => {
+    const now = Date.now();
+    const live = await admin.liveAttendance(clinicDb(), id(sessionId), now);
+    // OPD: what students said (reached, left, late) stands beside the marks. The list never fails because of it.
+    const life = live.session.batch ? await liveDay(clinicDb(), live, now).catch(() => undefined) : undefined;
+    return life ? { ...live, life } : live;
+  });
 }
 export async function clinicManualMark(sessionId: string, input: unknown) {
   return run("super", (p) => admin.manualMark(clinicDb(), id(sessionId), parse(s.manualMarkSchema, input), p.id, Date.now()), "clinic-admin");

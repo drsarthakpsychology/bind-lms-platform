@@ -7,6 +7,7 @@ import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { fieldClass, labelClass } from "@/components/ds";
 import { LABELS, OCCUPATIONS, QUALIFICATIONS, STATES, type Details } from "@/lib/profile-details/fields";
+import { mergeSeen, mergedWords } from "@/lib/ops/merge";
 import type { DetailsChange } from "@/lib/profile-details/admin-edit";
 import { editSignIn, editStudentDetails } from "./details-edit-actions";
 
@@ -19,6 +20,8 @@ export function EditDetails({ userId, email, rollNumber, values, hasDetails, las
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [d, setD] = React.useState<Details>(values);
+  // As it stood when the box was opened: it goes along with the save.
+  const [seen, setSeen] = React.useState<Details>(values);
   const [errors, setErrors] = React.useState<Errors>({});
   const [msg, setMsg] = React.useState<string | null>(null);
   const [note, setNote] = React.useState<string | null>(null);
@@ -26,6 +29,7 @@ export function EditDetails({ userId, email, rollNumber, values, hasDetails, las
 
   const begin = () => {
     setD(values);
+    setSeen(values);
     setErrors({});
     setMsg(null);
     setNote(null);
@@ -38,7 +42,15 @@ export function EditDetails({ userId, email, rollNumber, values, hasDetails, las
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     start(async () => {
-      const r = await editStudentDetails(userId, d).catch(() => ({ error: "That did not go through. Check your connection and try again.", errors: undefined, note: undefined }));
+      const r = await editStudentDetails(userId, d, seen).catch(() => ({ error: "That did not go through. Check your connection and try again.", errors: undefined, note: undefined, changed: undefined, now: undefined }));
+      if (r.now) setSeen(r.now);
+      if (r.changed && r.now) {
+        const m = mergeSeen(seen, d, r.now);
+        setD(m.value);
+        setErrors({});
+        setMsg(mergedWords(m.both.map((k) => LABELS[k])));
+        return;
+      }
       if (r.error) {
         setErrors(r.errors ?? {});
         setMsg(r.error);
@@ -143,12 +155,18 @@ function ChangeOne({ userId, what, label, value, help }: { userId: string; what:
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [next, setNext] = React.useState(value);
+  const [seen, setSeen] = React.useState(value);
   const [said, setSaid] = React.useState<{ bad: boolean; text: string } | null>(null);
   const [pending, start] = React.useTransition();
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     start(async () => {
-      const r = await editSignIn(userId, { [what]: next }).catch(() => ({ error: "That did not go through. Check your connection and try again.", note: undefined }));
+      const r = await editSignIn(userId, { [what]: next }, seen).catch(() => ({ error: "That did not go through. Check your connection and try again.", note: undefined, is: undefined }));
+      if (r.is !== undefined) {
+        setSeen(r.is);
+        setSaid({ bad: true, text: `Changed by someone else just now. It is ${r.is || "empty"}. What you typed is still here, not saved.` });
+        return;
+      }
       setSaid(r.error ? { bad: true, text: r.error } : { bad: false, text: r.note ?? "Saved." });
       if (r.error) return;
       setOpen(false);
@@ -187,6 +205,7 @@ function ChangeOne({ userId, what, label, value, help }: { userId: string; what:
             variant="outline"
             onClick={() => {
               setNext(value);
+              setSeen(value);
               setSaid(null);
               setOpen(true);
             }}

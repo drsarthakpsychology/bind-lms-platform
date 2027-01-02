@@ -248,5 +248,5 @@ export function rangeText(r: { from: string; to: string; days: number }): string
 
 /** The status of a stretch in a few words ("" when it is in use). */
 export function rangeStatusText(status: ClinicOpdAwayRange["status"]): string {
-  return status === "pending" ? "Waiting for approval" : status === "declined" ? "Declined" : "";
+  return status === "pending" ? "Waiting for you" : status === "declined" ? "Declined" : "";
 }

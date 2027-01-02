@@ -121,7 +121,7 @@ export function useTalks(on = true) {
 export const canPutOff = (t: Talk): boolean => (t.state === "waiting" || t.state === "later") && cardKey(t) === null;
 
 export function putOffTalk(t: Talk, until: string, word: string): void {
-  later({ word, note: "Nobody sees a change", show: () => set(t.key, { until, at: t.at }), back: () => bringTalkBack(t), run: sendAsides, changes: "queue.later" });
+  later({ policy: "talk.later", word, note: "Nobody sees a change", show: () => set(t.key, { until, at: t.at }), back: () => bringTalkBack(t), run: sendAsides, changes: "queue.later" });
 }
 export function bringTalkBack(t: Talk): void {
   set(t.key, null);

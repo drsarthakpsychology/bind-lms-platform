@@ -9,6 +9,7 @@ import { addExtra, removeExtra } from "./admin";
 import { getMyLeave, getMyOpd } from "./student";
 import type { PaperStore } from "./papers/storage";
 import { liveAttendance } from "./admin";
+import { reviewerFile } from "./papers/review";
 import { acceptVisit, adminVisitCases, askAgain, decideVisit, myVisitCases, sendVisit, sendVisitBack, startVisitUpload, takeVisitBack, visitSendSchema, visitUploadSchema } from "./visit-cases";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
@@ -87,7 +88,7 @@ describe("one count and one PDF for an OPD day", () => {
     expect((await getMyLeave(w.db, S, COHORT, NEXT_DAY)).balance.used).toBe(0);
   });
 
-  it("one PDF for each case: several cases in one PDF, a missing one and the same file twice are refused, and nothing is handed in", async () => {
+  it("one PDF for each case: several cases in one PDF, and a missing one are refused; what is inside is never compared", async () => {
     const w = world();
     const up = await startVisitUpload(w.db, w.store, S, DAY, { clientId: id(1), bytes: 20, name: "all.pdf" }, NOW);
     w.files.set(up.uploadUrl.replace("https://r2.example/", ""), PDF);
@@ -96,9 +97,112 @@ describe("one count and one PDF for an OPD day", () => {
     await expect(sendVisit(w.db, w.store, S, DAY, { paperIds: [up.paperId], cases: 2, detailsRemoved: true }, NOW)).rejects.toThrow("Add one PDF for each case");
     const two = await startVisitUpload(w.db, w.store, S, DAY, { clientId: id(1, 2), bytes: 20, name: "again.pdf", caseNo: 2 }, NOW);
     w.files.set(two.uploadUrl.replace("https://r2.example/", ""), PDF);
-    await expect(sendVisit(w.db, w.store, S, DAY, { paperIds: [up.paperId, two.paperId], cases: 2, detailsRemoved: true }, NOW)).rejects.toThrow("Case 1 and case 2 are the same PDF");
-    expect(w.t().clinic_case_papers!.map((p) => p.status)).toEqual(["uploading", "uploading"]);
-    expect((await sendVisit(w.db, w.store, S, DAY, { paperId: up.paperId, cases: 1, detailsRemoved: true }, NOW))).toMatchObject({ state: "waiting", cases: 1 });
+    await expect(sendVisit(w.db, w.store, S, DAY, { paperIds: [up.paperId, two.paperId], cases: 2, detailsRemoved: true }, NOW)).resolves.toMatchObject({ state: "waiting", cases: 2 });
+  });
+
+  it("the reason can be for one PDF: the student sees which case, an older app reads it in the one line", async () => {
+    const w = world();
+    const { up, paperIds } = await w.send(3);
+    const told = vi.fn(async () => 1);
+    await decideVisit(w.db, ADMIN, up.paperId, { decision: "send_back", note: "Page 2 is missing", wrong: [paperIds[1]!] }, NOW, told);
+    const v = (await myVisitCases(w.db, S, COHORT, NOW)).visits[0]!;
+    expect(v).toMatchObject({ state: "sent_back", note: "Case 2: Page 2 is missing" });
+    expect(v.files!.map((f) => [f.fix, f.note])).toEqual([[false, null], [true, "Page 2 is missing"], [false, null]]);
+    expect(told).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining("case 2 of that day: Page 2 is missing") }));
+    // A PDF that is not of this day is refused.
+    await expect(decideVisit(w.db, ADMIN, up.paperId, { decision: "send_back", note: "x", wrong: [id(9)] }, NOW)).rejects.toThrow("newer PDF");
+    await takeVisitBack(w.db, ADMIN, up.paperId, NOW);
+    expect((await myVisitCases(w.db, S, COHORT, NOW)).visits[0]).toMatchObject({ state: "waiting", note: null });
+  });
+
+  it("the decisions before are kept and shown, without the one that stands", async () => {
+    const w = world();
+    const { up } = await w.send(1);
+    await sendVisitBack(w.db, ADMIN, up.paperId, "Too dark", NOW);
+    expect((await myVisitCases(w.db, S, COHORT, NOW)).visits[0]!.earlier).toEqual([]);
+    const again = await w.send(1, 2, NOW + 1000);
+    await sendVisitBack(w.db, ADMIN, again.up.paperId, "Page 2 is blank", NOW + 2000);
+    const want = [expect.objectContaining({ decision: "sent_back", reason: "Too dark" })];
+    expect((await myVisitCases(w.db, S, COHORT, NOW + 3000)).visits[0]!.earlier).toEqual(want);
+    expect((await adminVisitCases(w.db, ADMIN, COHORT, NOW + 3000)).sentBack[0]!.earlier).toEqual(want);
+  });
+
+  it("opened and not decided: closed for the student for half an hour, then a wrong file can be changed; the old screen cannot accept it unread", async () => {
+    const w = world();
+    const { up, paperIds } = await w.send(2);
+    await reviewerFile(w.db, w.store, ADMIN, up.paperId, false, NOW);
+    expect((await myVisitCases(w.db, S, COHORT, NOW + 60_000)).visits[0]!.canSend).toBe(false);
+    await expect(w.send(2, 2, NOW + 60_000)).rejects.toThrow("The admin is looking");
+    const later = NOW + 31 * 60_000;
+    expect((await myVisitCases(w.db, S, COHORT, later)).visits[0]!.canSend).toBe(true);
+    const fixed = await startVisitUpload(w.db, w.store, S, DAY, { clientId: id(3, 2), bytes: 20, name: "b.pdf", caseNo: 2 }, later);
+    w.files.set(fixed.uploadUrl.replace("https://r2.example/", ""), pdfOf(3, 2));
+    await sendVisit(w.db, w.store, S, DAY, { paperIds: [paperIds[0]!, fixed.paperId], cases: 2, detailsRemoved: true }, later);
+    await expect(decideVisit(w.db, ADMIN, up.paperId, { decision: "accept", cases: 2, papers: paperIds }, later)).rejects.toThrow("newer PDF");
+    await decideVisit(w.db, ADMIN, up.paperId, { decision: "accept", cases: 2, papers: [paperIds[0]!, fixed.paperId] }, later);
+    expect(await w.done(later)).toBe(2);
+  });
+
+  it("an older app that does not say what it showed: a PDF that came after the one it names is never accepted unread", async () => {
+    const w = world();
+    const { up, paperIds } = await w.send(2);
+    const fixed = await startVisitUpload(w.db, w.store, S, DAY, { clientId: id(3, 2), bytes: 20, name: "b.pdf", caseNo: 2 }, NOW + 1000);
+    w.files.set(fixed.uploadUrl.replace("https://r2.example/", ""), pdfOf(3, 2));
+    await sendVisit(w.db, w.store, S, DAY, { paperIds: [paperIds[0]!, fixed.paperId], cases: 2, detailsRemoved: true }, NOW + 1000);
+    await expect(decideVisit(w.db, ADMIN, up.paperId, { decision: "accept", cases: 2 }, NOW + 2000)).rejects.toThrow("newer PDF");
+    expect(await w.done()).toBe(0);
+    // Loaded again, the list leads with the newest one.
+    const row = (await adminVisitCases(w.db, ADMIN, COHORT, NOW + 3000)).waiting[0]!;
+    expect(row.paperId).toBe(fixed.paperId);
+    await decideVisit(w.db, ADMIN, row.paperId!, { decision: "accept", cases: 2 }, NOW + 3000);
+    expect(await w.done()).toBe(2);
+  });
+
+  it("a PDF of the day that is not a case is on the screen too, and does not stop Accept", async () => {
+    const w = world();
+    const { up, paperIds } = await w.send(2);
+    w.t().clinic_case_papers!.push({ ...w.t().clinic_case_papers![0]!, id: id(8), kind: "mmcq", client_id: id(8) });
+    const shown = (await adminVisitCases(w.db, ADMIN, COHORT, NOW)).waiting[0]!.files!.map((f) => f.paperId);
+    expect(shown).toHaveLength(3);
+    await expect(decideVisit(w.db, ADMIN, up.paperId, { decision: "accept", cases: 2, papers: [paperIds[0]!, id(8)] }, NOW)).rejects.toThrow("newer PDF");
+    await decideVisit(w.db, ADMIN, up.paperId, { decision: "accept", cases: 2, papers: shown }, NOW);
+    expect(await w.done()).toBe(2);
+  });
+
+  it("sent back for some cases: each of them needs its own new PDF before its reason goes", async () => {
+    for (const ticked of [[2], [2, 3], [1, 2, 3]]) {
+      const w = world();
+      const { up, paperIds } = await w.send(3);
+      await decideVisit(w.db, ADMIN, up.paperId, { decision: "send_back", note: "Page 2 is missing", wrong: ticked.map((n) => paperIds[n - 1]!) }, NOW);
+      const now = [...paperIds];
+      const change = async (n: number) => {
+        const one = await startVisitUpload(w.db, w.store, S, DAY, { clientId: id(4, n), bytes: 20, name: `new ${n}.pdf`, caseNo: n }, NOW + 1000);
+        w.files.set(one.uploadUrl.replace("https://r2.example/", ""), pdfOf(4, n));
+        now[n - 1] = one.paperId;
+      };
+      const send = () => sendVisit(w.db, w.store, S, DAY, { paperIds: now, cases: 3, detailsRemoved: true }, NOW + 1000);
+      if (!ticked.includes(1)) await change(1);
+      for (const n of ticked) {
+        await expect(send()).rejects.toThrow(now.every((p, i) => p === paperIds[i]) ? "Change the PDF that needs fixing" : `Case ${n} still needs a new PDF`);
+        expect((await myVisitCases(w.db, S, COHORT, NOW + 1000)).visits[0]).toMatchObject({ state: "sent_back", note: expect.stringContaining("Page 2 is missing") });
+        await change(n);
+      }
+      expect(await send()).toMatchObject({ state: "waiting", cases: 3, note: null });
+    }
+  });
+
+  it("without the decisions before, when nobody shows them: one read less", async () => {
+    const w = world();
+    await w.send(1);
+    const read = vi.spyOn(w.db, "from");
+    const asked = async (earlier: boolean) => {
+      read.mockClear();
+      const row = (await adminVisitCases(w.db, ADMIN, COHORT, NOW, { earlier })).waiting[0]!;
+      return ["earlier" in row, read.mock.calls.filter(([t]) => t === "clinic_opd_events").length];
+    };
+    const [has, reads] = await asked(true);
+    expect(has).toBe(true);
+    expect(await asked(false)).toEqual([false, Number(reads) - 1]);
   });
 
   it("one bad file of three: it says which case, and the admin sees nothing yet", async () => {

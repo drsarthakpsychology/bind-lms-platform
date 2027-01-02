@@ -64,6 +64,13 @@ export async function softAll<T>(build: () => { range: (a: number, b: number) =>
   return out;
 }
 
+/**
+ * How long a PDF stays closed for the student after an admin opened it. Opening marks it "under review"; if nobody
+ * decides, the student can change a wrong file again after this time. Opening it again starts the time anew.
+ */
+export const READING_MS = 30 * 60_000;
+export const isBeingRead = (p: { status: string; updated_at?: string | null }, now: number): boolean => p.status === "under_review" && now - Date.parse(p.updated_at ?? "") < READING_MS;
+
 /* ------------------------------------------------------------ rows */
 
 export type CaseSource = "opd" | "offline" | "admin";
@@ -441,7 +448,8 @@ export async function addOfflineCases(db: Db, who: Staff, body: z.infer<typeof o
     completion: body.verified ? "verified" : "completed",
     verified_by: body.verified ? who.id : null,
     verified_at: body.verified ? at : null,
-    paper_due_on: due,
+    // Checked by an admin: accepted as it is, no PDF is asked for.
+    paper_due_on: body.verified ? null : due,
     created_by: who.id,
   }));
   needStep((await db.from("clinic_case_records").insert(rows)) as Res<unknown>, null);
@@ -452,7 +460,7 @@ export async function addOfflineCases(db: Db, who: Staff, body: z.infer<typeof o
     entity_id: entryId,
     action: "case_added",
     actor: who.id,
-    after: { count: rows.length, source: "offline", verified: Boolean(body.verified), dueOn: due },
+    after: { count: rows.length, source: "offline", verified: Boolean(body.verified), dueOn: body.verified ? null : due },
     reason: body.reason ?? OFFLINE_NOTE,
   });
   await markDirty(db, body.cohortId, "offline_cases", now);
@@ -482,6 +490,11 @@ export async function correctCase(db: Db, who: Staff, caseId: string, body: z.in
     patch.completion = body.verified ? "verified" : "completed";
     patch.verified_by = body.verified ? who.id : null;
     patch.verified_at = body.verified ? at : null;
+    // Not checked any more: now a PDF is asked for, and one that was added as checked has no last day yet.
+    if (!body.verified && rec.source !== "opd" && !rec.paper_due_on) {
+      const rules = await paperRules(db, rec.cohort_id);
+      patch.paper_due_on = paperDueOn("offline", today, { doc_grace_days: rules.graceDays, offline_doc_days: rules.offlineDays });
+    }
   }
   if (body.void === true && rec.completion !== "void") {
     if (!body.reason?.trim()) throw new ApiFail("bad_request", "Say why this case is marked not done.");

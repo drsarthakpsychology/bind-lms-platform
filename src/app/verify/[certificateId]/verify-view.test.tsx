@@ -55,7 +55,7 @@ describe("/verify states", () => {
     expect(h).toContain('href="/verify/VIBHA-AAAA-BBBB-CCCC"');
   });
   it("says that the student joined online, only then", () => {
-    expect(html(facts({ online: true }))).toContain("<dt class=\"text-muted-foreground\">Joined</dt>");
+    expect(html(facts({ online: true }))).toContain("<dt>Joined</dt>");
     expect(html(facts({}))).not.toContain("Joined");
   });
   it("not issued and not found", () => {

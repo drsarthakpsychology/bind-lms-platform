@@ -37,3 +37,14 @@ export async function openNotification(profile: Pick<Profile, "id" | "role">, id
   const html = sanitizeRich((n.body_html as string | null) ?? textToHtml(String(n.body ?? "")));
   return { row: n as OpenedNotification["row"], justRead, from, html };
 }
+
+/** He reads the thread itself, so the notices about it are read too: the email that comes after two quiet days has no reason any more. Never stops the page. */
+export async function readNoticesOfDoubt(userId: string, doubtId: string): Promise<void> {
+  if (!/^[0-9a-f-]{36}$/i.test(doubtId)) return;
+  try {
+    const at = new Date().toISOString();
+    await createAdminClient().from("notifications").update({ read_at: at, opened_at: at }).eq("user_id", userId).is("read_at", null).like("body_html", `%/doubts/${doubtId}%`);
+  } catch {
+    // The thread matters more than a tick.
+  }
+}

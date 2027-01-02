@@ -7,16 +7,16 @@ import { SidebarGate } from "@/components/navigation/sidebar-gate";
 import { ShellContent } from "@/components/navigation/shell-content";
 import { TopBar } from "@/components/navigation/top-bar";
 import { SIDEBAR_BOOT_SCRIPT } from "@/components/navigation/sidebar-boot";
-import { ADMIN_ITEMS, ADMIN_SECTIONS, studentItems, withLecturesHref } from "@/components/navigation/nav-config";
-import { adminV2SidebarItems, v2SidebarItems } from "@/components/navigation/v2-config";
-import { BLOCKS_ADMIN_ITEMS, blocksStudentItems } from "@/components/navigation/blocks-config";
+import { studentItems, withLecturesHref } from "@/components/navigation/nav-config";
+import { v2SidebarItems } from "@/components/navigation/v2-config";
+import { ADMIN_PLACE_ITEMS } from "@/components/navigation/admin-places";
+import { blocksStudentItems } from "@/components/navigation/blocks-config";
 import { FeelLayer } from "@/components/ds/feel-layer";
 import { KeysHelp } from "@/components/navigation/keys-help";
 import { PaletteHost } from "@/components/search/palette-host";
 import { EnquiryBadge } from "@/components/admin/enquiry-count";
 import { navCountId } from "@/components/navigation/sections";
-import { InboxBadge } from "@/components/admin/inbox-badge";
-import { InboxLink } from "@/components/navigation/inbox-link";
+import { DoubtsBadge } from "@/components/admin/inbox-badge";
 import { AddPeopleHost } from "@/components/admin/add-people-host";
 import { ReactionLayer } from "@/components/reactions/reaction-layer";
 
@@ -46,8 +46,11 @@ export function AppShell({
   blocks = false,
   clinic = true,
   lecturesHref = "/courses",
+  viewOnly = false,
   children,
 }: {
+  /** A View Admin: search leaves out the pages only a Super Admin may open. */
+  viewOnly?: boolean;
   /** Where Lectures opens: the student's one course when they have exactly one (no redirect hop), else /courses. */
   lecturesHref?: string;
   /** The new design (ui_v2, lib/ui/v2.ts): five places, quiet chrome. Students and the admin side. */
@@ -77,17 +80,20 @@ export function AppShell({
   const v2Student = v2 && !isAdminView;
   // Admin side, new design: the same quiet chrome as students (five phone tabs with a More screen, regrouped sidebar).
   const v2Admin = v2 && isAdminView;
-  const items = blocks
-    ? isAdminView
-      ? BLOCKS_ADMIN_ITEMS
-      : withLecturesHref(blocksStudentItems({ scope, showStudy, blocked, flags, clinic }), lecturesHref)
-    : isAdminView ? (v2Admin ? adminV2SidebarItems(ADMIN_SECTIONS) : ADMIN_ITEMS) : withLecturesHref(v2Student ? v2SidebarItems({ scope, showStudy, blocked, flags }) : studentItems({ scope, showStudy, blocked, flags }), lecturesHref);
-  // Admissions in the menu says how many enquiries nobody has dealt with.
+  const items = isAdminView
+    ? ADMIN_PLACE_ITEMS
+    : withLecturesHref(blocks ? blocksStudentItems({ scope, showStudy, blocked, flags, clinic }) : v2Student ? v2SidebarItems({ scope, showStudy, blocked, flags }) : studentItems({ scope, showStudy, blocked, flags }), lecturesHref);
+  // More says how many enquiries nobody has dealt with, Messages how many doubts and concerns wait.
   const counts = isAdminView
     ? {
-        "/admin/people": (
+        "/admin/more": (
           <React.Suspense fallback={null}>
-            <EnquiryBadge id={navCountId("/admin/people")} />
+            <EnquiryBadge id={navCountId("/admin/more")} />
+          </React.Suspense>
+        ),
+        "/admin/emails": (
+          <React.Suspense fallback={null}>
+            <DoubtsBadge id={navCountId("/admin/emails")} />
           </React.Suspense>
         ),
       }
@@ -110,7 +116,7 @@ export function AppShell({
       </a>
       {/* Search palette: opens from the top bar, ⌘K or "/". */}
       <React.Suspense fallback={null}>
-        <PaletteHost isAdmin={isAdminView} flags={flags} blocked={blocked} scope={scope} />
+        <PaletteHost isAdmin={isAdminView} viewOnly={viewOnly} flags={flags} blocked={blocked} scope={scope} />
       </React.Suspense>
       {/* "?" shows the keys of the page. */}
       <KeysHelp />
@@ -133,16 +139,6 @@ export function AppShell({
         unread={unread}
         v2={v2Student || v2Admin}
         v2Chrome={v2}
-        inboxSlot={
-          isAdminView ? (
-            // New design on phones: logo, search and bell only; Inbox is on the More screen.
-            <span className={v2Admin ? "hidden md:contents" : "contents"}>
-              <React.Suspense fallback={<InboxLink count={0} />}>
-                <InboxBadge />
-              </React.Suspense>
-            </span>
-          ) : null
-        }
       />
 
       <div className="md:flex">

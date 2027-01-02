@@ -5,8 +5,8 @@ import { useLocalSearchParams } from "expo-router";
 import { ApiFailure, messageOf } from "@/api/errors";
 import { haptic } from "@/lib/haptics";
 import type * as S from "../api/students";
-import { patchStudents, studentsApi, useCanWrite } from "../api/students";
-import { Avatar, Badge, Button, changed, Field, later, open, Options, Panel, Picker, Quiet, Round, Row, say, SwipeRow, T, useLook, type Action } from "../kit";
+import { patchStudents, remindBody, studentsApi, useCanWrite } from "../api/students";
+import { Avatar, Badge, Button, changed, confirmed, Field, later, open, Options, Panel, Picker, Quiet, Round, Row, say, SwipeRow, T, useLook, type Action } from "../kit";
 import { facts, firstOf, many, NO_FILTER, type Filter } from "./logic";
 
 export const useId = (): string => {
@@ -48,42 +48,41 @@ export function LookOnly() {
   return useCanWrite() ? null : <T tone="soft">You can look, not change.</T>;
 }
 
-/** Sign in off or on, for one or many: at once, with Undo. */
+/** Sign in off or on, for one or many, at once. A pause has Undo: a wrong tap locks somebody out. */
 export function pause(list: Pick<S.Student, "id" | "name">[], on: boolean): void {
   const ids = list.map((s) => s.id);
   const who = list.length === 1 ? firstOf(list[0]!.name) : many(list.length, "student");
   let back = () => {};
   later({
+    policy: on ? "student.pause" : "student.allow",
     word: `${who} ${on ? "paused" : "can sign in again"}`,
     note: on ? "OPD days stay" : undefined,
     show: () => (back = patchStudents(ids, { state: on ? "paused" : "active", since: on ? new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10) : null })),
     back: () => back(),
     run: () => studentsApi.pause(ids, on),
-    undo: () => studentsApi.pause(ids, !on),
+    undo: on ? () => studentsApi.pause(ids, false) : undefined,
     changes: "student.pause",
   });
 }
-export function reopen(s: Pick<S.Student, "id" | "name">): void {
-  let back = () => {};
-  later({
+export function reopen(s: Pick<S.Student, "id" | "name">): Promise<boolean> {
+  return confirmed({
+    policy: "student.reopen",
+    ask: { title: `Take ${firstOf(s.name)} back?`, body: "They can sign in again. No OPD day comes back by itself.", yes: "Take back" },
     word: `${firstOf(s.name)} is back`,
-    note: "No OPD day comes back by itself",
-    show: () => (back = patchStudents([s.id], { state: "active", since: null })),
-    back: () => back(),
     run: () => studentsApi.reopen(s.id),
-    undo: () => studentsApi.end(s.id, ""),
     changes: "student.end",
   });
 }
-/** A short ready message, sent after the 10 seconds. */
+/** A short ready message. The phone waits the 10 seconds, so nobody is told before. */
 export function remind(ids: string[], about: "papers" | "tasks" | "quiet", who: string): void {
   let back = () => {};
   later({
+    policy: "student.remind",
     word: `Reminder to ${who}`,
-    note: "It goes in 10 seconds",
+    keep: [{ method: "POST", path: "/admin/messages", body: remindBody(ids, about) }],
     show: () => (back = patchStudents(ids, { wrote: true, already: "You wrote today" })),
     back: () => back(),
-    run: () => studentsApi.remind(ids, about),
+    run: (name) => studentsApi.remind(ids, about, name),
     changes: "message.send",
   });
 }
@@ -99,7 +98,8 @@ export const StudentRow = React.memo(function StudentRow({ s, filter = NO_FILTER
     <Row
       lead={<Avatar name={s.name} photo={s.photo} />}
       title={s.name}
-      sub={facts(s, filter)}
+      // An address never breaks in the middle.
+      sub={fix === "mobile" || fix === "mail" ? <T v="small" numberOfLines={1}>{facts(s, filter)}</T> : facts(s, filter)}
       more={
         why || fix || s.oftenLate || s.now ? (
           <View style={{ gap: 3, alignItems: "flex-start" }}>

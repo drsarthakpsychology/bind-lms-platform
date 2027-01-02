@@ -40,6 +40,8 @@ const base = { compulsory: true, cancelled: false, movedFrom: null, note: null }
 const leavings: Record<string, Record<string, Leaving & { was?: State["scans"][string] }>> = {};
 type Q = { question: string | null; asked: boolean; from: number };
 const questions: Record<string, Q> = {};
+/** The lecture that is the recording, by session. */
+const recordings: Record<string, string | null> = {};
 let seeded: State | null = null;
 let lastPast = "";
 
@@ -133,6 +135,14 @@ function questionPage(s: State, id: string) {
   const n = q?.question && over ? Math.min(there.length, 14, Math.floor(secs / 3)) : 0;
   return mockOk({ v: 1, ready: true, canWrite: true, sessionId: id, question: q?.question ?? null, askNow: over && !q?.asked, canChange: n === 0, present: there.length, skipped: n > 10 ? 3 : 0, answers: there.slice(0, n).map((p, i) => ({ userId: p.id, name: p.name, answer: SAID[i % SAID.length], at: new Date().toISOString() })) });
 }
+function recordingPage(s: State, id: string, canWrite: boolean) {
+  seedLectures();
+  const x = s.sessions.find((y) => y.id === id);
+  const ready = !!x && !x.cancelled && !x.kind.startsWith("opd") && (x.date < today || !!s.tracking?.[id]?.endedAt);
+  const lectures = ready ? opsMock.state().lessons.filter((c) => c.published).flatMap((c) => c.lessons.filter((l) => l.status === "unlocked" && l.video === "ready" && x.cohortIds.some((b) => shared[b]?.has(l.id))).map((l) => ({ id: l.id, title: l.title, week: l.week, courseTitle: c.title }))).reverse() : [];
+  const on = lectures.find((l) => l.id === recordings[id]);
+  return mockOk({ v: 1, ready, canWrite, sessionId: id, linked: on ? { id: on.id, title: on.title } : null, lectures });
+}
 function stepsOf(s: State, id: string) {
   const t = s.tracking?.[id];
   if (!t) return {};
@@ -218,6 +228,12 @@ function sessions(ask: MockAsk): ReturnType<typeof clinicRoute> {
     if (write) return null;
     questions[m[0]!] = { question: (ask.body.question as string | null) ?? null, asked: true, from: Date.now() };
     return questionPage(s, m[0]!);
+  }
+  if ((m = is("GET", "/clinic/admin/sessions/:id/recording"))) return recordingPage(s, m[0]!, ask.side === "admin");
+  if ((m = is("PUT", "/clinic/admin/sessions/:id/recording"))) {
+    if (write) return null;
+    recordings[m[0]!] = (ask.body.lessonId as string | null) ?? null;
+    return recordingPage(s, m[0]!, true);
   }
   if ((m = is("POST", "/clinic/admin/sessions/:id/tracking")) && ask.body.action === "undo_start") {
     delete s.tracking?.[m[0]!];

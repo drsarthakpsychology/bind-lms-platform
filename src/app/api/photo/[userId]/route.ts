@@ -14,7 +14,7 @@ const say = (body: Record<string, unknown>, status = 200) => NextResponse.json(b
 export async function GET(request: NextRequest, ctx: Ctx) {
   if (!isSameOrigin(request)) return say({ error: "Forbidden origin." }, 403);
   const me = await requireSession();
-  if (!me) return say({ error: "Not signed in." }, 401);
+  if (!me) return say({ error: "Not logged in." }, 401);
   return photoResponse(await photoFile(me, (await ctx.params).userId, request.nextUrl.searchParams.get("s") === "1"));
 }
 
@@ -23,7 +23,7 @@ export async function PUT(request: NextRequest, ctx: Ctx) {
   if (!isSameOrigin(request)) return say({ error: "Forbidden origin." }, 403);
   const { userId } = await ctx.params;
   const me = await requireSession();
-  if (!me) return say({ error: "Please sign in again." }, 401);
+  if (!me) return say({ error: "Please log in again." }, 401);
   if (me.id !== userId && !(await requireSuperAdmin())) return say({ error: "You can't change this photo." }, 403);
   if (!(await rateLimitWrite(`photo:${me.id}`, 20))) return say({ error: "Wait a minute and try again.", later: true }, 429);
   if (Number(request.headers.get("content-length") ?? 0) > PHOTO_MAX_BYTES) return say({ error: "That photo is too large. Try another one." }, 413);
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest, ctx: Ctx) {
   const act = request.nextUrl.searchParams.get("do");
   if (act === "later") {
     const me = await requireSession();
-    if (!me || me.id !== userId) return say({ error: "Please sign in again." }, 401);
+    if (!me || me.id !== userId) return say({ error: "Please log in again." }, 401);
     return (await photoLater(me.id)) ? say({ ok: true }) : say({ error: "That did not go through. Try again." }, 500);
   }
   if (act === "again") {

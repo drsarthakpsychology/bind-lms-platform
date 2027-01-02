@@ -18,7 +18,7 @@ type Errors = Partial<Record<keyof Details, string>>;
  */
 export async function submitMyDetails(raw: Partial<Details>, confirmed: boolean): Promise<{ error: string | null; errors?: Errors }> {
   const profile = await requireSession();
-  if (!profile) return { error: "Please sign in again." };
+  if (!profile) return { error: "Please log in again." };
   if (!confirmed) return { error: "Tick the box to confirm your details are correct." };
   const r = checkDetails(raw);
   if (!r.ok) return { error: "Some details need fixing.", errors: r.errors };

@@ -1,5 +1,6 @@
 import type { RosterRow } from "@/clinic/contract";
 import { sessionCalls, sessionKey, type SessionPage } from "@/next/api/teaching";
+import { laterHeld } from "@/next/held";
 import { later, open } from "@/next/kit";
 import { attempt, patch } from "./shared";
 import { firstName } from "./words";
@@ -67,6 +68,7 @@ export function mark(d: SessionPage, rows: RosterRow[], what: Mark, at?: string)
     await sessionCalls.bulk(id, { userIds: ids, action, ...(at ? { at } : {}), ...(what === "present" ? { onTime: true } : {}) });
   };
   later({
+    policy: "session.mark",
     word: WORD[what](who, many),
     show: () => {
       back = patch<SessionPage>(key, (x) => ({ ...x, roster: x.roster.map((r) => (ids.includes(r.studentId) ? shown(r, what, now) : r)) }));
@@ -84,17 +86,19 @@ export function decideLeaving(d: SessionPage, r: RosterRow, decision: "fine" | "
   const before = d.leaving?.[r.studentId]?.decision ?? null;
   let back = () => {};
   const name = firstName(r.name);
-  later({
+  const o = {
+    policy: "early.decide" as const,
     word: decision === "fine" ? "Fine" : decision === "absent" ? `Counts as missed for ${name}` : `${name} left early, and it counts`,
     note: decision === "absent" ? `${name} is told` : undefined,
     show: () => {
       back = patch<SessionPage>(key, (x) => ({ ...x, leaving: { ...x.leaving, [r.studentId]: { ...x.leaving![r.studentId]!, decision } } }));
     },
     back: () => back(),
-    // Absent waits here for the 10 seconds, because the student is told. So does a first answer: the server cannot
-    // make it unanswered again. Changing an answer goes at once and is changed back.
-    run: () => sessionCalls.leaving(d.session.id, r.studentId, decision),
-    ...(decision === "absent" || !before ? {} : { undo: () => sessionCalls.leaving(d.session.id, r.studentId, before) }),
-    changes: decision === "absent" ? "early.refuse" : "early.fine",
-  });
+    changes: decision === "absent" ? ("early.refuse" as const) : ("early.fine" as const),
+  };
+  // A first answer: the server holds the notice, and Undo makes it unanswered again. Changing an answer goes at once and
+  // is changed back, only "absent" waits on the phone, because the student is told.
+  if (!before) laterHeld(o, { door: "leaving", sessionId: d.session.id, userId: r.studentId, decision });
+  else if (decision === "absent") later({ ...o, keep: [{ method: "POST", path: `/clinic/admin/sessions/${encodeURIComponent(d.session.id)}/leaving`, body: { userId: r.studentId, decision } }] });
+  else later({ ...o, run: () => sessionCalls.leaving(d.session.id, r.studentId, decision), undo: () => sessionCalls.leaving(d.session.id, r.studentId, before) });
 }

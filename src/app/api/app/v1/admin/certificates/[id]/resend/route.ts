@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 const schema = z.object({ email: z.boolean() });
 
 /** POST /api/app/v1/admin/certificates/:id/resend: the notice again, and the email if asked (the studio's resendStudioCertificate; super admin only). */
-export const POST = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ user, params, body, limitWrite }): Promise<ResendResult> => {
+export const POST = appRoute<{ id: string }>({ auth: "superAdmin", once: true }, async ({ user, params, body, limitWrite }): Promise<ResendResult> => {
   const id = normaliseCertificateId(params.id);
   if (!id) throw new ApiFail("not_found");
   const { email } = await body(schema, 512);

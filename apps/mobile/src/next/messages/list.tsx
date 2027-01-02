@@ -2,17 +2,15 @@ import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
 import { cancelLater, messagesQo, stuckCount, useSent, useStuck, type Inbox, type Sent, type SentLater } from "@/next/api/messages";
-import { useTodayNow } from "@/next/api/today";
-import { Badge, BlueCard, Button, Empty, FilterButton, Group, later, Load, Notice, open, Options, Panel, Picker, Quiet, Row, Rows, Screen, Search, Showing, SwipeRow, T, Tabs, Waiting } from "@/next/kit";
+import { Badge, BlueCard, Button, confirmed, Empty, FilterButton, Group, Load, Notice, open, Options, Panel, Quiet, Row, Rows, Screen, Search, Showing, SwipeRow, T, Tabs, Waiting } from "@/next/kit";
 import { queryClient } from "@/api/queries";
 import { createStore } from "@/lib/store";
 import { chooseWay, wayOfPage, WaySwitch } from "@/next/today/view";
-import { KIND, KINDS, names as listed, plural } from "@/next/today/words";
 import { archive, wayStore } from "./act";
 import { HidePanel } from "./hide-panel";
 import { KIND_ICON, Small, studentPage, useCanSend } from "./parts";
 import { ago, byStudent, first, kindWord, pick, since, SHOWS, titleWords, waiting, type Show, type Talk } from "./talks";
-import { formsTitle, useFormsList } from "./forms";
+import { formsNews, useFormsList } from "./forms";
 import { PutOffPanel } from "./put-off";
 import { StudentRow, TalkRow, talkPage } from "./talk-row";
 import { bringTalkBack, canPutOff, useTalks } from "./waits";
@@ -27,6 +25,10 @@ export function MessagesPage() {
   const sent = useSent();
   const { tab } = listStore.use((s) => s);
   const write = useCanSend();
+  const [filter, setFilter] = React.useState(false);
+  const [which, setWhich] = React.useState(false);
+  const batch = listStore.use((s) => s.batch);
+  const over = tab === "waiting" && (q.data?.batches.length ?? 0) > 1 ? (batch ?? "All batches") : undefined;
   // Old links and notices name the part they are about.
   const p = useLocalSearchParams<{ show?: string; view?: string }>();
   const asked = p.show ?? ({ reported: "report", wrong: "wrong", complaint: "concern" } as Record<string, string>)[p.view ?? ""];
@@ -37,7 +39,7 @@ export function MessagesPage() {
 
   const due = waiting(talks);
   const forms = useFormsList(tab === "forms");
-  const title = tab === "sent" ? "What you sent" : tab === "forms" ? formsTitle(forms.q.data?.items) : q.data ? titleWords(due) : "Messages";
+  const news = tab === "sent" ? undefined : tab === "forms" ? formsNews(forms.q.data?.items) : q.data ? titleWords(due) : undefined;
   const head = (
     <Tabs
       testID="messages-tabs"
@@ -51,23 +53,31 @@ export function MessagesPage() {
     />
   );
   const compose = () => open("/admin/message/new");
-  // One lime thing on a page: as long as somebody waits it is the answer, and Write is the quiet one.
   const dock = !write ? undefined : tab === "forms" ? (
     <Button icon="plus" onPress={() => open("/admin/forms/edit")} testID="form-new">
       New form
     </Button>
-  ) : tab === "waiting" && due.length ? (
-    <Quiet icon="pen" onPress={compose} testID="write">
-      Write a message
-    </Quiet>
   ) : (
     <Button icon="pen" onPress={compose} testID="write">
-      Write a message
+      New message
     </Button>
   );
   const refresh = () => Promise.all([q.refetch(), sent.refetch(), forms.q.refetch()]);
-  const list = tab === "waiting" ? <WaitingList q={q} talks={talks} head={head} write={write} /> : tab === "sent" ? <SentList q={sent} head={head} write={write} /> : forms.list(head);
-  return <Screen title={title} dock={dock} onRefresh={refresh} list={list} testID="messages" />;
+  const list = tab === "waiting" ? <WaitingList q={q} talks={talks} head={head} write={write} filter={filter} setFilter={setFilter} /> : tab === "sent" ? <SentList q={sent} head={head} write={write} /> : forms.list(head);
+  return (
+    <>
+      <Screen title="Messages" under={news} over={over} onOver={over ? () => setWhich(true) : undefined} dock={dock} onRefresh={refresh} list={list} testID="messages" />
+      <Panel open={which} onClose={() => setWhich(false)} title="Which batch?" testID="batch-panel">
+        <Options
+          items={[{ id: "", name: null as string | null }, ...(q.data?.batches ?? [])].map((b) => ({
+            icon: b.name === batch ? "check" : "people",
+            title: b.name ?? "All batches",
+            onPress: () => (listStore.set({ batch: b.name }), setWhich(false)),
+          }))}
+        />
+      </Panel>
+    </>
+  );
 }
 
 /** Quiet lines that are only there when they are true. */
@@ -92,9 +102,8 @@ function Lines({ missing }: { missing: string[] }) {
 
 /* ------------------------------------------------------------- waiting */
 
-function WaitingList({ q, talks, head, write }: { q: ReturnType<typeof useTalks>["q"]; talks: Talk[]; head: React.ReactNode; write: boolean }) {
+function WaitingList({ q, talks, head, write, filter, setFilter }: { q: ReturnType<typeof useTalks>["q"]; talks: Talk[]; head: React.ReactNode; write: boolean; filter: boolean; setFilter: (on: boolean) => void }) {
   const { show, batch, q: find } = listStore.use((s) => s);
-  const [filter, setFilter] = React.useState(false);
   const [more, setMore] = React.useState<Talk | null>(null);
   const [hiding, setHiding] = React.useState<Talk | null>(null);
   const [off, setOff] = React.useState<Talk | null>(null);
@@ -123,11 +132,9 @@ function WaitingList({ q, talks, head, write }: { q: ReturnType<typeof useTalks>
         {(d: Inbox) => (
           <>
             <Lines missing={d.missing} />
-            {plain && rows.length > 1 ? <WaySwitch way={way} onChange={(w) => chooseWay("messages", w)} /> : null}
             {lead ? <First t={lead} /> : null}
             {talks.length > 1 || !plain ? <Search value={find} onChange={(t) => listStore.set({ q: t })} hint="Name or question" side={<FilterButton on={on} onPress={() => setFilter(true)} />} /> : null}
             {plain && away ? <Row icon="clock" title={`${away} put off`} sub="They come back by themselves" onPress={() => listStore.set({ show: "later" })} testID="talks-later" /> : null}
-            {plain ? <OnToday /> : null}
             {on ? <Showing onClear={clear}>{`Showing ${[show === "all" ? "" : what.words, batch ?? ""].filter(Boolean).join(", ")}`}</Showing> : null}
             {plain && !rows.length ? (
               <Empty title="Nobody waits" pose="win">
@@ -150,11 +157,11 @@ function WaitingList({ q, talks, head, write }: { q: ReturnType<typeof useTalks>
         row={(l) => (l.list.length > 1 ? <StudentRow list={l.list} open={opened.includes(l.key)} onPress={() => setOpened(opened.includes(l.key) ? opened.filter((k) => k !== l.key) : [...opened, l.key])} row={one} /> : one(l.list[0]!))}
       />
       <Panel open={filter} onClose={() => setFilter(false)} title="What do you want to see?" testID="filter-panel">
+        <WaySwitch way={way} onChange={(w) => (chooseWay("messages", w), setFilter(false))} />
         {SHOWS.map((s) => {
           const n = pick(talks, s.id, batch, "").length;
           return <Row key={s.id} title={s.title} end={n && s.id !== "answered" && s.id !== show ? <T v="num">{String(n)}</T> : undefined} picked={s.id === show} grow={false} onPress={() => (listStore.set({ show: s.id }), setFilter(false))} testID={`show-${s.id}`} />;
         })}
-        {q.data && q.data.batches.length > 1 ? <Picker label="Batch" value={batch ?? "all"} options={[{ id: "all", title: "All batches" }, ...q.data.batches.map((b) => ({ id: b.name, title: b.name }))]} onChange={(id) => (listStore.set({ batch: id === "all" ? null : id }), setFilter(false))} /> : null}
       </Panel>
       <Panel open={!!more} onClose={() => setMore(null)} title={more?.who ?? ""}>
         {more ? (
@@ -163,7 +170,7 @@ function WaitingList({ q, talks, head, write }: { q: ReturnType<typeof useTalks>
               ...(canPutOff(more) && more.state === "waiting" ? [{ icon: "clock" as const, title: "Later", sub: "It comes back by itself", onPress: () => (setOff(more), setMore(null)), testID: "talk-put-off" }] : []),
               ...(canPutOff(more) && more.state === "later" ? [{ icon: "undo" as const, title: "Bring it back now", onPress: () => (bringTalkBack(more), setMore(null)) }] : []),
               ...(more.whoId ? [{ icon: "people" as const, title: `Open ${first(more.who)}’s page`, onPress: () => (setMore(null), open(studentPage(more.whoId!))) }] : []),
-              ...(write && more.whoId ? [{ icon: "pen" as const, title: "Write a new message", onPress: () => (setMore(null), open(`/admin/message/new?to=${encodeURIComponent(more.whoId!)}`)) }] : []),
+              ...(write && more.whoId ? [{ icon: "pen" as const, title: "Message", onPress: () => (setMore(null), open(`/admin/message/new?to=${encodeURIComponent(more.whoId!)}`)) }] : []),
               ...(write && more.kind === "doubt" && more.state !== "hidden" ? [{ icon: "eye" as const, title: "Hide it from students", sub: "You choose a reason", onPress: () => (setHiding(more), setMore(null)) }] : []),
               ...(write && more.kind === "email" ? [{ icon: "check" as const, title: "Put away without an answer", onPress: () => (setMore(null), archive(more)) }] : []),
             ]}
@@ -174,18 +181,6 @@ function WaitingList({ q, talks, head, write }: { q: ReturnType<typeof useTalks>
       <HidePanel t={hiding} onClose={() => setHiding(null)} />
     </>
   );
-}
-
-/** What waits on Today and is no message: papers, leaves, letters. */
-function OnToday() {
-  const d = useTodayNow().data;
-  const kinds = KINDS.filter((k) => !["concern", "call", "callAfter", "doubtReport"].includes(k) && d?.counts.byKind[k]);
-  if (!d || !kinds.length) return null;
-  const n = kinds.reduce((a, k) => a + d.counts.byKind[k]!, 0);
-  const shown = kinds.length > 3 ? kinds.slice(0, 2) : kinds;
-  const rest = n - shown.reduce((a, k) => a + d.counts.byKind[k]!, 0);
-  const words = listed([...shown.map((k) => plural(d.counts.byKind[k]!, KIND[k].one, KIND[k].many)), ...(rest ? [`${rest} more`] : [])]);
-  return <Row icon="list" title={n === 1 ? "1 other thing waits" : `${n} other things wait`} sub={words.charAt(0).toUpperCase() + words.slice(1)} to="/admin/waiting" testID="on-today" />;
 }
 
 /** Who waits longest, a private concern before all others. */
@@ -201,9 +196,9 @@ function First({ t }: { t: Talk }) {
       to={talkPage(t)}
       testID="first-talk"
     >
-      <Button icon={call ? "phone" : "eye"} onPress={() => open(talkPage(t))} testID="read-first">
+      <Quiet icon={call ? "phone" : "eye"} onPress={() => open(talkPage(t))} testID="read-first">
         {call ? "Open the call" : "Read and answer"}
-      </Button>
+      </Quiet>
     </BlueCard>
   );
 }
@@ -220,7 +215,7 @@ function SentList({ q, head, write }: { q: ReturnType<typeof useSent>; head: Rea
   const rows = w ? all.filter((s) => `${s.title} ${s.to}`.toLowerCase().includes(w)) : all;
   const waits = (q.data?.later ?? []).filter((l) => !off.includes(l.id));
   const cancel = (l: SentLater) =>
-    later({ word: "Will not be sent", note: l.title, show: () => setOff((o) => [...o, l.id]), back: () => setOff((o) => o.filter((x) => x !== l.id)), run: () => cancelLater(l.id), changes: "message.send" });
+    void confirmed({ policy: "message.stop", word: l.error ? "Put away" : "Stopped. It will not be sent", run: () => cancelLater(l.id), changes: "message.send" }).then((ok) => ok && setOff((o) => [...o, l.id]));
   const top = (
     <>
       {head}

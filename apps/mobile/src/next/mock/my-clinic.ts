@@ -38,6 +38,8 @@ type World = {
   ask: { id: string; name: string; date: string; start: string; why: string | null; until: string | null; answer: "alone" | "move" | null } | null;
   extras: W.ClinicMyOpdExtras["opportunities"];
   mustFill: boolean;
+  /** Cases done outside our OPD that need a paper. */
+  outside: W.ClinicOpdCase[];
   seq: number;
   sent: Map<string, string>;
 };
@@ -70,6 +72,11 @@ function seedSessions(): Sess[] {
   return out;
 }
 const paper = (state: W.ClinicVisitCaseState, n: number, sentAt: string | null, note: string | null = null, cases = 1): Paper => ({ state, sentAt, note, cases, files: state === "to_send" ? [] : Array.from({ length: cases }, (_, i) => ({ paperId: `pp-${n}-${i}`, name: `Case ${n + i}.pdf`, caseNo: i + 1 })) });
+
+function outsideCase(id: string, days: number, state: W.ClinicOpdPaperState, note: string | null): W.ClinicOpdCase {
+  const sent: W.ClinicOpdPaper | null = state === "pending" ? null : { id: `${id}-p`, kind: "case", version: 1, status: state === "overdue" ? "submitted" : state, bytes: 1_200_000, name: "Case.pdf", uploadedAt: at(days + 2, "18:00"), late: false, reviewedAt: note ? at(days + 3, "12:00") : null, reviewNote: note };
+  return { id, source: "offline", completion: "completed", date: addDays(TODAY, days), label: null, assignmentId: null, paperDueOn: addDays(TODAY, days + 14), papers: [{ kind: "case", state, current: sent }], history: sent ? [sent] : [] };
+}
 
 function seed(scene: Scene = "usual"): World {
   const sessions = seedSessions();
@@ -124,6 +131,7 @@ function seed(scene: Scene = "usual"): World {
     ask: null,
     extras: [{ id: "ex-1", title: "Extra OPD on two evenings", note: "Good for you if you want more practice. It counts as a case.", status: "open", myInterest: null, slots: [{ date: workdayFrom(nextDate, 3), batch: "evening", capacity: 2, used: 0 }, { date: workdayFrom(nextDate, 10), batch: "evening", capacity: 2, used: 1 }], myDays: [] }],
     mustFill: false,
+    outside: scene === "outside" ? [outsideCase("out-1", -12, "changes_requested", "Page 2 is missing"), outsideCase("out-2", -6, "pending", null)] : [],
     seq: 10,
     sent: new Map(),
   };
@@ -141,7 +149,7 @@ function workdayFrom(date: string, n: number): string {
   return new Date(`${d}T00:00:00Z`).getUTCDay() === 0 ? addDays(d, 1) : d;
 }
 
-export const SCENES = ["usual", "careful", "serious", "lost", "first", "empty", "missing", "waiting", "back", "partner", "choose", "closed", "lead", "done"] as const;
+export const SCENES = ["usual", "careful", "serious", "lost", "first", "empty", "missing", "waiting", "back", "partner", "choose", "closed", "lead", "done", "outside"] as const;
 export type Scene = (typeof SCENES)[number];
 let world: World | null = null;
 export const clinicWorld = (): World => (world ??= seed());
@@ -189,7 +197,7 @@ function opdWire(w: World, o: Opd): W.ClinicMySession {
   };
 }
 const all = (w: World) => [...w.sessions.map((s) => wire(w, s)), ...w.opd.map((o) => opdWire(w, o))].sort((a, b) => (a.date + a.start < b.date + b.start ? -1 : 1));
-const doneCases = (w: World) => w.opd.filter((o) => o.paper.state === "accepted").reduce((n, o) => n + o.paper.cases, 0);
+const doneCases = (w: World) => w.opd.filter((o) => o.paper.state === "accepted").reduce((n, o) => n + o.paper.cases, 0) + w.outside.length;
 
 function visit(w: World, o: Opd): W.ClinicVisit & { teamName: string; teamMateNames: string[]; travelsWith: string[] } {
   const over = o.date < TODAY;
@@ -215,7 +223,7 @@ function plan(w: World): W.ClinicMyOpdPlan {
   return {
     status: w.opd.some((o) => o.date >= TODAY) ? "scheduled" : done >= QUOTA ? "finished" : "waiting", tentative: true, duration: { key: "3m", weeks: null, label: "3 months" }, startDate: BATCHES[0]!.starts, endDate: BATCHES[0]!.ends, shift: w.shift,
     upcoming: w.opd.filter((o) => o.date >= TODAY && !o.off).map((o) => ({ assignmentId: o.id, date: o.date, batch: half(), ...hours(), pinned: false, teamMates: 1, teamMateNames: [partner.name] })),
-    cases: { done, offline: 0, required: QUOTA, remaining: QUOTA - done, extra: 0 }, papers: { due: w.opd.filter((o) => o.date < TODAY && o.paper.state === "to_send").length, overdue: 0, changes: w.opd.filter((o) => o.paper.state === "sent_back").length },
+    cases: { done, offline: w.outside.length, required: QUOTA, remaining: QUOTA - done, extra: 0 }, papers: { due: w.opd.filter((o) => o.date < TODAY && o.paper.state === "to_send").length, overdue: 0, changes: w.opd.filter((o) => o.paper.state === "sent_back").length },
     updates: [{ id: "u1", at: at(-3, "15:10"), text: "Your OPD on Friday moved to Saturday. Kabir comes with you." }],
     availability: { shift: w.shift, durationKey: "3m", durationWeeks: null, away: w.away, blocked: [], canEdit: true, canEditDetails: true, editableFrom: addDays(TODAY, 2), openDates: openDates().filter((d) => d >= addDays(TODAY, 2)), ranges: w.ranges, maxRangeDays: 31, datesSet: true },
     schedule: w.opd.map((o) => ({ date: o.date, batch: half(), done: o.paper.state === "accepted" })),
@@ -419,6 +427,15 @@ function answer(ask: MockAsk) {
     o.paper = { ...o.paper, state: "waiting", cases, sentAt: nowIso(), note: null };
     for (let c = 1; c <= cases; c++) if (!w.written.some((r) => r.assignmentId === o.id && r.caseNo === c)) w.written.push({ assignmentId: o.id, caseNo: c, question: QUESTIONS[(w.written.length + c) % 3]!, text: null, at: null });
     return ok(visitCase(o));
+  }
+  if (is("GET", "/clinic/opd/cases")) return ok<W.ClinicMyOpdCases>({ v: 1, cohortId: COHORT, maxBytes: 15 * 1024 * 1024, kinds: ["case"], cases: w.outside });
+  if ((m = is("POST", "/clinic/opd/cases/:id/papers/upload"))) return ok({ paperId: `${m[0]}|${text(b.clientId)}`, uploadUrl: `mock://papers/${m[0]}`, method: "PUT", headers: { "Content-Type": "application/pdf" }, expiresAt: new Date(Date.now() + 600_000).toISOString(), maxBytes: 15 * 1024 * 1024 });
+  if ((m = is("POST", "/clinic/opd/papers/:id/done"))) {
+    const c = w.outside.find((x) => decodeURIComponent(m![0]!).startsWith(`${x.id}|`));
+    if (!c) return fail(404, "not_found", "That paper was not found.");
+    const sent: W.ClinicOpdPaper = { id: decodeURIComponent(m[0]!), kind: "case", version: c.history.length + 1, status: "submitted", bytes: 1_840_000, name: "Case papers.pdf", uploadedAt: nowIso(), late: false, reviewedAt: null, reviewNote: null };
+    Object.assign(c, { papers: [{ kind: "case", state: "submitted", current: sent }], history: [sent, ...c.history] });
+    return ok({ paper: sent, case: c });
   }
   if (is("GET", "/clinic/opd/papers/:id/file")) return ok({ url: "https://example.com/case.pdf", expiresAt: new Date(Date.now() + 300_000).toISOString() });
 

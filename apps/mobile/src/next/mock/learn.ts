@@ -112,9 +112,9 @@ const doubts: C.DoubtThread[] = [
   doubt("d7", "Compulsion or habit, how do I tell them apart in the interview when the person themself is not sure and the family says it has always been like this?", { topic: "Obsessive-compulsive and related disorders", said: [["Isha Verma", "Ask what happens if they do not do it.", 5]] }),
   ...["What does flight of ideas sound like?", "Can grief become depression?", "Which test do we use for attention?", "Do I write the patient's exact words?", "What is a formulation, really?", "How long is a first interview?", "When do we stop an antidepressant?", "What if the patient cries?"].map((t, i) => doubt(`d${8 + i}`, t, { status: i % 3 ? "open" : "solved", said: i % 2 ? [[who(i + 30), "This is in the notes, look under the first section.", i]] : [] })),
 ];
-const rowOf = ({ body: _b, replies, ...d }: C.DoubtThread): C.DoubtRow => {
+const rowOf = ({ body, replies, ...d }: C.DoubtThread): C.DoubtRow => {
   const last = replies[replies.length - 1];
-  return { ...d, replies: replies.length, lastReplyBy: last ? (last.author === "Kavya" ? "faculty" : "student") : null };
+  return { ...d, ...(d.mine && d.kind === "complaint" ? { start: body.slice(0, 90) } : {}), replies: replies.length, lastReplyBy: last ? (last.author === "Kavya" ? "faculty" : "student") : null };
 };
 let agreed = false;
 const CONDUCT: C.Conduct = { accepted: false, title: "Before you post", rules: ["Be kind and respectful to everyone.", "Never share anything that could show who a real client, patient or other person is."], link: "/policies/code-of-conduct" };

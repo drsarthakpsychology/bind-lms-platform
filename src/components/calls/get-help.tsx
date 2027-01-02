@@ -48,7 +48,7 @@ export function GetHelp({ data, today, open = null, actions, draftFor = null }: 
             </Link>
           ) : null}
           <button type="button" className={quietButton} onClick={() => setDone(null)}>
-            Back to Get help
+            Back to Help
           </button>
         </span>
       </SentScreen>

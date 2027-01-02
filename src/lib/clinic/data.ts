@@ -123,6 +123,12 @@ export async function seenCohorts(db: Db, keep: string | null | undefined): Prom
   return every.filter((c) => c.id === keep || !sight.hiddenCohorts.has(c.id));
 }
 
+/** The batches that are not in the picker as running ones: ended, or left out of "Batches I see". Their OPD days can still be read. */
+export async function olderCohorts(db: Db): Promise<{ id: string; name: string }[]> {
+  const [every, sight] = await Promise.all([cohortList(db), adminSight()]);
+  return every.filter((c) => c.ended || sight.hiddenCohorts.has(c.id)).map(({ id, name }) => ({ id, name }));
+}
+
 /** Test mode on: a row must belong to the admin's test cohort, or the change is refused. */
 export async function assertSandbox(cohortIds: readonly (string | null | undefined)[]): Promise<void> {
   const scope = await currentTestScope();

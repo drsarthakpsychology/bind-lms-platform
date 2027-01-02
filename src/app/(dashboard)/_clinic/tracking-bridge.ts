@@ -8,6 +8,7 @@ import type { Res } from "@/components/clinic/result";
 import type { ClinicActionResult } from "@/lib/clinic/actions";
 import * as A from "@/lib/clinic/tracking-actions";
 import type { ClinicBulkUndoBody } from "@/lib/app-api/contract";
+import type { AdminSessionRecordingBody } from "@/lib/app-api/contract-day";
 import type { ClinicBulkMarkBody, ClinicCheckOutAllBody, ClinicOnTimeAllBody, ClinicTrackingBody } from "@/lib/clinic/types";
 
 async function pass<T>(p: Promise<ClinicActionResult<T>>): Promise<Res<T>> {
@@ -23,3 +24,5 @@ export async function loadSessionAttendance(cohort?: string, opts?: { from?: str
 export async function loadAttendanceCsv(sessionId: string) { return pass(A.clinicAttendanceCsv(sessionId)); }
 export async function checkOutAll(sessionId: string, body: ClinicCheckOutAllBody) { return pass(A.clinicCheckOutAll(sessionId, body)); }
 export async function giveFullAttendance(sessionId: string, body: ClinicOnTimeAllBody) { return pass(A.clinicGiveFullAttendance(sessionId, body)); }
+export async function loadRecording(sessionId: string) { return pass(A.clinicSessionRecording(sessionId)); }
+export async function setRecording(sessionId: string, body: AdminSessionRecordingBody) { return pass(A.clinicSetRecording(sessionId, body)); }

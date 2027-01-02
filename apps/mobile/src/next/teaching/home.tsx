@@ -5,7 +5,7 @@ import { useBatch, useClass, useLectures, useMistakes, useSessions, useWork } fr
 import { addDays, Badge, BlueCard, Button, Card, Load, mondayOf, open, Quiet, Row, Screen, Skeleton, T, timeWords, todayIn } from "@/next/kit";
 import { useStart } from "./session-run";
 import { useBatchTop, useMay } from "./shared";
-import { cap, expected, inThisWeek, placeWords, plural, sessionName, startOf, whatOf, whenWords } from "./words";
+import { cap, expected, inThisWeek, placeWords, plural, startOf, whatOf, whenWords } from "./words";
 
 /** T1. What is next to teach, and what came back. It never grows, with one student or 200. */
 export function TeachingHome() {
@@ -26,10 +26,11 @@ export function TeachingHome() {
   const hidden = all.filter((l) => l.status === "hidden").length;
   const behind = (klass.data?.students ?? []).filter((s) => s.behind && s.account === "active" && (!batch.id || s.cohorts.some((c) => c.id === batch.id))).length;
   const week = list.filter((s) => inThisWeek(s.date)).length;
-  const title = !q.data ? "Teaching" : running ? `${whatOf(running).what} is running` : next ? sessionName(next) : wait.length ? `${plural(wait.length, "answer")} wait${wait.length === 1 ? "s" : ""} for you` : "Nothing waits in Teaching";
+  // The blue card names the next session: only what it does not say stands here.
+  const news = !q.data ? undefined : running ? `${whatOf(running).what} is running` : next ? undefined : wait.length ? `${plural(wait.length, "answer")} wait${wait.length === 1 ? "s" : ""} for you` : "Nothing waits in Teaching";
   const refresh = () => Promise.all([q.refetch(), work.refetch(), lectures.refetch(), klass.refetch()]);
   return (
-    <Screen {...batch.top} title={title} onRefresh={refresh} testID="teaching">
+    <Screen {...batch.top} title="Teaching" under={news} onRefresh={refresh} testID="teaching">
       <Load q={q} skeleton="blue" what="the sessions">
         {() => (next ? <NextCard s={next} running={!!running} /> : <NoSession first={!all.length && !(q.data ?? []).length} />)}
       </Load>
@@ -62,7 +63,7 @@ function NextCard({ s, running }: { s: AdminSession; running: boolean }) {
       icon="people"
       kind={topic || what}
       lead={running ? `Since ${timeWords(s.start)}` : `${cap(whenWords(s.date))} until ${timeWords(s.end)}`}
-      big={running ? `${n.in + n.out} of ${expected(s)}` : `${Number(s.start.slice(0, 2)) % 12 || 12}:${s.start.slice(3, 5)}`}
+      big={running ? `${n.in + n.out} of ${expected(s)}` : timeWords(s.start)}
       facts={[{ icon: "door", text: placeWords(s) }, m && !running ? { icon: "brain", text: `Many mix up ${m.label}. ${m.students} of ${m.of} students.` } : null]}
       to={`/admin/session/${s.id}`}
       testID="next-session"

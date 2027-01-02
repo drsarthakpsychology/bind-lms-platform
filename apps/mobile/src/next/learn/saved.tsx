@@ -48,10 +48,13 @@ export function Saved() {
   };
   const drop = (key: string) =>
     later({
+      policy: "saved.remove",
       word: "Taken out",
       show: () => qc.setQueryData<typeof marks.data>(["marks"], (o) => (o ? { ...o, marks: { ...o.marks, bookmarks: { ...o.marks.bookmarks, [key]: { on: false, at: Date.now() } } } } : o)),
       back: () => qc.setQueryData<typeof marks.data>(["marks"], (o) => (o ? { ...o, marks: { ...o.marks, bookmarks: { ...o.marks.bookmarks, [key]: { on: true, at: Date.now() } } } } : o)),
+      // Nobody is told, so it goes at once; Undo saves it again. Nothing waits that a closed app could lose.
       run: () => saveMark(qc, { v: 1, bookmarks: { [key]: { on: false, at: Date.now() } }, notes: {} }),
+      undo: () => saveMark(qc, { v: 1, bookmarks: { [key]: { on: true, at: Date.now() } }, notes: {} }),
     });
   const nothing = !sections.length && !notes.length && !kept.length;
   // Opens on the first kind that has something, until one is chosen.
@@ -115,7 +118,7 @@ function Lines({ list: all, loading }: { list: SavedLine[]; loading: boolean }) 
   const { c } = useLook();
   const [gone, setGone] = React.useState<string[]>([]);
   const list = all.filter((l) => !gone.includes(l.id));
-  const takeOut = (l: SavedLine) => later({ word: "Line taken out", show: () => setGone((g) => [...g, l.id]), back: () => setGone((g) => g.filter((x) => x !== l.id)), run: async () => markLine(l, false) });
+  const takeOut = (l: SavedLine) => later({ policy: "saved.remove", word: "Line taken out", show: () => setGone((g) => [...g, l.id]), back: () => setGone((g) => g.filter((x) => x !== l.id)), run: async () => markLine(l, false), undo: async () => markLine(l, true) });
   if (loading) return null;
   if (!list.length)
     return (

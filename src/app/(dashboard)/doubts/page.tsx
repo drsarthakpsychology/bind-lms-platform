@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth/session";
 import { loadMyCohorts } from "@/lib/cohorts/access";
 import { loadConduct } from "@/lib/wall/conduct";
 import { doubtsReady, loadDoubts } from "@/lib/doubts/data";
+import { doubtsClosed } from "@/lib/doubts/gate";
 import { DoubtsBoard } from "./doubts-ui";
 import Link from "next/link";
 import { ToolHeader } from "@/components/help/tool-header";
@@ -41,8 +42,11 @@ export default async function DoubtsPage({ searchParams }: { searchParams: Promi
     );
   }
 
+  // Switched off for this student: no board, only the private concerns they wrote, with the answers.
+  const closed = !isAdmin && (await doubtsClosed(session.profile));
   const [cohorts, conduct] = await Promise.all([loadMyCohorts(session.profile.id), loadConduct(session.profile)]);
-  const items = await loadDoubts({ userId: session.profile.id, isAdmin, cohortIds: cohorts.map((c) => c.id), cohortFilter: isAdmin ? sp.cohort ?? null : null });
+  const all = await loadDoubts({ userId: session.profile.id, isAdmin, cohortIds: cohorts.map((c) => c.id), cohortFilter: isAdmin ? sp.cohort ?? null : null });
+  const items = closed ? all.filter((d) => d.mine && d.kind === "complaint") : all;
   const group = cohorts.length ? cohorts.map((c) => c.name).join(" & ") : "your batch";
 
   if (v2) {
@@ -51,7 +55,7 @@ export default async function DoubtsPage({ searchParams }: { searchParams: Promi
         viewerId={session.profile.id}
         items={items}
         canAskCohort={cohorts[0]?.id ?? null}
-        canAsk={!isAdmin}
+        canAsk={!isAdmin && !closed}
         group={isAdmin ? undefined : group}
         conduct={conduct}
         adminNote={
@@ -84,7 +88,7 @@ export default async function DoubtsPage({ searchParams }: { searchParams: Promi
           You&apos;re seeing the board as students see it. To reply to doubts and private concerns, use <Link href="/admin/doubts" className="font-bold text-link underline">Review → Doubts &amp; concerns</Link>.
         </p>
       ) : null}
-      <DoubtsBoard viewerId={session.profile.id} items={items} canAskCohort={cohorts[0]?.id ?? null} canAsk={!isAdmin} conduct={conduct} />
+      <DoubtsBoard viewerId={session.profile.id} items={items} canAskCohort={cohorts[0]?.id ?? null} canAsk={!isAdmin && !closed} conduct={conduct} />
     </div>
   );
 }

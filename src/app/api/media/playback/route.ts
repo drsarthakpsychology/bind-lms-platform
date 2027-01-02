@@ -41,7 +41,7 @@ export async function POST(request: Request) {
 
   const profile = await requireSession();
   if (!profile) {
-    return NextResponse.json({ error: "Not signed in." }, { status: 401 });
+    return NextResponse.json({ error: "Not logged in." }, { status: 401 });
   }
 
   // Rate limit the media-token minting per user (and per IP as a fallback key).

@@ -74,9 +74,31 @@ const PARTS: [RegExp, string][] = [
   [/^\/admin\/learning\/([^/]+)$/, "/admin/student/$1/learning"],
 ];
 
+/** A notice of Kavya leads to the card itself. Papers open as the list: after each answer it is there again. A batch in the address stays picked. */
+const CARD: [RegExp, string][] = [
+  [/^\/admin\/clinic\/requests$/, "/admin/queue"],
+  [/^\/admin\/clinic\/(opd-board\/)?papers$/, "/admin/waiting?kind=paper"],
+  [/^\/admin\/(clinic\/)?calls$/, "/admin/queue?kind=call"],
+  [/^\/admin\/(course-requests|credentials\/requests)$/, "/admin/queue?kind=letter"],
+  [/^\/admin\/(remove|removal)$/, "/admin/queue?kind=deletion"],
+  [/^\/admin\/(review|submissions)$/, "/admin/queue?kind=task"],
+  [/^\/admin\/(written|submissions\/written)$/, "/admin/queue?kind=written"],
+  [/^\/admin\/wall-reports$/, "/admin/queue?kind=doubtReport"],
+];
+function cardHref(href: string): string | null {
+  const [path = "", query = ""] = href.split("?") as [string, string?];
+  const asked = new Map(query.split("&").map((kv) => kv.split("=") as [string, string | undefined]));
+  const call = asked.get("call");
+  if (call && /^\/admin\/(clinic\/)?calls$/.test(path)) return `/admin/conversation/call.${call}`;
+  if (path === "/admin/doubts" && asked.get("view") === "reported") return "/admin/queue?kind=doubtReport";
+  const to = CARD.find(([from]) => from.test(path))?.[1];
+  const batch = asked.get("cohort");
+  return to ? (batch ? `${to}${to.includes("?") ? "&" : "?"}batch=${batch}` : to) : null;
+}
+
 /** A thing that waits for an answer, opened from a notice of the phone: after the answer he goes to the list of what waits, never on to the next one. */
 export function noticeHref(href: string): string {
-  const to = nextHref(href);
+  const to = cardHref(href) ?? nextHref(href);
   return /^\/admin\/(conversation|paper|work)\/[^/?]+/.test(to) ? `${to}${to.includes("?") ? "&" : "?"}from=notice` : to;
 }
 

@@ -1,14 +1,23 @@
 import Link from "next/link";
 import { Check, Stethoscope } from "lucide-react";
 
-import type { ClinicVisitRoundFields } from "@/lib/app-api/contract";
+import type { ClinicOpdDayAnswer, ClinicVisitRoundFields } from "@/lib/app-api/contract";
 import type { ClinicVisit } from "@/lib/clinic/types";
 import { alsoWords, OPD_BUTTON, opdDay, opdSteps, travelWords, whoWords, type OpdDay, type OpdDayVisit } from "@/lib/clinic/opd-day";
 import { cn } from "@/lib/utils";
 import { timeRange } from "./format";
+import { ReachedButton, type Reached } from "./reached-button";
+import type { Res } from "./result";
 
 /** The OPD day card of a student: the day that matters now, and why it was sent back when it was. */
-export type OpdDayData = OpdDay & { today: string; note: string | null };
+export type OpdDayData = OpdDay & {
+  today: string;
+  note: string | null;
+  /** The OPD of today has ended. */
+  over?: boolean;
+  /** "I have reached" belongs on this card. `said`: when they pressed it. */
+  reach?: { said: Reached | null };
+};
 
 const asDay = (v: ClinicVisit & ClinicVisitRoundFields): OpdDayVisit => ({ id: v.assignmentId, date: v.date, start: v.start, end: v.end, state: v.state, sent: v.sent, back: v.back, notMarked: v.notMarked, who: v.teamMateNames, travel: v.travelsWith });
 
@@ -17,7 +26,17 @@ export function opdDayData(visits: readonly (ClinicVisit & ClinicVisitRoundField
   const ist = new Date(now + 5.5 * 3_600_000);
   const today = ist.toISOString().slice(0, 10);
   const day = opdDay(visits.map(asDay), today, ist.getUTCHours() * 60 + ist.getUTCMinutes());
-  return day && { ...day, today, note: visits.find((v) => v.assignmentId === day.id)?.backNote ?? null };
+  const over = Boolean(day?.isToday && day.end && ist.toISOString().slice(11, 16) >= day.end.slice(0, 5));
+  return day && { ...day, today, over, note: visits.find((v) => v.assignmentId === day.id)?.backNote ?? null };
+}
+
+/** Adds what the student already said today. Read only on the day itself; when it does not load, the card stays as it was. */
+export async function withReach(day: OpdDayData | null, load: () => Promise<Res<ClinicOpdDayAnswer>>): Promise<OpdDayData | null> {
+  if (!day?.isToday || day.moment === "present") return day;
+  const r = await load().catch(() => null);
+  const life = r?.ok && r.data.ready ? r.data.day : null;
+  if (!life || life.cancelled || life.date !== day.date) return day;
+  return { ...day, reach: { said: life.reached ? { at: life.reached.at, undoUntil: life.reached.undoUntil } : null } };
 }
 
 const say = (date: string, o: Intl.DateTimeFormatOptions) => new Date(`${date}T12:00:00Z`).toLocaleDateString("en-IN", { ...o, timeZone: "UTC" });
@@ -44,8 +63,12 @@ const button = "relative z-10 inline-flex min-h-12 min-w-0 items-center justify-
  */
 export function OpdDayCard({ d, href, as: As = "li", children }: { d: OpdDayData; /** Where the card itself opens. Left out on My OPD: it is already there. */ href?: string; as?: "li" | "section"; children?: React.ReactNode }) {
   const steps = opdSteps(d.moment);
-  const act = OPD_BUTTON[d.moment];
-  const lime = d.moment === "send" || d.moment === "back";
+  const reached = Boolean(d.reach?.said);
+  // Until the OPD ends the big button is "I have reached"; after that, sending the cases.
+  const reachFirst = Boolean(d.reach) && !reached && !d.over && d.moment !== "back";
+  // Who is there is not late, and did come.
+  const act = reached && (d.moment === "going" || d.moment === "before") ? null : OPD_BUTTON[d.moment];
+  const lime = !reachFirst && (d.moment === "send" || d.moment === "back");
   const travel = travelWords(d.travel);
   const who = whoWords(d.who);
   const label = d.date > d.today ? "Next OPD" : "OPD day";
@@ -85,6 +108,7 @@ export function OpdDayCard({ d, href, as: As = "li", children }: { d: OpdDayData
             </ol>
           ) : null}
           {d.moment === "back" ? <span className="type-small font-semibold [overflow-wrap:anywhere]">{d.note ? `The admin says: ${d.note}` : "Fix the PDF and send it again."}</span> : null}
+          {d.reach ? <ReachedButton date={d.date} said={d.reach.said} big={reachFirst} /> : null}
           {act ? (
             <Link href={opdHref(d)} className={cn(button, "mt-3 w-full sm:w-fit", lime ? "border-[#111111] bg-primary text-primary-foreground" : "border-current")}>
               {act}

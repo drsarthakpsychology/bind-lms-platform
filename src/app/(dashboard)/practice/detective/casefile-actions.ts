@@ -40,7 +40,7 @@ export type CaseFileDeal = { ok: true; token: string; file: CaseFileView; mark: 
 /** The next case file: never-done first, then the hardest again. `seen` is this browser's copy of the history. */
 export async function dealCaseFile(seen: unknown = []): Promise<CaseFileDeal> {
   const me = await currentPlayer();
-  if (!me) return { ok: false, error: "Please sign in again." };
+  if (!me) return { ok: false, error: "Please log in again." };
   const ids = OPEN_CASE_FILES.map((f) => f.id);
   const book = await loadHistory(me.id, "detective", ids).catch(() => ({ ready: false, map: new Map<string, HistoryRow>() }));
   const local = new Map<string, HistoryRow>();

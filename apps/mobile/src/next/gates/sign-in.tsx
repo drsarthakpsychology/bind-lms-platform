@@ -9,6 +9,7 @@ import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
 import { Button, Field, Notice, Press, Quiet, T, goBack, open } from "@/next/kit";
 import { FormPage, Moment } from "./moment";
+import { typedEmail } from "./typed-email";
 
 /** Plain words for what went wrong, whatever the server or the network said. */
 export const signInWords = (e: unknown): string => {
@@ -20,8 +21,8 @@ export const signInWords = (e: unknown): string => {
   return messageOf(e);
 };
 const WHY: Record<string, string> = {
-  pin_tries: "Too many wrong PINs. Sign in to choose a new one.",
-  forgot_pin: "Sign in, then choose a new PIN.",
+  pin_tries: "Too many wrong PINs. Log in to choose a new one.",
+  forgot_pin: "Log in, then choose a new PIN.",
 };
 
 /** A password with Show beside it. */
@@ -38,7 +39,7 @@ export function PasswordField({ label, value, onChange, error, help, onDone, tes
   return <Field label={label} type={seen ? "email" : "password"} value={value} onChange={onChange} error={error} help={help} onDone={onDone} doneWord="go" testID={testID} side={show} />;
 }
 
-/** Sign in once with email and password. After that the PIN opens the app. */
+/** Log in once with email and password. After that the PIN opens the app. */
 export function SignIn() {
   const notice = useSession((s) => s.notice);
   const offline = useOffline();
@@ -72,28 +73,28 @@ export function SignIn() {
   return (
     <FormPage
       testID="sign-in"
-      title="Sign in"
+      title="Log in"
       lead="Once on this phone. After that your PIN opens the app."
       onBack={() => goBack("/welcome")}
       foot={
         <Quiet icon="people" onPress={() => open("/request")}>
-          Not a student yet? Ask to join
+          Not a student? Ask for a call
         </Quiet>
       }
     >
       {notice && WHY[notice] ? <Notice tone="careful">{WHY[notice]}</Notice> : null}
       {offline ? (
         <Notice tone="careful" icon="offline">
-          No internet. You need it to sign in.
+          No internet. You need it to log in.
         </Notice>
       ) : null}
       {fault.all ? <Notice tone="problem">{fault.all}</Notice> : null}
       <Field label="Email" type="email" value={email} onChange={setEmail} error={fault.email} testID="email" doneWord="next" />
       <PasswordField label="Password" value={password} onChange={setPassword} error={fault.password} onDone={() => void send()} testID="password" />
-      <Button onPress={send} done="Signed in" testID="sign-in-button">
-        Sign in
+      <Button onPress={send} done="Logged in" testID="sign-in-button">
+        Log in
       </Button>
-      <Quiet onPress={() => open("/forgot-password")} testID="forgot">
+      <Quiet onPress={() => (typedEmail.set(email), open("/forgot-password"))} testID="forgot">
         I forgot my password
       </Quiet>
     </FormPage>

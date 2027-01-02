@@ -67,8 +67,8 @@ describe("the photo step on the website", () => {
   });
   it("sign out, help and marking attendance are always there", () => {
     render(<PhotoGate userId="u1" why="clearer" whatsappHref="https://wa.me/1" />);
-    expect(screen.getByRole("button", { name: "Sign out" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Get help" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Log out" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Help" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Mark attendance" }).getAttribute("href")).toBe("/attendance/scan");
   });
 });

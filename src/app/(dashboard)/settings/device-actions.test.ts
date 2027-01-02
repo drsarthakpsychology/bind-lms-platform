@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-/** Settings, "Devices signed in": admins only, own sign-ins only. */
+/** Settings, "Devices logged in": admins only, own sign-ins only. */
 const h = vi.hoisted(() => ({
   me: null as { id: string; role: string } | null,
   jar: new Map<string, string>(),
@@ -74,13 +74,13 @@ describe("device actions", () => {
 describe("review fixes", () => {
   it("a browser sign-out that was not saved says so plainly, and nothing else is changed", async () => {
     h.endOne.mockResolvedValue(false);
-    expect((await signOutOneDevice("browser", "0123456789abcdef")).error).toBe("That device was not signed out. Reload the page and try again.");
+    expect((await signOutOneDevice("browser", "0123456789abcdef")).error).toBe("That device was not logged out. Reload the page and try again.");
     expect(h.clearTok).not.toHaveBeenCalled();
   });
 
-  it("sign out all others that could not be saved is an error, with nothing else signed out", async () => {
+  it("sign out all others that could not be saved is an error, with nothing else logged out", async () => {
     h.endOthers.mockResolvedValue("failed");
-    expect((await signOutOtherDevices()).error).toBe("The other devices were not signed out on our side. Try again in a minute.");
+    expect((await signOutOtherDevices()).error).toBe("The other devices were not logged out on our side. Try again in a minute.");
     expect(h.setTok).not.toHaveBeenCalled();
     expect(h.phonesAll).not.toHaveBeenCalled();
     expect(h.supaSignOut).not.toHaveBeenCalled();

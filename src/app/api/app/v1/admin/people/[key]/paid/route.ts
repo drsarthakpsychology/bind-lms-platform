@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 const schema = z.object({ paid: z.boolean(), amount: z.number().min(0).max(10_000_000).nullable().optional(), note: z.string().max(300).nullable().optional() });
 
 /** POST /api/app/v1/admin/people/:key/paid: mark paid or not paid (the website's markPaid; super admin only). */
-export const POST = appRoute<{ key: string }>({ auth: "superAdmin" }, async ({ user, params, body, limitWrite }): Promise<MarkPaidResult> => {
+export const POST = appRoute<{ key: string }>({ auth: "superAdmin", once: true }, async ({ user, params, body, limitWrite }): Promise<MarkPaidResult> => {
   const email = emailOfKey(params.key);
   const b = await body(schema, 2048);
   await limitWrite(`app:people:${user.profile.id}`, 120);

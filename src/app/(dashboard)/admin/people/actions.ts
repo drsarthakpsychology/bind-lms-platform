@@ -150,8 +150,13 @@ export async function convertToStudent(email: string, name: string): Promise<{ e
 /** The email template id pipeline emails are logged under (their timeline and "Send waiting" read it). */
 const PIPELINE_TEMPLATE = "pipeline";
 
+type PaidRow = { paid_at: string | null; paid_amount: number | string | null; paid_note: string | null; paid_by: string | null };
+const rupees = (n: number | string | null): string => (n == null ? "no amount" : `₹${Number(n).toLocaleString("en-IN")}`);
+const paidWords = (w: PaidRow): string => `${rupees(w.paid_amount)} on ${new Date(w.paid_at as string).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}${w.paid_note ? `. ${w.paid_note}` : ""}`;
+
 /**
- * Mark someone paid (or not paid). Needs the database step
+ * Mark someone paid (or not paid). Only an admin's own word: there is no payment provider. The first day stays when
+ * it is marked again, and every change writes what stood there before into the timeline. Needs the database step
  * 2026_11_15_people_payment.sql; until it is pasted this says so and
  * nothing is written.
  */
@@ -163,17 +168,29 @@ export async function markPaid(email: string, paid: boolean, amount?: number | n
   const amt = paid && amount != null && Number.isFinite(amount) && amount >= 0 ? Math.round(amount * 100) / 100 : null;
   const admin = createAdminClient();
   const now = new Date().toISOString();
-  const { error } = await admin
-    .from("crm_contacts")
-    .upsert(
-      { email: e, paid_at: paid ? now : null, paid_amount: amt, paid_note: paid ? (note ?? "").trim().slice(0, 300) || null : null, paid_by: paid ? me.id : null, updated_at: now },
-      { onConflict: "email" },
-    );
+  const words = (note ?? "").trim().slice(0, 300) || null;
+  const read = await admin.from("crm_contacts").select("paid_at, paid_amount, paid_note, paid_by").eq("email", e).maybeSingle();
+  const was = (read.error ? null : read.data) as PaidRow | null;
+  // A failed read must not write over a payment nobody has seen. A missing column is told below.
+  if (read.error && !/paid_at|paid_amount|paid_note|paid_by|column/i.test(read.error.message)) return { error: "Couldn't save that." };
+  const before = was?.paid_at ? was : null;
+  const next = paid
+    ? before
+      ? { paid_at: before.paid_at, paid_amount: amt ?? (before.paid_amount == null ? null : Number(before.paid_amount)), paid_note: words ?? before.paid_note, paid_by: before.paid_by }
+      : { paid_at: now, paid_amount: amt, paid_note: words, paid_by: me.id }
+    : { paid_at: null, paid_amount: null, paid_note: was?.paid_note ?? null, paid_by: null };
+  // The same again, or "not paid" for somebody who never was: nothing changes and the history gets no second line.
+  if (!read.error && (paid ? before && Number(before.paid_amount ?? -1) === Number(next.paid_amount ?? -1) && before.paid_note === next.paid_note : !before)) return ok(e);
+  const { error } = await admin.from("crm_contacts").upsert({ email: e, ...next, updated_at: now }, { onConflict: "email" });
   if (error) {
     if (/paid_at|paid_amount|paid_note|paid_by|column/i.test(error.message)) return { error: "Paste 2026_11_15_people_payment.sql in Supabase first, then Mark paid will save.", missingStep: true };
     return { error: "Couldn't save that." };
   }
-  const body = paid ? `Marked paid${amt != null ? `: ₹${amt.toLocaleString("en-IN")}` : ""}${note?.trim() ? `. ${note.trim().slice(0, 300)}` : ""}` : "Marked not paid";
+  const body = !paid
+    ? `Marked not paid${before ? `. Before: ${paidWords(before)}` : ""}`
+    : before
+      ? `Payment changed to ${rupees(next.paid_amount)}${words ? `. ${words}` : ""}. Before: ${paidWords(before)}`
+      : `Marked paid${amt != null ? `: ${rupees(amt)}` : ""}${words ? `. ${words}` : ""}`;
   // The "payment" kind comes with the same database step; a note keeps the history if it is refused.
   const act = await admin.from("crm_activities").insert({ email: e, kind: "payment", body, created_by: me.id });
   if (act.error) await admin.from("crm_activities").insert({ email: e, kind: "note", body, created_by: me.id });

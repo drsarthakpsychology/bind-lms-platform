@@ -151,12 +151,7 @@ export function waLink(phone: string | null | undefined, text?: string): string 
   return `https://wa.me/${n}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
 
-/** How to show a mobile number: "+91 9876543210" for an Indian number, "+<country code and digits>" for any other. */
-export function mobileDisplay(phone: string | null | undefined): string | null {
-  const n = waNumber(phone);
-  if (!n) return null;
-  return n.length === 12 && n.startsWith("91") ? `+91 ${n.slice(2)}` : `+${n}`;
-}
+export { mobileDisplay, telLink } from "@/lib/phone";
 
 /** What to say on WhatsApp, with {first_name} filled in for each person. */
 export function waMessage(template: string, p: Pick<Person, "name" | "email">): string {

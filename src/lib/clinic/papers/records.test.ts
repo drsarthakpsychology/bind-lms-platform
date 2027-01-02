@@ -104,7 +104,7 @@ describe("offline cases and corrections (admins only)", () => {
     const d = db();
     const r = await addOfflineCases(d, { id: ADMIN, role: "admin" }, { cohortId: COHORT, userId: STUDENT, count: 2, verified: true }, NOW);
     expect(r.ids).toHaveLength(2);
-    expect(d.tables.clinic_case_records[0]).toMatchObject({ source: "offline", completion: "verified", paper_due_on: "2026-11-30", case_date: "2026-11-16" });
+    expect(d.tables.clinic_case_records[0]).toMatchObject({ source: "offline", completion: "verified", paper_due_on: null, case_date: "2026-11-16" });
     expect(d.tables.clinic_opd_events).toHaveLength(1);
     expect(casesDoneOf([], d.tables.clinic_case_records as never)).toBe(2);
   });

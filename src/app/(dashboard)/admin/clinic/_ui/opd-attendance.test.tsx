@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ClinicAttendanceRow, ClinicBulkMarkBody, ClinicBulkUndoBody, ClinicLiveAttendance, ClinicTeamsView, ClinicTrackerRow, ClinicVisitDecideBody } from "@/lib/app-api/contract";
@@ -63,31 +63,76 @@ function desk(first: ClinicAttendanceRow[]) {
 }
 
 describe("OPD attendance (admin): one session, one place", () => {
-  it("says where each student stands; Approve makes them present in one tap, with Undo", async () => {
+  it("shows reached, left and late beside the marks, one word for each, and who was planned before", async () => {
+    const taps = (over: object) => ({ day: { reached: null, left: null, late: null, notThere: false, ...over } });
+    const at = (t: string) => ({ at: `2026-12-22T${t}:00+05:30`, arrivedAt: "" });
+    const rows = [r("1", "Asha"), r("2", "Dev", { inAt: "x", outAt: "y", status: "present" }), r("3", "Zoya"), r("4", "Mira")];
+    const life = { dayReady: true, papersFirst: false, people: { "1": taps({ reached: at("09:10") }), "2": taps({ reached: at("09:05"), left: at("13:05") }), "3": taps({ late: { minutes: 20, newTime: "09:30", reason: null, at: "" } }) }, gone: [{ userId: "9", name: "Kiran", to: { date: "2027-01-12", batch: "evening" } }] };
+    const first = { ...live(rows), life } as ClinicLiveAttendance;
+    const { unmount } = render(<OpdAttendance first={first} sessionId="s" canWrite bulk={server(rows)} csv={csv} />);
+    for (const w of ["Reached 9:10 am", "Came", "Reached 9:05 am, left 1:05 pm", "Late, comes at 9:30 am", "Moved", "To Tue 12 Jan, evening"]) expect(screen.getByText(w)).toBeTruthy();
+    expect(screen.getAllByText("Coming")).toHaveLength(2);
+    // A mark by hand keeps what the students said.
+    await menu("More for Mira", "Present without a PDF");
+    expect(screen.getByText("Reached 9:10 am")).toBeTruthy();
+    unmount();
+    render(<OpdAttendance first={{ ...first, session: { ...first.session, status: "cancelled" } }} sessionId="s" canWrite bulk={server(rows)} csv={csv} />);
+    expect(screen.getAllByText("Cancelled")).toHaveLength(4);
+  });
+  it("an admin marks that a student has reached, with a way back; it is never a present mark", async () => {
+    const rows = [r("1", "Asha")];
+    const first = { ...live(rows), life: { dayReady: true, papersFirst: false, people: {} } } as unknown as ClinicLiveAttendance;
+    (first.session as { cohortIds: string[] }).cohortIds = ["c1"];
+    const none = { reached: null, left: null, late: null, notThere: false };
+    const reached = vi.fn(async (_b: object, back: boolean) => ({ ok: true as const, data: { day: back ? none : { ...none, reached: { at: `${today}T09:10:00+05:30`, arrivedAt: "", byAdmin: true as const } } } }));
+    const view = render(<OpdAttendance first={first} sessionId="s" canWrite bulk={server(rows)} csv={csv} reached={reached} />);
+    await menu("More for Asha", "Has reached");
+    expect(reached).toHaveBeenCalledWith({ cohortId: "c1", userId: "1", date: today }, false);
+    expect(screen.getByText("Reached 9:10 am")).toBeTruthy();
+    expect(screen.getByText("Reached 9:10 am, marked by an admin")).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toContain("0 of 1 present");
+    await menu("More for Asha", "Take back reached");
+    expect(screen.getByText("Coming")).toBeTruthy();
+    view.unmount();
+    render(<OpdAttendance first={first} sessionId="s" canWrite={false} canApprove bulk={server(rows)} csv={csv} reached={reached} />);
+    await act(async () => void fireEvent.keyDown(screen.queryByRole("button", { name: "More for Asha" }) ?? document.body, { key: "Enter" }));
+    expect(screen.queryByText("Has reached")).toBeNull();
+    cleanup();
+    // Not switched on yet: the choice is not there, the others are.
+    render(<OpdAttendance first={{ ...first, life: { ...first.life!, reachedOff: true } }} sessionId="s" canWrite bulk={server(rows)} csv={csv} reached={reached} />);
+    await act(async () => void fireEvent.keyDown(screen.getByRole("button", { name: "More for Asha" }), { key: "Enter" }));
+    expect(screen.getByText("Present without a PDF")).toBeTruthy();
+    expect(screen.queryByText("Has reached")).toBeNull();
+  });
+  it("says where each student stands; Accept makes them present in one tap, with Undo", async () => {
     const rows = [r("1", "Asha", sent(3)), r("2", "Dev"), r("3", "Zoya", { inAt: "x", outAt: "y", status: "present" }), r("4", "Mira", { status: "on_leave" })];
     const d = desk(rows);
     const { container } = render(<OpdAttendance first={live(rows)} sessionId="s" canWrite bulk={server(rows)} csv={csv} {...d} />);
     expect(container.textContent).not.toMatch(/scan|Start tracking/i);
-    expect(screen.getByRole("status").textContent).toBe("1 of 3 present. 1 to approve. 1 not sent yet.");
-    for (const w of ["Cases sent", "3 cases, only 1 PDF", "Not sent yet", "Present", "On leave"]) expect(screen.getByText(w)).toBeTruthy();
-    // One waiting: no "Approve all"; the backup is out of sight.
-    expect(screen.queryByRole("button", { name: /Approve all|Everyone came/ })).toBeNull();
-    await press(screen.getByRole("button", { name: "Approve Asha" }));
+    expect(screen.getByRole("status").textContent).toBe("1 of 3 present. 1 to check. 1 not sent yet.");
+    for (const w of ["Cases sent", "3 cases, only 1 PDF", "Coming", "Came", "On leave"]) expect(screen.getByText(w)).toBeTruthy();
+    // One waiting: no "Accept all"; the backup is out of sight.
+    expect(screen.queryByRole("button", { name: /Accept all|Everyone came/ })).toBeNull();
+    await press(screen.getByRole("button", { name: "Accept Asha" }));
     expect(d.decide).toHaveBeenLastCalledWith("p3", { decision: "accept", cases: 3 });
     expect(screen.getByRole("status").textContent).toBe("2 of 3 present. 1 not sent yet.");
     await act(async () => T.calls.at(-1)!.undo!());
     expect(d.decide).toHaveBeenLastCalledWith("p3", { decision: "take_back" });
   });
 
-  it("Approve all takes the ones who sent, never one marked Absent; that one asks first", async () => {
+  it("Accept all takes the ones who sent, never one marked Absent; that one asks first", async () => {
     const rows = [r("1", "Asha", sent(1)), r("2", "Dev", sent(2)), r("3", "Zoya", { ...sent(4), markedAbsent: true, status: "absent" })];
     const d = desk(rows);
     render(<OpdAttendance first={live(rows)} sessionId="s" canWrite bulk={server(rows)} csv={csv} {...d} />);
-    await press(screen.getByRole("button", { name: "Approve all 2" }));
+    // The first that waits is open, the others only when pressed: one main button at a time.
+    expect(screen.getAllByRole("button", { name: /^Accept/ })).toHaveLength(1);
+    await press(screen.getByRole("button", { name: /^Dev/ }));
+    expect(screen.getByRole("button", { name: /^Accept/ }).getAttribute("aria-label")).toBe("Accept Dev");
+    await menu("More for this session", "Accept all 2");
     expect(d.decide.mock.calls.map((c) => c[0])).toEqual(["p1", "p2"]);
-    await press(screen.getByRole("button", { name: "Approve Zoya" }));
+    await press(screen.getByRole("button", { name: "Accept Zoya" }));
     expect(d.decide).toHaveBeenCalledTimes(2);
-    await press(within(screen.getByRole("dialog")).getByRole("button", { name: "Approve" }));
+    await press(within(screen.getByRole("dialog")).getByRole("button", { name: "Accept" }));
     expect(d.decide).toHaveBeenLastCalledWith("p4", { decision: "accept", cases: 4, present: true });
   });
 
@@ -97,7 +142,7 @@ describe("OPD attendance (admin): one session, one place", () => {
     const three = () => [r("a", "Asha", sent(1)), r("b", "Bela", sent(2)), r("c", "Chitra", sent(3))];
     const shown = () => screen.queryByRole("region", { name: /^Cases of/ })?.getAttribute("aria-label") ?? null;
 
-    it("shows the PDF beside the names through the private link; J and K move; the next one opens after Approve", async () => {
+    it("shows the PDF beside the names through the private link; J and K move; the next one opens after Accept", async () => {
       const rows = three();
       const d = desk(rows);
       const link = vi.fn(async (id: string) => ({ ok: true as const, data: { url: `https://files.test/${id}`, expiresAt: "x" } }));
@@ -108,7 +153,7 @@ describe("OPD attendance (admin): one session, one place", () => {
       expect(shown()).toBe("Cases of Bela");
       await act(async () => void fireEvent.keyDown(document.body, { key: "k" }));
       expect(shown()).toBe("Cases of Asha");
-      await press(within(screen.getByRole("region", { name: "Cases of Asha" })).getByRole("button", { name: "Approve" }));
+      await press(within(screen.getByRole("region", { name: "Cases of Asha" })).getByRole("button", { name: "Accept" }));
       expect(shown()).toBe("Cases of Bela");
       expect(link.mock.calls.map((c) => c[0])).toEqual(["p1", "p2", "p1", "p2"]);
     });
@@ -119,13 +164,13 @@ describe("OPD attendance (admin): one session, one place", () => {
       const slow = vi.fn((id: string, b: ClinicVisitDecideBody) => (id === "p1" ? new Promise<Awaited<ReturnType<typeof d.decide>>>((ok) => void (finish = () => void d.decide(id, b).then(ok))) : d.decide(id, b)));
       const link = vi.fn(async (id: string) => ({ ok: true as const, data: { url: `https://files.test/${id}`, expiresAt: "x" } }));
       await act(async () => void render(<OpdAttendance first={live(rows)} sessionId="s" canWrite bulk={server(rows)} csv={csv} {...d} decide={slow} link={link} />));
-      await press(screen.getByRole("button", { name: "Approve Asha" }));
-      expect((screen.getByRole("button", { name: "Approve Asha" }) as HTMLButtonElement).disabled).toBe(true);
-      await press(screen.getByRole("button", { name: "Approve Bela" }));
+      await press(screen.getByRole("button", { name: "Accept" }));
+      expect((screen.getByRole("button", { name: "Accepting" }) as HTMLButtonElement).disabled).toBe(true);
+      await press(screen.getByRole("button", { name: /^Bela/ }));
+      await press(screen.getByRole("button", { name: "Accept" }));
       expect(slow).toHaveBeenCalledTimes(2);
       await act(async () => finish());
       expect(shown()).toBe("Cases of Chitra");
-      expect(screen.queryByRole("button", { name: "Approve Asha" })).toBeNull();
     });
   });
 
@@ -150,14 +195,16 @@ describe("OPD attendance (admin): one session, one place", () => {
     expect(bulk).not.toHaveBeenCalled();
     await press(screen.getByRole("button", { name: "Absent, take the cases back" }));
     expect(d.decide).toHaveBeenLastCalledWith("p2", { decision: "absent" });
-    expect(screen.getByText("Absent")).toBeTruthy();
+    expect(screen.getByText("Did not come")).toBeTruthy();
   });
 
-  it("by hand: the next day the two buttons are in sight, Everyone came is under the dots and undone as it was", async () => {
+  it("by hand: the next day the opened row has the two buttons, Everyone came is under the dots and undone as it was", async () => {
     const yesterday = addDays(today, -1);
     const first = [r("1", "Asha", { markedAbsent: true }), r("2", "Dev"), r("4", "Mira", { status: "on_leave" })];
     const bulk = server(first);
     render(<OpdAttendance first={live(first, yesterday)} sessionId="s" canWrite bulk={bulk} csv={csv} />);
+    expect(screen.queryByRole("group")).toBeNull();
+    await press(screen.getByRole("button", { name: "Dev" }));
     const dev = within(screen.getByRole("group", { name: "Mark Dev" }));
     await press(dev.getByRole("button", { name: "Present without a PDF" }));
     expect(bulk).toHaveBeenLastCalledWith("s", { userIds: ["2"], action: "present" });
@@ -183,7 +230,7 @@ describe("OPD attendance (admin): one session, one place", () => {
     expect(screen.queryByRole("button", { name: "More for Asha" })).toBeNull();
     b.unmount();
     render(<OpdAttendance first={live(rows)} sessionId="s" canWrite={false} bulk={server(rows)} csv={csv} />);
-    expect(screen.getByText("Not sent yet")).toBeTruthy();
+    expect(screen.getByText("Coming")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "More for Asha" })).toBeNull();
   });
 });

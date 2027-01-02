@@ -26,6 +26,8 @@ export const RESEND: readonly Rule[] = [
   { method: "PUT", path: /^\/study\/marks$/ },
   // once(): app/api/app/v1/admin/doubts/[id]/reply and reply-many.
   { method: "POST", path: /^\/admin\/doubts\/(reply-many|[^/]+\/reply)$/ },
+  // once(): app/api/app/v1/admin/doubts/[id]/notes.
+  { method: "POST", path: /^\/admin\/doubts\/[^/]+\/notes$/ },
   // once(), on servers that say so: lab/[id]/run, check, reflect, casebook/[id]/done, practice/competency.
   { method: "POST", path: /^\/(lab\/[^/]+\/(run|check|reflect)|casebook\/[^/]+\/done)$/, says: "lab" },
   { method: "POST", path: /^\/practise\/records\/competency$/, says: "competency" },

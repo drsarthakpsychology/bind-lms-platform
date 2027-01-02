@@ -23,7 +23,7 @@ export function EmailsPage() {
   const bad = new Set(wrong.map((w) => w.email));
   const failed = d ? d.failed.filter((f) => !off.includes(f.id) && !bad.has(f.to)) : [];
   const n = d ? stuckCount({ ...d, failed: d.failed.filter((f) => !off.includes(f.id)) }) : 0;
-  const title = !d ? "Emails" : n ? (n === 1 ? "1 email did not arrive" : `${n} emails did not arrive`) : d.waiting ? `${count(d.waiting, "email")} ${d.waiting === 1 ? "waits" : "wait"}` : "Every email arrived";
+  const news = !d ? undefined : n ? (n === 1 ? "1 email did not arrive" : `${n} emails did not arrive`) : d.waiting ? `${count(d.waiting, "email")} ${d.waiting === 1 ? "waits" : "wait"}` : "Every email arrived";
 
   const again = async (ids: string[] | null) => {
     try {
@@ -45,7 +45,7 @@ export function EmailsPage() {
       return false;
     }
   };
-  const takeOff = (f: Failed) => later({ word: "Taken off the list", note: f.subject, show: () => setOff((o) => [...o, f.id]), back: () => setOff((o) => o.filter((x) => x !== f.id)), run: () => mailCalls.takeOff([f.id]), changes: "email.fix" });
+  const takeOff = (f: Failed) => later({ policy: "email.takeOff", word: "Taken off the list", note: f.subject, show: () => setOff((o) => [...o, f.id]), back: () => setOff((o) => o.filter((x) => x !== f.id)), run: () => mailCalls.takeOff([f.id]), changes: "email.fix" });
 
   const used = !!d && d.left <= 0;
   const can = failed.filter((f) => f.canResend);
@@ -60,7 +60,7 @@ export function EmailsPage() {
   ) : undefined;
   const shown = all ? failed : failed.slice(0, 20);
   return (
-    <Screen title={title} back="/admin/messages" onRefresh={q.refetch} dock={dock} testID="emails">
+    <Screen title="Emails" under={news} back="/admin/messages" onRefresh={q.refetch} dock={dock} testID="emails">
       <Load q={q} skeleton="rows" what="the emails" isEmpty={() => !n && !d?.waiting} empty={<Empty title="Nothing is stuck" pose="win">Emails that do not arrive come here, with the reason.</Empty>}>
         {(m) => (
           <>

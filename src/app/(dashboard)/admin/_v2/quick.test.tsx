@@ -21,7 +21,6 @@ describe("breadcrumbs from a way back", () => {
   it("names the place, the way back and this page", () => {
     expect(crumbsFromBack({ href: "/admin/clinic/opd-board", label: "OPD" }, "OPD case papers")).toEqual([
       { label: "Home", href: "/admin" },
-      { label: "Clinic", href: "/admin/clinic" },
       { label: "OPD", href: "/admin/clinic/opd-board" },
       { label: "OPD case papers" },
     ]);

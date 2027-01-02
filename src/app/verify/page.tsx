@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
+import { Head, Part } from "@/components/front/parts";
+import { PlainPage, siteView } from "@/components/front/plain-page";
 import { certificateIdFrom } from "@/lib/certificates/id";
 import { VerifyForm } from "./verify-form";
 
@@ -20,12 +20,11 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
   const id = certificateIdFrom(typed);
   if (id) redirect(`/verify/${encodeURIComponent(id)}`);
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
-      <SiteHeader />
-      <main className="flex-1">
+    <PlainPage v={await siteView()} path="/verify">
+      <Head path="/verify" word="VIBHA" title="Check a certificate" />
+      <Part title="The number">
         <VerifyForm typed={typed} />
-      </main>
-      <SiteFooter />
-    </div>
+      </Part>
+    </PlainPage>
   );
 }

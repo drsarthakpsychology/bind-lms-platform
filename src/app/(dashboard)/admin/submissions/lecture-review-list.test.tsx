@@ -103,11 +103,11 @@ describe("lecture task rows", () => {
     expect(h.refresh).toHaveBeenCalled();
   });
 
-  it("Ask to redo needs a note; a one-tap note fills it", async () => {
+  it("Send back needs a note; a one-tap note fills it", async () => {
     render(<LectureReviewList rows={rows()} canWrite maxMarks={null} notReady={false} />);
     const asha = screen.getByText("Asha Rao").closest("li")!;
-    fireEvent.click(within(asha).getByRole("button", { name: "Ask to redo" }));
-    const send = within(asha).getByRole("button", { name: "Send: do it again" });
+    fireEvent.click(within(asha).getByRole("button", { name: "Send back" }));
+    const send = within(asha).getByRole("button", { name: "Send back with this note" });
     expect(send).toBeDisabled();
     fireEvent.click(within(asha).getByRole("button", { name: REDO_NOTES[0] }));
     expect(send).not.toBeDisabled();
@@ -137,7 +137,7 @@ describe("lecture task rows", () => {
     expect(within(ravi).getByRole("button", { name: "Reopen" })).toBeDisabled();
     const asha = screen.getByText("Asha Rao").closest("li")!;
     expect(within(asha).getByRole("button", { name: "Accept" })).not.toBeDisabled();
-    expect(within(asha).getByRole("button", { name: "Ask to redo" })).toBeDisabled();
+    expect(within(asha).getByRole("button", { name: "Send back" })).toBeDisabled();
   });
 
   it("tick several, Accept all ticked", async () => {

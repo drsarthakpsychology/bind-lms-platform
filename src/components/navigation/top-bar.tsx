@@ -3,9 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Menu, Search } from "lucide-react";
+import { Bell, CalendarDays, Menu, Search } from "lucide-react";
 
-import { AccountMenu } from "@/components/navigation/account-menu";
+import { AccountMenu, Avatar } from "@/components/navigation/account-menu";
 import { BackForward } from "@/components/navigation/back-forward";
 import { toggleSidebar } from "@/components/navigation/sidebar-state";
 import { isImmersiveSessionPath, isInnerStudentPath } from "@/components/navigation/sidebar-gate";
@@ -18,10 +18,12 @@ function openSearch() {
 }
 
 const iconBtn = TOP_BAR_ICON_BTN;
+/** The OPD days, past and coming. */
+const OPD_CALENDAR_HREF = "/admin/clinic/opd-day";
 
 /**
  * The masthead: the layout people already know from YouTube, Gmail and
- * Drive: ☰ + logo on the left, a big search box in the middle, the inbox (admins), the bell and
+ * Drive: ☰ + logo on the left, a big search box in the middle, the bell, the OPD calendar (admins) and
  * your avatar on the right. Sticky on tablets and laptops; on phones it
  * scrolls away so the page gets the room (and on lesson pages the page's own
  * back bar takes over). 56px tall, 64px on laptops tall enough to spare it.
@@ -36,7 +38,6 @@ export function TopBar({
   viewModeMenu,
   isAdminView,
   unread = 0,
-  inboxSlot,
   v2 = false,
   v2Chrome = false,
 }: {
@@ -45,8 +46,6 @@ export function TopBar({
   /** New design on for this account, student or admin side: no text under 12px in the bar. */
   v2Chrome?: boolean;
   unread?: number;
-  /** Admin view: the Inbox icon + count (a server island), shown next to the bell. */
-  inboxSlot?: React.ReactNode;
   homeHref: string;
   role: string;
   gateRole: string;
@@ -129,7 +128,6 @@ export function TopBar({
             <Search className="size-5" aria-hidden />
           </button>
           {viewModeSwitch ? <div className={cn("hidden items-center gap-2 sm:flex", isAdminView && viewModeMenu && "md:hidden")}>{viewModeSwitch}</div> : null}
-          {inboxSlot}
           <Link href="/notifications" aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} className={cn(iconBtn, "relative")}>
             <Bell className="size-5" aria-hidden />
             {unread ? (
@@ -138,6 +136,17 @@ export function TopBar({
               </span>
             ) : null}
           </Link>
+          {isAdminView ? (
+            <Link href={OPD_CALENDAR_HREF} aria-label="OPD calendar" title="OPD calendar" className={iconBtn}>
+              <CalendarDays className="size-5" aria-hidden />
+            </Link>
+          ) : null}
+          {/* Phones, admin: your own picture opens More, as in the app. */}
+          {isAdminView && v2 ? (
+            <Link href="/admin/more" aria-label="More" aria-current={pathname === "/admin/more" ? "page" : undefined} className="grid size-11 shrink-0 place-items-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 active:scale-95 md:hidden">
+              <Avatar email={email} />
+            </Link>
+          ) : null}
           <AccountMenu email={email} role={role} showSettings={showSettings} phone={!(v2)} extra={isAdminView ? viewModeMenu : undefined} />
         </div>
       </div>

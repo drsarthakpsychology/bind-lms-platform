@@ -15,7 +15,7 @@ export const GET = appRoute<{ id: string }>({ auth: "admin" }, async ({ params }
 });
 
 /** POST { action: add | off, userIds, date, batch, instead?, ok? }: students put on that day by hand, or an extra visit taken off. */
-export const POST = appRoute<{ id: string }>({ auth: "superAdmin", sandbox: true }, async ({ user, params, body, limitWrite }): Promise<ClinicPlaceResult> => {
+export const POST = appRoute<{ id: string }>({ auth: "superAdmin", sandbox: true, once: true }, async ({ user, params, body, limitWrite }): Promise<ClinicPlaceResult> => {
   if (!isUuid(params.id)) throw new ApiFail("not_found");
   const b = await body(placeSchema, 8 * 1024);
   await limitWrite(`app:clinic-admin:${user.profile.id}`, 120);

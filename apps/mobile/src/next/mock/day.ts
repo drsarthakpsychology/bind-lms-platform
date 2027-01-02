@@ -19,7 +19,7 @@ import { ME, personById } from "./people";
  */
 type File = { paperId: string; name: string | null; caseNo: number };
 type Visit = { id: string; date: string; start: string; end: string; state: "to_send" | "waiting" | "sent_back" | "accepted"; leave: "asked" | "yes" | "no" | null; cancelled: boolean; cases: number; files: File[]; up: File[]; note: string | null; sentAt: string | null };
-type Sess = { id: string; date: string; start: string; end: string; kind: "class" | "online_class"; title: string; place: string | null; link: string | null; open: boolean; ended: boolean; inAt: string | null; outAt: string | null; reason: string | null; leave: "pending" | "approved" | null; note: string | null };
+type Sess = { id: string; date: string; start: string; end: string; kind: "class" | "online_class"; title: string; place: string | null; link: string | null; open: boolean; ended: boolean; inAt: string | null; outAt: string | null; reason: string | null; leave: "pending" | "approved" | null; note: string | null; recording?: string };
 type Tap = { at: string; got: string };
 type Life = { reached: Tap | null; left: (Tap & { later: boolean }) | null; notThere: boolean; late: { minutes: 10 | 20 | 30; newTime: string; at: string; got: string } | null };
 /** Where Riya sits in a class of the shared world: that file does not know scanning and leaving. */
@@ -45,6 +45,7 @@ export const SCENES = {
   ended: "Class is over, one question",
   online: "Online class is open",
   missed: "Missed the class",
+  recorded: "Missed the class, with its recording",
   free: "Free day",
   cancelled: "OPD cancelled",
   leave: "Leave approved",
@@ -146,6 +147,8 @@ function build(scene: Scene): { world: World; hour: string } {
       return set("17:02", [later], [online(0, { open: true }), cls(3)]);
     case "missed":
       return set("12:41", [later], [cls(0, { ended: true }), online(3)]);
+    case "recorded":
+      return set("12:41", [later], [cls(0, { ended: true, recording: "l5" }), online(3)]);
     case "free":
       x.pref = true;
       x.ask = true;
@@ -275,7 +278,7 @@ const FIRST = "Come 10 minutes early and say your name at the desk.\nSit where t
 
 /* ------------------------------------------------- the pages of a scene */
 
-const sessOut = (s: Sess) => ({ id: s.id, date: s.date, start: s.start, end: s.end, kind: s.kind, title: s.title, place: s.place, onlineLink: s.link, compulsory: true, status: "scheduled", movedFrom: null, note: s.note, cohortIds: ["c2"], origin: "timetable", slotId: null, required: true, open: s.open, ...(s.ended ? { checkIn: { state: "ended", at: iso(), line: "This class has ended." } } : {}), my: { status: s.leave === "approved" ? "on_leave" : s.inAt ? (s.outAt ? "present" : s.ended ? "no_scan_out" : "in") : s.ended ? "absent" : "upcoming", inAt: s.inAt, outAt: s.outAt, late: false, minutes: null, leaveId: null, earlyLeaveAt: null, mark: s.inAt ? "present" : s.ended ? "absent" : null, ...undoOf(s.outAt) } });
+const sessOut = (s: Sess) => ({ id: s.id, date: s.date, start: s.start, end: s.end, kind: s.kind, title: s.title, place: s.place, onlineLink: s.link, ...(s.recording ? { recordingLessonId: s.recording } : {}), compulsory: true, status: "scheduled", movedFrom: null, note: s.note, cohortIds: ["c2"], origin: "timetable", slotId: null, required: true, open: s.open, ...(s.ended ? { checkIn: { state: "ended", at: iso(), line: "This class has ended." } } : {}), my: { status: s.leave === "approved" ? "on_leave" : s.inAt ? (s.outAt ? "present" : s.ended ? "no_scan_out" : "in") : s.ended ? "absent" : "upcoming", inAt: s.inAt, outAt: s.outAt, late: false, minutes: null, leaveId: null, earlyLeaveAt: null, mark: s.inAt ? "present" : s.ended ? "absent" : null, ...undoOf(s.outAt) } });
 const opdOut = (v: Visit) => ({ id: `opd-${v.date}`, date: v.date, start: v.start, end: v.end, kind: v.start < "12:00" ? "opd_morning" : "opd_evening", title: "OPD", place: "Room 4, first floor", onlineLink: null, compulsory: false, status: v.cancelled ? "cancelled" : "scheduled", movedFrom: null, note: null, cohortIds: ["c2"], assigned: true, required: true, open: false, my: { status: v.leave === "yes" ? "on_leave" : "upcoming", inAt: null, outAt: null, late: false, minutes: null, leaveId: null, earlyLeaveAt: null, mark: null } });
 const byTime = (a: { date: string; start: string }, b: { date: string; start: string }) => (a.date + a.start).localeCompare(b.date + b.start);
 const daySessions = (date: string) => [...w.visits.filter((v) => v.date === date).map(opdOut), ...w.sessions.filter((s) => s.date === date).map(sessOut)].sort(byTime);

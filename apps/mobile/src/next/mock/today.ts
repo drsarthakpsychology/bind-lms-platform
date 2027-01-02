@@ -1,4 +1,4 @@
-import type { TodayDay, TodayDecideResult, TodayDone, TodayKind, TodayLaterChoice, TodayPerson } from "@/api/contract-today";
+import type { NoticeAbout, TodayDay, TodayDecideResult, TodayDone, TodayKind, TodayLaterChoice, TodayPerson, TodayRecord } from "@/api/contract-today";
 import type { NotificationDetail } from "@/api/contract";
 import { mockNow, setMockClock } from "./now";
 import { mockPapers } from "./opd";
@@ -307,6 +307,30 @@ const NOTES: { id: string; min: number; read: boolean; title: string; body: stri
 const readAt = new Map<string, string>(NOTES.filter((n) => n.read).map((n) => [n.id, before(1)]));
 const row = (n: (typeof NOTES)[number]): NotificationDetail => ({ id: n.id, type: "message", title: n.title, body: n.body, createdAt: new Date(OPENED - n.min * 60_000).toISOString(), readAt: readAt.get(n.id) ?? null, target: { screen: "unknown", web: n.web }, from: "VIBHA", content: [{ t: "p", spans: [{ text: n.body }] }], links: [] });
 
+/* ---------------------------------------------- what was decided */
+
+const ASKED: Partial<Record<TodayKind, string>> = { leave: "asked for OPD leave", dayChange: "asked for another OPD day", online: "asked to join online", paper: "sent case papers", letter: "asked for a letter", task: "sent a task", written: "sent a written answer", call: "booked a call", callAfter: "booked a call", deletion: "asked to delete the account", leftEarly: "left early" };
+const recordFrom = (c: Card, d?: Did): TodayRecord => {
+  const about = c.about as { what?: string; reason?: string | null; task?: string };
+  const no = c.kind === "paper" || c.kind === "task" ? "Sent back" : "Declined";
+  const word = d ? (d.yes ? "Accepted" : no) : "Waiting";
+  return { key: c.key, kind: c.kind, who: c.who, title: `${c.who?.name ?? "A student"} ${ASKED[c.kind] ?? "asked for something"}`, what: about.what ?? about.task ?? null, words: about.reason ?? null, askedAt: c.since, state: d ? (d.yes ? "yes" : "no") : "waiting", word, line: d ? (d.yes ? "You accepted this." : c.kind === "paper" || c.kind === "task" ? "You sent this back." : "You declined this.") : null, at: d?.at ?? null, note: d && !d.yes ? "Please talk to me first." : null, files: c.readFirst, change: d && c.kind !== "opdDay" ? { path: "/admin/today/mock-back", body: { key: c.key }, tells: true } : null, web: null };
+};
+const recordOf = (key: string): TodayRecord | null => {
+  const d = done.find((x) => x.key === key);
+  const c = d?.card ?? waiting.find((x) => x.key === key);
+  return c ? recordFrom(c, d) : null;
+};
+/** What a notice is about: one thing by its key, or all papers. */
+const recordsOf = (n: (typeof NOTES)[number]): TodayRecord[] => {
+  const key = /key=(.+)$/.exec(n.web)?.[1];
+  return key ? [recordOf(key)].filter((x) => x !== null) : /kind=paper/.test(n.web) ? [...waiting.filter((c) => c.kind === "paper").map((c) => recordFrom(c)), ...done.filter((x) => x.kind === "paper").map((x) => recordFrom(x.card, x))] : [];
+};
+const aboutOf = (n: (typeof NOTES)[number]): { about?: NoticeAbout } => {
+  const all = recordsOf(n);
+  return all.length && !/concern|report|emails/.test(n.web) ? { about: { title: null, sub: null, items: all.map(({ key, kind, state, word }) => ({ key, kind, state, word })) } } : {};
+};
+
 /* ------------------------------------------------------------- answers */
 
 addMock("today", (ask: MockAsk) => {
@@ -314,8 +338,13 @@ addMock("today", (ask: MockAsk) => {
   const is = matcher(ask);
   let m: string[] | null;
   if (is("GET", "/admin/today")) return mockOk(today(ask.query.cohort || null));
+  if (is("GET", "/admin/today/record")) {
+    const note = NOTES.find((n) => n.id === ask.query.notice);
+    return mockOk({ v: 1, records: note ? recordsOf(note) : [recordOf(ask.query.key ?? "")].filter((x) => x !== null) });
+  }
+  if (is("GET", "/admin/today/done")) return mockOk({ v: 1, records: done.slice().reverse().map((x) => recordFrom(x.card, x)) });
   if (is("GET", "/notifications")) {
-    const items = moment === "empty" ? [] : NOTES.map(row).map(({ content: _c, links: _l, from: _f, ...r }) => r);
+    const items = moment === "empty" ? [] : NOTES.map((n) => ({ ...row(n), ...aboutOf(n) })).map(({ content: _c, links: _l, from: _f, ...r }) => r);
     return mockOk({ items, nextCursor: null, unread: items.filter((n) => !n.readAt).length });
   }
   if (is("POST", "/notifications/read-all")) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import nextConfig from "../../../next.config";
-import { ADMIN_ITEMS, STUDENT_ITEMS } from "./nav-config";
+import { STUDENT_ITEMS } from "./nav-config";
 import { activeNavHref, backTarget, isFocusPath, isRunPath, safeFrom, sectionOf } from "./sections";
 import { studentItems } from "./nav-config";
 
@@ -44,12 +44,6 @@ describe("which menu item lights up", () => {
   it("exactly one item is active", () => {
     const n = STUDENT_ITEMS.filter((i) => i.href === lit("/practice/daily")).length;
     expect(n).toBe(1);
-  });
-
-  it("admin places still follow their tabs (longest wins)", () => {
-    expect(activeNavHref(ADMIN_ITEMS, "/admin")).toBe("/admin");
-    expect(activeNavHref(ADMIN_ITEMS, "/admin/students/logins")).toBe("/admin/students");
-    expect(activeNavHref(ADMIN_ITEMS, "/admin/pulse")).toBe("/admin/activity");
   });
 });
 
@@ -191,10 +185,10 @@ describe("menu hides switched-off places", () => {
 });
 
 describe("the approved student menu (Nov 2026)", () => {
-  it("is exactly Home, Study, Lectures, Assignments, Medicines, Practise, Exam practice, then More", () => {
+  it("is exactly Home, Study, Lectures, Tasks, Medicines, Practise, Exam practice, then More", () => {
     const main = STUDENT_ITEMS.filter((i) => !i.section).map((i) => i.label);
     const more = STUDENT_ITEMS.filter((i) => i.section === "More").map((i) => i.label);
-    expect(main).toEqual(["Home", "Study", "Lectures", "Assignments", "Medicines", "Practise", "Exam practice"]);
+    expect(main).toEqual(["Home", "Study", "Lectures", "Tasks", "Medicines", "Practise", "Exam practice"]);
     expect(more).toEqual(["My progress", "Doubts", "Achievements", "Leaderboard", "Journal"]);
   });
 

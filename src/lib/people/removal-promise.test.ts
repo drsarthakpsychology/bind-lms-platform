@@ -110,7 +110,7 @@ const of = (t: string, id: string) => db.tables[t]?.find((r) => r.id === id);
 
 describe("the public page and the delete code agree", () => {
   const page = readFileSync(join(process.cwd(), "src/app/delete-account/page.tsx"), "utf8");
-  const section = page.slice(page.indexOf('aria-labelledby="what-goes"'), page.indexOf('aria-labelledby="what-stays"'));
+  const section = page.slice(page.indexOf('id="what-goes"'), page.indexOf('id="what-stays"'));
   const bullets = [...section.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1].replace(/&apos;/g, "'").replace(/\s+/g, " ").trim());
 
   it("every bullet under What we delete is a promise the code knows", () => {

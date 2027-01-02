@@ -72,14 +72,17 @@ test("his own seats stand over the planner's, and a session missing from the fre
   expect(withSeats(b, { blocked: "Planned automatically", items: [] }, "2026-12-27")).toBe(b);
 });
 
-test("a seat is given once to the batch he looks at, and Undo sends the server's own way back", async () => {
-  const back = [{ action: "add", userIds: ["u1"], date: "2026-12-28", batch: "evening", instead: { u1: "2026-12-29" } }];
-  mockAnswers["POST /clinic/admin/opd/free-seats/give"] = { message: "Riya comes.", undo: back };
-  mockAnswers["POST /clinic/admin/opd/free-seats/undo"] = {};
+test("a seat is given once to the batch he looks at, the notice is held, and Undo takes it back before anybody is told", async () => {
+  mockAnswers["POST /admin/today/decide"] = { key: "k", message: "Riya comes.", undo: { id: "h1", seconds: 10 }, newDays: [], stillOwed: [] };
+  mockAnswers["POST /admin/today/undo"] = {};
   const d = await liveOpd.give(["u1"], { date: "2026-12-29", half: "morning" }, { u1: "2026-12-28" });
-  expect(sent("POST", "/clinic/admin/opd/free-seats/give")).toEqual([expect.objectContaining({ body: { cohortId: "b1", date: "2026-12-29", batch: "morning", userIds: ["u1"], instead: { u1: "2026-12-28" } } })]);
+  expect(sent("POST", "/admin/today/decide")).toEqual([expect.objectContaining({ body: { door: "seat", cohortId: "b1", date: "2026-12-29", batch: "morning", userId: "u1", swaps: { u1: "2026-12-28" } } })]);
   await d.undo!();
-  expect(sent("POST", "/clinic/admin/opd/free-seats/undo")[0]!.body).toEqual({ cohortId: "b1", undo: back });
+  expect(sent("POST", "/admin/today/undo")[0]!.body).toEqual({ id: "h1" });
+  // Told already: no Undo is offered at all.
+  mockAnswers["POST /admin/today/decide"] = { key: "k", message: "Riya comes.", undo: null, newDays: [], stillOwed: [] };
+  expect((await liveOpd.give(["u1", "u2"], { date: "2026-12-29", half: "morning" })).undo).toBeUndefined();
+  expect(sent("POST", "/admin/today/decide")[1]!.body).toMatchObject({ userId: "u1", others: ["u2"] });
 });
 
 test("somebody marked absent before and ticked now is absent no more", async () => {
@@ -90,16 +93,10 @@ test("somebody marked absent before and ticked now is absent no more", async () 
   expect(sent("POST", "/clinic/admin/sessions/s1/attendance/bulk").map((c) => c.body)).toEqual([{ userIds: ["a"], action: "clear" }, { userIds: ["b"], action: "absent" }]);
 });
 
-test("what has no way back waits ten seconds on the phone, and Undo then sends nothing", async () => {
+test("done at once and told: the bar stays, without an Undo that would only fail", async () => {
   jest.useFakeTimers();
   const run = jest.fn(async () => ({ told: "Stopped" }));
-  act({ word: "Stopped asking", run, waits: true, changes: "schedule.ask" });
-  expect(takeBack()).toBe(true);
-  jest.advanceTimersByTime(11_000);
-  await flush();
-  expect(run).not.toHaveBeenCalled();
-  // Done at once and told: the bar stays, without an Undo that would only fail.
-  act({ word: "Off", run, changes: "schedule.ask" });
+  act({ policy: "opd.give", word: "Off", run, changes: "schedule.ask" });
   await flush();
   expect(undoStore.get().list[0]!.noUndo).toBe(true);
   expect(takeBack()).toBe(false);
@@ -145,7 +142,7 @@ test("whose papers are accepted is asked for the reflection, never for papers", 
 test("another batch is shown only after what waits for this one was sent to it", async () => {
   mockAnswers["POST /clinic/admin/opd/cases"] = {};
   const seen: (string | null)[] = [];
-  act({ word: "1 case", waits: true, changes: "papers.accept", run: async () => (seen.push(cohortStore.get().id), { told: "ok" }) });
+  act({ policy: "opd.small", word: "1 case", changes: "papers.accept", run: async () => (seen.push(cohortStore.get().id), { told: "ok" }) });
   chooseBatch("b2");
   await flush();
   expect(seen).toEqual(["b1"]);

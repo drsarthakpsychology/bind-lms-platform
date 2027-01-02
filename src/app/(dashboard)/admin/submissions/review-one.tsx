@@ -7,18 +7,22 @@ import { toast } from "sonner";
 import { useGoUp } from "@/components/navigation/way-back";
 import { UnsentWords } from "@/components/admin/unsent-words";
 import { QueueNav } from "@/components/admin/queue-nav";
+import { openFile } from "@/lib/open-file";
 import { useDraft } from "@/lib/hooks/use-draft";
 import { cn } from "@/lib/utils";
 import { Empty, Field, Status, btn, control, link } from "../_v2/kit";
 import { MoreMenu } from "../_v2/more-menu";
-import { acceptSubmission, askRedo, getSubmissionAudioUrl, getSubmissionFileUrl, rejectSubmission } from "./actions";
+import { DECIDE } from "@/lib/admin/decision-words";
+import { EarlierDecisions } from "@/components/clinic/earlier-decisions";
+import type { TaskDecision } from "@/lib/app-api/contract";
+import { acceptSubmission, askRedo, getSubmissionAudioUrl, getSubmissionFileUrl, rejectSubmission, reopenSubmission } from "./actions";
 import { REDO_NOTES } from "./review-words";
 
 /**
  * Checking one hand-in. The work fills the page (a PDF or picture opens by
  * itself, so there is nothing to press before reading); the decision sits in
  * a bar fixed to the bottom. Accept is the main button and moves straight to
- * the next hand-in that is still waiting. "Do it again" and "Not accepted"
+ * the next hand-in that is still waiting. "Send back" and "Not accepted"
  * need a note for the student, and say so beside the box instead of failing.
  */
 
@@ -28,7 +32,7 @@ const WORDS: Record<St, { label: string; tone: "ok" | "warn" | "alert" | "info" 
   pending_review: { label: "To check", tone: "warn" },
   approved: { label: "Accepted", tone: "ok" },
   returned: { label: "Graded", tone: "ok" },
-  redo: { label: "Asked to do it again", tone: "info" },
+  redo: { label: "Sent back", tone: "info" },
   rejected: { label: "Not accepted", tone: "alert" },
 };
 const previewable = (f: FileRef) => f.format === "pdf" || ["png", "jpg", "jpeg", "webp"].includes(f.format ?? "");
@@ -43,6 +47,8 @@ export function ReviewOne({
   note,
   audioPath,
   files,
+  earlierFiles = [],
+  earlier = [],
   score,
   feedback,
   redoCount,
@@ -66,6 +72,10 @@ export function ReviewOne({
   note: string | null;
   audioPath: string | null;
   files: FileRef[];
+  /** Sent before "Do it again". */
+  earlierFiles?: FileRef[];
+  /** Decisions before the one that stands. */
+  earlier?: TaskDecision[];
   score: number | null;
   feedback: string | null;
   redoCount: number;
@@ -90,10 +100,10 @@ export function ReviewOne({
   const { value: words, setValue: setWords, clear: clearWords } = noteDraft;
   const marksDraft = useDraft(`admin-review-marks:${viewerId}:${id}:${redoCount}`, score?.toString() ?? "", { startedFrom });
   const { value: marks, setValue: setMarks, clear: clearMarks } = marksDraft;
-  const [busy, setBusy] = React.useState<null | "accept" | "redo" | "reject">(null);
+  const [busy, setBusy] = React.useState<null | "accept" | "redo" | "reject" | "reopen">(null);
   const [error, setError] = React.useState<string | null>(null);
   const noteBox = React.useRef<HTMLTextAreaElement>(null);
-  // "Not accepted" is final (it cannot be reopened), so it alone asks once, inside the bar.
+  // "Not accepted" closes the task for the student, so it alone asks once, inside the bar.
   const [sure, setSure] = React.useState(false);
 
   /* The work: signed links are asked for once, when the page opens. */
@@ -119,6 +129,34 @@ export function ReviewOne({
   }, [files, audioPath]);
 
   const waiting = shown === "pending_review";
+
+  async function openAgain() {
+    if (busy) return;
+    const noteText = words.trim();
+    if (!noteText || noteText === feedback?.trim()) {
+      setError("Write what to do now. The student sees this note.");
+      noteBox.current?.focus();
+      return;
+    }
+    setError(null);
+    setBusy("reopen");
+    const res = await reopenSubmission(id, noteText).catch(() => ({ error: "Check your internet and press the button again." }));
+    setBusy(null);
+    if (res.error) return setError(`Not saved. ${res.error}`);
+    setShown("redo");
+    clearWords();
+    clearMarks();
+    toast.success("Opened again. The student is asked to do it again.");
+    router.refresh();
+  }
+
+  async function seeEarlier(f: FileRef) {
+    await openFile(async () => {
+      const r = await getSubmissionFileUrl(f.path).catch(() => ({ url: null, error: "x" }));
+      if (!r.url) setFileError("This file did not open. Try again in a minute.");
+      return r.url;
+    });
+  }
 
   async function decide(kind: "accept" | "redo" | "reject") {
     if (busy) return;
@@ -146,7 +184,7 @@ export function ReviewOne({
     }
     clearWords();
     clearMarks();
-    toast.success(kind === "accept" ? "Accepted." : kind === "redo" ? "Asked to do it again." : "Marked not accepted.");
+    toast.success(kind === "accept" ? "Accepted." : kind === "redo" ? "Sent back." : "Marked not accepted.");
     // The next one takes this one's place, so Back is always the list. After the last one: the list.
     if (nextWaitingHref) router.replace(nextWaitingHref);
     else goUp(listHref);
@@ -211,11 +249,32 @@ export function ReviewOne({
           </p>
         ) : null}
 
+        {earlierFiles.length ? (
+          <details className="min-w-0">
+            <summary className="inline-flex min-h-11 cursor-pointer items-center type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">Earlier try ({earlierFiles.length === 1 ? "1 file" : `${earlierFiles.length} files`})</summary>
+            <ul className="flex min-w-0 flex-col gap-1 pb-2">
+              {earlierFiles.map((f) => (
+                <li key={f.id}>
+                  <button type="button" className={cn(link, "min-h-11 text-left type-small [overflow-wrap:anywhere]")} onClick={() => void seeEarlier(f)}>
+                    {f.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+        <EarlierDecisions list={earlier} />
+
+        {canWrite && (shown === "rejected" || shown === "approved") ? (
+          <Field label="Open it again" hint="Write what the student should do now. They can send it again.">
+            <textarea ref={noteBox} rows={2} maxLength={2000} value={words === (feedback ?? "") ? "" : words} onChange={(e) => { setWords(e.target.value); if (error) setError(null); }} className={cn(control, "h-auto min-h-16 py-2 text-base md:text-sm lg:pointer-fine:h-auto")} />
+          </Field>
+        ) : null}
         {canWrite && waiting ? (
           <div className="flex min-w-0 flex-col gap-3">
             <UnsentWords title="Your unsent words" parts={[{ draft: noteDraft }, { draft: marksDraft, label: "Marks" }]} />
             <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_6rem] gap-3">
-              <Field label="Note for the student" hint="Optional when you accept. Needed for do it again and not accepted.">
+              <Field label="Note for the student" hint="Optional when you accept. Needed to send back, and for not accepted.">
                 <textarea ref={noteBox} rows={3} maxLength={2000} value={words} onChange={(e) => { setWords(e.target.value); if (error) setError(null); }} className={cn(control, "h-auto min-h-24 py-2 text-base md:text-sm lg:pointer-fine:h-auto")} />
               </Field>
               <Field label="Marks">
@@ -250,7 +309,7 @@ export function ReviewOne({
       >
         {canWrite && waiting && sure ? (
           <>
-            <span className="type-small font-semibold">Not accepted is final. The student cannot send it again.</span>
+            <span className="type-small font-semibold">The student is told and cannot send it again, unless you open it again.</span>
             <button type="button" className={btn.danger} disabled={busy !== null} onClick={() => void decide("reject")}>
               Yes, not accepted
             </button>
@@ -264,10 +323,14 @@ export function ReviewOne({
               {nextWaitingHref ? "Accept and next" : "Accept"}
             </button>
             <button type="button" className={btn.quiet} disabled={busy !== null} onClick={() => void decide("redo")}>
-              Do it again
+              {DECIDE.sendBack}
             </button>
-            <MoreMenu label="More answers" disabled={busy !== null} items={[{ label: "Not accepted", meta: "Final. Write why in the note first.", danger: true, onSelect: () => decide("reject") }]} />
+            <MoreMenu label="More answers" disabled={busy !== null} items={[{ label: "Not accepted", meta: "Closes the task. Write why in the note first.", danger: true, onSelect: () => decide("reject") }]} />
           </>
+        ) : canWrite && (shown === "rejected" || shown === "approved") ? (
+          <button type="button" className={btn.quiet} disabled={busy !== null} aria-busy={busy === "reopen" || undefined} onClick={() => void openAgain()}>
+            {busy === "reopen" ? "Opening" : "Open it again"}
+          </button>
         ) : null}
       </QueueNav>
     </>

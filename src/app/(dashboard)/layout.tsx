@@ -130,7 +130,8 @@ export default async function DashboardLayout({
     if (pathname !== "/dashboard") redirect("/dashboard");
   } else if (switchedOff.length && !startsOn) {
     const pathname = (await headers()).get("x-pathname") ?? "";
-    if (blockedBy(pathname, switchedOff)) redirect("/dashboard?off=1");
+    // The Doubts pages decide themselves: a student's own private concerns stay open (lib/doubts/gate.ts).
+    if (blockedBy(pathname, switchedOff) && !/^\/doubts(\/|$)/.test(pathname)) redirect("/dashboard?off=1");
   }
 
   const viewingAsStudent = cookieStore.get(VIEW_MODE_COOKIE)?.value === "student";
@@ -175,6 +176,7 @@ export default async function DashboardLayout({
       blocks={blocks}
       clinic={clinic}
       role={shellRole}
+      viewOnly={role === "view_admin"}
       mode={mode}
       scope={effectiveScope}
       email={session.profile.email}

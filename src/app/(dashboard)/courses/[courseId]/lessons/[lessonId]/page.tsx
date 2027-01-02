@@ -285,7 +285,7 @@ export default async function LessonPage({
                 lessonId={lessonId}
                 assignment={{
                   id: assignment.id,
-                  title: assignment.title ?? "Assignment",
+                  title: assignment.title ?? "Task",
                   instructions: assignment.instructions ?? assignment.prompt_text,
                   due_at: assignment.due_at,
                   allow_late: assignment.allow_late,
@@ -488,7 +488,7 @@ export default async function LessonPage({
 
       {/* Assignment tab */}
       {tab === "assignment" && assignment && showAdminAssignment && (
-        <section aria-label="Assignment" className="space-y-3">
+        <section aria-label="Task" className="space-y-3">
           <h2 className="text-h2 flex items-center gap-2">
             <FileText className="size-4 text-link" aria-hidden />
             Assignment
@@ -498,7 +498,7 @@ export default async function LessonPage({
             lessonId={lessonId}
             assignment={{
               id: assignment.id,
-              title: assignment.title ?? "Assignment",
+              title: assignment.title ?? "Task",
               instructions: assignment.instructions ?? assignment.prompt_text,
               due_at: assignment.due_at,
               allow_late: assignment.allow_late,
@@ -533,7 +533,7 @@ export default async function LessonPage({
       {/* Assignment tab, no assignment exists: admins get the editor to add one */}
       {tab === "assignment" && !assignment && (
         showAdminAssignment ? (
-          <section aria-label="Assignment" className="space-y-3">
+          <section aria-label="Task" className="space-y-3">
             <h2 className="text-h2 flex items-center gap-2">
               <FileText className="size-4 text-link" aria-hidden />
               Assignment
@@ -544,8 +544,8 @@ export default async function LessonPage({
           <EmptyState
             compact
             icon={<FileText className="size-6" aria-hidden />}
-            title="No assignment"
-            description="This lesson doesn't have an assignment."
+            title="No task"
+            description="This lesson has no task."
           />
         )
       )}

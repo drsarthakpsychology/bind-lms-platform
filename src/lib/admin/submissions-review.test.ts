@@ -136,7 +136,7 @@ describe("a link the server could not follow to a post", () => {
 });
 
 describe("stats, filters, paging (pure)", () => {
-  const r = (over: Partial<ReviewRow>): ReviewRow => ({ studentId: "x", name: "x", email: null, rollNumber: null, cohorts: [], onRoster: true, submissionId: "s", state: "sent", sentAt: null, late: false, link: null, text: null, note: null, audioPath: null, files: [], quiz: null, score: null, feedback: null, redoCount: 0, reviewedAt: null, flags: [], ...over });
+  const r = (over: Partial<ReviewRow>): ReviewRow => ({ studentId: "x", name: "x", email: null, rollNumber: null, cohorts: [], onRoster: true, submissionId: "s", state: "sent", sentAt: null, late: false, link: null, text: null, note: null, audioPath: null, files: [], earlierFiles: [], earlier: [], quiz: null, score: null, feedback: null, redoCount: 0, reviewedAt: null, flags: [], ...over });
   it("counts every state, on time vs late, and averages marks only when the task has marks", () => {
     const rows = [r({ state: "accepted", score: 8 }), r({ state: "accepted", score: 5, late: true }), r({ state: "redo" }), r({ state: "rejected", score: 0 }), r({ state: "not_done", submissionId: null }), r({ state: "sent", onRoster: false })];
     expect(statsOf(rows, 10)).toEqual({ roster: 5, sent: 5, toCheck: 1, accepted: 2, redo: 1, rejected: 1, notSent: 1, onTime: 4, late: 1, averageMarks: 4.3, marked: 3 });

@@ -79,6 +79,16 @@ describe("a call request", () => {
     await vi.waitFor(() => expect(h.push).toHaveLength(4));
   });
 
+  it("from the phone app: no \"how\", an email typed the first time is kept, and the address of a row is never changed from outside", async () => {
+    await ask({ how: undefined });
+    expect(db.tables.enquiries![0]).toMatchObject({ email: FAKE, message: "Please call me." });
+    await ask({ how: undefined, email: "riya@example.org" });
+    expect(db.tables.enquiries).toHaveLength(1);
+    expect(db.tables.enquiries![0]).toMatchObject({ email: FAKE, message: expect.stringMatching(/Email: riya@example\.org$/) });
+    await ask({ how: undefined, email: "other@example.org" });
+    expect(db.tables.enquiries![0]).toMatchObject({ email: FAKE, message: expect.stringMatching(/Please call me\. Email: other@example\.org$/) });
+  });
+
   it("says when the database is away", async () => {
     db.missingTables.push("enquiries");
     expect(await ask()).toBe("away");

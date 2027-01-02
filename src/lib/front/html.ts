@@ -26,7 +26,7 @@ const NO_SCRIPT = ".s-find,.h-else,.p-letter .p-pick,[data-copy],#games{display:
 /** Words that belong together stay on one line: 11 am, Dr. Sarthak, MD Psychiatry. Only text between tags. */
 const glue = (html: string) => html.replace(/>[^<]+/g, (t) => t.replace(/(\d) (am|pm)\b/g, "$1\u00a0$2").replace(/\bDr\. (?=[A-Z])/g, "Dr.\u00a0").replace(/\bSarthak Dave/g, "Sarthak\u00a0Dave").replace(/\bMD Psychiatry/g, "MD\u00a0Psychiatry"));
 
-export function siteHtml(p: { path: string; title: string; description: string; live: boolean; /** The colour of the browser's own bar. */ bar?: string; css?: string; nodes: object[]; body: string; /** Search engines get no address for a trial of the homepage. */ canonical?: boolean }): string {
+export function siteHtml(p: { path: string; title: string; description: string; live: boolean; /** The colour of the browser's own bar. */ bar?: string; css?: string; nodes: object[]; body: string; /** Search engines get no address for a trial of the homepage. */ canonical?: boolean; /** An address that is no page: not for search engines, not counted, and a signed-in person stays to read it. */ lost?: boolean }): string {
   const url = `${CANONICAL_ORIGIN}${p.path}`;
   const door = sharePicture();
   const image = door ? (door.startsWith("/") ? `${CANONICAL_ORIGIN}${door}` : door) : `${CANONICAL_ORIGIN}${SHARE_IMAGE.url}`;
@@ -37,7 +37,7 @@ export function siteHtml(p: { path: string; title: string; description: string; 
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
     `<title>${esc(p.title)}</title>`,
     meta("name", "description", p.description),
-    meta("name", "robots", p.live ? "index, follow" : "noindex, nofollow"),
+    meta("name", "robots", p.live && !p.lost ? "index, follow" : "noindex, nofollow"),
     p.canonical === false ? "" : `<link rel="canonical" href="${url}">`,
     meta("name", "theme-color", p.bar ?? "#ffffff"),
     '<link rel="preload" href="/front/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>',
@@ -53,5 +53,5 @@ export function siteHtml(p: { path: string; title: string; description: string; 
   ].join("");
   // Vercel's own visitor and speed counts, as the shared layout has them; the files exist only on Vercel.
   const counts = process.env.VERCEL ? '<script defer src="/_vercel/insights/script.js"></script><script defer src="/_vercel/speed-insights/script.js"></script>' : "";
-  return trialPage(`<!doctype html><html lang="en" data-path="${p.path}"${p.live ? ' data-live="1"' : ""}><head>${head}</head><body>${glue(p.body)}<script type="module" src="/front/site.js"></script>${counts}</body></html>`, p.live);
+  return trialPage(`<!doctype html><html lang="en" data-path="${p.path}"${p.live && !p.lost ? ' data-live="1"' : ""}><head>${head}</head><body>${glue(p.body)}<script type="module" src="/front/site.js"></script>${counts}</body></html>`, p.live);
 }

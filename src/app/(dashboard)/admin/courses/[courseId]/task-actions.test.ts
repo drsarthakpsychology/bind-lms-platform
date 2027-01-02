@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTestDb, type TestDb } from "@/lib/app-api/test-db";
 import { BUILT_IN_TASK_DEFAULT, DUE_NOT_SET, KIND_LOCKED, QUIZ_DB_STEP, QUIZ_NEEDS_QUESTIONS, TASK_DEFAULT_KEY, pendingDueKey, setupFromDefault, type TaskSetup } from "@/lib/course/task-default";
+import { CHANGED } from "@/lib/ops/seen";
 import { DEFAULT_TASK_INSTRUCTIONS, TASK_KINDS, type TaskKind } from "@/lib/course/task";
 
 vi.mock("server-only", () => ({}));
@@ -197,6 +198,39 @@ describe("upload form: a new lecture with its task", () => {
     expect(r.taskNotice).toBe(QUIZ_DB_STEP);
     expect(task().is_published).toBe(false);
     expect(h.live).toEqual([]);
+  });
+});
+
+describe("two admins on one lecture (website)", () => {
+  const words = { title: "Old lecture", description: null, week: null };
+  const open = async () => ({ ...words, taskRev: (await loadLessonTask("L1")).rev });
+
+  it("words changed since the editor opened: nothing is written, and the new words come back", async () => {
+    const seen = await open();
+    h.db.tables.lessons[0].title = "Theirs";
+    const r = await updateLesson("L1", C1, { title: "Mine", description: "", week: 1, task: setup(), seen });
+    expect(r).toMatchObject({ error: CHANGED, changed: true, now: { title: "Theirs" } });
+    expect(h.db.tables.lessons[0].title).toBe("Theirs");
+    expect(h.db.tables.assignments).toEqual([]);
+  });
+
+  it("the task changed since: the words are not written either", async () => {
+    const seen = await open();
+    await saveLessonTask(C1, "L1", "Old lecture", setup({ instructions: "Theirs." }));
+    const r = await updateLesson("L1", C1, { title: "Mine", description: "", week: 1, task: setup({ instructions: "Mine." }), seen });
+    expect(r).toMatchObject({ changed: true, task: { setup: { instructions: "Theirs." } } });
+    expect(h.db.tables.lessons[0].title).toBe("Old lecture");
+    expect(task().instructions).toBe("Theirs.");
+    // Saved again on top of what stands there now.
+    expect((await updateLesson("L1", C1, { title: "Mine", description: "", week: 1, task: setup({ instructions: "Mine." }), seen: { ...words, taskRev: r.task?.rev } })).error).toBeNull();
+    expect(task().instructions).toBe("Mine.");
+  });
+
+  it("the lecture page's own task card asks the same", async () => {
+    const { rev } = await loadLessonTask("L1");
+    await saveLessonTask(C1, "L1", "", setup({ instructions: "Theirs." }));
+    expect(await saveLessonTask(C1, "L1", "", setup({ instructions: "Mine." }), rev)).toMatchObject({ error: CHANGED, changed: true, now: { setup: { instructions: "Theirs." } } });
+    expect(task().instructions).toBe("Theirs.");
   });
 });
 

@@ -32,9 +32,9 @@ const TODO_SHOWN = 2;
 export function AssignmentsBones({ open }: { open: number }) {
   if (open < 1) return null;
   return (
-    <div role="status" aria-label="Loading assignments" className="flex min-w-0 flex-col gap-3">
+    <div role="status" aria-label="Loading tasks" className="flex min-w-0 flex-col gap-3">
       <div aria-hidden className="flex min-h-11 items-center">
-        <p className="type-h3">Assignments</p>
+        <p className="type-h3">Tasks</p>
       </div>
       <div aria-hidden className={LIST}>
         {Array.from({ length: Math.min(TODO_SHOWN, open) }, (_, i) => (
@@ -65,10 +65,10 @@ export function AssignmentsList({ items, tasks, viewerId }: { items: DueItem[]; 
     <section aria-labelledby="assignments-block-title" className="flex min-w-0 flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="assignments-block-title" className="type-h3">
-          Assignments
+          Tasks
         </h2>
-        <Link href="/assignments" aria-label={more ? `${more} more assignments` : undefined} className="inline-flex min-h-11 items-center type-small font-semibold text-link underline-offset-4 hover:underline">
-          {more ? `${more} more` : "All assignments"}
+        <Link href="/assignments" aria-label={more ? `${more} more tasks` : undefined} className="inline-flex min-h-11 items-center type-small font-semibold text-link underline-offset-4 hover:underline">
+          {more ? `${more} more` : "All tasks"}
         </Link>
       </div>
       <ul className={LIST}>

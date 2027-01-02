@@ -1,5 +1,5 @@
 import { netStore } from "@/api/online";
-import { opdStep } from "@/next/day/logic";
+import { opdFace, opdStep, reachFact, type OpdThing } from "@/next/day/logic";
 import { paperStore, sendPack, type Pack } from "@/next/day/send";
 import { sendVisit } from "@/clinic/visit-upload";
 import { ApiFailure } from "@/api/errors";
@@ -56,6 +56,30 @@ describe("where an OPD day stands", () => {
     expect(opdStep(base, now)).toBe("ready");
     expect(opdStep({ ...base, packed: true }, now)).toBe("way");
     expect(opdStep(base, { ...now, minute: 800 })).toBe("papers");
+  });
+  const life = { date: "2026-12-28", reached: null, left: null, late: null, notThere: false, question: null, partners: [], cancelled: false } as never;
+  const said = (at: string) => ({ ...(life as object), reached: { at, arrivedAt: at, undoUntil: null } }) as never;
+  it("offers I have reached the whole day, packed or not", () => {
+    expect(opdStep({ ...base, life }, { ...now, minute: 360 })).toBe("way");
+    expect(opdStep({ ...base, life }, now)).toBe("way");
+    expect(opdStep({ ...base, life }, { ...now, today: "2026-12-27" })).toBe("ready");
+    expect(opdStep({ ...base, life, leave: { status: "approved" } as never }, now)).toBe("leave");
+    expect(opdStep({ ...base, life, cancelled: true }, now)).toBe("cancelled");
+    expect(opdStep({ ...base, life: said("2026-12-28T05:25:00Z") }, { ...now, minute: 800 })).toBe("there");
+  });
+  it("keeps it after the end until the day is over, next to the papers", () => {
+    const t = { kind: "opd", ...base, id: "a1", life, step: "papers", partners: [], from: 0, write: [] } as unknown as OpdThing;
+    const late = { ...now, minute: 800 };
+    const face = (x: OpdThing) => opdFace(x, late, { way: 45, packed: true, list: false, read: null, canRead: false });
+    expect(face(t).button.word).toBe("Send papers");
+    expect(face(t).facts[0]?.undo).toBe("reach");
+    for (const step of ["left?", "going", "back", "notgone", "done"] as const) expect(reachFact({ ...t, step }, late)?.undo).toBe("reach");
+    expect(reachFact({ ...t, step: "leave" }, late)).toBeNull();
+    expect(reachFact({ ...t, step: "cancelled" }, late)).toBeNull();
+    expect(reachFact(t, { ...late, today: "2026-12-29" })).toBeNull();
+    // Said after the end: the papers stay in front.
+    expect(opdStep({ ...base, life: said("2026-12-28T08:00:00Z") }, late)).toBe("papers");
+    expect(reachFact({ ...t, life: said("2026-12-28T08:00:00Z") }, late)).toBeNull();
   });
   it("papers with Kavya ask for the reflection, papers sent back ask again", () => {
     expect(opdStep({ ...base, sent: { state: "waiting" } as never, write: 1 }, now)).toBe("write");

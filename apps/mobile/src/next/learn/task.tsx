@@ -22,8 +22,9 @@ import { clock } from "@/lecture/stream";
 import { dueText, marksText, mayChange, modesOf, sentLink, statusPill, taskState, wordLine, type Mode } from "@/lecture/task-rules";
 import { countWords, wordProblem } from "@/lecture/words";
 import { changed } from "@/next/connections";
-import { AskLeave, Badge, Button, Card, Choices, Empty, Field, forgetField, Group, Huge, Icon, Lines, Link, Load, Mark, PhotoPicker, Quiet, Row, say, Screen, Segmented, Stamp, T, useLook } from "@/next/kit";
+import { AskLeave, Badge, Button, Card, Choices, Confirm, Empty, Field, forgetField, Group, Huge, Icon, Lines, Link, Load, Mark, PhotoPicker, Quiet, Row, say, Screen, Segmented, Stamp, T, useLook } from "@/next/kit";
 import { optionOrder } from "@/study/option-order";
+import { EarlierDecisions } from "@/next/clinic/earlier";
 import { Question } from "./answers";
 import { PatientFound } from "./ask-here";
 import { ago, enc } from "./words";
@@ -167,6 +168,26 @@ function Answer({ l, a }: { l: LectureDetail; a: Assignment }) {
   const sendQuiz = () => (picks.some((p) => p === null) ? stop("Answer every question first.") : run(async () => (await api.post<{ submission?: unknown } | null>(`/assignments/${id}/quiz`, { answers: picks }))?.submission));
   const send = { text: () => sendText(), link: sendLink, file: sendFiles, voice: sendVoice, quiz: sendQuiz }[way];
   const photos = !a.acceptedFormats.length || a.acceptedFormats.some((f) => ["image", "jpg", "jpeg", "png"].includes(f.toLowerCase()));
+  /* Take it back: as long as Kavya has not answered, and only where the task lets it be sent again freely. */
+  const [asking, setAsking] = React.useState(false);
+  const mayBack = state === "sent" && may && !!a.kind && a.kind !== "quiz" && (a.resubmit ?? "until_accepted") === "until_accepted";
+  const takeBack = async () => {
+    try {
+      await api.del(`/assignments/${id}/submission`);
+    } catch (e) {
+      say(reasonOf(e), 6000);
+      throw e;
+    }
+    // A second try goes back to "Do it again", with his note: the server has the whole of it.
+    if (!a.submission?.redoCount) qc.setQueryData<LectureDetail>(keys.lecture(l.id), (o) => (o?.assignment ? { ...o, assignment: { ...o.assignment, submission: null } } : o));
+    setAsking(false);
+    setAgain(false);
+    setFresh(false);
+    changed("task.send");
+    say("Taken back. You can send it again.");
+  };
+  // What is sent already counts for the most files, when more are added to it.
+  const room = a.maxFiles - (again && way === "file" ? (a.submission?.files.length ?? 0) : 0);
   const empty = { text: !text.trim() && "Write your answer", link: !link.trim() && "Add your link", file: !files.length && (photos ? "Add a file or a photo" : "Add a file"), voice: !voice && "Record your answer", quiz: picks.some((p) => p === null) && "Answer every question" }[way];
 
   const addFiles = async () => {
@@ -181,7 +202,7 @@ function Answer({ l, a }: { l: LectureDetail; a: Assignment }) {
   };
   const add = (list: Picked[]) => {
     const wrong = list.map((f) => checkFile(f, a)).find(Boolean);
-    const good = list.filter((f) => !checkFile(f, a)).slice(0, a.maxFiles - files.length);
+    const good = list.filter((f) => !checkFile(f, a)).slice(0, Math.max(0, room - files.length));
     if (wrong) setError(wrong);
     else if (list.length > good.length) setError(`${a.maxFiles === 1 ? "One file" : `${a.maxFiles} files`} at most.`);
     setFiles((f) => [...f, ...good]);
@@ -232,7 +253,8 @@ function Answer({ l, a }: { l: LectureDetail; a: Assignment }) {
                 <Row key={`${f.uri}${i}`} icon={/\.(jpe?g|png|webp|heic)$/i.test(f.name) ? "photo" : "paper"} title={f.name} sub={f.size ? `${(f.size / 1_000_000).toFixed(1)} MB` : undefined} end={pct === null ? <Quiet icon="cross" label={`Take out ${f.name}`} onPress={() => setFiles((x) => x.filter((_, k) => k !== i))}>Take out</Quiet> : undefined} />
               ))}
               {pct !== null ? <Sending pct={pct} /> : null}
-              {files.length < a.maxFiles && pct === null ? (
+              {room <= 0 ? <T tone="soft">You have sent as many files as this task takes. Take it back to change them.</T> : null}
+              {files.length < room && pct === null ? (
                 <>
                   {photos ? <PhotoPicker wide label={files.length ? "Photo of the next page" : "Photo of your written answer"} why="Lay the page flat, in good light. No patient’s name on it." onPick={(p) => add([{ uri: p.uri, name: `page-${files.length + 1}.${p.mimeType.includes("png") ? "png" : "jpg"}`, size: null }])} testID="task-photo" /> : null}
                   <Row icon="paper" title={files.length ? "Add another file" : "Choose a file"} sub={how} onPress={() => void addFiles()} testID="task-file" />
@@ -255,9 +277,17 @@ function Answer({ l, a }: { l: LectureDetail; a: Assignment }) {
         </Group>
       ) : may ? (
         <Quiet icon="pen" onPress={() => { setFresh(false); if (a.kind === "quiz") setPicks((a.quiz ?? []).map(() => null)); setAgain(true); }} testID="task-change">
-          {a.kind === "quiz" ? "Try again" : "Send something else"}
+          {a.kind === "quiz" ? "Try again" : ways[0] === "file" && ways.length === 1 ? "Add a file" : "Send something else"}
         </Quiet>
       ) : null}
+      {mayBack && !again ? (
+        <Quiet icon="undo" needsNet onPress={() => setAsking(true)} testID="task-take-back">
+          Take it back
+        </Quiet>
+      ) : null}
+      <Confirm open={asking} onClose={() => setAsking(false)} title="Take it back?" yes="Take it back" no="Leave it" onYes={takeBack}>
+        <T>Kavya does not see it any more, and you send it again when it is ready.</T>
+      </Confirm>
       {/* Words and links are kept while they are typed; these are not. */}
       <AskLeave on={writing && (files.length > 0 || !!voice || picks.some((x) => x !== null))} home={back}>
         {pct !== null ? "It is still being sent. Stay until it says Sent." : "It is not sent yet, and what you chose here is not kept."}
@@ -310,8 +340,30 @@ function Standing({ a, now, fresh }: { a: Assignment; now: number; fresh: boolea
         </View>
       ))}
       {s.hasAudio && !s.files.length ? <T>Your recording</T> : null}
+      {s.earlierFiles?.length ? <EarlierTry files={s.earlierFiles} /> : null}
+      <EarlierDecisions list={s.earlier} testID="task-earlier" />
       <Review s={s} a={a} now={now} />
     </Card>
+  );
+}
+
+/** Files from before "Do it again", folded. They stay, and are not part of what is read now. */
+function EarlierTry({ files }: { files: Submission["files"] }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <View style={{ gap: 6 }}>
+      <Link onPress={() => setOpen(!open)} testID="task-earlier-try">
+        {open ? "Hide the earlier try" : `Earlier try, ${files.length === 1 ? "1 file" : `${files.length} files`}`}
+      </Link>
+      {open
+        ? files.map((f) => (
+            <View key={f.id} style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+              <Icon name="paper" size="small" tone="soft" />
+              <T flex tone="soft">{f.name}</T>
+            </View>
+          ))
+        : null}
+    </View>
   );
 }
 

@@ -11,6 +11,7 @@ const h = vi.hoisted(() => ({
   me: { id: "admin-1", role: "admin" } as { id: string; role: string } | null,
   accepted: vi.fn(async () => ({ sent: 1 })),
   redo: vi.fn(async () => ({ sent: 1 })),
+  rejected: vi.fn(async () => ({ sent: 1 })),
   remind: vi.fn(async () => ({ sent: 3 }) as { sent: number; skipped?: string; error?: string }),
 }));
 
@@ -49,7 +50,7 @@ function wrap(db: TestDb) {
 
 vi.mock("@/lib/auth/guards", () => ({ requireSuperAdmin: async () => (h.me?.role === "admin" ? h.me : null), requireAdmin: async () => h.me }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => wrap(h.db), createAdminClient: () => wrap(h.db) }));
-vi.mock("@/lib/notify/tasks", () => ({ notifyTaskAccepted: h.accepted, notifyTaskRedo: h.redo, remindNotSent: h.remind }));
+vi.mock("@/lib/notify/tasks", () => ({ notifyTaskAccepted: h.accepted, notifyTaskRedo: h.redo, notifyTaskRejected: h.rejected, remindNotSent: h.remind }));
 
 import { acceptMany, acceptSubmission, approveSubmission, askRedo, rejectSubmission, remindNotSentAction, reopenSubmission, returnFeedback } from "./actions";
 import { REVIEW_MESSAGES } from "./review-words";
@@ -191,5 +192,20 @@ describe("bulk and remind", () => {
     expect(h.remind).toHaveBeenCalledWith(L1, "admin-1");
     h.remind.mockResolvedValueOnce({ sent: 0, skipped: "already sent" });
     expect((await remindNotSentAction(L1)).already).toBe(true);
+  });
+});
+
+describe("not accepted, and the decisions before", () => {
+  it("the student is told, it can be opened again later, and every decision is kept", async () => {
+    h.rejected.mockClear();
+    h.db.tables.submission_decisions = [];
+    expect(await rejectSubmission(S1, "This is not about the lecture.")).toEqual({ error: null });
+    expect(h.rejected).toHaveBeenCalledTimes(1);
+    expect(await reopenSubmission(S1, "Please try once more.")).toEqual({ error: null });
+    expect(h.db.tables.submissions[0]).toMatchObject({ status: "redo", feedback: "Please try once more.", redo_count: 1 });
+    expect(h.db.tables.submission_decisions.map((d) => [d.decision, d.note])).toEqual([["rejected", "This is not about the lecture."], ["reopened", "Please try once more."]]);
+  });
+  it("work that waits is not opened again, it is waiting already", async () => {
+    expect((await reopenSubmission(S2, "x")).error).toBe(REVIEW_MESSAGES.changed);
   });
 });

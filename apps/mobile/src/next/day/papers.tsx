@@ -2,6 +2,9 @@ import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
 import { useMyVisits } from "@/clinic/visit-upload";
+import { EarlierDecisions } from "@/next/clinic/earlier";
+import { useCases } from "@/next/clinic/data";
+import { CaseRow } from "@/next/clinic/parts";
 import { BlueCard, Button, Card, Empty, Facts, goBack, Group, Load, open, openTab, Row, Screen, Stack, T } from "@/next/kit";
 import { casesBefore, caseStarts, caseWords, clock, dayLine, opdOf, type OpdThing } from "./logic";
 import { Arrived, ChangeFile, PapersBox, PapersButton, usePapers } from "./papers-box";
@@ -12,6 +15,7 @@ export function SendPapers() {
   const { day } = useLocalSearchParams<{ day?: string }>();
   const d = useDay();
   const q = useMyVisits();
+  const my = useCases();
   const [picked, setPicked] = React.useState<string | null>(null);
   const visits = q.data?.visits ?? [];
   const owed = visits.filter((v) => v.canSend && (v.state === "to_send" || v.state === "sent_back") && v.date <= d.now.today);
@@ -26,15 +30,25 @@ export function SendPapers() {
       } as OpdThing);
   const p = usePapers(d, t);
   const others = owed.filter((x) => x.assignmentId !== v?.assignmentId);
+  // A notice about a case done outside our OPD opens this page too: those are sent from their own page.
+  const outside = (my.cases?.list ?? []).filter((c) => c.record && (c.state === "back" || c.state === "send"));
+  // Only some of the PDFs are wrong: the reason stands with their case.
+  const wrong = t?.sent?.files?.some((f) => f.fix === false) ? t.sent.files.filter((f) => f.fix && f.note) : [];
   const editing = !!t && (t.step === "papers" || t.step === "back" || t.step === "going" || !!t.pack);
   const title = !t ? "Case papers" : t.step === "back" ? "Send a new PDF" : t.step === "going" ? (t.pack?.state === "sending" ? "Sending your papers" : "Your papers wait") : editing ? "Send your papers" : t.sent?.state === "accepted" ? "Papers accepted" : "Papers sent";
   const tooEarly = !!t && !editing && !t.sent?.cases;
   return (
-    <Screen title={title} back="/clinic/cases" onRefresh={d.refetch} dock={!t || tooEarly ? undefined : editing ? <PapersButton t={t} p={p} /> : <Button onPress={() => openTab("/home")}>Back to Today</Button>} testID="send-papers">
+    <Screen title={title} back="/clinic/cases" onRefresh={() => Promise.all([d.refetch(), my.refetch()])} dock={!t || tooEarly ? undefined : editing ? <PapersButton t={t} p={p} /> : <Button onPress={() => openTab("/home")}>Back to Today</Button>} testID="send-papers">
       <Load q={q} what="your papers" skeleton="card">
         {(data) =>
           !data.ready ? (
             <Empty title="Not switched on yet">Your papers are sent from here when Kavya has set it up.</Empty>
+          ) : (!t || tooEarly) && outside.length ? (
+            <Group title="Cases done outside">
+              {outside.map((c) => (
+                <CaseRow key={c.n} c={c} today={my.today} />
+              ))}
+            </Group>
           ) : !t || tooEarly ? (
             <Empty title="Nothing to send" button="See my cases" onPress={() => open("/clinic/cases")}>
               After your OPD you send one PDF for each case from here.
@@ -47,10 +61,12 @@ export function SendPapers() {
                   {t.step === "back" && t.sent?.note ? (
                     <Card tone="problem">
                       <T v="bold">Kavya sent it back</T>
-                      <T>{t.sent.note}</T>
+                      {wrong.length ? wrong.map((f) => <T key={f.paperId}>{`Case ${t.from + (f.caseNo ?? 1)}: ${f.note}`}</T>) : <T>{t.sent.note}</T>}
+                      {wrong.length ? <T v="small">The other PDFs of this day were fine. They stay.</T> : null}
                     </Card>
                   ) : null}
                   <PapersBox t={t} p={p} />
+                  <EarlierDecisions list={t.sent?.earlier} />
                 </>
               ) : (
                 <BlueCard icon="paper" kind={caseWords(t.from, t.sent?.cases ?? 1)} big={t.sent?.state === "accepted" ? "Accepted" : "Sent"}>
@@ -62,6 +78,13 @@ export function SendPapers() {
                 <Group title="Other days to send">
                   {others.map((x) => (
                     <Row key={x.assignmentId} icon="paper" title={dayLine(x.date)} sub={x.state === "sent_back" ? "Kavya sent it back" : "Papers are missing"} onPress={() => setPicked(x.assignmentId)} grow={false} testID={`other-${x.assignmentId}`} />
+                  ))}
+                </Group>
+              ) : null}
+              {outside.length ? (
+                <Group title="Cases done outside">
+                  {outside.map((c) => (
+                    <CaseRow key={c.n} c={c} today={my.today} />
                   ))}
                 </Group>
               ) : null}

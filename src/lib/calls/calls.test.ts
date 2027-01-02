@@ -37,8 +37,8 @@ function world() {
     [],
     {},
   );
-  const told: { to: readonly string[]; title: string; text: string }[] = [];
-  const notify = (async (n: { userIds: readonly string[]; title: string; text: string }) => told.push({ to: n.userIds, title: n.title, text: n.text })) as never;
+  const told: { to: readonly string[]; title: string; text: string; link?: string; lock?: { title: string; body: string }; once?: string }[] = [];
+  const notify = (async (n: { userIds: readonly string[]; title: string; text: string; link?: string; lock?: { title: string; body: string }; once?: string }) => told.push({ to: n.userIds, title: n.title, text: n.text, link: n.link, lock: n.lock, once: n.once })) as never;
   const book = (who: string, startsAt: string, n = 1, now = NOW) => bookCall(db, who, { startsAt, topic: "attendance", reason: "I missed two classes and want to ask", phone: "9825012345", clientId: `form-${who.slice(-1)}-${n}` }, now, notify);
   return { db, told, notify, book, t: () => db.tables as Record<string, Record<string, unknown>[]> };
 }
@@ -85,7 +85,11 @@ describe("booking", () => {
     expect((await myCalls(w.db, A, NOW)).phone).toBe("+91 98250 12345");
     const c = await w.book(A, SAT);
     expect(c).toMatchObject({ status: "booked", minutes: 15, canCancel: true });
-    expect(w.told).toMatchObject([{ to: [ADMIN], title: "Asha booked a call", text: "Tomorrow, 10:15 am. Attendance or leave: I missed two classes and want to ask" }]);
+    expect(w.told).toMatchObject([{ to: [ADMIN], title: "Asha booked a call", text: "Tomorrow, 10:15 am. Attendance or leave: I missed two classes and want to ask" }, { to: [A], title: "Your call is booked" }]);
+    // Each opens that call, and a locked phone shows neither who, nor why, nor the number.
+    expect(w.told.map((t) => t.link)).toEqual([`/admin/calls?call=${c.id}`, `/calls?call=${c.id}`]);
+    expect(JSON.stringify(w.told.map((t) => t.lock))).not.toMatch(/Asha|missed|98250|9825/);
+    expect(w.told.every((t) => t.lock?.body.includes("10:15 am"))).toBe(true);
     await expect(w.book(B, SAT)).rejects.toThrow("Someone just took that time");
     expect((await myCalls(w.db, B, NOW)).days.flatMap((d) => d.times.map((t) => t.startsAt))).not.toContain(SAT);
     // The same form again (a lost answer) is the same call, told once.
@@ -146,12 +150,24 @@ describe("the admin", () => {
     await decideCall(w.db, ADMIN, { id: c.id, action: "undo" }, after, w.notify);
     expect((await adminCalls(w.db, true, after)).toMark).toHaveLength(1);
   });
+  it("a call nobody picked up: the student hears it once, under one key", async () => {
+    const w = world();
+    const c = await w.book(A, SAT);
+    w.told.length = 0;
+    const after = Date.parse(SAT) + H;
+    await decideCall(w.db, ADMIN, { id: c.id, action: "done" }, after, w.notify);
+    expect(w.told).toEqual([]);
+    await decideCall(w.db, ADMIN, { id: c.id, action: "undo" }, after, w.notify);
+    await decideCall(w.db, ADMIN, { id: c.id, action: "missed" }, after, w.notify);
+    expect(w.told).toMatchObject([{ to: [A], title: "We called, you did not pick up", link: `/calls?call=${c.id}`, once: `call-missed:${c.id}` }]);
+  });
   it("cancels with a reason the student gets", async () => {
     const w = world();
     const c = await w.book(A, SAT);
     await expect(decideCall(w.db, ADMIN, { id: c.id, action: "cancel" }, NOW, w.notify)).rejects.toThrow("Write the reason");
     await decideCall(w.db, ADMIN, { id: c.id, action: "cancel", text: "I am travelling." }, NOW, w.notify);
     expect(w.told.at(-1)).toMatchObject({ to: [A], title: "Your call is cancelled", text: expect.stringContaining("I am travelling.") });
+    expect(w.told.at(-1)!.lock!.body).not.toContain("travelling");
     expect((await myCalls(w.db, A, NOW)).past).toMatchObject([{ status: "cancelled", cancelledBy: "admin" }]);
   });
   it("saves hours; a call already booked on a new day off stays, and it says so", async () => {

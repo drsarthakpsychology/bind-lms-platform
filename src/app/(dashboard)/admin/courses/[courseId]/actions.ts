@@ -25,7 +25,9 @@ import { resolveRecordingShare, type RecordingShare } from "@/lib/cohorts/rules"
 import { cleanTaskSetup, lectureIsOpen, startTaskDueClock, DUE_NOT_SET, QUIZ_NEEDS_QUESTIONS, type TaskSetup } from "@/lib/course/task-default";
 import { readQuizKey, taskDb } from "@/lib/course/assignment";
 import { kindOf } from "@/lib/course/task";
-import { saveLessonTask } from "./assignment-actions";
+import { lessonWordsNow, sameWords, type LessonWords } from "@/lib/course/lesson-words";
+import { CHANGED } from "@/lib/ops/seen";
+import { loadLessonTask, saveLessonTask, type LessonTaskLoaded } from "./assignment-actions";
 import { orderChanges, placeAtEndOfWeek, type Slot } from "./lecture-order-edit";
 import { notifyTaskLive } from "@/lib/notify/tasks";
 
@@ -852,8 +854,10 @@ export async function updateLesson(
     description: string;
     week: number;
     task?: TaskSetup | null;
+    /** What the form showed when it opened, and the task's mark. Left out: it saves as always. */
+    seen?: LessonWords & { taskRev?: string };
   },
-): Promise<{ error: string | null; needsDbStep?: boolean; notice?: string | null }> {
+): Promise<{ error: string | null; needsDbStep?: boolean; notice?: string | null; changed?: boolean; now?: LessonWords | null; task?: LessonTaskLoaded }> {
   try {
     if (!(await requireSuperAdmin())) return { error: "Not authorized." };
 
@@ -866,6 +870,14 @@ export async function updateLesson(
     }
 
     const supabase = await createClient();
+    if (fields.seen) {
+      // The words and the task are both looked at before anything is written.
+      const now = await lessonWordsNow(supabase, lessonId);
+      const taskNow = fields.task && fields.seen.taskRev ? await loadLessonTask(lessonId) : undefined;
+      if (taskNow?.error) return { error: taskNow.error };
+      const words = !now || sameWords(now, fields.seen) || sameWords(now, { title, description: fields.description, week });
+      if (!words || (taskNow && taskNow.rev !== fields.seen.taskRev)) return { error: CHANGED, changed: true, now, ...(taskNow ? { task: taskNow } : {}) };
+    }
     // A new week from the editor: last in that week, and the course renumbered so numbers rise with the week.
     const slots = await lessonSlots(supabase, courseId);
     const was = slots?.find((s) => s.id === lessonId);
@@ -882,7 +894,7 @@ export async function updateLesson(
     let notice: string | null = null;
     if (fields.task) {
       const saved = await saveLessonTask(courseId, lessonId, title, fields.task);
-      if (saved.error) return { error: saved.error === "Not authorized." ? saved.error : `Lesson saved. ${saved.error}` };
+      if (saved.error) return { error: saved.error === "Not authorized." ? saved.error : `Lesson saved. ${saved.error}`, ...(fields.seen ? { now: { title, description: fields.description, week }, task: await loadLessonTask(lessonId) } : {}) };
       needsDbStep = Boolean(saved.needsDbStep);
       notice = saved.notice ?? null;
     }

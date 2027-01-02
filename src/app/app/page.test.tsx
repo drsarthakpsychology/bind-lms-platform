@@ -4,8 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const fake = vi.hoisted(() => ({ latest: null as null | Record<string, unknown> }));
 vi.mock("@/lib/app-download/r2-store", () => ({ readPublishedApk: vi.fn(async () => fake.latest) }));
-vi.mock("@/components/site/site-header", () => ({ SiteHeader: () => null }));
-vi.mock("@/components/site/site-footer", () => ({ SiteFooter: () => null }));
+vi.mock("@/components/front/plain-page", async () => {
+  const { firstFacts, frontView } = await import("@/lib/front/facts");
+  return { siteView: async () => frontView(firstFacts(Date.now()), Date.now()), PlainPage: (p: { children: React.ReactNode }) => p.children };
+});
+vi.mock("next/cache", () => ({ revalidateTag: vi.fn(), unstable_cache: (fn: unknown) => fn }));
 
 import AppPage from "./page";
 

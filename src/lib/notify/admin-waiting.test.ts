@@ -4,6 +4,8 @@ const h = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/app-api/admin-push", () => ({ queueAdminPush: h.push }));
 
+vi.mock("@/lib/people/sight", () => ({ adminSight: async () => ({ hiddenPeople: new Set(["s9"]) }) }));
+
 import { makeTestDb, type TestDb } from "@/lib/app-api/test-db";
 import type { Db } from "@/lib/clinic/data";
 import { sendWaiting } from "./admin-waiting";
@@ -77,5 +79,21 @@ describe("grouped notices for the admins", () => {
     t.tables.clinic_leave_requests = [leave("l1", "cancelled")];
     expect(await ask()).toMatchObject({ added: 0 });
     expect(h.push).not.toHaveBeenCalled();
+  });
+
+  it("tasks, written answers and reports are groups of their own, each with its switch", async () => {
+    t.tables.submissions = [{ id: "u1", user_id: "s1", status: "pending_review" }, { id: "u2", user_id: "s9", status: "pending_review" }];
+    t.tables.answer_reviews = [{ id: "w1", user_id: "s1", status: "sent" }, { id: "w2", user_id: "s1", status: "sent" }];
+    t.tables.wall_reports = [{ id: "r1", status: "open" }];
+    const send = (kind: "tasks_sent" | "written_sent" | "posts_reported", userId = "s1") => sendWaiting(db(), { kind, userId, what: "work" }, NOW);
+    await send("tasks_sent");
+    await send("written_sent");
+    await send("posts_reported");
+    expect(notices().map((n) => [n.user_id, n.title])).toEqual([["a1", "Asha sent a task"], ["a1", "2 written answers to mark"], ["a1", "A student reported a post"]]);
+    expect(h.push.mock.calls.map((c) => [c[1], (c[0] as { link: string }[])[0]!.link])).toEqual([["work_sent", "/admin/submissions"], ["work_sent", "/admin/submissions/written"], ["new_doubt", "/admin/doubts?view=reported"]]);
+    // Who reported it is nobody's business.
+    expect(JSON.stringify(notices()[2])).not.toContain("Asha");
+    // A batch he does not see rings no bell.
+    expect(await send("tasks_sent", "s9")).toEqual({ added: 0, updated: 0, rang: 0 });
   });
 });

@@ -153,7 +153,7 @@ export function ClinicCallGame() {
                   Play again
                 </button>
                 <Link href={LINKS.apply} className={`${s.btn} ${s.btnLime} ${s.btnSm}`}>
-                  Request an invitation
+                  Ask for a call
                 </Link>
               </div>
             </motion.div>

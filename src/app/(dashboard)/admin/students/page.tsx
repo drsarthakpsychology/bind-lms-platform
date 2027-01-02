@@ -16,6 +16,8 @@ import { loadParentGaps } from "@/lib/parent-yes/store";
 import { hasDetailsToFix } from "@/lib/people/attention";
 import { StudentNumbers, StudentNumbersLine } from "../_v2/student-numbers";
 import { AdminPage, btn } from "../_v2/kit";
+import { HiddenBatchesLine } from "../_v2/hidden-batches";
+import { loadHiddenBatches } from "@/lib/people/hidden-batches";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +40,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
   const sp = await searchParams;
-  const { rows, cohorts } = await loadRoster();
+  const [{ rows, cohorts }, hidden] = await Promise.all([loadRoster(), loadHiddenBatches()]);
   const canWrite = isSuperAdmin(me);
   const active = rows.filter((r) => r.account === "active").length;
   const onNow = rows.filter((r) => r.presence === "now").length;
@@ -52,7 +54,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
     return (
       <AdminPage
         title="Students"
-        lead={<>{`${active} have signed in, ${onNow} on VIBHA now`}<StudentNumbersLine {...numbers} /></>}
+        lead={<StudentNumbersLine {...numbers} />}
         actions={
           canWrite ? (
             <>
@@ -64,10 +66,12 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           ) : undefined
         }
       >
-        <StudentNumbers {...numbers} />
+        <HiddenBatchesLine hidden={hidden} />
+        <StudentNumbers notSeen={numbers.notSeen} parent={parent} />
         <StudentsTableV2
           key={sp.filter ?? "all"}
           parentGaps={gaps}
+          hidden={hidden}
           rows={rows.map((r) => ({
             id: r.id,
             name: r.name,
@@ -112,6 +116,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           ) : undefined
         }
       />
+      <HiddenBatchesLine hidden={hidden} />
       <StudentTable
         rows={rows.map((r) => ({
           id: r.id,

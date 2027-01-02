@@ -222,7 +222,7 @@ async function readCourseOverview(
     const weekAssignments = assignmentsByWeek.get(w) ?? [];
     for (const a of weekAssignments) {
       if (a.status === "not_started" && a.lessonStatus === "unlocked") {
-        nextAction = { type: "assignment", id: a.id, week: w, title: a.title ?? "Assignment", href: `/courses/${courseId}/lessons/${a.lessonId}?tab=assignment` };
+        nextAction = { type: "assignment", id: a.id, week: w, title: a.title ?? "Task", href: `/courses/${courseId}/lessons/${a.lessonId}?tab=assignment` };
         break;
       }
     }
@@ -293,7 +293,7 @@ async function readCourseOverview(
       })),
       assignments: weekAssignments.map((a) => ({
         id: a.id,
-        title: a.title ?? "Assignment",
+        title: a.title ?? "Task",
         lessonTitle: a.lessonTitle,
         status: a.status,
         ...(a.state ? { state: a.state, isLate: a.isLate } : {}),

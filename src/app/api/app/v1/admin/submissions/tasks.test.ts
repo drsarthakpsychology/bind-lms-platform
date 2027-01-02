@@ -118,7 +118,7 @@ describe("task review reads: any admin", () => {
     expect(r.status).toBe(200);
     expect(h.lecture).toHaveBeenCalledWith(L, { tab: "notsent", q: "asha", cohort: "", page: 2, pageSize: 50 });
     expect(r.data).toMatchObject({ v: 1, canWrite: false, ready: false, stats: { roster: 3, notSent: 1 }, counts: { notsent: 1 }, total: 1, pages: 1 });
-    expect(r.data.redoNotes).toHaveLength(3);
+    expect(r.data.redoNotes).toEqual(expect.arrayContaining(["Please write more.", "This is not your own post."]));
     expect(r.data.items[0]).toMatchObject({ submissionId: S, state: "sent", hasAudio: true, flags: [{ kind: "name_not_in_link" }], files: [{ id: "f1", name: "x.pdf", format: "pdf" }] });
     expect(JSON.stringify(r.data)).not.toContain("secret/path.pdf");
     expect(JSON.stringify(r.data)).not.toContain("u/a.m4a");

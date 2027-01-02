@@ -1,6 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
-import { queuePush } from "@/lib/app-api/push";
+import { queuePush, type BellRow } from "@/lib/app-api/push";
 import { sandboxRecipients } from "@/lib/test-mode/server";
 import { loadRemovedIds } from "@/lib/people/hidden-ids";
 import { keepNotice } from "./capture";
@@ -16,7 +16,7 @@ export const CLINIC_LINK = "/clinic";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 
-type ClinicNotifyInput = { userIds: readonly string[]; title: string; text: string; sentBy: string | null; link?: string; linkLabel?: string };
+type ClinicNotifyInput = { userIds: readonly string[]; title: string; text: string; sentBy: string | null; link?: string; linkLabel?: string; lock?: BellRow["lock"] };
 
 /** How a clinic bell/push send went: `notified` written, `failed` lost to a write error. */
 export type ClinicNotifyResult = { notified: number; failed: number };
@@ -59,7 +59,7 @@ export async function notifyClinicResult(input: ClinicNotifyInput): Promise<Clin
       if (error) return { notified: done, failed: rows.length - done };
       done += part.length;
     }
-    queuePush(rows, "messages");
+    queuePush(rows.map((r) => ({ ...r, link, ...(input.lock ? { lock: input.lock } : {}) })), "messages");
     return { notified: rows.length, failed: 0 };
   } catch {
     return { notified: done, failed: rows.length - done };

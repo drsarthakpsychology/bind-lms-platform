@@ -2,13 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Eye, EyeOff, Loader2 } from "lucide-react";
 import { LinkProblem } from "@/components/auth/link-problem";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { SecretBox } from "@/components/auth/secret-box";
 import { checkNewPassword, MIN_PASSWORD_LENGTH } from "@/lib/auth/password-policy";
 
 type State = "loading" | "ready" | "error" | "success";
@@ -27,7 +23,6 @@ export function SetPasswordForm() {
   const [state, setState] = useState<State>("loading");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -85,63 +80,16 @@ export function SetPasswordForm() {
     router.replace(`/login?setup=done&email=${encodeURIComponent(email)}`);
   }
 
-  if (state === "loading") {
-    return (
-      <div className="flex items-center justify-center gap-2 py-8 text-small text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" aria-hidden />
-        Checking your link…
-      </div>
-    );
-  }
-
-  if (state === "error") {
-    return <LinkProblem reason="This link has expired or doesn't work." />;
-  }
-
-  if (state === "success") {
-    return (
-      <p role="status" className="flex items-center gap-2 rounded-md border-2 border-foreground bg-status-success-bg px-3 py-3 text-small font-semibold text-status-success-fg">
-        <Check className="size-4 shrink-0" aria-hidden />
-        Password set. Taking you to sign in…
-      </p>
-    );
-  }
+  if (state === "loading") return <p role="status">Checking your link\u2026</p>;
+  if (state === "error") return <LinkProblem reason="This link has expired or doesn't work." />;
+  if (state === "success") return <p role="status" className="f-note">Password set. You can log in now.</p>;
 
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <p className="text-small text-muted-foreground">
-        Set the password for <span className="font-medium text-foreground">{email}</span>.
-      </p>
-      <div className="space-y-1.5">
-        <Label htmlFor="password">New password</Label>
-        <div className="relative">
-        <Input
-          id="password"
-          className="pr-12"
-          type={show ? "text" : "password"}
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          minLength={MIN_PASSWORD_LENGTH}
-          autoFocus
-          placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
-        />
-          <button type="button" onClick={() => setShow((x) => !x)} aria-label={show ? "Hide password" : "Show password"} className="absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-full hover:bg-accent">
-            {show ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
-          </button>
-        </div>
-      </div>
-      {error && (
-        <Alert variant="destructive" role="alert">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
-
-      <Button type="submit" size="lg" disabled={busy} className="w-full">
-        {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
-        {busy ? "Saving…" : "Set password"}
-      </Button>
+    <form onSubmit={submit} className="f-form">
+      <p>Set the password for <b>{email}</b>.</p>
+      <SecretBox label="New password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={MIN_PASSWORD_LENGTH} autoFocus placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`} />
+      {error ? <p role="alert" className="f-fault">{error}</p> : null}
+      <button type="submit" disabled={busy} className="btn btn-blue">{busy ? "Saving\u2026" : "Set password"}</button>
     </form>
   );
 }

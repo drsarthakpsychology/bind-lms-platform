@@ -1,7 +1,7 @@
 import * as React from "react";
 import { ScrollView, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { haptic } from "@/lib/haptics";
@@ -23,10 +23,12 @@ export type SwipeDeckProps<I> = {
   onAt?: (i: number) => void;
   /** Wide blocks for what belongs to today, small ones for later days. */
   wide?: (item: I) => boolean;
+  /** The name on the edge of a card that only looks in ("Session tomorrow"). Without it the card itself looks in. */
+  edge?: (item: I, i: number) => string;
   testID?: string;
 };
 /** Cards side by side. The next one looks in from the side; the small blocks above can be pressed. */
-export function SwipeDeck<I>({ items, keyOf, row, say, start = 0, onAt, wide, testID }: SwipeDeckProps<I>) {
+export function SwipeDeck<I>({ items, keyOf, row, say, start = 0, onAt, wide, edge, testID }: SwipeDeckProps<I>) {
   const l = useLook();
   const { c, calm } = l;
   const room = useRoom();
@@ -34,6 +36,7 @@ export function SwipeDeck<I>({ items, keyOf, row, say, start = 0, onAt, wide, te
   const [at, setAt] = React.useState(start);
   const now = React.useRef(start);
   const one = items.length === 1;
+  const x = useSharedValue(0);
   const gap = 10;
   const w = one ? room : room - 30;
   // As wide as a finger, as long as all of them leave half of the line for its words.
@@ -93,8 +96,11 @@ export function SwipeDeck<I>({ items, keyOf, row, say, start = 0, onAt, wide, te
         disableIntervalMomentum
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        scrollEventThrottle={48}
-        onScroll={(e) => set(Math.max(0, Math.min(items.length - 1, Math.round(e.nativeEvent.contentOffset.x / (w + gap)))))}
+        scrollEventThrottle={edge ? 16 : 48}
+        onScroll={(e) => {
+          x.set(e.nativeEvent.contentOffset.x / (w + gap));
+          set(Math.max(0, Math.min(items.length - 1, Math.round(e.nativeEvent.contentOffset.x / (w + gap)))));
+        }}
         // Room for the soft shadow: a list cuts what hangs out of it, and a cut shadow is a hard line.
         style={{ marginHorizontal: -gutter, marginTop: -14, marginBottom: -34 }}
         contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 16, paddingBottom: 40, gap, alignItems: "stretch" }}
@@ -102,10 +108,37 @@ export function SwipeDeck<I>({ items, keyOf, row, say, start = 0, onAt, wide, te
         {items.map((it, i) => (
           <View key={keyOf(it)} style={{ width: w }}>
             <Room width={w}>{row(it, i === start, i)}</Room>
+            {edge && !one ? <Edge i={i} at={at} x={x} name={edge(it, i)} onPress={() => go(i)} /> : null}
           </View>
         ))}
       </ScrollView>
     </View>
+  );
+}
+
+/** How much of the next card looks in. */
+const PEEK = gutter + 20;
+/** A card at the side shows a plain edge with its name, not half of its words. It clears as the card comes in. */
+function Edge({ i, at, x, name, onPress }: { i: number; at: number; x: SharedValue<number>; name: string; onPress: () => void }) {
+  const l = useLook();
+  const off = i !== at;
+  const s = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, (Math.abs(x.value - i) - 0.45) / 0.4)) }));
+  return (
+    <Animated.View aria-hidden importantForAccessibility="no-hide-descendants" accessibilityElementsHidden pointerEvents={off ? "auto" : "none"} style={[{ position: "absolute", top: 0, bottom: 0, left: 0, right: 0, borderRadius: radius, overflow: "hidden", backgroundColor: l.c.card }, s]}>
+      <Press onPress={onPress} label={name} style={{ flex: 1, justifyContent: "center", alignItems: i < at ? "flex-end" : "flex-start" }}>
+        <View style={{ width: PEEK, alignItems: "center", justifyContent: "center" }}>
+          {l.fit === "wide" ? (
+            <View style={{ width: 280, flexShrink: 0, transform: [{ rotate: "-90deg" }] }}>
+              <T v="bold" tone="word" center>
+                {name}
+              </T>
+            </View>
+          ) : (
+            <Icon name="back" turn={i < at ? 0 : 180} tone="word" />
+          )}
+        </View>
+      </Press>
+    </Animated.View>
   );
 }
 

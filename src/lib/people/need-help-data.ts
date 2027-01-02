@@ -69,7 +69,8 @@ export async function runningStudents(now: number): Promise<{ students: RosterRo
   const admin = createAdminClient();
   const [roster, hidden, ended, membersRes] = await Promise.all([
     loadRoster(),
-    loadHiddenIds(),
+    // The roster has left these out already, so a failed read here never empties the list.
+    loadHiddenIds().catch(() => new Set<string>()),
     endedCohortIds(admin),
     allRows<Member>(() => admin.from("cohort_members").select("cohort_id, user_id, added_at").order("cohort_id").order("user_id")),
   ]);

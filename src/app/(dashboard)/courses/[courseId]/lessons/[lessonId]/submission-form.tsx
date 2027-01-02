@@ -34,7 +34,7 @@ type SubmissionState = {
  * server-side by /api/media/submissions/:fileId; the signed URL lets them
  * download their own work (round-13 decision: own submissions aren't locked).
  */
-function OwnFileLink({ fileId, name }: { fileId: string; name: string }) {
+export function OwnFileLink({ fileId, name }: { fileId: string; name: string }) {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const v2 = useUiV2();
@@ -458,7 +458,7 @@ export function SubmissionForm({
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" onClick={handleSubmit} disabled={!canSubmit || submitting || justSent}>
           {submitting && <Loader2 className="size-4 animate-spin" aria-hidden />}
-          {submitting ? "Submitting…" : changing ? "Send changes" : "Submit assignment"}
+          {submitting ? "Submitting…" : changing ? "Send changes" : "Submit"}
         </Button>
         {changing && (
           <Button type="button" variant="outline" onClick={keepSent} disabled={submitting}>

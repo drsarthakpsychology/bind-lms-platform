@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { CAN, opd, useRules, type AutoMessage, type OpdRules } from "@/next/api/opd";
 import { Beside, Button, Card, Counter, DateField, Field, Group, Load, Panel, Picker, Quiet, Row, Screen, T, TimeField, Toggle } from "@/next/kit";
-import { act, lookOnly, send, useBatchTop } from "./parts";
+import { lookOnly, send, sure, useBatchTop } from "./parts";
 import { count, dayOf, hour, short, batchSpan, span } from "./words";
 
 type Num = { key: "seats" | "cases" | "casesPerVisit" | "remindAfterDays" | "queueAfterDays" | "reflectionDays" | "outsideDays" | "paperMb" | "opdHours"; title: string; sub: string; unit: string; min: number; max: number };
@@ -40,7 +40,7 @@ export function SettingsPage() {
   const [clear, setClear] = React.useState(false);
   const r = q.data;
   const can = top.canWrite;
-  const save = (word: string, p: Partial<OpdRules>) => act({ word, run: () => opd.saveRules(p), changes: "opd.rules" });
+  const save = (word: string, p: Partial<OpdRules>) => sure({ policy: p.cases !== undefined ? "opd.cases" : "opd.save", ask: { title: "Change it for everybody?", body: `${word}. Students who had another number get this one too.`, yes: "Change it" }, word, run: () => opd.saveRules(p), changes: "opd.rules" });
   const numRow = (n: Num) => r && <Row key={n.key} title={n.title} sub={n.sub} end={<T v="bold" tone="word">{said(n, r)}</T>} onPress={can ? () => setNum({ n, v: r[n.key] }) : undefined} testID={`rule-${n.key}`} />;
   return (
     <>
@@ -55,7 +55,7 @@ export function SettingsPage() {
               </Group>
               <Group title="Papers and reflections">
                 {PAPERS.filter((n) => (CAN.paperDays || !["queueAfterDays"].includes(n.key)) && (CAN.reflections || n.key !== "reflectionDays")).map(numRow)}
-                <Row title="Also ask for the MMCQ paper" sub="A second PDF for each case" end={<Toggle on={d.mmcq} off={!can} onChange={(on) => save(on ? "The MMCQ paper is asked for" : "Only the case paper is asked for", { mmcq: on })} label="Also ask for the MMCQ paper" />} grow={false} />
+                <Row title="Also ask for the MMCQ paper" sub="A second PDF for each case" end={<Toggle on={d.mmcq} off={!can} onChange={(on) => void save(on ? "The MMCQ paper is asked for" : "Only the case paper is asked for", { mmcq: on })} label="Also ask for the MMCQ paper" />} grow={false} />
                 {CAN.opdHours ? numRow(HOURS) : null}
               </Group>
               <Group title="Choosing days">
@@ -64,11 +64,11 @@ export function SettingsPage() {
               </Group>
               {d.switches ? (
                 <Group title="On for students">
-                  {SWITCHES.map((w) => <Row key={w.key} title={w.title} sub={w.sub} end={<Toggle on={d.switches![w.key]} off={!can} onChange={(on) => save(`${w.title}: ${on ? "on" : "off"}`, { switches: { ...d.switches!, [w.key]: on } })} label={w.title} testID={`switch-${w.key}`} />} grow={false} />)}
+                  {SWITCHES.map((w) => <Row key={w.key} title={w.title} sub={w.sub} end={<Toggle on={d.switches![w.key]} off={!can} onChange={(on) => void save(`${w.title}: ${on ? "on" : "off"}`, { switches: { ...d.switches!, [w.key]: on } })} label={w.title} testID={`switch-${w.key}`} />} grow={false} />)}
                 </Group>
               ) : null}
               <Group title="Sent by itself">
-                {d.auto.map((m) => <Row key={m.id} icon={m.email ? "mail" : "bell"} title={m.title} sub={`${m.when}${m.time ? `, ${hour(m.time)}` : ""}${m.on ? "" : ". Off"}`} end={<Toggle on={m.on} off={!can} onChange={(on) => act({ word: `${m.title}: ${on ? "on" : "off"}`, run: () => opd.saveAuto({ ...m, on }, false), changes: "opd.rules" })} label={m.title} />} onPress={() => setMsg(m)} testID={`auto-${m.id}`} />)}
+                {d.auto.map((m) => <Row key={m.id} icon={m.email ? "mail" : "bell"} title={m.title} sub={`${m.when}${m.time ? `, ${hour(m.time)}` : ""}${m.on ? "" : ". Off"}`} end={<Toggle on={m.on} off={!can} onChange={(on) => void sure({ policy: "opd.save", word: `${m.title}: ${on ? "on" : "off"}`, run: () => opd.saveAuto({ ...m, on }, false), changes: "opd.rules" })} label={m.title} />} onPress={() => setMsg(m)} testID={`auto-${m.id}`} />)}
                 {!d.auto.length ? <T tone="soft">These messages are fixed for now.</T> : null}
               </Group>
               {can ? (
@@ -81,17 +81,17 @@ export function SettingsPage() {
         </Load>
       </Screen>
       {top.panel}
-      <Panel open={!!num} onClose={() => setNum(null)} title={num?.n.title ?? ""} testID="sheet-number" foot={<Button off={num && r && num.v === r[num.n.key] ? "Change the number" : false} onPress={() => { if (!num) return; const { n, v } = num; setNum(null); save(`${n.title}: ${v}`, { [n.key]: v }); }} testID="number-save">Save</Button>}>
+      <Panel open={!!num} onClose={() => setNum(null)} title={num?.n.title ?? ""} testID="sheet-number" foot={<Button off={num && r && num.v === r[num.n.key] ? "Change the number" : false} onPress={() => { if (!num) return; const { n, v } = num; setNum(null); void save(`${n.title}: ${v}`, { [n.key]: v }); }} testID="number-save">Save</Button>}>
         {num ? <Counter label={num.n.unit === "MB" ? "MB" : `${num.n.unit.charAt(0).toUpperCase()}${num.n.unit.slice(1)}s`} sub={num.n.sub} value={num.v} min={num.n.min} max={num.n.max} onChange={(v) => setNum({ ...num, v })} testID="number" /> : null}
         {num?.n.key === "seats" ? <T v="small">Days that are planned already keep their seats.</T> : null}
       </Panel>
-      <Panel open={!!time} onClose={() => setTime(null)} title={time?.half === "evening" ? "Evening OPD" : "Morning OPD"} foot={<Button off={time && time.b <= time.a ? "The end is before the start" : false} onPress={() => { if (!time || !r) return; const { half, a, b } = time; setTime(null); save(`${half === "morning" ? "Morning" : "Evening"}: ${span({ start: a, end: b })}`, { times: { ...r.times, [half]: { start: a, end: b } } }); }}>Save</Button>}>
+      <Panel open={!!time} onClose={() => setTime(null)} title={time?.half === "evening" ? "Evening OPD" : "Morning OPD"} foot={<Button off={time && time.b <= time.a ? "The end is before the start" : false} onPress={() => { if (!time || !r) return; const { half, a, b } = time; setTime(null); void save(`${half === "morning" ? "Morning" : "Evening"}: ${span({ start: a, end: b })}`, { times: { ...r.times, [half]: { start: a, end: b } } }); }}>Save</Button>}>
         {time ? <><TimeField label="Starts at" value={time.a} onChange={(a) => setTime({ ...time, a })} /><TimeField label="Ends at" value={time.b} onChange={(b) => setTime({ ...time, b })} /></> : null}
       </Panel>
-      <Panel open={!!lock} onClose={() => setLock(null)} title="Until when can they change it?" foot={<Button onPress={() => { if (!lock) return; const { d, t } = lock; setLock(null); save(d ? `They can change it until ${short(d)}` : "No last day", { changeUntil: d ? new Date(`${d}T${t}:00+05:30`).toISOString() : null }); }}>Save</Button>}>
+      <Panel open={!!lock} onClose={() => setLock(null)} title="Until when can they change it?" foot={<Button onPress={() => { if (!lock) return; const { d, t } = lock; setLock(null); void save(d ? `They can change it until ${short(d)}` : "No last day", { changeUntil: d ? new Date(`${d}T${t}:00+05:30`).toISOString() : null }); }}>Save</Button>}>
         {lock ? <><DateField label="Last day" value={lock.d} onChange={(d) => setLock({ ...lock, d })} empty="No last day" /><TimeField label="At" value={lock.t} onChange={(t) => setLock({ ...lock, t })} from={8} to={23} step={30} />{lock.d ? <Quiet icon="cross" onPress={() => setLock({ ...lock, d: null })}>No last day</Quiet> : null}</> : null}
       </Panel>
-      <Panel open={!!start} onClose={() => setStart(null)} title="First OPD day" foot={<Button onPress={() => { const s = start; setStart(null); if (s) save("Saved", { startBy: s }); }}>Save</Button>}>
+      <Panel open={!!start} onClose={() => setStart(null)} title="First OPD day" foot={<Button onPress={() => { const s = start; setStart(null); if (s) void save("Saved", { startBy: s }); }}>Save</Button>}>
         {(start ?? []).map((s, i) => <DateField key={s.key} label={s.title} value={s.date} onChange={(d) => setStart((start ?? []).map((x, k) => (k === i ? { ...x, date: d } : x)))} empty="First day of the schedule" />)}
       </Panel>
       <MessagePanel key={msg?.id ?? "none"} m={msg} close={() => setMsg(null)} can={can} />
@@ -119,7 +119,7 @@ function MessagePanel({ m, close, can }: { m: AutoMessage | null; close: () => v
       foot={can ? (
         <Beside min={8}>
           <Quiet icon="send" needsNet onPress={() => void send(() => opd.saveAuto(v, true), "opd.rules")} testID="auto-test">Send me a test</Quiet>
-          <Button off={!v.words.trim() ? "Write the words" : same ? "Nothing is changed" : false} onPress={() => { close(); act({ word: `${v.title} is saved`, run: () => opd.saveAuto(v, false), changes: "opd.rules" }); }} testID="auto-save">Save</Button>
+          <Button off={!v.words.trim() ? "Write the words" : same ? "Nothing is changed" : false} onPress={async () => { const ok = await sure({ policy: "opd.save", button: true, word: `${v.title} is saved`, run: () => opd.saveAuto(v, false), changes: "opd.rules" }); if (ok) close(); return ok; }} testID="auto-save">Save</Button>
         </Beside>
       ) : undefined}
     >

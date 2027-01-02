@@ -16,7 +16,7 @@ export default function WeekPage() {
   const w = q.data;
   const when = back === 0 ? "this week" : back === 1 ? "last week" : `${back} weeks ago`;
   return (
-    <Screen title={w ? `${w.here} of ${w.total} were here ${when}` : "This week"} over={w ? `${dayWords(w.from, true)} to ${dayWords(w.to, true)}` : undefined} back="/admin/students" onRefresh={q.refetch} testID="week">
+    <Screen title="This week" under={w ? `${w.here} of ${w.total} were here ${when}` : undefined} over={w ? `${dayWords(w.from, true)} to ${dayWords(w.to, true)}` : undefined} back="/admin/students" onRefresh={q.refetch} testID="week">
       <LookOnly />
       <Beside min={8}>
         <Quiet icon="back" onPress={() => (setBack(back + 1), setOn(null))} testID="week-before">

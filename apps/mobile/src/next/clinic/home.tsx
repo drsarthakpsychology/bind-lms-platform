@@ -23,11 +23,12 @@ export function ClinicHome() {
   const c = my.cases;
   const choose = !ended && (must.data?.mustFill || (round.data?.ready && round.data.round?.status === "open" && round.data.canEdit && !round.data.pref));
   const none = !!c && c.total === 0;
-  const title = ended ? "Your internship" : choose ? "Choose your OPD days" : !c ? "Clinic" : none ? "Your clinic" : c.done >= c.total ? "All cases done" : `${c.done} of ${c.total} cases done`;
+  // One line of news. To choose the OPD days is said by its card.
+  const news = choose || !c || none ? undefined : c.done >= c.total ? "All cases done" : `${c.done} of ${c.total} cases done`;
   const refresh = () => Promise.all([my.refetch(), st.refetch(), must.refetch(), round.refetch(), ask.refetch()]);
   return (
-    <Screen title={title} onRefresh={refresh} testID="clinic" aside={<Doors ended={ended} />}>
-      {ended || (none && !choose) ? null : <WhatIsOpd />}
+    <Screen title="Clinic" under={news} onRefresh={refresh} testID="clinic" aside={<Doors ended={ended} />}>
+      {ended || (none && !choose) || (c?.done ?? 0) > 0 ? null : <WhatIsOpd />}
       {choose ? (
         <BlueCard icon="calendar" kind="Choose your days" lead="Kavya plans your OPD from this. It takes a minute." to="/clinic/choose" testID="must-choose">
           <Button icon="calendar" onPress={() => open("/clinic/choose")} testID="go-choose">
@@ -61,8 +62,8 @@ function CasesCard({ list, done, total, today }: { list: Case[]; done: number; t
     <Card gap={12} testID="cases-card">
       <Blocks of={total} done={done} now={first && first.state !== "waiting" ? first.n : undefined} sent={first?.state === "waiting" ? first.n : undefined} onPress={(n) => open(`/clinic/case/${n}`)} testID="blocks" />
       {say.text ? <T v="lead">{say.careful ? <Mark name="clinic-cases">{say.text}</Mark> : say.text}</T> : null}
-      {act?.visitId ? (
-        <Button icon="send" onPress={() => open(`/clinic/papers?day=${encodeURIComponent(act.visitId!)}`)} testID="go-papers">
+      {act && (act.visitId || act.record) ? (
+        <Button icon="send" onPress={() => open(act.visitId ? `/clinic/papers?day=${encodeURIComponent(act.visitId)}` : `/clinic/case/${act.n}`)} testID="go-papers">
           {act.state === "back" ? "Send again" : "Send papers"}
         </Button>
       ) : write?.reflection ? (

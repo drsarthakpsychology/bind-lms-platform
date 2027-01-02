@@ -13,10 +13,9 @@ export function PractiseHome() {
   const places = q.data?.places ?? [];
   const next = pickNext(places);
   const due = dueOf(places);
-  const title = !q.data ? "Practise" : !next ? "Practise" : next.id === "daily" ? "Today’s patient" : next.id === "revise" ? (`${due} ${due === 1 ? "is" : "are"} back`) : "What is next?";
   const has = (id: string) => places.some((p) => p.id === id);
   return (
-    <Screen title={title} testID="practise" onRefresh={() => Promise.all([q.refetch(), board.refetch()])}>
+    <Screen title="Practise" testID="practise" onRefresh={() => Promise.all([q.refetch(), board.refetch()])}>
       <Load q={q} what="your games" skeleton="blue" isEmpty={(d) => !d.places?.length} empty={<Empty title="Practise is not open yet">Games open with your course.</Empty>}>
         {() => (
           <Stack gap={12}>

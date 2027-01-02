@@ -25,13 +25,15 @@ const answers = (changes: number): { q: string; a: string; more: string }[] => [
   { q: "I can’t come to an OPD or a session", a: "Open Clinic, then press I can’t come. Choose the day and the reason. Kavya answers, and the card on Today changes.", more: "leave absent sick ill holiday" },
   { q: "My papers were sent back", a: "The reason is on the case. Correct the pages, choose the whole PDF again and send it. Nothing else is lost.", more: "case pdf upload blurry" },
   { q: "Who reads my reflections?", a: "Kavya can read them. He does nothing else with them. The journal is different: only you can read it.", more: "private journal privacy" },
-  { q: "How do I get my certificate?", a: "Finish your cases and come to the sessions. Me shows what is still missing. You can ask at any time, Kavya decides.", more: "letter hours finish" },
-  { q: "I got a new phone", a: `Sign in on the new one. The old one signs out by itself. You can change phones ${changes === 2 ? "twice" : `${changes} times`} a month. After that, write to us.`, more: "device change lost stolen" },
-  { q: "I forgot my PIN", a: "On the lock page press I forgot my PIN, sign in with your password and choose a new PIN.", more: "lock code number" },
+  { q: "How do I get my certificate?", a: "Finish your cases and come to the sessions. Me shows what is still missing. Ask for it in Certificates and badges, at any time. Kavya decides.", more: "letter hours finish" },
+  { q: "I got a new phone", a: `Log in on the new one. The old one logs out by itself. You can change phones ${changes === 2 ? "twice" : `${changes} times`} a month. After that, write to us.`, more: "device change lost stolen" },
+  { q: "I forgot my PIN", a: "On the lock page press I forgot my PIN, log in with your password and choose a new PIN.", more: "lock code number" },
   { q: "Does it work without internet?", a: "What you opened before can be read. Papers and messages wait on your phone and go by themselves. Lectures and scanning a code need internet.", more: "offline network data" },
   { q: "A lecture does not play", a: "Pull down once to load it again, and look at your internet. If it still does not play, report it here and we look at it the same day.", more: "video stuck black" },
   { q: "What goes with a report?", a: can.problemPicture ? "The name of the page, a picture of it, and your phone’s model, so we can see what you saw. Never a picture of the journal." : "The name of the page and your phone’s model. No picture is sent, so say what you saw.", more: "problem screenshot picture" },
 ];
+
+const topicOf = (title: string): string => title.replace(/^(Message|Problem): /, "");
 
 /** Help: a person first, then the answers people look for most. */
 export function HelpPage() {
@@ -61,7 +63,7 @@ export function HelpPage() {
       {mine.length ? (
         <Group title="What you wrote">
           {(allMine ? mine : mine.slice(0, 3)).map((d) => (
-            <Row key={d.id} icon="message" title={d.title.replace(/^(Message|Problem): /, "")} sub={`${whenWas(d.createdAt).replace(/^./, (x) => x.toUpperCase())}`} more={d.replies ? <Badge tone="good">Kavya answered</Badge> : undefined} to={`/doubt/${d.id}`} />
+            <Row key={d.id} icon="message" title={d.start ?? topicOf(d.title)} sub={[d.start ? topicOf(d.title) : null, whenWas(d.createdAt)].filter(Boolean).join(", ").replace(/^./, (x) => x.toUpperCase())} more={d.replies ? <Badge tone="good">Kavya answered</Badge> : undefined} to={`/doubt/${d.id}`} />
           ))}
           {mine.length > 3 && !allMine ? <Quiet icon="down" onPress={() => setAllMine(true)} testID="help-all-mine">{`Show all ${mine.length}`}</Quiet> : null}
         </Group>
@@ -107,18 +109,17 @@ async function sendPrivate(title: string, body: string, offline: boolean): Promi
 
 const TOPIC_ITEMS = TOPIC_KEYS.map((id) => ({ id, title: TOPICS[id] }));
 
+/** What stands in the box already, when the page before knows it. */
+const startOf = (about?: string, what?: string): string => (about === "record" ? "Something in my record is not right: " : about === "session" && what ? `I was in this session: ${what}. ` : "");
+
 /** A message that Kavya alone reads. Without internet it waits on the phone and goes by itself. */
 export function MessagePage() {
-  const { about } = useLocalSearchParams<{ about?: string }>();
+  const { about, what } = useLocalSearchParams<{ about?: string; what?: string }>();
   const offline = useOffline();
-  const [topic, setTopic] = React.useState<CallTopic | null>(about === "record" ? "attendance" : null);
-  const [text, setText] = React.useState(about === "record" ? "Something in my record is not right: " : "");
+  const [topic, setTopic] = React.useState<CallTopic | null>(about === "record" || about === "session" ? "attendance" : null);
+  const [text, setText] = React.useState(() => startOf(about, what));
   const [fault, setFault] = React.useState<string | null>(null);
   const send = async () => {
-    if (text.trim().length < 10) {
-      setFault("Write a little more, so he can help you well.");
-      return false;
-    }
     const why = await sendPrivate(`Message: ${topic ? TOPICS[topic] : "Something else"}`, text.trim(), offline);
     if (why) {
       setFault(`Not sent. ${why}`);
@@ -138,7 +139,7 @@ export function MessagePage() {
       back="/help"
       testID="message"
       dock={
-        <Button icon="send" done={offline ? "Waits for internet" : "Sent"} onPress={send} testID="message-send">
+        <Button icon="send" done={offline ? "Waits for internet" : "Sent"} onPress={send} off={text.trim().length < 10 ? "Write your message" : false} testID="message-send">
           Send
         </Button>
       }
@@ -187,10 +188,6 @@ export function ProblemPage() {
   const picture = can.problemPicture && !journal;
   const phone = [Device.manufacturer, Device.modelName].filter(Boolean).join(" ") || "This phone";
   const send = async () => {
-    if (text.trim().length < 5) {
-      setFault("Say in a few words what happened.");
-      return false;
-    }
     const body = `${text.trim()}\n\nPage: ${NAME_OF(page)} (${page})\nPhone: ${phone}, app ${config.appVersion} (${config.appBuild})`;
     try {
       if (can.problemPicture) await meCalls.problem({ topic, body, page, picture });
@@ -219,7 +216,7 @@ export function ProblemPage() {
       back="/help"
       testID="problem"
       dock={
-        <Button icon="send" done="Sent" needsNet={can.problemPicture} onPress={send} testID="problem-send">
+        <Button icon="send" done="Sent" needsNet={can.problemPicture} onPress={send} off={text.trim().length < 5 ? "Say what happened" : false} testID="problem-send">
           Send
         </Button>
       }

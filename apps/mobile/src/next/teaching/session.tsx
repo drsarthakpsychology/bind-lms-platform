@@ -9,6 +9,7 @@ import { focusBatch } from "@/next/api/focus";
 import { sessionCalls, useBatch, useMistakes, useQuestion, useSession, sessionKey, type SessionPage } from "@/next/api/teaching";
 import { Avatar, Badge, Beside, Button, Card, Confirm, Empty, ErrorBox, Facts, Field, FilterButton, Group, Load, Notice, open, Options, Panel, Quiet, Round, Row, Rows, Screen, Search, Showing, Skeleton, Stack, T, Tick, TimePicker, timeWords, todayIn, type BadgeTone } from "@/next/kit";
 import { QuestionCard, QuestionPanel } from "./question";
+import { Recording } from "./recording";
 import { decideLeaving, mark, useStart, type Mark } from "./session-run";
 import { attempt, quietly, useMay } from "./shared";
 import { cancelSession, putBackOn } from "./session-cancel";
@@ -179,6 +180,7 @@ function One({ d, phase, refresh, ask }: { d: SessionPage; phase: Phase; refresh
       {!hand && run ? <Running d={d} paused={phase === "paused"} may={may} /> : null}
       {!hand && over ? <Ended d={d} missed={missed} onTime={() => setPanel("endAt")} may={may} /> : null}
       {!hand && phase !== "cancelled" ? <QuestionCard page={page} over={over} may={may} onOpen={() => setPanel("question")} /> : null}
+      {!hand && over ? <Recording id={s.id} may={may} /> : null}
       {!hand && !run && !over && phase !== "cancelled" ? <T v="label">{plural(people.length, "student")}</T> : null}
       {d.roster.length > 12 || only ? <Search value={find} onChange={setFind} hint="Name or number" side={hand ? undefined : <FilterButton on={only ? 1 : 0} onPress={() => setPanel("filter")} />} /> : null}
       {only ? <Showing onClear={() => setOnly(null)}>{`Showing ${FILTERS.find((f) => f.id === only)!.title.toLowerCase()}, ${rows.length}`}</Showing> : null}
@@ -291,7 +293,7 @@ function One({ d, phase, refresh, ask }: { d: SessionPage; phase: Phase; refresh
           <>
             <T>{namesOf(missed.map((r) => r.name), 6)}</T>
             <Quiet icon="message" onPress={() => (setPanel(null), writeTo(missed, s))} testID="write-missed">
-              {missed.length === 1 ? `Write to ${firstName(missed[0]!.name)}` : "Write to them"}
+              {missed.length === 1 ? `Message ${firstName(missed[0]!.name)}` : "Message them"}
             </Quiet>
           </>
         ) : null}
@@ -329,7 +331,7 @@ function One({ d, phase, refresh, ask }: { d: SessionPage; phase: Phase; refresh
           ]}
         />
       </Panel>
-      <CancelPanel open={panel === "cancel"} onClose={() => setPanel(null)} onYes={(note) => (setPanel(null), cancelSession(s, note))} n={s.counts.expected} />
+      <CancelPanel open={panel === "cancel"} onClose={() => setPanel(null)} onYes={async (note) => { const ok = await cancelSession(s, note); if (ok) setPanel(null); return ok; }} n={s.counts.expected} />
       <Confirm open={panel === "onTime"} onClose={() => setPanel(null)} title="Count everyone as on time?" yes="Yes, on time" onYes={() => attempt(() => sessionCalls.onTimeAll(s.id, "checked_in"), "session.mark", "Nobody counts as late").then(() => setPanel(null))}>
         {`${plural(inNow, "student")} who came count as on time.`}
       </Confirm>
@@ -401,7 +403,7 @@ function Ended({ d, missed, onTime, may }: { d: SessionPage; missed: RosterRow[]
           <T>{namesOf(missed.map((r) => r.name), 6)}</T>
           {may ? (
             <Quiet icon="message" onPress={() => writeTo(missed, d.session)} testID="write-missed">
-              {missed.length === 1 ? `Write to ${firstName(missed[0]!.name)}` : "Write to them"}
+              {missed.length === 1 ? `Message ${firstName(missed[0]!.name)}` : "Message them"}
             </Quiet>
           ) : null}
         </Card>
@@ -474,7 +476,7 @@ function TimeInside({ help, start, onSave }: { help?: string; start: string; onS
 }
 
 /** Cancelling tells everybody, so one line can say why. The Undo comes after it. */
-export function CancelPanel({ open: on, onClose, onYes, n }: { open: boolean; onClose: () => void; onYes: (note: string | null) => void; n: number }) {
+export function CancelPanel({ open: on, onClose, onYes, n }: { open: boolean; onClose: () => void; onYes: (note: string | null) => unknown; n: number }) {
   const [note, setNote] = React.useState("");
   return (
     <Panel open={on} onClose={onClose} title="Cancel this session?" foot={<Button tone="problem" onPress={() => onYes(note.trim() || null)} testID="cancel-yes">Cancel the session</Button>}>

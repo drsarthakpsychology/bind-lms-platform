@@ -5,7 +5,7 @@ import { useTodayNow } from "@/next/api/today";
 import { stripStore } from "@/next/kit";
 import { placeStore } from "./place";
 
-/** "4 left": he went away from the queue in the middle. The kit draws it above the bar; it leads back to the same card. */
+/** "Go on": he went away from the queue in the middle. The kit draws it above the bar; it leads back to the same card. */
 export function LeftStrip(): React.ReactNode {
   const at = placeStore.use((s) => s);
   const path = usePathname();
@@ -24,8 +24,8 @@ function Count({ kind, cardKey }: { kind: string | null; cardKey: string | null 
   const key = cards.some((c) => c.key === cardKey) ? cardKey : null;
   const q = [kind ? `kind=${kind}` : "", key ? `key=${encodeURIComponent(key)}` : ""].filter(Boolean).join("&");
   React.useEffect(() => {
-    stripStore.set({ on: n ? { text: `${n} left`, to: `/admin/queue${q ? `?${q}` : ""}` } : null });
+    stripStore.set({ on: n ? { text: kind ? "Go on where you stopped" : "Go on with Today", to: `/admin/queue${q ? `?${q}` : ""}` } : null });
     return () => stripStore.set({ on: null });
-  }, [n, q]);
+  }, [n, q, kind]);
   return null;
 }

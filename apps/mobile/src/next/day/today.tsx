@@ -19,7 +19,7 @@ import { WordsAsk } from "@/next/me/my-words";
 import { nextHref } from "@/next/nav/links";
 import type { PointsBoard } from "@/practise/contract";
 import { useActs, useRead } from "./acts";
-import { caseStarts, casesNow, dayLine, dayMonth, dueDay, dueTasks, dueWord, isDone, isFree, onWord, opdFace, placeWord, plural, reflectionHref, sessionFace, sessionHref, todayTitle, weekday, type Thing, clock } from "./logic";
+import { caseStarts, casesNow, dayLine, dayMonth, dueDay, dueTasks, dueWord, isDone, isFree, latestMiss, onWord, opdFace, placeWord, plural, reflectionHref, sessionFace, sessionHref, relWord, todayNews, weekday, type Thing, clock } from "./logic";
 import { Arrived } from "./papers-box";
 import { useDay, type Day } from "./use-day";
 
@@ -42,13 +42,13 @@ function Now() {
   const [bump, setBump] = React.useState(0);
   const acts = useActs(d, () => setBump((n) => n + 1));
   const first = d.list.find((t) => t.date > now.today);
-  const title = d.missing ? "Today" : todayTitle(front, d.list, now);
+  const news = todayNews(front, d.list, now);
   const say = (i: number) => {
     const c = cards[Math.min(i, cards.length - 1)];
-    return c?.t ? placeWord(c.t, d.cards, now) : "Today";
+    return i < 1 ? news : c?.t ? placeWord(c.t, d.cards, now) : "Today";
   };
   return (
-    <Screen title={title} testID="student-today" onRefresh={d.refetch} aside={d.missing ? undefined : <Below d={d} front={front} />}>
+    <Screen title="Today" testID="student-today" onRefresh={d.refetch} aside={d.missing ? undefined : <Below d={d} front={front} />}>
       {d.missing ? update : null}
       {d.missing ? (
         <Load q={d.missing as never} what="your day" skeleton={<Stack><Skeleton kind="blue" n={1} /><Skeleton kind="rows" n={3} /></Stack>}>
@@ -60,7 +60,8 @@ function Now() {
             testID="deck"
             items={cards}
             keyOf={(c) => c.key}
-            say={say}
+            say={news || cards.length > 1 ? say : undefined}
+            edge={(c) => (c.t ? `${c.t.kind === "opd" ? "OPD" : c.t.online ? "Online session" : "Session"} ${onWord(c.t.date, now.today)}` : "Free today")}
             start={bump ? Math.min(cards.length - 1, nextOpen(cards, bump)) : 0}
             wide={(c) => !c.t || c.t.date === now.today}
             row={(c, isFront) => (c.t ? <ThingCard t={c.t} front={isFront} d={d} acts={acts} /> : <FreeCard next={first} />)}
@@ -120,6 +121,7 @@ function Below({ d, front }: { d: Day; front: Thing | null }) {
   const tasks = allTasks.slice(0, 2);
   const call = useMyCalls().data?.next;
   const callToday = call?.status === "booked" && todayIST(Date.parse(call.startsAt)) === now.today ? call : null;
+  const miss = latestMiss(attendance?.rows ?? [], d.list, now);
   // What the front card asks for already is not said twice.
   const asked = front?.kind === "opd" && front.step === "write" ? new Set(front.write.map((r) => r.caseId)) : new Set<string>();
   const write = (d.reflections?.ready ? d.reflections.cases : []).filter((r) => (r.state === "late" || r.state === "todo") && !asked.has(r.caseId));
@@ -143,6 +145,7 @@ function Below({ d, front }: { d: Day; front: Thing | null }) {
       ))}
       {d.question && !(front?.kind === "session" && front.s.id === d.question.sessionId) ? <Row icon="help" title="One question for you" sub={`${d.question.title}. Open until ${onWord(istParts(Date.parse(d.question.until)).date, now.today)}, ${clock(istParts(Date.parse(d.question.until)).time)}`} to={sessionHref(d.question.sessionId)} testID="open-question" /> : null}
       {pref && !pref.filled ? <Row icon="calendar" title="Choose your OPD days" sub={openUntil(pref.closesAt, now.today)} to="/clinic/choose" testID="choose-days" /> : null}
+      {miss && !(front?.kind === "session" && front.s.id === miss.id) ? <Row icon="play" title={`You missed ${miss.title}`} sub={`${relWord(miss.date, now.today)}. Catch up, or say that you were there`} to={sessionHref(miss.id)} testID="latest-miss" /> : null}
       {cases ? (
         <Card to="/clinic/cases" gap={10} label={`${cases.done} of ${cases.total} cases done. ${cases.line}`} testID="cases">
           <CaseHead done={cases.done} total={cases.total} line={cases.line} />
@@ -154,7 +157,7 @@ function Below({ d, front }: { d: Day; front: Thing | null }) {
       ))}
       {write.length > 3 ? <Row icon="list" title={`${write.length - 3} more to write`} to="/clinic/cases" /> : null}
       {tasks.map((a) => (
-        <Row key={a.id} icon="paper" title={a.title === "Your task" ? a.lessonTitle : a.title} sub={a.dueAt ? (a.late ? "This task is late" : `Task due ${dueWord(new Date(Date.parse(a.dueAt) + 60_000).toISOString(), now.today)}`) : "Task, no last day"} tone={a.late ? "problem" : undefined} to={`/assignment/${encodeURIComponent(a.lessonId)}`} testID={`task-${a.id}`} />
+        <Row key={a.id} icon="paper" title={a.title === "Your task" ? a.lessonTitle : a.title} sub={a.back ? "Sent back, do it again" : a.dueAt ? (a.late ? "This task is late" : `Task due ${dueWord(new Date(Date.parse(a.dueAt) + 60_000).toISOString(), now.today)}`) : "Task, no last day"} tone={a.late || a.back ? "problem" : undefined} to={`/assignment/${encodeURIComponent(a.lessonId)}`} testID={`task-${a.id}`} />
       ))}
       {allTasks.length > 2 ? <Row icon="list" title={`${allTasks.length - 2} more ${allTasks.length === 3 ? "task" : "tasks"} to send`} to="/assignments" testID="more-tasks" /> : null}
       {callToday ? <Row icon="phone" title={`Call with Kavya at ${clock(istParts(Date.parse(callToday.startsAt)).time)}`} sub="He calls you" to="/calls" testID="call-today" /> : null}
@@ -209,7 +212,7 @@ function WaitsForDay({ day }: { day: string }) {
   const days = Math.max(0, Math.round((Date.parse(day) - Date.parse(todayIST())) / 86_400_000));
   const update = useUpdateNotice();
   return (
-    <Screen title={`You start on ${weekday(day)}`} testID="student-waits">
+    <Screen title="Today" testID="student-waits">
       {update}
       <BlueCard icon="calendar" kind="Your first day" lead={dayLine(day)} big={days === 1 ? "1 day" : `${days} days`} facts={[{ icon: "check", text: "Your place is ready" }]} side={<Soch pose="hello" width={84} />}>
         <Button icon="bell" onPress={() => open("/notification-settings")}>
@@ -226,7 +229,7 @@ function BatchOver() {
   const href = step ? hrefFor(step.target) : null;
   const update = useUpdateNotice();
   return (
-    <Screen title="Your batch has ended" testID="student-over">
+    <Screen title="Today" under="Your batch has ended" testID="student-over">
       {update}
       <BlueCard icon="certificate" kind="Your internship" lead="From the first day to the last" big="Done" facts={[{ icon: "book", text: "Lectures stay open" }]} side={<Soch pose="win" width={104} />}>
         <Button icon="certificate" onPress={() => open("/certificates")}>

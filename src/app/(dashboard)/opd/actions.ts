@@ -26,7 +26,7 @@ import { askDoubt } from "../doubts/actions";
 export type MyPapersResult<T> = { ok: true; data: T } | { ok: false; code: ApiErrorCode; error: string; /** What in the file seems to name a patient: the student may say it is a false alarm. */ patient?: PatientDetail[]; /** Which case of the day the answer is about. */ caseNo?: number };
 
 const PLAIN: Partial<Record<ApiErrorCode, string>> = {
-  unauthenticated: "Please sign in again, then upload.",
+  unauthenticated: "Please log in again, then upload.",
   rate_limited: "Too many uploads in a short time. Wait a minute, then try again.",
   server_error: "That did not work because of a problem on our side. Try again in a minute.",
   bad_request: "Something about this file is not right. Pick the PDF again.",
@@ -69,10 +69,10 @@ export async function startMyPaper(caseId: unknown, body: unknown): Promise<MyPa
 }
 
 /** `detailsRemoved`: the tick that the patient's details are not in the PDF. Nothing is handed in without it. */
-export async function finishMyPaper(paperId: unknown, detailsRemoved: unknown, falseAlarm?: unknown): Promise<MyPapersResult<ClinicOpdPaperDone>> {
+export async function finishMyPaper(paperId: unknown, detailsRemoved: unknown): Promise<MyPapersResult<ClinicOpdPaperDone>> {
   const r = await run((p) => {
     if (detailsRemoved !== true) throw new ApiFail("bad_request", "Remove the patient's details from the PDF, then tick the box.");
-    return finishUpload(clinicDb(), paperStore(), p.id, id(paperId, "That upload was not found. Upload the paper again."), Date.now(), falseAlarm === true);
+    return finishUpload(clinicDb(), paperStore(), p.id, id(paperId, "That upload was not found. Upload the paper again."), Date.now());
   }, true);
   if (r.ok) fresh();
   return r;

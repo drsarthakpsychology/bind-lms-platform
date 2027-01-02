@@ -11,11 +11,12 @@ import { FilterButton, FilterLine } from "@/components/filters/filter-button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { ClinicBatch, ClinicPlaceBoard, ClinicPlaceBody, ClinicPlacePerson, ClinicPlaceResult } from "@/lib/app-api/contract";
 import { addMonths, keyMove, monthGrid, monthLabel, monthOf } from "@/lib/clinic/calendar";
-import { allDays, dayStop, freeSeats, insteadOf, nameOfPerson, nextDayOf, pickList, placeStop, placeWarnings, sessionAt, visitsSoFar, type PlaceFilter, type SeatDay } from "@/lib/clinic/place";
+import { dayStop, freeSeats, insteadOf, nameOfPerson, nextDayOf, pickList, placeStop, placeWarnings, sessionAt, visitsSoFar, type PlaceFilter } from "@/lib/clinic/place";
 import type { FilterGroup, FilterValues } from "@/lib/filters/filters";
 import { cn } from "@/lib/utils";
 import { useFresh } from "@/components/live/use-fresh";
 import { Empty, Notice, Tag, btn, control, rowList } from "../../_v2/kit";
+import { StandWord, type StandDay } from "./opd-stand";
 
 /**
  * Put a student on any open OPD day by hand (owner, 23 Dec 2026), also a day with nobody: tap a
@@ -47,16 +48,17 @@ export function openingBatch(b: ClinicPlaceBoard, date: string, p: ClinicPlacePe
   return [...here].sort((x, y) => sessionAt(b, date, x)!.people.length - sessionAt(b, date, y)!.people.length)[0] ?? "morning";
 }
 
-/** A session that is over or running: who was on it, and its own page (who came, case PDFs). */
-export type OverDay = SeatDay & { href: string | null };
-
-export function OpdDay({ initial, actions, canWrite, student = null, date: startDate = null, batch: startBatch = null, adding = false, over = [] }: { initial: ClinicPlaceBoard; actions: OpdDayActions; canWrite: boolean; /** Opened from a student: already picked. */ student?: string | null; date?: string | null; batch?: ClinicBatch | null; /** Opened from a free place: Add student is open. */ adding?: boolean; over?: readonly OverDay[] }) {
+export function OpdDay({ initial, actions, canWrite, student = null, date: startDate = null, batch: startBatch = null, adding = false, over = [] }: { initial: ClinicPlaceBoard; actions: OpdDayActions; canWrite: boolean; /** Opened from a student: already picked. */ student?: string | null; date?: string | null; batch?: ClinicBatch | null; /** Opened from a free place: Add student is open. */ adding?: boolean; /** Every session with its people and its page; what is open and was changed here comes from the schedule. */ over?: readonly StandDay[] }) {
   const [board, setBoard] = useFresh(initial);
   const days = React.useMemo(() => [...new Set(board.sessions.map((s) => s.date))], [board]);
-  const seats = React.useMemo(() => allDays(over, board, board.from), [over, board]);
+  const seats = React.useMemo(() => {
+    const open = board.sessions.filter((s) => !over.some((o) => o.cancelled && o.date === s.date && o.batch === s.batch));
+    const key = (s: { date: string; batch: string }) => `${s.date}|${s.batch === "morning" ? 0 : 1}`;
+    return [...over.filter((o) => !open.some((s) => key(s) === key(o))), ...open].sort((x, y) => key(x).localeCompare(key(y))) as StandDay[];
+  }, [over, board]);
   const lone = board.people.find((p) => p.userId === student) ?? null;
-  const [date, setDate] = React.useState(() => (startDate && seats.some((x) => x.date === startDate) ? startDate : days.find((d) => !lone || !dayStop(lone, d)) ?? days[0] ?? null));
-  const [batch, setBatch] = React.useState<ClinicBatch>(() => (startBatch && date === startDate ? startBatch : date ? openingBatch(board, date, lone) : "morning"));
+  const [date, setDate] = React.useState(() => (startDate && seats.some((x) => x.date === startDate) ? startDate : days.find((d) => !lone || !dayStop(lone, d)) ?? days[0] ?? seats.at(-1)?.date ?? null));
+  const [batch, setBatch] = React.useState<ClinicBatch>(() => (startBatch && date === startDate ? startBatch : date && days.includes(date) ? openingBatch(board, date, lone) : (seats.find((x) => x.date === date)?.batch ?? "morning")));
   const [picked, setPicked] = React.useState<string[]>(lone && canWrite ? [lone.userId] : []);
   const [picking, setPicking] = React.useState(adding && canWrite);
   const [chosen, setChosen] = React.useState<Record<string, string>>({});
@@ -113,13 +115,17 @@ export function OpdDay({ initial, actions, canWrite, student = null, date: start
     });
   };
 
-  const s = sessionAt(board, date, batch);
   const at = (b: ClinicBatch) => seats.find((x) => x.date === date && x.batch === b) ?? null;
   const here = BATCHES.filter(at);
   const now = at(batch);
+  const s = now?.cancelled ? null : sessionAt(board, date, batch);
   /** Over or running: nobody is added any more, and who came is marked on the session's own page. */
   const past = !s;
-  const page = over.find((x) => x.date === date && x.batch === batch)?.href ?? null;
+  const was = over.find((x) => x.date === date && x.batch === batch) ?? null;
+  const page = was?.href ?? null;
+  const standing = new Map(was?.people.map((p) => [p.userId, p.stand]));
+  /** Who was planned and is not on it any more. */
+  const gone = s ? (was?.people.filter((p) => p.stand?.kind === "moved" && !s.people.some((x) => x.userId === p.userId)) ?? []) : [];
   const free = freeSeats(s);
   const toggle = (u: string) => {
     setError(null);
@@ -138,14 +144,16 @@ export function OpdDay({ initial, actions, canWrite, student = null, date: start
         ) : (
           <p className="type-small font-semibold">{past ? BATCH_LABEL[batch] : `Only the ${batch} is open.`}</p>
         )}
-        {now?.people.length ? (
+        {now?.cancelled ? <Notice>This OPD was cancelled.</Notice> : null}
+        {now?.people.length || gone.length ? (
           <ul aria-label="Who comes" className={rowList}>
-            {(s?.people ?? now.people.map((p) => ({ ...p, off: undefined }))).map((p) => (
+            {[...(s?.people ?? (now?.people ?? []).map((p) => ({ ...p, off: undefined }))), ...gone.map((p) => ({ ...p, off: undefined }))].map((p) => (
               <li key={p.userId} className="flex min-h-11 min-w-0 items-center justify-between gap-3 py-1.5">
                 <span className="min-w-0 type-small font-semibold [overflow-wrap:anywhere]">
                   {nameOfPerson(p)}
                   {p.off ? <Tag className="ml-2 align-middle">Extra visit</Tag> : null}
                 </span>
+                {standing.get(p.userId) ? <StandWord stand={standing.get(p.userId)!} /> : null}
                 {p.off && canWrite ? (
                   <button type="button" className={btn.ghost} disabled={busy} aria-label={`Take ${nameOfPerson(p)} off this day`} onClick={() => void save({ action: "off", userIds: [p.userId], date })}>
                     Take off
@@ -155,9 +163,9 @@ export function OpdDay({ initial, actions, canWrite, student = null, date: start
             ))}
           </ul>
         ) : (
-          <p className="type-body">{past ? "Nobody was on this session." : "Nobody comes yet."}</p>
+          <p className="type-body">{date <= board.from ? "Nobody was on this session." : "Nobody comes yet."}</p>
         )}
-        {page && (past || date === board.from) ? (
+        {page && (date <= board.from || now?.cancelled) ? (
           <Link href={page} className={cn(btn.ink, "self-start")}>
             Open this session
           </Link>
@@ -179,7 +187,7 @@ export function OpdDay({ initial, actions, canWrite, student = null, date: start
 
 /* ------------------------------------------------------------ calendar */
 
-function DayCalendar({ seats, today, date, onPick, person }: { seats: readonly SeatDay[]; today: string; date: string; onPick: (d: string) => void; person: ClinicPlacePerson | null }) {
+function DayCalendar({ seats, today, date, onPick, person }: { seats: readonly StandDay[]; today: string; date: string; onPick: (d: string) => void; person: ClinicPlacePerson | null }) {
   const [month, setMonth] = React.useState(() => monthOf(date));
   const firstMonth = monthOf(seats[0]!.date);
   const lastMonth = monthOf(seats.at(-1)!.date);
@@ -235,7 +243,7 @@ function DayCalendar({ seats, today, date, onPick, person }: { seats: readonly S
                     </td>
                   );
                 const stop = person ? dayStop(person, d) : null;
-                const words = here.map((x) => `${x.batch} ${x.people.length ? x.people.length : "nobody"}`).join(", ");
+                const words = here.map((x) => `${x.batch} ${x.cancelled ? "cancelled" : x.people.length ? x.people.length : "nobody"}`).join(", ");
                 return (
                   <td key={d} className="p-0.5 align-top">
                     <button
@@ -259,7 +267,7 @@ function DayCalendar({ seats, today, date, onPick, person }: { seats: readonly S
                       <span className={cn("type-small type-num font-semibold", d === today && "underline underline-offset-4")}>{Number(d.slice(8))}</span>
                       {here.map((x) => (
                         <span key={x.batch} className={cn("type-caption type-num leading-tight", x.people.length || d < today ? "text-muted-foreground" : "font-bold text-link")}>
-                          {x.batch === "morning" ? "M" : "E"} {x.people.length}
+                          {x.batch === "morning" ? "M" : "E"} {x.cancelled ? "off" : x.people.filter((p) => p.stand?.kind !== "moved").length}
                         </span>
                       ))}
                     </button>
@@ -270,7 +278,7 @@ function DayCalendar({ seats, today, date, onPick, person }: { seats: readonly S
           ))}
         </tbody>
       </table>
-      <p className="type-caption text-muted-foreground">M is morning, E is evening, with how many students come.</p>
+      <p className="type-caption text-muted-foreground">M is morning, E is evening, with how many students come.{seats.some((x) => x.cancelled) ? " Off is cancelled." : ""}</p>
     </section>
   );
 }

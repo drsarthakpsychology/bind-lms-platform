@@ -90,11 +90,11 @@ export function NumberGate({ why, number, hidden, opd = true, whatsappHref }: { 
             <QrCode aria-hidden /> Mark attendance
           </a>
           <a className={textButton} href={whatsappHref} target="_blank" rel="noopener noreferrer">
-            <MessageCircle aria-hidden /> Get help
+            <MessageCircle aria-hidden /> Help
           </a>
           <form action={logout}>
             <button type="submit" className={textButton}>
-              <LogOut aria-hidden /> Sign out
+              <LogOut aria-hidden /> Log out
             </button>
           </form>
         </footer>

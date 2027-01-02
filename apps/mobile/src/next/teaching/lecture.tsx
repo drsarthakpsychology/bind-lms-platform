@@ -5,10 +5,11 @@ import type { AdminLessonRow } from "@/admin/contract";
 import { lessonTitleProblem, useCourseCohorts, VIDEO_WORDS } from "@/admin/ops";
 import { taskSummary, useLessonTask } from "@/admin/task-editor";
 import { has, lectureCalls, useDeleteWarning, useLectures, useLine, useSharedWith, useWatched, type LinePage } from "@/next/api/teaching";
-import { Beside, Button, Card, Counter, DateField, ErrorBox, Field, goBack, Group, later, Lines, Load, Notice, open, Options, Panel, Picker, Quiet, Round, Row, Screen, Segmented, Skeleton, Stack, T, Tick, TimeField, todayIn, Toggle } from "@/next/kit";
-import { patchLecture, setLectureState } from "./lectures";
+import { Beside, Button, Card, confirmed, Counter, DateField, ErrorBox, Field, goBack, Group, later, Lines, Load, Notice, open, Options, Panel, Picker, Quiet, Round, Row, Screen, Segmented, Skeleton, Stack, T, Tick, TimeField, todayIn, Toggle } from "@/next/kit";
+import { setLectureState } from "./lectures";
 import { indiaOf, opensWhenReady, opensWords } from "./opens-words";
 import { attempt, patch, quietly, useMay } from "./shared";
+import { isConflict } from "@/next/undo";
 import { opensAtOf, opensAtProblem, pauseSending, pickVideo, shareWords, startUpload, stopUpload, tryAgain, uploadStore } from "./uploads";
 
 export function useOneLecture(id: string) {
@@ -200,13 +201,13 @@ function WhoPanel({ l, batches, on, ready, may, open: shown, onClose }: { l: Adm
     const key = ["admin", "cohort-lectures", b.id];
     let back = () => {};
     later({
+      policy: "lecture.who",
       word: is ? `${b.name} does not see it` : `${b.name} sees it`,
       show: () => {
         back = patch<{ items: { id: string; shared: boolean }[] }>(key, (d) => ({ ...d, items: d.items.map((x) => (x.id === l.id ? { ...x, shared: !is } : x)) }));
       },
       back: () => back(),
       run: () => lectureCalls.share(b.id, l.id, !is),
-      undo: () => lectureCalls.share(b.id, l.id, is),
       changes: "lecture.change",
     });
   };
@@ -240,17 +241,27 @@ function WordsInside({ l, onClose }: { l: AdminLessonRow; onClose: () => void })
   const [week, setWeek] = React.useState(l.week ?? 1);
   const [tried, setTried] = React.useState(false);
   const fault = lessonTitleProblem(title);
-  const save = () => {
+  // What he read when he opened this. Another admin may have saved since: then the server says so.
+  const [seen, setSeen] = React.useState({ title: l.title, description: l.description ?? null, week: l.week ?? null });
+  const [other, setOther] = React.useState(false);
+  const save = async () => {
     setTried(true);
-    if (fault) return;
-    const was = { title: l.title, description: l.description ?? "", week: l.week ?? 1 };
-    const now = { title: title.trim(), description: notes.trim(), week };
-    let back = () => {};
-    onClose();
-    later({ word: "Saved", show: () => { back = patchLecture(l.id, now); }, back: () => back(), run: () => lectureCalls.saveDetails(l.id, now), undo: () => lectureCalls.saveDetails(l.id, was), changes: "lecture.change" });
+    if (fault) return false;
+    const now = { title: title.trim(), description: notes.trim(), week, seen };
+    const ok = await confirmed({ policy: "lecture.words", button: true, word: "Saved", run: () => lectureCalls.saveDetails(l.id, now).catch((e: unknown) => (setOther(isConflict(e)), Promise.reject(e))), changes: "lecture.change" });
+    if (ok) onClose();
+    return ok;
+  };
+  const again = () => {
+    setSeen({ title: l.title, description: l.description ?? null, week: l.week ?? null });
+    setTitle(l.title);
+    setNotes(l.description ?? "");
+    setWeek(l.week ?? 1);
+    setOther(false);
   };
   return (
     <Stack>
+      {other ? <Notice tone="careful" word="Load again" onPress={again} testID="words-again">Changed by someone else just now. Your words are not saved.</Notice> : null}
       <Field label="Name" value={title} onChange={setTitle} max={200} error={tried ? fault : null} testID="words-title" />
       <Field label="Notes" value={notes} onChange={setNotes} lines={5} hint="What it is about, pages to read" keep={`lecture-notes:${l.id}`} testID="words-notes" />
       <Counter label="Week" value={week} min={1} max={60} onChange={setWeek} />

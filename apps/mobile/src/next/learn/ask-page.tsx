@@ -79,7 +79,7 @@ export function AskPage() {
         <T v="small">{kind ? "Your batch does not see it." : "Your name is shown. Never write a patient’s name."}</T>
       </View>
       <Panel open={rules} onClose={() => setRules(false)} title={conduct?.title ?? "Before you post"} foot={<Button icon="check" onPress={() => go(true)}>I agree, send</Button>} testID="ask-rules">
-        {conduct ? <Rules rules={conduct} /> : null}
+        {conduct ? <Rules rules={conduct} bare /> : null}
       </Panel>
     </Screen>
   );

@@ -6,8 +6,12 @@ import { Image, View } from "react-native";
 import { adminCalls, getLectureReview } from "@/admin/api";
 import type { TaskRow } from "@/admin/extra";
 import { openLink } from "@/lib/open";
-import { giveMarks, readWorkId, useLabRecord, useWork, useWritten, type Work, type WrittenAnswer } from "@/next/api/teaching";
+import type { TodayDecideBody } from "@/api/contract-today";
+import { laterHeld } from "@/next/held";
+import type { Write } from "@/next/unsent";
+import { readWorkId, useLabRecord, useWork, useWritten, type Work, type WrittenAnswer } from "@/next/api/teaching";
 import { Avatar, Badge, Beside, Button, Card, Counter, Empty, ErrorBox, Field, goBack, Group, KeyValue, later, leaveTo, Lines, Load, Notice, open, Panel, Quiet, Round, Row, Screen, Skeleton, Stack, T, Table, Tick, useLook, useRoom } from "@/next/kit";
+import { EarlierDecisions } from "@/next/clinic/earlier";
 import { showWork, WORD } from "./work";
 import { quietly, useMay } from "./shared";
 import { agoWords, firstName } from "./words";
@@ -95,22 +99,24 @@ function TaskOne({ id, r, lesson, kind, max, notes, lecture }: { id: string; r: 
   const waits = r.state === "sent";
   const state = r.state === "unknown" || r.state === "not_done" ? "sent" : r.state;
   const title = r.quiz ? `${name}’s quiz, ${r.quiz.right} of ${r.quiz.total} right` : kind === "linkedin" ? `${name}’s post` : r.files.length ? `${name}’s file` : `${name}’s text`;
-  const decide = (word: string, to: Work["state"], run: () => Promise<unknown>) => {
+  const decide = (word: string, to: Work["state"], send: TodayDecideBody | Write) => {
     let back = () => {};
     setPanel(null);
-    later({
+    const o = {
+      policy: "work.decide" as const,
       word: `${word}. ${leftWords(next.left)}`,
       show: () => {
         back = showWork([id], to);
       },
       back: () => back(),
-      run,
-      changes: "work.answer",
-    });
+      changes: "work.answer" as const,
+    };
+    if ("door" in send) laterHeld(o, send);
+    else later({ ...o, keep: [send] });
     next.go();
   };
-  const again = (why: string) => decide(`${name} does it again`, "redo", () => (panel === "reopen" ? adminCalls.reopenTask : adminCalls.redoTask)(r.submissionId!, why));
-  const accept = () => decide("Accepted", "accepted", () => adminCalls.acceptTask(r.submissionId!, { marks: max === null ? null : marks, feedback: words.trim() || null }));
+  const again = (why: string) => decide(`${name} does it again`, "redo", panel === "reopen" ? { method: "POST", path: `/admin/submissions/${encodeURIComponent(r.submissionId!)}/reopen`, body: { note: why } } : { door: "task", id: r.submissionId!, decision: "redo", note: why });
+  const accept = () => decide("Accepted", "accepted", { door: "task", id: r.submissionId!, decision: "accept", marks: max === null ? null : marks, ...(words.trim() ? { note: words.trim() } : {}) });
   const file = (get: () => Promise<{ url: string }>) => quietly(async () => void (await openLink((await get()).url)));
   const ready = notes.length ? notes : REDO;
   return (
@@ -182,9 +188,17 @@ function TaskOne({ id, r, lesson, kind, max, notes, lecture }: { id: string; r: 
             <Field label="A few words, if you like" value={words} onChange={setWords} lines={3} max={2000} keep={`work:${id}`} testID="piece-words" />
           </Group>
         ) : null}
-        {!waits && r.state === "accepted" && may ? (
+        {r.earlierFiles?.length ? (
+          <Group title="Earlier try">
+            {r.earlierFiles.map((f) => (
+              <Row key={f.id} icon="paper" tone="soft" title={f.name} sub="Sent before you asked again" onPress={() => file(() => adminCalls.submissionFile(r.submissionId!, f.id))} testID={`piece-old-${f.id}`} />
+            ))}
+          </Group>
+        ) : null}
+        <EarlierDecisions list={r.earlier} testID="piece-earlier" />
+        {!waits && (r.state === "accepted" || r.state === "rejected") && may ? (
           <Quiet icon="undo" onPress={() => (setNote(""), setPanel("reopen"))} testID="piece-reopen">
-            Ask for it again after all
+            {r.state === "rejected" ? "Open it again" : "Ask for it again after all"}
           </Quiet>
         ) : null}
       </Screen>
@@ -207,14 +221,14 @@ function TaskOne({ id, r, lesson, kind, max, notes, lecture }: { id: string; r: 
       <Panel
         open={panel === "reject"}
         onClose={() => setPanel(null)}
-        title={`${name} cannot send it again`}
+        title={`Not accepted, for ${name}`}
         foot={
-          <Button tone="problem" off={note.trim() ? false : "Write why"} onPress={() => decide("Not accepted", "rejected", () => adminCalls.rejectTask(r.submissionId!, note.trim()))} testID="reject-send">
+          <Button tone="problem" off={note.trim() ? false : "Write why"} onPress={() => decide("Not accepted", "rejected", { door: "task", id: r.submissionId!, decision: "reject", note: note.trim() })} testID="reject-send">
             Not accepted
           </Button>
         }
       >
-        <T>{`${name} reads why. If they should try again, choose Do it again instead.`}</T>
+        <T>{`${name} is told why, and cannot send it again unless you open it again. If they should try once more, choose Do it again.`}</T>
         <Field label="Why?" value={note} onChange={setNote} lines={3} max={2000} testID="reject-note" />
       </Panel>
     </>
@@ -245,15 +259,15 @@ function WrittenOne({ id, r }: { id: string; r: WrittenAnswer }) {
   const all = r.marks.reduce((a, b) => a + b, 0);
   const save = () => {
     let back = () => {};
-    later({
+    laterHeld({
+      policy: "work.decide",
       word: `${got} of ${all}. ${leftWords(next.left)}`,
       show: () => {
         back = showWork([id], "marked");
       },
       back: () => back(),
-      run: () => giveMarks(r.id, { ticks: [...ticks].sort((a, b) => a - b), comment: words.trim(), ...(r.sentAt ? { sentAt: r.sentAt } : {}) }),
       changes: "work.answer",
-    });
+    }, { door: "written", id: r.id, ticks: [...ticks].sort((a, b) => a - b), comment: words.trim(), ...(r.sentAt ? { sentAt: r.sentAt } : {}) });
     next.go();
   };
   return (

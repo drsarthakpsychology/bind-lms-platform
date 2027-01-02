@@ -87,7 +87,7 @@ export const welcomeTemplate: EmailTemplate = {
       ${footerHtml()}
       `,
     );
-    const text = `Welcome${name}!\n\nWe're glad you're here. Your journey through the world of clinical psychology begins now.\n\nSign in at ${appUrl}/login to start your first lesson.${params.detail ? `\n\n${params.detail}` : ""}${footerText()}`;
+    const text = `Welcome${name}!\n\nWe're glad you're here. Your journey through the world of clinical psychology begins now.\n\nLog in at ${appUrl}/login to start your first lesson.${params.detail ? `\n\n${params.detail}` : ""}${footerText()}`;
     return { subject: welcomeTemplate.defaultSubject, html, text };
   },
 };
@@ -108,11 +108,11 @@ export const announcementTemplate: EmailTemplate = {
       `
       <h1 style="margin:0 0 8px;font-size:20px;line-height:1.3;color:${BRAND.ink};">${esc(heading)}</h1>
       <p style="margin:0;font-size:15px;line-height:1.6;color:${BRAND.ink};white-space:pre-line;">${esc(rest || first)}</p>
-      <p style="margin:20px 0 0;font-size:14px;line-height:1.5;color:${BRAND.ink};"><a href="${appUrl}/login" style="color:${BRAND.link};font-weight:700;text-decoration:underline;">Sign in</a></p>
+      <p style="margin:20px 0 0;font-size:14px;line-height:1.5;color:${BRAND.ink};"><a href="${appUrl}/login" style="color:${BRAND.link};font-weight:700;text-decoration:underline;">Log in</a></p>
       ${footerHtml()}
       `,
     );
-    const text = `${params.detail ?? "Your message here."}\n\nSign in at ${appUrl}/login${footerText()}`;
+    const text = `${params.detail ?? "Your message here."}\n\nLog in at ${appUrl}/login${footerText()}`;
     return { subject: announcementTemplate.defaultSubject, html, text };
   },
 };

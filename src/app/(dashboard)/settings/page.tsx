@@ -95,7 +95,7 @@ export default async function SettingsPage() {
             {(email?.[0] ?? "S").toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">
-            <MiddleTruncate text={email ?? "Signed in"} className="text-body font-semibold text-foreground" />
+            <MiddleTruncate text={email ?? "Logged in"} className="text-body font-semibold text-foreground" />
             <p className="mt-0.5 text-small text-muted-foreground">
               {roleLabel} · {BRAND.shortName}
             </p>

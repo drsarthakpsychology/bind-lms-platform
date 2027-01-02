@@ -5,7 +5,7 @@ import { teamNumberLine } from "@/admin/format";
 import { ApiFailure, messageOf } from "@/api/errors";
 import type * as S from "../api/students";
 import { has, patchStudents, studentsApi, useBatchList, useCanWrite, useStudent } from "../api/students";
-import { Beside, BlueCard, Button, Card, changed, DateField, dayWords, Field, Group, later, Load, Notice, open, Panel, PhotoPicker, Quiet, Round, Row, say, Screen, T, todayIn, Toggle, type IconName } from "../kit";
+import { Beside, BlueCard, Button, Card, changed, confirmed, DateField, dayWords, Field, Group, Load, Notice, open, Panel, PhotoPicker, Quiet, Round, Row, say, Screen, T, Toggle, type IconName } from "../kit";
 import { firstOf, readyWords } from "./logic";
 import { MovePanel } from "./list";
 import { call, mail, write } from "./open";
@@ -84,7 +84,7 @@ export default function DetailsPage() {
               has("askDetails") ? { icon: "pen", title: "Ask them to fill their details again", sub: "What they wrote before stays until then", run: () => void act(() => studentsApi.askDetails(p.id), { done: "They are asked at their next visit", changes: "student.edit" }) } : null,
             ]}
           />
-          <MenuPanel open={panel === "contact"} onClose={() => setPanel(null)} title={p.mobile ?? ""} items={[{ icon: "send", title: "WhatsApp", run: () => write(p.mobile!) }, { icon: "phone", title: "Call", run: () => call(p.mobile!) }, { icon: "copy", title: "Copy the number", run: () => void Clipboard.setStringAsync(p.mobile!).then(() => say("Copied")) }, may ? { icon: "pen", title: "Change the number", run: () => setEdit("mobile") } : null]} />
+          <MenuPanel open={panel === "contact"} onClose={() => setPanel(null)} title={p.mobile ?? ""} items={[{ icon: "phone", title: "Call", run: () => call(p.mobile!) }, { icon: "send", title: "WhatsApp", run: () => write(p.mobile!) }, { icon: "copy", title: "Copy the number", run: () => void Clipboard.setStringAsync(p.mobile!).then(() => say("Copied")) }, may ? { icon: "pen", title: "Change the number", run: () => setEdit("mobile") } : null]} />
           <Panel open={panel === "photo"} onClose={() => setPanel(null)} title="The photo">
             <PhotoPicker label={`Photo of ${p.name}`} why="The photo is shown to you, the partner and the team." value={p.photo} onPick={(x) => act(() => studentsApi.setPhoto(p.id, x.base64 ? `data:${x.mimeType};base64,${x.base64}` : x.uri), { done: "Saved", changes: "student.edit" })} />
           </Panel>
@@ -137,6 +137,8 @@ function EditPanel({ p, what, onClose }: { p: S.StudentPage; what: What; onClose
   const [v, setV] = React.useState(old);
   const [error, setError] = React.useState<string | null>(null);
   const first = firstOf(p.name);
+  // As it stands now. Somebody else may save while this is open: then the server says so and nothing is written over.
+  const [seen] = React.useState(() => studentsApi.detailsRev(p.id).catch(() => undefined));
   const note =
     what === "email"
       ? `${first} signs in with the new address from now on. Tell them.`
@@ -155,12 +157,12 @@ function EditPanel({ p, what, onClose }: { p: S.StudentPage; what: What; onClose
     if (what === "name" && !t) return void setError("Write the name.");
     const body = { [what]: what === "mobile" ? digits : t };
     if (what === "firstDay") {
-      onClose();
-      later({ word: `First day: ${dayWords(t, true)}`, note: "Sessions are counted again", show: () => undefined, run: () => studentsApi.save(p.id, body), undo: () => studentsApi.save(p.id, { firstDay: old || todayIn() }), changes: ["student.edit", "student.batch"] });
-      return true;
+      const ok = await confirmed({ policy: "student.firstDay", button: true, asked: true, word: `First day: ${dayWords(t, true)}`, note: "Sessions are counted again", run: () => studentsApi.save(p.id, body), changes: ["student.edit", "student.batch"] });
+      if (ok) onClose();
+      return ok;
     }
     try {
-      const r = await studentsApi.save(p.id, body);
+      const r = await studentsApi.save(p.id, body, await seen);
       if (what === "name" || what === "email" || what === "mobile" || what === "roll") patchStudents([p.id], { [what]: body[what] });
       changed("student.edit");
       say(r.note ?? "Saved");
@@ -168,6 +170,7 @@ function EditPanel({ p, what, onClose }: { p: S.StudentPage; what: What; onClose
       return true;
     } catch (e) {
       setError(messageOf(e));
+      if (e instanceof ApiFailure && e.code === "conflict") changed("student.edit");
       return false;
     }
   };

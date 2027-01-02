@@ -168,7 +168,7 @@ export type MaterialAccess =
  */
 export async function canAccessMaterial(materialId: string): Promise<MaterialAccess> {
   const profile = await requireSession();
-  if (!profile) return { ok: false, reason: "Not signed in." };
+  if (!profile) return { ok: false, reason: "Not logged in." };
 
   const supabase = await createClient();
   // Material + its course's published state in one embed.

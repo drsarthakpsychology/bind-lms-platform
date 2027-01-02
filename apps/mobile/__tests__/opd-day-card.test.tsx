@@ -41,7 +41,7 @@ describe("the OPD day card", () => {
     await v.unmount();
     await render(<OpdDayCard d={card({ sent: true })!} />);
     expect(screen.queryByTestId("opd-day-act")).toBeNull();
-    expect(screen.getByLabelText("Waiting for approval, now")).toBeTruthy();
+    expect(screen.getByLabelText("Kavya checks it, now")).toBeTruthy();
   });
   it("sent back says why; a day nobody marked is still asked for", async () => {
     await render(<OpdDayCard d={card({ back: true, backNote: "Page 2 is not clear" })!} />);

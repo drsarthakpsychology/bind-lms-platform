@@ -21,7 +21,7 @@ export function RemindButton({ cohortId, remind, due }: { cohortId: string; remi
           setBusy(true);
           const x = await remind(cohortId).catch(() => ({ ok: false as const, error: "Could not reach the server. Check your internet, then try again." }));
           setBusy(false);
-          setMsg(x.ok ? `Reminded ${x.data.notified} ${x.data.notified === 1 ? "student" : "students"}.` : x.error);
+          setMsg(x.ok && !x.data.notified && x.data.already ? "Everyone was reminded already. A new OPD day is told again." : x.ok ? `Reminded ${x.data.notified} ${x.data.notified === 1 ? "student" : "students"}.` : x.error);
         }}
       >
         Remind about case counts

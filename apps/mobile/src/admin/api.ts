@@ -183,7 +183,7 @@ export const adminCalls = {
   decideNumber: (doubtId: string, keep: boolean) => api.post<unknown>(`/admin/doubts/${enc(doubtId)}/number`, { keep }),
   /** Hide one person's number from their OPD team, or show it again. */
   teamNumber: (id: string, hidden: boolean) => api.post<unknown>(`/admin/students/${enc(id)}/team-number`, { hidden }),
-  saveStudentDetails: async (id: string, body: A.AdminDetailsValues) => {
+  saveStudentDetails: async (id: string, body: A.AdminDetailsValues & { rev?: string }) => {
     const r = obj(await api.post<unknown>(`/admin/students/${enc(id)}/details`, body));
     return { changed: arr<string>(r.changed), logged: r.logged !== false };
   },
@@ -248,7 +248,7 @@ export const adminCalls = {
     if (r.sent === false) throw new ApiFailure("bad_request", typeof r.reason === "string" && r.reason ? r.reason : "The invitation could not be sent.", 400);
     return { sent: true, emailed: true };
   },
-  markPaid: (key: string, paid: boolean, amount?: number | null) => api.post<A.MarkPaidResult>(`/admin/people/${enc(key)}/paid`, { paid, amount: amount ?? null } satisfies A.MarkPaidBody),
+  markPaid: (key: string, paid: boolean, amount?: number | null, note?: string | null) => api.post<A.MarkPaidResult>(`/admin/people/${enc(key)}/paid`, { paid, amount: amount ?? null, ...(note ? { note } : {}) } satisfies A.MarkPaidBody),
   contactPeople: async (body: X.BulkContactBody) => emailReportFrom(await api.post<unknown>("/admin/people/email", { keys: body.keys, subject: body.subject, body: body.text } satisfies A.PeopleEmailBody, SLOW)),
   whatsappPeople: async (keys: string[], text: string) => arr<A.PeopleWhatsAppResult["links"][number]>(obj(await api.post<unknown>("/admin/people/whatsapp", { keys, text } satisfies A.PeopleWhatsAppBody)).links),
   sendWaitingPeople: () => api.post<A.PeopleSendWaitingResult>("/admin/people/email/send-waiting", {}, SLOW),

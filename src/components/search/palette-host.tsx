@@ -12,7 +12,7 @@ const PaletteWithPlaces = dynamic(() => import("./palette-with-places").then((m)
 /** Where the full list comes from: topics, medicines, Quick Reference and, for admins, students. */
 export const SEARCH_INDEX_URL = "/api/search/index";
 
-type Props = { isAdmin?: boolean; flags?: Record<string, string>; blocked?: string[]; scope?: "full" | "lectures_only" };
+type Props = { isAdmin?: boolean; /** A View Admin: no pages for Super Admins only. */ viewOnly?: boolean; flags?: Record<string, string>; blocked?: string[]; scope?: "full" | "lectures_only" };
 
 /**
  * Light search host, mounted once by the signed-in shell. It loads the search
@@ -20,7 +20,7 @@ type Props = { isAdmin?: boolean; flags?: Record<string, string>; blocked?: stri
  * Until the search code is in, it listens for ⌘K, "/" and the top bar's
  * search box itself, so no early tap is lost: search then mounts already open.
  */
-export function PaletteHost({ isAdmin = false, flags = {}, blocked = [], scope = "full" }: Props) {
+export function PaletteHost({ isAdmin = false, viewOnly = false, flags = {}, blocked = [], scope = "full" }: Props) {
   const [mounted, setMounted] = React.useState(false);
   const [openAtMount, setOpenAtMount] = React.useState(false);
   const [loaded, setLoaded] = React.useState<{ key: string; entries: PaletteEntry[] } | null>(null);
@@ -75,5 +75,5 @@ export function PaletteHost({ isAdmin = false, flags = {}, blocked = [], scope =
   }, [mounted]);
 
   if (!mounted) return null;
-  return <PaletteWithPlaces list={heavy} flags={flags} blocked={blocked} scope={scope} defaultOpen={openAtMount} onOpen={loadList} admin={isAdmin} />;
+  return <PaletteWithPlaces list={heavy} flags={flags} blocked={blocked} scope={scope} defaultOpen={openAtMount} onOpen={loadList} admin={isAdmin} viewOnly={viewOnly} />;
 }

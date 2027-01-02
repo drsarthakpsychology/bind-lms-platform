@@ -91,7 +91,7 @@ export async function GET(
       : await requireSession();
   }
   if (!profile || profile.id !== payload.uid) {
-    return NextResponse.json({ error: "Not signed in." }, { status: 401 });
+    return NextResponse.json({ error: "Not logged in." }, { status: 401 });
   }
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";

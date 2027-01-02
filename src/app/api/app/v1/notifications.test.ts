@@ -181,6 +181,15 @@ describe("push (Expo)", () => {
     expect(f).not.toHaveBeenCalled();
   });
 
+  it("buildMessages: a tap opens the thing itself, the notice's id stays for older apps, and a locked phone shows only what it may", () => {
+    const rows = [{ id: N1, user_id: STUDENT_ID, title: "Asha booked a call", body: "Tomorrow. My studies: long words", href: `/notifications/${N1}`, link: "/calls?call=c1", lock: { title: "A call is booked", body: "Tomorrow." } }];
+    const [m] = buildMessages(rows, "messages", [{ userId: STUDENT_ID, token: TOKEN }], new Map());
+    expect(m!.data).toMatchObject({ notificationId: N1, target: { screen: "unknown", web: "/calls?call=c1" } });
+    expect([m!.title, m!.body]).toEqual(["A call is booked", "Tomorrow."]);
+    const [d] = buildMessages([{ ...rows[0]!, link: "/doubts/d1", lock: undefined }], "messages", [{ userId: STUDENT_ID, token: TOKEN }], new Map());
+    expect(d!.data.target).toMatchObject({ screen: "doubt", doubtId: "d1" });
+  });
+
   it("buildMessages: the master switch wins", () => {
     const prefs = new Map([[STUDENT_ID, { push: false, messages: true, doubtReplies: true, achievements: true }]]);
     expect(buildMessages([{ user_id: STUDENT_ID, title: "x" }], "messages", [{ userId: STUDENT_ID, token: TOKEN }], prefs)).toEqual([]);

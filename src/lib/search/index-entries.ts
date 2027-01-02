@@ -66,9 +66,11 @@ async function studentPaletteEntries(): Promise<PaletteEntry[]> {
       return {
         id: `st-${p.id}`,
         label: String(p.name ?? "").trim() || email.split("@")[0],
-        hint: `${roll ?? "No roll no."} · ${email}`,
+        // The phone number first after the roll number: the admin often searches to ring somebody.
+        hint: [roll ?? "No roll no.", mobile, email].filter(Boolean).join(" · "),
         href: `/admin/students/${p.id}`,
         group: "Students" as const,
+        ...(mobile ? { mobile } : {}),
         keywords: [email, roll ?? "", mobile ?? "", "student"].filter(Boolean).map((k) => k.toLowerCase()),
       };
     });

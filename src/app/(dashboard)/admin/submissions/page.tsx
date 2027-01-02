@@ -142,7 +142,7 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
         {[
           ["", "All"],
           ["pending", "To check"],
-          ["redo", "Do it again"],
+          ["redo", "Sent back"],
           ["accepted", "Accepted"],
           ["rejected", "Not accepted"],
           ["graded", "Graded"],
@@ -260,6 +260,8 @@ async function LectureView({ lessonId, sp, canWrite }: { lessonId: string; sp: S
     hasAudio: Boolean(x.audioPath),
     audioPath: x.audioPath,
     files: x.files,
+    earlierFiles: x.earlierFiles,
+    earlier: x.earlier,
     quiz: x.quiz,
     score: x.score,
     feedback: x.feedback,
@@ -270,7 +272,7 @@ async function LectureView({ lessonId, sp, canWrite }: { lessonId: string; sp: S
 
   const EMPTY: Record<string, string> = {
     check: "Nothing is waiting for a check.",
-    redo: "Nobody is asked to do it again.",
+    redo: "Nothing is sent back.",
     accepted: "Nothing accepted yet.",
     rejected: "Nothing marked not accepted.",
     notsent: "Everyone on the roster has sent something.",

@@ -157,7 +157,7 @@ function viewOf(b: SortBoard, mode: "daily" | "practice", tier: Tier, perm: numb
 
 export async function loadSort(input: { mode: "daily" | "practice"; tier: Tier; boardId?: string }): Promise<{ ok: true; view: SortView } | { ok: false; error: string }> {
   const me = await currentPlayer();
-  if (!me) return { ok: false, error: "Please sign in again." };
+  if (!me) return { ok: false, error: "Please log in again." };
   const day = istToday();
   const tier: Tier = input.tier === "advanced" ? "advanced" : "basic";
   const mode = input.mode === "practice" ? "practice" : "daily";
@@ -176,7 +176,7 @@ export async function loadSort(input: { mode: "daily" | "practice"; tier: Tier; 
 /** Check a full board. The server counts tries when it can store them. */
 export async function checkSort(input: { mode: "daily" | "practice"; tier: Tier; boardId: string; placement: unknown; picks: unknown; tries: number }): Promise<CheckResult> {
   const me = await currentPlayer();
-  if (!me) return { ok: false, error: "Please sign in again." };
+  if (!me) return { ok: false, error: "Please log in again." };
   const day = istToday();
   const tier: Tier = input.tier === "advanced" ? "advanced" : "basic";
   const mode = input.mode === "practice" ? "practice" : "daily";

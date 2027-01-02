@@ -10,6 +10,8 @@ import { useExtraDays, clinicSends } from "@/next/api/clinic";
 import { Badge, Blocks, Button, Card, changed, Empty, Gap, Group, Load, open, PathSteps, Quiet, Row, say, Screen, Stack, Stamp, T, type PathStep } from "@/next/kit";
 import { useCases, useEnded } from "./data";
 import { casesLine, isComplete, plural, reflectionWord, sayDay, type Case } from "./logic";
+import { EarlierDecisions } from "./earlier";
+import { OutsideCase } from "./outside";
 import { CaseRow } from "./parts";
 
 /** My cases: eight blocks, then each case with its papers and reflection. What needs me stands first. */
@@ -112,9 +114,9 @@ export function CasePage() {
   const my = useCases();
   const c = my.cases?.list.find((x) => x.n === Number(n));
   return (
-    <Screen title={`Case ${n}`} under={c?.date ? `OPD ${sayDay(c.date, my.today)}` : undefined} back="/clinic/cases" onRefresh={my.refetch} testID="clinic-case">
+    <Screen title={`Case ${n}`} under={c?.date && !c.outside ? `OPD ${sayDay(c.date, my.today)}` : undefined} back="/clinic/cases" onRefresh={my.refetch} testID="clinic-case">
       <Load q={my.q} skeleton="card" what="this case" isEmpty={() => !c} empty={<Empty title="There is no such case" button="See my cases" onPress={() => open("/clinic/cases")} />}>
-        {() => (c ? <OneCase c={c} today={my.today} writes={my.writes} questions={my.questions} /> : null)}
+        {() => (c ? <OneCase c={c} today={my.today} writes={my.writes} questions={my.questions} maxBytes={my.maxBytes} /> : null)}
       </Load>
     </Screen>
   );
@@ -123,7 +125,16 @@ export function CasePage() {
 /** "Yesterday" inside a sentence. */
 const lower = (day: string): string => day.replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase());
 
-function OneCase({ c, today, writes, questions }: { c: Case; today: string; writes: boolean; questions: readonly ReflectionQuestion[] }) {
+function OneCase({ c, today, writes, questions, maxBytes }: { c: Case; today: string; writes: boolean; questions: readonly ReflectionQuestion[]; maxBytes?: number }) {
+  if (c.record)
+    return (
+      <OutsideCase c={c} today={today} maxBytes={maxBytes}>
+        {writes && c.reflection && reflectionWord(c, today)?.due ? (
+          <Row icon="pen" title={reflectionWord(c, today)!.word} sub="Three short answers" to={`/clinic/reflection/${encodeURIComponent(c.reflection.caseId)}`} testID="go-reflection" />
+        ) : null}
+        <Reflection c={c} today={today} questions={questions} />
+      </OutsideCase>
+    );
   if (c.outside) return <Empty title="Done outside our OPD" pose={null}>Kavya added this case for you. There is nothing to send.</Empty>;
   if (c.state === "none")
     return (
@@ -162,22 +173,29 @@ function OneCase({ c, today, writes, questions }: { c: Case; today: string; writ
       ) : (
         <PathSteps steps={steps} now={Math.min(now, steps.length - 1)} testID="case-way" />
       )}
-      {c.reflection?.written ? (
-        <Card gap={16} testID="case-reflection">
-          {questions
-            .filter((q) => c.reflection!.written!.answers[q.key])
-            .map((q) => (
-              <Stack key={q.key} gap={4}>
-                <T v="h3">{q.text}</T>
-                <T v="read">{c.reflection!.written!.answers[q.key]}</T>
-              </Stack>
-            ))}
-          <T v="small">{`Written ${lower(relDay(indiaDayOf(c.reflection.written.at), today))}${c.reflection.written.late ? ", late" : ""}`}</T>
-        </Card>
-      ) : null}
+      <Reflection c={c} today={today} questions={questions} />
+      <EarlierDecisions list={c.earlier} />
       {c.paperId && now !== 2 ? <SeePaper id={c.paperId} /> : null}
       {complete && c.date ? <Row icon="calendar" title="The OPD day" sub={dateLabel(c.date, true)} to={`/clinic/day/${c.date}`} /> : null}
     </>
+  );
+}
+
+/** What the student wrote about it, to read again. */
+function Reflection({ c, today, questions }: { c: Case; today: string; questions: readonly ReflectionQuestion[] }) {
+  if (!c.reflection?.written) return null;
+  return (
+    <Card gap={16} testID="case-reflection">
+      {questions
+        .filter((q) => c.reflection!.written!.answers[q.key])
+        .map((q) => (
+          <Stack key={q.key} gap={4}>
+            <T v="h3">{q.text}</T>
+            <T v="read">{c.reflection!.written!.answers[q.key]}</T>
+          </Stack>
+        ))}
+      <T v="small">{`Written ${lower(relDay(indiaDayOf(c.reflection.written.at), today))}${c.reflection.written.late ? ", late" : ""}`}</T>
+    </Card>
   );
 }
 

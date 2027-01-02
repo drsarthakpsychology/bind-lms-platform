@@ -28,7 +28,7 @@ export type MseDeal = { ok: true; token: string; run: string; excerpt: PublicExc
  */
 export async function dealMseRound(asked?: Level | null): Promise<MseDeal> {
   const user = await currentUser();
-  if (!user) return { ok: false, error: "Please sign in again." };
+  if (!user) return { ok: false, error: "Please log in again." };
   const now = Date.now();
   const level: Level = asked === 1 || asked === 2 || asked === 3 ? asked : stageFrom(await pastRounds(user.id, "mse", "level"));
   const run = `${now.toString(36)}${Math.floor(Math.random() * 1e9).toString(36)}`;
@@ -49,7 +49,7 @@ const tagSchema = z.object({ token: z.string().min(10).max(4000), domain: z.stri
 export async function tagMseFinding(input: { token: string; domain: string; term: string }): Promise<MseTag> {
   const parsed = tagSchema.safeParse(input);
   const user = await currentUser();
-  if (!user) return { ok: false, error: "Please sign in again." };
+  if (!user) return { ok: false, error: "Please log in again." };
   const cur = parsed.success ? mseCurrent(user.id, parsed.data.token) : null;
   if (!parsed.success || !cur) return { ok: false, error: FAIL };
   const t = cur.token;

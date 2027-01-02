@@ -107,7 +107,7 @@ export function setupFrom(v: unknown): LessonTaskSetup {
 
 export function editorFrom(v: unknown, id: string): LessonTaskEditor {
   const r = obj(v);
-  return { id: str(r.id, id), setup: setupFrom(r.setup), exists: bool(r.exists), live: bool(r.live), hasHandIns: bool(r.hasHandIns), needsDbStep: bool(r.needsDbStep), lectureOpen: bool(r.lectureOpen, true) };
+  return { id: str(r.id, id), setup: setupFrom(r.setup), exists: bool(r.exists), live: bool(r.live), hasHandIns: bool(r.hasHandIns), needsDbStep: bool(r.needsDbStep), lectureOpen: bool(r.lectureOpen, true), ...(typeof r.rev === "string" ? { rev: r.rev } : {}) };
 }
 
 export function saveResultFrom(v: unknown, id: string): LessonTaskSaveResult {
@@ -370,6 +370,6 @@ export const useTaskDefault = () =>
   });
 
 export const taskCalls = {
-  save: async (lessonId: string, setup: LessonTaskSetup) => saveResultFrom(await api.put<unknown>(`/admin/lessons/${enc(lessonId)}/task`, { setup }), lessonId),
+  save: async (lessonId: string, setup: LessonTaskSetup, rev?: string) => saveResultFrom(await api.put<unknown>(`/admin/lessons/${enc(lessonId)}/task`, { setup, ...(rev ? { rev } : {}) }), lessonId),
   saveDefault: async (value: TaskDefaultSetup) => defaultFrom(await api.put<unknown>("/admin/task-default", { value })),
 };

@@ -118,27 +118,37 @@ const stillMissing = (on: Session[]): string => {
   return m.length ? `${m.length} still missing` : "Nothing is missing";
 };
 
-/** One line and one state for a student's row. */
+/** May he say now that this student has reached? Not before the server can keep who marked it (`reachedOff`). */
+export const canReach = (s: Pick<Session, "date" | "cancelled" | "reachedOff">, v: Pick<Visit, "reached" | "mark">, today: string): boolean => s.date === today && !s.cancelled && !s.reachedOff && !v.reached && v.mark !== "leave" && v.mark !== "absent";
+
+/**
+ * One line and one word for a student's row. The word is where the student stands, the same as on the website
+ * (src/lib/clinic/opd-stand.ts): Coming, Reached, Came, Did not come, On leave, Moved, Cancelled. Papers and times are the line.
+ */
 export type Said = { line: string; state: string; tone: BadgeTone; icon?: IconName };
-export function visitWords(v: Visit, m: Moment, marked: boolean): Said {
+export function visitWords(v: Visit, m: Moment, marked: boolean, cancelled = false): Said {
   const who = [caseWords(v.caseNos), v.with.length ? `with ${list(v.with.map(first))}` : ""].filter(Boolean).join(", ") || "OPD";
-  if (v.mark === "leave") return { line: "Leave approved", state: "On leave", tone: "plain", icon: "leave" };
+  if (cancelled) return { line: caseWords(v.caseNos) || "OPD", state: "Cancelled", tone: "plain", icon: "cross" };
+  if (v.mark === "leave") return { line: "Leave accepted", state: "On leave", tone: "plain", icon: "leave" };
   if (v.mark === "absent") return { line: who, state: "Did not come", tone: "problem" };
+  const mark = v.reached && v.reachedByAdmin ? "marked by an admin" : "";
+  const at = v.reached ? `Reached ${clock(v.reached)}${mark ? `, ${mark}` : ""}${v.left ? `, left ${clock(v.left.at)}` : ""}` : "";
   if (m === "over") {
-    const times = v.reached ? `${clock(v.reached)} to ${v.left ? clock(v.left.at) : "?"}` : v.notThere ? "Says: I did not go" : "Did not tap reached";
-    const line = [caseWords(v.caseNos), times].filter(Boolean).join(", ");
-    if (v.papers === "zero") return { line: "Saw no patient", state: "Present", tone: "good" };
-    if (v.papers === "waiting") return { line, state: "To read", tone: "word", icon: "eye" };
-    if (v.papers === "sent_back") return { line: v.backNote ?? line, state: "Sent back", tone: "careful", icon: "undo" };
-    if (v.papers === "accepted") return v.reflection === "missing" ? { line, state: "Reflection", tone: "careful", icon: "pen" } : { line, state: "Accepted", tone: "good" };
-    if (!marked && v.mark === "open") return { line, state: "Not marked", tone: "plain", icon: "help" };
-    return { line, state: "Missing", tone: "careful", icon: "paper" };
+    const line = (...more: (string | false)[]) => [caseWords(v.caseNos), ...more, at || (v.notThere ? "Says: I did not go" : "")].filter(Boolean).join(", ") || who;
+    const came = (words: string, tone: BadgeTone = "good", icon?: IconName): Said => ({ line: line(words), state: "Came", tone, icon });
+    if (v.papers === "zero") return came("saw no patient");
+    if (v.papers === "waiting") return came("papers to read", "word", "eye");
+    if (v.papers === "sent_back") return came(v.backNote ? `papers sent back: ${v.backNote}` : "papers sent back", "careful", "undo");
+    if (v.papers === "accepted") return v.reflection === "missing" ? came("papers accepted, reflection missing", "careful", "pen") : came("papers accepted");
+    if (!marked && v.mark === "open") return v.reached ? { line: [caseWords(v.caseNos), v.left ? `left ${clock(v.left.at)}` : "", mark, "not marked"].filter(Boolean).join(", "), state: `Reached ${clock(v.reached)}`, tone: "plain", icon: "help" } : { line: line(), state: "Not marked", tone: "plain", icon: "help" };
+    return came("papers missing", "careful", "paper");
   }
-  if (v.left) return { line: `Reached ${v.reached ? clock(v.reached) : ""}`, state: `Left ${clock(v.left.at)}`, tone: "plain", icon: "leave" };
-  if (v.reached) return { line: who, state: `Here ${clock(v.reached)}`, tone: "good" };
-  if (v.late) return { line: [v.late.reason, v.with.length ? `with ${list(v.with.map(first))}` : ""].filter(Boolean).join(", ") || who, state: `At ${hour(v.late.time)}`, tone: "careful", icon: "late" };
-  return { line: who, state: m === "running" ? "Not here" : "Coming", tone: m === "running" ? "careful" : "plain", icon: m === "running" ? "clock" : "check" };
+  if (v.reached) return { line: [v.left ? `Left ${clock(v.left.at)}` : who, mark].filter(Boolean).join(", "), state: `Reached ${clock(v.reached)}`, tone: v.left ? "plain" : "good", icon: v.left ? "leave" : undefined };
+  if (v.late) return { line: [`Late, comes at ${hour(v.late.time)}`, v.late.reason, v.with.length ? `with ${list(v.with.map(first))}` : ""].filter(Boolean).join(", "), state: "Coming", tone: "careful", icon: "late" };
+  return { line: m === "running" ? `Not here yet. ${who}` : who, state: "Coming", tone: m === "running" ? "careful" : "plain", icon: m === "running" ? "clock" : "check" };
 }
+/** Who was planned for the day and is not on it any more. */
+export const goneWords = (to: NonNullable<Session["gone"]>[number]["to"]): Said => (to ? { line: `To ${short(to.date)}${to.half ? `, ${to.half}` : ""}`, state: "Moved", tone: "plain", icon: "next" } : { line: "Not on this day any more", state: "Cancelled", tone: "plain", icon: "cross" });
 /** Small true extras under a name. */
 export const extras = (v: Visit, m: Moment): string[] => [v.first && m !== "over" ? "First OPD" : "", v.extra ? "Extra visit" : "", v.guests && m !== "over" ? count(v.guests, "guest") : "", v.goingBack && m !== "over" ? `Going back: ${v.goingBack}` : "", v.oftenLate && m !== "over" ? "Often late" : ""].filter(Boolean);
 

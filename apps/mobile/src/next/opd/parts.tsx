@@ -2,27 +2,29 @@ import * as React from "react";
 
 import { useClock } from "@/next/opd/clock";
 import { CAN, pickBatch, useBatchId, useOverview, usePhone, type Done, type Overview, type Session, type Visit } from "@/next/api/opd";
-import { Avatar, Badge, Beside, changed, Icon, later, Options, Panel, Quiet, Row, say, T, type Action } from "@/next/kit";
+import { Avatar, Badge, Beside, changed, confirmed, Icon, later, Options, Panel, Quiet, Row, say, T, type Action } from "@/next/kit";
 import { messageOf } from "@/api/errors";
 import { openLink } from "@/lib/open";
 import { normalizeMobile } from "@/lib/phone";
-import { cannotUndo } from "@/next/undo";
+import type { AtOnce } from "@/next/action-policy";
+import { cannotUndo, type Sure } from "@/next/undo";
 import { extras, momentOf, visitWords } from "./words";
 
 /**
- * Does it at once, tells every place it belongs to, and keeps Undo for 10 seconds. `waits`: the server has no way back,
- * so the phone waits the 10 seconds first and Undo sends nothing at all.
+ * Does it at once and tells every place it belongs to. Whether there is an Undo stands in src/next/action-policy.ts;
+ * the server's answer says how it is taken back.
  */
-export function act(o: { word: string; note?: string; run: () => Promise<Done>; changes: Action | Action[]; show?: () => void; back?: () => void; then?: (d: Done) => void; waits?: boolean }): void {
+export function act(o: { policy: AtOnce; word: string; note?: string; run: () => Promise<Done>; changes: Action | Action[]; show?: () => void; back?: () => void; then?: (d: Done) => void }): void {
   let done: Done | undefined;
   const run = async () => {
     done = await o.run();
     if (done.warn) say(done.warn, 6000);
     // Told already and no exact way back: no Undo that would only fail.
-    if (!done.undo && !o.waits) cannotUndo(id);
+    if (!done.undo) cannotUndo(id);
     return done;
   };
   const id = later({
+    policy: o.policy,
     word: o.word,
     note: o.note,
     changes: o.changes,
@@ -30,14 +32,16 @@ export function act(o: { word: string; note?: string; run: () => Promise<Done>; 
     back: o.back,
     batch: true,
     run,
-    undo: o.waits
-      ? undefined
-      : async () => {
-          if (done?.undo) await done.undo();
-          else throw new Error("It is done already.");
-        },
+    undo: async () => {
+      if (done?.undo) await done.undo();
+      else throw new Error("It is done already.");
+    },
     then: (r) => o.then?.(r as Done),
   });
+}
+/** Asks when the policy says so, then waits for the server. True when it is done: a panel closes only then. */
+export function sure(o: Omit<Sure, "run" | "then" | "batch"> & { run: () => Promise<Done> }): Promise<boolean> {
+  return confirmed({ ...o, batch: true, then: (r) => ((r as Done).warn ? say((r as Done).warn!, 6000) : undefined) });
 }
 /** For what can not be taken back, such as a message: the button waits, then one line says what happened. False keeps the panel open. */
 export async function send(run: () => Promise<Done>, changes: Action | Action[]): Promise<boolean> {
@@ -67,11 +71,12 @@ export function useBatchTop(): { over?: string; onOver?: () => void; panel: Reac
   return {
     o,
     canWrite: o ? o.canWrite && !o.ended : true,
-    over: many ? (now?.name ?? "Both batches") : undefined,
+    over: many ? (now?.name ?? "All batches") : undefined,
     onOver: many ? () => setOpen(true) : undefined,
     panel: (
       <Panel open={open} onClose={() => setOpen(false)} title="Which batch?" testID="batch-panel">
-        <Options items={[...(CAN.allBatches ? [{ title: "All running batches", icon: "people" as const, onPress: () => choose(null), testID: "batch-all" }] : []), ...(o?.batches ?? []).map((b) => ({ title: b.name, icon: "people" as const, onPress: () => choose(b.id), testID: `batch-${b.id}` }))]} />
+        {CAN.allBatches ? null : <T tone="soft">OPD shows one batch at a time.</T>}
+        <Options items={[...(CAN.allBatches ? [{ title: "All batches", icon: "people" as const, onPress: () => choose(null), testID: "batch-all" }] : []), ...(o?.batches ?? []).map((b) => ({ title: b.name, icon: "people" as const, onPress: () => choose(b.id), testID: `batch-${b.id}` }))]} />
       </Panel>
     ),
   };
@@ -92,7 +97,7 @@ export const Face = ({ name, photo, size = 44 }: { name: string; photo?: string 
 export function VisitRow({ v, s, today, onPress, onHold }: { v: Visit; s: Session; today: string; onPress: () => void; onHold?: () => void }) {
   const now = useClock();
   const m = momentOf(s, now, today);
-  const w = visitWords(v, m, s.marked);
+  const w = visitWords(v, m, s.marked, s.cancelled);
   const x = extras(v, m);
   return (
     <Row
@@ -113,7 +118,7 @@ export function VisitRow({ v, s, today, onPress, onHold }: { v: Visit; s: Sessio
   );
 }
 
-/** Call, WhatsApp, Message. What there is no number for is left out. */
+/** Call, Message, WhatsApp: the same order everywhere. What there is no number for is left out. */
 export function Reach({ userId, phone: have, name, onMessage }: { userId: string; phone: string | null; name: string; onMessage?: () => void }) {
   const phone = usePhone(userId, have);
   const n = phone ? normalizeMobile(phone) : null;
@@ -121,18 +126,18 @@ export function Reach({ userId, phone: have, name, onMessage }: { userId: string
   return (
     <Beside min={6}>
       {n ? (
-        <Quiet icon="phone" onPress={() => void openLink(`tel:${n}`)} testID="reach-call" label={`Call ${name}`}>
+        <Quiet onPress={() => void openLink(`tel:${n}`)} testID="reach-call" label={`Call ${name}`}>
           Call
+        </Quiet>
+      ) : null}
+      {onMessage ? (
+        <Quiet onPress={onMessage} testID="reach-message" label={`Message ${name}`}>
+          Message
         </Quiet>
       ) : null}
       {wa ? (
         <Quiet onPress={() => void openLink(`https://wa.me/${wa}`)} testID="reach-whatsapp" label={`WhatsApp ${name}`}>
           WhatsApp
-        </Quiet>
-      ) : null}
-      {onMessage ? (
-        <Quiet icon="message" onPress={onMessage} testID="reach-message">
-          Write
         </Quiet>
       ) : null}
     </Beside>

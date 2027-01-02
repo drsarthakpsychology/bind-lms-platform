@@ -43,13 +43,13 @@ describe("command palette search", () => {
       visibleEntries(STATIC_ENTRIES, { flags, isAdmin, blocked: (h) => blocked.some((b) => h === b || h.startsWith(`${b}/`)) }).map((e) => e.id);
     const off = ids({ learn: "unlocked" });
     expect(off).not.toContain("reflect");
-    expect(off).not.toContain("ad-students");
+    expect(off).not.toContain("am-/admin/students");
     expect(off).toContain("daily");
     expect(ids({ learn: "unlocked", journal: "unlocked" })).toContain("reflect");
     expect(ids({ learn: "live" })).not.toContain("study");
     // Tools that never opened are not in search, whatever their switch says.
     for (const flag of ["consulting_room", "judgment", "supervision", "checkin", "skills_passport", "peer_roleplay", "case_library"]) expect(ids({ [flag]: "unlocked" })).toEqual(ids({}));
-    expect(ids({}, true)).toContain("ad-students");
+    expect(ids({}, true)).toContain("am-/admin/students");
     expect(ids({ learn: "unlocked" }, false, ["/practice"])).not.toContain("daily");
   });
 
@@ -159,9 +159,9 @@ describe("admin search", () => {
   const adminOpen = visibleEntries(STATIC_ENTRIES, { isAdmin: true, flags: {} });
 
   it("finds every page of the admin menu", async () => {
-    const { ADMIN_MENU_ROWS } = await import("@/components/navigation/admin-menu");
+    const { ADMIN_PAGES } = await import("@/components/navigation/admin-places");
     const hrefs = new Set(adminOpen.map((e) => e.href));
-    expect(ADMIN_MENU_ROWS.filter((r) => !hrefs.has(r.href)).map((r) => r.href)).toEqual([]);
+    expect(ADMIN_PAGES.filter((r) => !hrefs.has(r.href)).map((r) => r.href)).toEqual([]);
   });
 
   it("before typing, an admin is offered the daily admin pages, not the student menu", () => {

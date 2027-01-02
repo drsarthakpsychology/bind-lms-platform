@@ -99,7 +99,7 @@ describe("search everything", () => {
   it("students never get the student list; admins do", async () => {
     expect((await searchEverything(student, "riya")).results.some((r) => r.type === "student")).toBe(false);
     const a = await searchEverything(admin, "riya kapor");
-    expect(a.results.find((r) => r.type === "student")).toMatchObject({ title: "Riya Kapoor", app: "/student/s9", href: "/admin/students/s9" });
+    expect(a.results.find((r) => r.type === "student")).toMatchObject({ title: "Riya Kapoor", app: "/student/s9", href: "/admin/students/s9", mobile: "9800000000" });
     expect((await searchEverything(admin, "vsp-014")).results[0]?.id).toBe("student:s9");
   });
 

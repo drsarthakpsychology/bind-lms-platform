@@ -44,6 +44,8 @@ export const GET = appRoute<{ lessonId: string }>({ auth: "admin" }, async ({ us
       hasAudio: Boolean(x.audioPath),
       // Files are fetched by id (GET /admin/submissions/:id/files/:fileId); never a storage path.
       files: x.files.map((f) => ({ id: f.id, name: f.name, format: f.format })),
+      ...(x.earlierFiles?.length ? { earlierFiles: x.earlierFiles.map((f) => ({ id: f.id, name: f.name, format: f.format })) } : {}),
+      ...(x.earlier?.length ? { earlier: x.earlier } : {}),
       quiz: x.quiz,
       score: x.score,
       feedback: x.feedback,

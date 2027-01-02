@@ -690,6 +690,19 @@ describe("clinic: the OPD generator end to end", () => {
     expect(G.db.tables.notifications!.at(-1)).toMatchObject({ user_id: STUDENT_ID, title: "Send your OPD cases" });
   });
 
+  it("reminds about an OPD day once, also when pressed twice; a day given for a later date is new", async () => {
+    at(Date.parse("2026-11-16T09:00:00Z")); // 14:30, today's OPD is over
+    const go = async () => (await send(remind, "/clinic/admin/opd/remind", T.admin, { cohortId: COHORT })).data as { notified: number; already?: number };
+    expect((await go()).notified).toBe(1);
+    const told = G.db.tables.notifications!.length;
+    expect(await go()).toEqual({ notified: 0, already: 1 });
+    expect(G.db.tables.notifications!).toHaveLength(told);
+    // The reminder was about an earlier date of this day.
+    const day = (G.db.tables.clinic_opd_assignments! as { id: string; reminded_at?: string | null }[]).find((a) => a.id === ASSIGN_TODAY)!;
+    day.reminded_at = "2026-11-10T09:00:00Z";
+    expect((await go()).notified).toBe(1);
+  });
+
   it("generation needs a date range", async () => {
     G.db.tables.clinic_opd_settings![0]!.start_date = null;
     const r = await send(generate, "/clinic/admin/opd/generate", T.admin, { cohortId: COHORT });

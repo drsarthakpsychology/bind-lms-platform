@@ -109,7 +109,9 @@ function Reader({ files, who, note, left = 0, accept, sendBack, askNew }: { file
     setPage(1);
   };
   const turn = React.useCallback((by: 1 | -1) => setPage((n) => Math.max(1, Math.min(pages || 1, n + by))), [pages]);
-  const caseWord = files.length > 1 ? `case ${at + 1} of ${files.length}` : "case papers";
+  // The same number as on the tabs, and how many there are.
+  const noOf = (i: number) => files[i]?.caseNo ?? i + 1;
+  const caseWord = files.length > 1 ? `case ${noOf(at)} (${at + 1} of ${files.length})` : "case papers";
   const title = who ? `${who}, ${caseWord}` : caseWord.charAt(0).toUpperCase() + caseWord.slice(1);
 
   const broken = doc.phase === "broken";
@@ -124,7 +126,7 @@ function Reader({ files, who, note, left = 0, accept, sendBack, askNew }: { file
       Next case
     </Button>
   ) : accept ? (
-    <Button icon="check" onPress={accept.press} needsNet off={!open ? "Opening" : unread >= 0 ? `Read case ${unread + 1} first` : false} testID="accept">
+    <Button icon="check" onPress={accept.press} needsNet off={!open ? "Opening" : unread >= 0 ? `Read case ${noOf(unread)} first` : false} testID="accept">
       {accept.word}
     </Button>
   ) : null;
@@ -154,8 +156,8 @@ function Reader({ files, who, note, left = 0, accept, sendBack, askNew }: { file
       {files.length > 1 ? (
         <Beside tight gap={6}>
           {files.slice(0, l.fit === "wide" ? 6 : 3).map((x, i) => (
-            <Quiet key={x.path} icon={i === at ? "eye" : seen.includes(x.path) ? "check" : undefined} onPress={() => go(i)} label={`Case ${i + 1}${i === at ? ", open now" : seen.includes(x.path) ? ", read" : ""}`} testID={`file-${i}`}>
-              {files.length > 4 || l.fit !== "wide" ? String(i + 1) : `Case ${x.caseNo ?? i + 1}`}
+            <Quiet key={x.path} icon={i === at ? "eye" : seen.includes(x.path) ? "check" : undefined} onPress={() => go(i)} label={`Case ${noOf(i)}${i === at ? ", open now" : seen.includes(x.path) ? ", read" : ""}`} testID={`file-${i}`}>
+              {files.length > 4 || l.fit !== "wide" ? String(noOf(i)) : `Case ${noOf(i)}`}
             </Quiet>
           ))}
         </Beside>

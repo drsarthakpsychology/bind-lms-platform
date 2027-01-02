@@ -24,9 +24,9 @@ const iso = (time: string) => new Date(Date.parse(`${todayIn()}T${time}:00Z`) - 
 function Page() {
   const q = useClosedAdmin();
   const shut = q.data?.closed ?? null;
-  const title = !q.data ? "Close the app" : shut ? `The app is closed since ${timeOf(shut.since)}` : "The app is open";
+  const news = !q.data ? undefined : shut ? `The app is closed since ${timeOf(shut.since)}` : "The app is open";
   return (
-    <Screen title={title} back="/admin/more" testID="page-close" onRefresh={q.refetch}>
+    <Screen title="Close the app" under={news} back="/admin/more" testID="page-close" onRefresh={q.refetch}>
       <Load q={q} what="this page" skeleton="blue">
         {(d) => (shut ? <Shut d={d} /> : <Open d={d} />)}
       </Load>

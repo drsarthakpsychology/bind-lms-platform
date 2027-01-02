@@ -99,7 +99,7 @@ export const STATUS_TONE: Record<ClinicMyStatus, StatusTone> = {
 
 export const LEAVE_STATUS_LABEL: Record<ClinicLeaveStatus, string> = {
   pending: "Waiting",
-  approved: "Approved",
+  approved: "Accepted",
   rejected: "Declined",
   cancelled: "Withdrawn",
 };
@@ -154,7 +154,7 @@ const SCAN_TITLE: Record<string, string> = {
 export function scanFailure(r: { error: string; code?: string; reason?: string }): ScanFailure {
   if (r.reason && SCAN_TITLE[r.reason]) return { title: SCAN_TITLE[r.reason]!, body: r.error };
   if (r.code === "rate_limited") return { title: "Too many tries", body: "Wait a minute, then scan again." };
-  if (r.code === "unauthenticated") return { title: "Sign in again", body: "You were signed out. Sign in, then scan again." };
+  if (r.code === "unauthenticated") return { title: "Log in again", body: "You were logged out. Log in, then scan again." };
   if (r.code === "unavailable") return { title: "Not switched on yet", body: "Attendance is not switched on yet. Ask the admin to mark you." };
   return { title: "That did not work", body: r.error || "Scan the code again." };
 }

@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin, requireSuperAdmin } from "@/lib/auth/guards";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { isMissingColumn } from "@/lib/course/assignment";
-import { notifyTaskAccepted, notifyTaskRedo, remindNotSent } from "@/lib/notify/tasks";
+import { keepDecision, type TaskDecisionKind } from "@/lib/course/task-history";
+import { notifyTaskAccepted, notifyTaskRedo, notifyTaskRejected, remindNotSent } from "@/lib/notify/tasks";
 import { REVIEW_MESSAGES, checkMarks, cleanNote } from "./review-words";
 
 /**
@@ -57,6 +58,15 @@ async function guardedUpdate(db: Db, id: string, from: string, values: Record<st
 
 const reviewerOf = (adminId: string) => ({ reviewed_by: adminId, reviewed_at: new Date().toISOString() });
 
+/** The history of a hand-in: one row for each decision. Never fails the decision. */
+async function remember(submissionId: string, decision: TaskDecisionKind, note: string | null, by: { reviewed_by: string; reviewed_at: string }): Promise<void> {
+  try {
+    await keepDecision(createAdminClient(), { submissionId, decision, note, by: by.reviewed_by, at: by.reviewed_at });
+  } catch {
+    // No server key here: the newest note still stands on the hand-in.
+  }
+}
+
 function done(lessonPath = true) {
   if (lessonPath) revalidatePath("/admin/submissions");
 }
@@ -75,9 +85,11 @@ export async function acceptSubmission(submissionId: string, opts: { marks?: num
   }
   const note = cleanNote(opts.feedback);
   if (note) values.feedback = note;
-  const { written, error } = await guardedUpdate(db, submissionId, "pending_review", values, reviewerOf(me.id));
+  const by = reviewerOf(me.id);
+  const { written, error } = await guardedUpdate(db, submissionId, "pending_review", values, by);
   if (error) return { error: errorText(error) };
   if (!written) return { error: CHANGED };
+  await remember(submissionId, "accepted", note, by);
   await notifyTaskAccepted(submissionId).catch(() => null);
   done();
   return { error: null };
@@ -88,8 +100,8 @@ export async function approveSubmission(submissionId: string): Promise<ReviewRes
   return acceptSubmission(submissionId);
 }
 
-/** Ask to do it again: a note is required; redo_count goes up by one. `from` is "pending_review", or "approved" for Reopen. */
-async function toRedo(submissionId: string, note: unknown, from: "pending_review" | "approved"): Promise<ReviewResult> {
+/** Ask to do it again: a note is required; redo_count goes up by one. `from`: the states it may be in; not "pending_review" means opening a decision again. */
+async function toRedo(submissionId: string, note: unknown, from: readonly ("pending_review" | "approved" | "rejected")[]): Promise<ReviewResult> {
   const me = await requireSuperAdmin();
   if (!me) return { error: REVIEW_MESSAGES.notAuthorized };
   const text = cleanNote(note);
@@ -99,36 +111,42 @@ async function toRedo(submissionId: string, note: unknown, from: "pending_review
   let cur = await db.from("submissions").select("id, status, redo_count").eq("id", submissionId).maybeSingle();
   if (cur.error && isMissingColumn(cur.error)) cur = (await db.from("submissions").select("id, status").eq("id", submissionId).maybeSingle()) as typeof cur;
   const row = cur.data as { status?: string; redo_count?: number } | null;
-  if (!row || row.status !== from) return { error: CHANGED };
+  const was = from.find((s) => s === row?.status);
+  if (!row || !was) return { error: CHANGED };
+  const by = reviewerOf(me.id);
   const count = Math.max(0, Number(row.redo_count) || 0) + 1;
-  const { written, error } = await guardedUpdate(db, submissionId, from, { status: "redo", feedback: text }, { ...reviewerOf(me.id), redo_count: count });
+  const { written, error } = await guardedUpdate(db, submissionId, was, { status: "redo", feedback: text }, { ...by, redo_count: count });
   if (error) return { error: errorText(error) };
   if (!written) return { error: CHANGED };
+  await remember(submissionId, was === "pending_review" ? "redo" : "reopened", text, by);
   await notifyTaskRedo(submissionId).catch(() => null);
   done();
   return { error: null };
 }
 
 export async function askRedo(submissionId: string, note: string): Promise<ReviewResult> {
-  return toRedo(submissionId, note, "pending_review");
+  return toRedo(submissionId, note, ["pending_review"]);
 }
 
-/** Reopen an accepted hand-in (a post later deleted): it moves to Do it again, with a note. */
+/** Open a decision again, accepted or not accepted (a post later deleted, a mistake): it moves to Do it again, with a note. */
 export async function reopenSubmission(submissionId: string, note: string): Promise<ReviewResult> {
-  return toRedo(submissionId, note, "approved");
+  return toRedo(submissionId, note, ["approved", "rejected"]);
 }
 
-/** Not accepted: final, with a note. */
+/** Not accepted, with a note. The student is told once; a Super Admin can open it again later. */
 export async function rejectSubmission(submissionId: string, note: string): Promise<ReviewResult> {
   const me = await requireSuperAdmin();
   if (!me) return { error: REVIEW_MESSAGES.notAuthorized };
   const text = cleanNote(note);
   if (!text) return { error: REVIEW_MESSAGES.noteNeeded };
   if (!UUID.test(submissionId)) return { error: CHANGED };
+  const by = reviewerOf(me.id);
   const db = await createClient();
-  const { written, error } = await guardedUpdate(db, submissionId, "pending_review", { status: "rejected", feedback: text }, reviewerOf(me.id));
+  const { written, error } = await guardedUpdate(db, submissionId, "pending_review", { status: "rejected", feedback: text }, by);
   if (error) return { error: errorText(error) };
   if (!written) return { error: CHANGED };
+  await remember(submissionId, "rejected", text, by);
+  await notifyTaskRejected(submissionId).catch(() => null);
   done();
   return { error: null };
 }
@@ -183,15 +201,17 @@ export async function returnFeedback(submissionId: string, feedback: string, sco
   if (!me) return { error: REVIEW_MESSAGES.notAuthorized };
 
   const supabase = await createClient();
+  const by = reviewerOf(me.id);
   const { written, error } = await guardedUpdate(
     supabase,
     submissionId,
     "pending_review",
     { feedback: feedback.trim() || null, score, status: "returned", returned_at: new Date().toISOString() },
-    reviewerOf(me.id),
+    by,
   );
   if (error) return { error: "The feedback was not sent back. Try again in a minute." };
   if (!written) return { error: CHANGED };
+  await remember(submissionId, "returned", feedback.trim() || null, by);
 
   done();
   return { error: null };

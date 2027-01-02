@@ -30,7 +30,7 @@ export function DevicesSection({ lines, browsersReady }: { lines: DeviceLine[]; 
       if (r.error) setError(r.error);
       router.refresh();
     } catch {
-      setError("That device was not signed out. Check your internet and try again.");
+      setError("That device was not logged out. Check your internet and try again.");
     } finally {
       busyRef.current = false;
       setBusy(null);
@@ -38,7 +38,7 @@ export function DevicesSection({ lines, browsersReady }: { lines: DeviceLine[]; 
   }
 
   return (
-    <Section id="devices" title="Devices signed in">
+    <Section id="devices" title="Devices logged in">
       <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
         {lines.map((l) => (
           <li key={`${l.kind}:${l.id}`} className="flex min-h-14 min-w-0 items-center gap-4 py-2">
@@ -59,7 +59,7 @@ export function DevicesSection({ lines, browsersReady }: { lines: DeviceLine[]; 
                 aria-busy={busy === `${l.kind}:${l.id}`}
                 onClick={() => run(`${l.kind}:${l.id}`, () => signOutOneDevice(l.kind, l.id))}
               >
-                {busy === `${l.kind}:${l.id}` ? "Signing out…" : "Sign out"}
+                {busy === `${l.kind}:${l.id}` ? "Logging out…" : "Log out"}
               </button>
             )}
           </li>
@@ -68,7 +68,7 @@ export function DevicesSection({ lines, browsersReady }: { lines: DeviceLine[]; 
       {!browsersReady ? <p className="type-caption text-muted-foreground">Other browsers show here once the device list is ready.</p> : null}
       {others.length ? (
         <button type="button" className={quietButton} disabled={busy !== null} aria-busy={busy === "all"} onClick={() => run("all", signOutOtherDevices)}>
-          {busy === "all" ? "Signing out…" : "Sign out all other devices"}
+          {busy === "all" ? "Logging out…" : "Log out all other devices"}
         </button>
       ) : null}
       {error ? (

@@ -9,7 +9,7 @@ import type { QuizAnswer, QuizDeal } from "@/lib/quick/types";
 
 /** Quick quiz and Revise today: deal a round, mark one answer (src/lib/quick/server.ts). */
 
-const SIGN_IN = "Please sign in again.";
+const SIGN_IN = "Please log in again.";
 // Revise today belongs to Exam practice for the per-student switches, the quiz to Games.
 const gateOf = (mode: unknown) => ({ path: mode === "revise" ? "/revise" : "/games/quiz", flag: "learn" as const });
 

@@ -1,32 +1,36 @@
 import * as React from "react";
 import Link from "next/link";
-import { btn } from "./kit";
-import { CalendarDays, Clock, CalendarX2, ClipboardCheck, FileCheck, Mail, MessageCircleQuestion, Phone, Play, Radar, ShieldCheck, Stethoscope, type LucideIcon } from "lucide-react";
+import { CalendarDays, Stethoscope } from "lucide-react";
 
-import { BATCH_LABEL, KIND_LABEL, dayLong, timeRange } from "@/components/clinic/format";
+import { BATCH_LABEL, clock as time, dayLong, dayShort, timeRange } from "@/components/clinic/format";
 import { BlockMeter, EmptyLine, Fold, PageFrame, Row, RowList, Section, Tile, TileGrid } from "@/components/ds";
-import { waitingTotal, type TodayWaiting } from "@/lib/admin/today-rows";
-import type { AdminToday, TodaySession } from "@/lib/admin/today";
-import { isOpdKind } from "@/lib/clinic/scannable";
+import type { AdminToday } from "@/lib/admin/today";
+import type { TodayLive } from "@/lib/app-api/contract-today";
 import type { ClockState } from "@/lib/ops/clock";
+import { liveCount, missingWords, queueRows } from "@/lib/today/web";
 import type { HomeTodo } from "./home";
+import { Notice, btn } from "./kit";
+import { TodayQueue, type QueueActions } from "./today-queue";
 
 /**
- * Admin Today, Blocks. Built for the owner's phone: first the sessions of
- * today (tap one to mark it), then one number for everything waiting, the same
- * number its page shows. Slower things sit in a fold at the end.
+ * Admin Today, Blocks. Built for the owner's phone: what waits for him first,
+ * the same queue as in the phone app (src/lib/today/load.ts), then the week and
+ * the sessions of today. Everything slower is a quiet line under it.
  */
 
-const ICON: Record<string, LucideIcon> = { calendarOff: CalendarX2, clock: Clock, calendar: CalendarDays, play: Play, fileCheck: FileCheck, clipboardCheck: ClipboardCheck, doubt: MessageCircleQuestion, shieldCheck: ShieldCheck, radar: Radar, mail: Mail, phone: Phone };
-
-function SessionTile({ s, first, size }: { s: TodaySession; first: boolean; size: 1 | 2 }) {
-  const opd = isOpdKind(s.kind);
-  const { expected, in: came, onLeave } = s.counts;
-  const due = Math.max(0, expected - onLeave);
+function SessionTile({ s, first, size }: { s: TodayLive; first: boolean; size: 1 | 2 }) {
+  const opd = s.type === "opd";
+  const { due, came, reached } = liveCount(s);
   const left = Math.max(0, due - came);
-  const name = opd ? (s.batch ? `OPD ${BATCH_LABEL[s.batch].toLowerCase()}` : "OPD") : s.title || KIND_LABEL[s.kind];
+  const name = opd ? (s.opdBatch ? `OPD ${BATCH_LABEL[s.opdBatch].toLowerCase()}` : "OPD") : s.title;
   const wide = size === 2;
-  const words = !expected ? "Nobody is due" : left ? `${left} not marked yet` : "Everyone is in";
+  const words = [
+    !due ? "Nobody is due" : left ? `${left} not marked yet` : "Everyone is in",
+    // What they tapped. Never attendance.
+    opd && reached ? `${reached} said they have reached` : null,
+    s.heldUp.length ? `Late: ${s.heldUp.map((h) => `${h.name ?? "A student"} at ${time(h.reachesAt)}`).join(", ")}` : null,
+    s.counts.onLeave ? `${s.counts.onLeave} on leave` : null,
+  ];
   return (
     <Tile
       tone={first ? "blue" : "wash"}
@@ -36,10 +40,10 @@ function SessionTile({ s, first, size }: { s: TodaySession; first: boolean; size
       icon={opd ? <Stethoscope /> : <CalendarDays />}
       label={name}
       aside={wide ? timeRange(s.start, s.end) : undefined}
-      big={expected ? `${came}/${due}` : "0"}
+      big={due ? `${came}/${due}` : "0"}
       meta={
         <>
-          {[words, onLeave ? `${onLeave} on leave` : null, s.cohort].filter(Boolean).join(". ")}
+          {words.filter(Boolean).join(". ")}
           {wide ? null : <span className="block">{timeRange(s.start, s.end)}</span>}
         </>
       }
@@ -49,6 +53,8 @@ function SessionTile({ s, first, size }: { s: TodaySession; first: boolean; size
   );
 }
 
+export type QuietLink = { href: string; label: string; count?: number | null };
+
 export function AdminTodayBlocks({
   today,
   also,
@@ -56,6 +62,8 @@ export function AdminTodayBlocks({
   clock,
   needHelp,
   actions,
+  queue,
+  calendar,
 }: {
   today: AdminToday;
   /** Slower jobs (logins to fix, quiet students, case counts owed). */
@@ -63,67 +71,94 @@ export function AdminTodayBlocks({
   dbPct: number;
   /** The exact clock for reminders (src/lib/ops/clock.ts): late means it stopped, off means it was never switched on. */
   clock?: ClockState["state"];
-  /** How many are on the Students who need help page, left out when it could not be read. Never another number: this tile is read as that count. */
+  /** How many are on the Students who need help page, left out when it could not be read. Never another number: this link is read as that count. */
   needHelp?: number;
   /** Super Admin: message, add people. */
   actions?: React.ReactNode;
+  /** The yes and the Undo of a row (today-actions.ts). */
+  queue: QueueActions;
+  /** The small week calendar. */
+  calendar?: React.ReactNode;
 }) {
-  const total = waitingTotal(today.waiting);
-  const toMark = today.toMark ?? [];
-  // The big tile is the first session of the day that still has people to mark.
-  const sorted = [...today.sessions].sort((a, b) => a.start.localeCompare(b.start));
-  const lead = sorted.find((s) => s.counts.expected - s.counts.onLeave > s.counts.in) ?? sorted[0];
-  const sessions = lead ? [lead, ...sorted.filter((s) => s !== lead)] : [];
+  const d = today.data;
+  const rows = d ? queueRows(d) : [];
+  const failed = d ? missingWords(d.missing) : [];
+  const live = (d?.live ?? []).filter((l) => l.date === d!.today);
+  // The big tile is the one that is on, else the next one.
+  const lead = live.find((l) => l.state === "now") ?? live.find((l) => l.state === "next") ?? live[0];
+  const sessions = lead ? [lead, ...live.filter((l) => l !== lead)] : [];
+  const next = d?.live.find((l) => l.date > d.today);
+  const links: QuietLink[] = [
+    { href: "/admin/pulse", label: "Students who need help", count: needHelp },
+    { href: "/admin/activity?view=week", label: "This week" },
+    { href: "/admin/nudge", label: "Nudge students" },
+    { href: "/admin/courses", label: "Courses and lectures" },
+    { href: "/admin/credentials/studio", label: "Give a certificate" },
+  ];
   return (
     <PageFrame area="admin" width="wide" className="gap-8">
       <header className="flex min-w-0 flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
           <h1 className="type-h1">Today</h1>
-          {today.date ? <p className="type-body text-muted-foreground type-num">{dayLong(today.date)}</p> : null}
+          {d ? <p className="type-body text-muted-foreground type-num">{dayLong(d.today)}</p> : null}
         </div>
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <Link href="/admin/nudge" className={btn.quiet}>
-            Nudge students
-          </Link>
-          {actions}
-        </div>
+        {actions ? <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div> : null}
       </header>
 
-      {toMark.length ? (
-        <TileGrid label="OPD to mark" className="lg:grid-cols-2!">
-          {toMark.map((x, i) => (
-            <Tile key={x.sessionId} tone={i === 0 ? "blue" : "plain"} size={2} href={`/admin/clinic/session/${x.sessionId}`} icon={<Stethoscope />} title={x.label} meta={x.waiting ? "Approve makes them present and counts the cases" : "Say who came. Until then the day counts for nothing"} />
-          ))}
-        </TileGrid>
-      ) : null}
-
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] xl:items-start xl:gap-12">
-        <Section id="sessions" title="Sessions today" action={<Link href="/admin/clinic" className="-my-2 inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 hover:underline">All sessions</Link>}>
-          {today.sessions.length ? (
-            <TileGrid label="Sessions today" className="ds-tiles-line lg:grid-cols-2!">
-              {sessions.map((s, i) => (
-                <SessionTile key={s.id} s={s} first={i === 0 && !toMark.length} size={i === 0 || (sessions.length % 2 === 0 && i === sessions.length - 1) ? 2 : 1} />
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] xl:items-start xl:gap-12">
+        <Section id="waiting" title={<>Waiting for you {d?.counts.waiting ? <WaitingCount n={d.counts.waiting} /> : null}</>}>
+          {failed.length ? <Notice tone="alert">Could not be read just now: {failed.join(", ")}. Reload this page to try again.</Notice> : null}
+          {d ? <TodayQueue rows={rows} actions={queue} whole={!failed.length} /> : <Notice tone="alert">The list did not load. Reload this page to try again.</Notice>}
+          {d?.cut ? <p className="type-small text-muted-foreground">{d.cut} more wait. They show here as you work through these.</p> : null}
+          {d && d.later.length ? (
+            <Fold title={`Put off in the app, ${d.later.length}`}>
+              <RowList>
+                {queueRows({ ...d, cards: d.later }).map((r) => (
+                  <Row key={r.key} href={r.href} title={r.title} meta={r.meta} />
+                ))}
+              </RowList>
+            </Fold>
+          ) : null}
+          {d?.notRead.length ? (
+            <p className="type-small text-muted-foreground">
+              Not in this list:{" "}
+              {d.notRead.map((b) => (
+                <Link key={b.id} href={`/admin?cohort=${b.id}`} className="mr-3 inline-flex min-h-11 items-center font-semibold text-link underline underline-offset-4">
+                  {b.name}
+                </Link>
               ))}
-            </TileGrid>
-          ) : today.clinicFailed ? null : (
-            <EmptyLine title="No sessions today" />
-          )}
-          {today.clinicFailed ? (
-            <p role="alert" className="type-small font-semibold text-status-alert-fg">
-              Some sessions did not load. Reload this page to try again.
             </p>
           ) : null}
+          {d?.cohortId ? (
+            <Link href="/admin" className="inline-flex min-h-11 items-center self-start type-small font-semibold text-link underline underline-offset-4">
+              Only {d.batches.find((b) => b.id === d.cohortId)?.name ?? "one batch"}. Show all batches
+            </Link>
+          ) : null}
+          {today.also.length ? (
+            <RowList>
+              {today.also.map((a) => (
+                <Row key={a.key} href={a.href} title={a.label} meta={a.count === null ? "Could not count. Open to see" : a.detail} trailing={a.count} />
+              ))}
+            </RowList>
+          ) : null}
         </Section>
-
-        <Section id="waiting" title={<>Waiting for you {total ? <WaitingCount n={total} /> : null}</>}>
-          {today.waiting.length ? <WaitingTiles rows={today.waiting} lead={!sessions.length && !toMark.length} /> : <TileGrid className="lg:grid-cols-2!"><Tile tone="wash" size={2} art="done" title="All done" meta="Nothing is waiting for you" className="ds-tile-hub" /></TileGrid>}
-        </Section>
+        <div className="flex min-w-0 flex-col gap-8">
+          {calendar ? <div data-slot="week-calendar" className="min-w-0">{calendar}</div> : null}
+          <Section id="sessions" title="Sessions today" action={<Link href="/admin/clinic" className="-my-2 inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 hover:underline">All sessions</Link>}>
+            {sessions.length ? (
+              <TileGrid label="Sessions today" className="ds-tiles-line lg:grid-cols-2!">
+                {sessions.map((s, i) => (
+                  <SessionTile key={s.id} s={s} first={i === 0} size={i === 0 || (sessions.length % 2 === 0 && i === sessions.length - 1) ? 2 : 1} />
+                ))}
+              </TileGrid>
+            ) : d && !d.missing.some((m) => m.part === "live") ? (
+              <EmptyLine title="No sessions today">{next ? `Next: ${next.title}, ${dayShort(next.date)}, ${timeRange(next.start, next.end)}` : null}</EmptyLine>
+            ) : (
+              <p role="alert" className="type-small font-semibold text-status-alert-fg">Today&apos;s sessions did not load. Reload this page to try again.</p>
+            )}
+          </Section>
+        </div>
       </div>
-
-      <TileGrid label="Your students" className="lg:grid-cols-2!">
-        <Tile tone="wash" size={2} art="help" href="/admin/pulse" title="Students who need help" big={needHelp ?? undefined} meta="Quiet, behind, or missing work" />
-        <Tile tone="wash" size={2} href="/admin/activity?view=week" title="This week" meta="Classes, OPD and work, beside the week before" />
-      </TileGrid>
 
       {also.length ? (
         <Fold title="When you have time">
@@ -134,6 +169,15 @@ export function AdminTodayBlocks({
           </RowList>
         </Fold>
       ) : null}
+
+      <nav aria-label="Go to" className="-mx-3 flex min-w-0 flex-wrap gap-x-1">
+        {links.map((l) => (
+          <Link key={l.href} href={l.href} className={`${btn.ghost} text-muted-foreground hover:text-foreground`}>
+            {l.label}
+            {l.count ? <b className="type-num text-foreground">{l.count}</b> : null}
+          </Link>
+        ))}
+      </nav>
 
       {clock === "late" || clock === "off" ? (
         <p className="type-small">
@@ -160,17 +204,5 @@ function WaitingCount({ n }: { n: number }) {
       {n}
       <span className="sr-only"> in all</span>
     </span>
-  );
-}
-
-/** One number for each job. A tile opens the page that holds exactly this many. */
-function WaitingTiles({ rows, lead }: { rows: TodayWaiting[]; /** No session today: the first job is the blue one. */ lead: boolean }) {
-  return (
-    <TileGrid label="Waiting for you" className="ds-tiles-low lg:grid-cols-2!">
-      {rows.map((r, i) => {
-        const Icon = ICON[r.icon] ?? ClipboardCheck;
-        return <Tile key={r.key} tone={lead && i === 0 ? "blue" : "plain"} size={i === 0 && rows.length % 2 ? 2 : 1} href={r.href} icon={<Icon />} label={r.label} big={r.count === null ? undefined : r.count} meta={r.count === null ? "Could not count. Open to see" : r.who ? <span className="hidden xl:block">{r.who}</span> : undefined} />;
-      })}
-    </TileGrid>
   );
 }

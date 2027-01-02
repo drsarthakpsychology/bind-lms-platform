@@ -3,9 +3,9 @@ import * as React from "react";
 import { CAN, opd, useBatchId, useDay, useMonth, useOverview, useSeats, type DayView, type Session, type Visit } from "@/next/api/opd";
 import { Badge, Beside, BlueCard, Button, Card, Empty, Group, Load, Notice, open, Quiet, Round, Row, Screen, T, Week } from "@/next/kit";
 import { todayOf, useClock } from "./clock";
-import { act, INSIDE, lookOnly, useBatchTop, VisitRow } from "./parts";
+import { act, Face, INSIDE, lookOnly, sure, useBatchTop, VisitRow } from "./parts";
 import { type Sheet, Sheets } from "./sheets";
-import { clock, coming, count, first, freeSeats, HALF, hour, jobOf, list, marksOf, momentOf, newDays, paperHref, plus, short, span, titleOf, weekday, whoFits, type Fit } from "./words";
+import { clock, coming, count, first, freeSeats, goneWords, HALF, hour, jobOf, list, marksOf, momentOf, newDays, paperHref, plus, short, span, titleOf, weekday, whoFits, type Fit } from "./words";
 
 /** OPD: who comes on a day, and putting right what is wrong with it. The first page of the OPD tab. */
 export function OpdDay({ at }: { at?: string }) {
@@ -16,8 +16,10 @@ export function OpdDay({ at }: { at?: string }) {
   const [picked, setPicked] = React.useState<string | null>(at ?? null);
   const [near, setNear] = React.useState(at ?? today);
   const month = useMonth(plus(near, -40), plus(near, 70));
-  // It opens on today, or on the next OPD day when today has none.
-  const nextDay = month.data?.filter((d) => d.date >= today && d.sessions > 0 && !d.cancelled).sort((a, b) => a.date.localeCompare(b.date))[0]?.date;
+  // It opens on today, or on the next OPD day when today has none. Asked for the days around today only: looking back at
+  // older weeks must not change the chosen day.
+  const home = useMonth(plus(today, -40), plus(today, 70));
+  const nextDay = home.data?.filter((d) => d.date >= today && d.sessions > 0 && !d.cancelled).sort((a, b) => a.date.localeCompare(b.date))[0]?.date;
   const date = picked ?? nextDay ?? today;
   const q = useDay(date, date === today);
   const d = q.data?.date === date ? q.data : undefined;
@@ -31,8 +33,9 @@ export function OpdDay({ at }: { at?: string }) {
   return (
     <>
       <Screen
-        title={words.title}
-        under={words.line ? <T tone="soft">{words.line}</T> : undefined}
+        title="OPD"
+        // The blue card says the rest of it.
+        under={[words.title, d && jobOf(d, now, today) ? "" : words.line].filter(Boolean).join(". ")}
         over={top.over}
         onOver={top.onOver}
         onRefresh={refresh}
@@ -97,7 +100,7 @@ function DayBody({ d, now, today, canWrite, set, suggest, newDay, none, onNext, 
   );
 }
 
-const giveSeat = (f: Fit, s: Session) => act({ word: `${first(f.p.name)} comes ${short(s.date)}`, note: `${first(f.p.name)} is told`, run: () => opd.give([f.p.id], s, f.instead ? { [f.p.id]: f.instead } : undefined), changes: "opd.giveSeat" });
+const giveSeat = (f: Fit, s: Session) => act({ policy: "opd.give", word: `${first(f.p.name)} comes ${short(s.date)}`, note: `${first(f.p.name)} is told`, run: () => opd.give([f.p.id], s, f.instead ? { [f.p.id]: f.instead } : undefined), changes: "opd.giveSeat" });
 const seatPage = (s: Session) => open(`/admin/opd/seat?date=${s.date}&half=${s.half}`);
 
 /** The one thing to do on this day. Blue is what is next. */
@@ -116,7 +119,7 @@ function JobCard({ job, set, now, canWrite, suggest, newDay }: { job: ReturnType
             </Button>
             {job.away.length ? (
               <Quiet icon="message" onPress={() => write(job.away)} testID="job-write">
-                {job.away.length === 1 ? `Write to ${first(job.away[0]!.name)}` : `Write to the ${job.away.length} not here`}
+                {job.away.length === 1 ? `Message ${first(job.away[0]!.name)}` : `Message the ${job.away.length} not here`}
               </Quiet>
             ) : null}
           </>
@@ -128,18 +131,6 @@ function JobCard({ job, set, now, canWrite, suggest, newDay }: { job: ReturnType
     const firsts = all.filter((v) => v.first).map((v) => first(v.name));
     return (
       <BlueCard testID="job" icon="clinic" kind={half} lead={`${left(s, now)}, until ${hour(s.end)}`} big={hour(s.start)} facts={[{ icon: "people", text: `${count(all.length, "student comes", "students come")}` }, ...job.late.map((v) => ({ icon: "late" as const, text: `${first(v.name)} is late, reaching ${hour(v.late!.time)}` })), firsts.length ? { icon: "star" as const, text: `First OPD: ${list(firsts)}` } : null, s.bring ? { icon: "bag" as const, text: `Also bring: ${s.bring}` } : null]}>
-        {canWrite ? (
-          <Beside min={8}>
-            <Quiet icon="message" onPress={() => write(all)} testID="job-write">
-              Write to them
-            </Quiet>
-            {CAN.bring ? (
-              <Quiet icon="bag" onPress={() => set({ is: "bring", s })} testID="job-bring">
-                Also bring
-              </Quiet>
-            ) : null}
-          </Beside>
-        ) : null}
       </BlueCard>
     );
   }
@@ -171,7 +162,7 @@ function JobCard({ job, set, now, canWrite, suggest, newDay }: { job: ReturnType
         {canWrite ? (
           <>
             {to ? (
-              <Button icon="check" onPress={() => act({ word: `${first(who.name)} comes ${short(to.date)}`, note: `${first(who.name)} is told`, run: () => opd.give([who.userId], to), changes: "opd.giveSeat" })} testID="job-newday">
+              <Button icon="check" onPress={() => act({ policy: "opd.give", word: `${first(who.name)} comes ${short(to.date)}`, note: `${first(who.name)} is told`, run: () => opd.give([who.userId], to), changes: "opd.giveSeat" })} testID="job-newday">
                 {`Give it to ${first(who.name)}`}
               </Button>
             ) : null}
@@ -189,7 +180,7 @@ function JobCard({ job, set, now, canWrite, suggest, newDay }: { job: ReturnType
       <BlueCard testID="job" icon="seat" kind={`${HALF[s.half]}, ${count(freeSeats(s, "", now) || s.seats - coming(s).length, "free seat")}`} lead={`${who.name} can come`} big={first(who.name)} facts={s.want.length > 1 ? [{ icon: "people", text: `Also: ${list(s.want.slice(1).map((w) => first(w.name)))}` }] : undefined}>
         {canWrite ? (
           <>
-            <Button icon="check" onPress={() => act({ word: `${first(who.name)} comes ${short(s.date)}`, note: `${first(who.name)} is told`, run: () => opd.give([who.userId], s), changes: "opd.giveSeat" })} testID="job-want">
+            <Button icon="check" onPress={() => act({ policy: "opd.give", word: `${first(who.name)} comes ${short(s.date)}`, note: `${first(who.name)} is told`, run: () => opd.give([who.userId], s), changes: "opd.giveSeat" })} testID="job-want">
               {`Give it to ${first(who.name)}`}
             </Button>
             <Quiet onPress={() => seatPage(s)}>Someone else</Quiet>
@@ -230,7 +221,7 @@ function SessionPart({ s, now, today, canWrite, set, fit, taken }: { s: Session;
   const free = freeSeats(s, today, now);
   const n = coming(s).length;
   const f = free && !taken ? fit(s) : null;
-  const title = `${HALF[s.half]}, ${span(s)}${s.cancelled ? "" : m === "over" ? `. ${n} came` : `. ${n} of ${s.seats} seats`}`;
+  const title = `${HALF[s.half]}, ${span(s)}${s.cancelled ? "" : m === "over" ? `. ${n} ${s.marked ? "came" : "planned"}` : `. ${n} of ${s.seats} seats`}`;
   return (
     <Group title={title} end={canWrite ? <Round icon="more" label={`More for the ${s.half}`} onPress={() => set({ is: "menu", s })} testID={`menu-${s.half}`} /> : undefined}>
       {s.cancelled ? (
@@ -243,7 +234,11 @@ function SessionPart({ s, now, today, canWrite, set, fit, taken }: { s: Session;
         </Card>
       ) : null}
       {s.bring && !s.cancelled ? <Notice icon="bag">{`Also bring: ${s.bring}`}</Notice> : null}
-      {s.cancelled ? null : s.visits.map((v) => <VisitRow key={v.id} v={v} s={s} today={today} onPress={() => set({ is: "person", v, s })} onHold={canWrite && m !== "over" && v.mark !== "leave" ? () => set({ is: "move", userId: v.userId, name: v.name, from: s, with: v.with }) : undefined} />)}
+      {s.visits.map((v) => <VisitRow key={v.id} v={v} s={s} today={today} onPress={() => set({ is: "person", v, s })} onHold={canWrite && !s.cancelled && m !== "over" && v.mark !== "leave" ? () => set({ is: "move", userId: v.userId, name: v.name, from: s, with: v.with }) : undefined} />)}
+      {(s.gone ?? []).map((g) => {
+        const w = goneWords(g.to);
+        return <Row key={g.userId} lead={<Face name={g.name} />} title={g.name} sub={w.line} end={<Badge tone={w.tone} icon={w.icon}>{w.state}</Badge>} label={`${g.name}, ${w.state}, ${w.line}`} to={`/admin/student/${g.userId}`} testID={`gone-${g.userId}`} />;
+      })}
       {free && !taken && canWrite ? (
         <Card pad={false} gap={0} testID={`free-${s.half}`}>
           <Row flat icon="seat" title={count(free, "free seat")} sub={f ? `Suggested: ${f.p.name}, ${f.p.done} of ${f.p.need} cases` : "Nobody fits by themselves"} />
@@ -262,7 +257,7 @@ function SessionPart({ s, now, today, canWrite, set, fit, taken }: { s: Session;
 function publishStrip(until: string | null, now: number): React.ReactElement | null {
   if (!until || new Date(until).getTime() <= now) return null;
   return (
-    <Notice tone="good" word="Undo" testID="publish-undo" onPress={() => act({ word: "The schedule is taken back", note: "Nobody was told", run: () => opd.undoPublish(""), changes: "schedule.publish" })}>
+    <Notice tone="good" word="Undo" testID="publish-undo" onPress={() => void sure({ policy: "opd.save", word: "The schedule is taken back", note: "Nobody was told", run: () => opd.undoPublish(""), changes: "schedule.publish" })}>
       {`Published. Students are told at ${clock(until)}.`}
     </Notice>
   );
@@ -283,6 +278,7 @@ export function ThePlan() {
       <Row icon="calendar" title="Schedule" sub={schedule || undefined} to={to} testID="to-schedule" />
       <Row icon="people" title="Teams" sub={o ? `${count(o.teams, "team")}${o.teamsWithoutLead ? `, ${o.teamsWithoutLead} without a lead` : ""}` : undefined} to="/admin/opd/teams" testID="to-teams" />
       {CAN.before ? <Row icon="bag" title="Before the OPD" sub={o ? (o.stepsReady ? "What to bring, steps, first OPD" : "The steps to the room are missing") : undefined} to="/admin/opd/before" testID="to-before" /> : null}
+      {o?.older?.length ? <Row icon="lock" title="Older batches" sub="Look at their OPD days" to="/admin/opd/older" testID="to-older" /> : null}
       <Row icon="settings" title="OPD settings" sub="Cases, times, reminders" to="/admin/opd/settings" testID="to-settings" />
     </Group>
   );

@@ -126,6 +126,15 @@ describe("put a student on an OPD day", () => {
 
 describe("this week", () => {
   const p = (name: string) => ({ userId: name, name });
+  it("an older week has its arrows and a word for each student, also when it was cancelled", () => {
+    const day = (over: object) => ({ date: "2026-10-06", batch: "morning" as const, people: [{ ...p("Asha Rao"), stand: { kind: "moved" as const, word: "Moved", line: null } }, { ...p("Bela Shah"), stand: { kind: "came" as const, word: "Came", line: null } }], ...over });
+    render(<OpdWeek today="2026-12-23" start="2026-10-07" canWrite days={[day({}), day({ date: "2026-10-07", cancelled: true, people: [{ ...p("Esha Jain"), stand: { kind: "cancelled" as const, word: "Cancelled", line: null } }] })]} weekHref={(m) => `/w/${m}`} sessionHref={(d) => `/s/${d}`} dayHref={(d) => `/d/${d}`} />);
+    expect(screen.getByRole("heading", { name: "Week of Mon 5 Oct" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Week before" }).getAttribute("href")).toBe("/w/2026-09-28");
+    expect(screen.getByRole("link", { name: "Week after" }).getAttribute("href")).toBe("/w/2026-10-12");
+    expect(screen.getByRole("link", { name: /Asha Rao Moved.*Bela Shah Came/ }).getAttribute("href")).toBe("/s/2026-10-06");
+    expect(screen.getByRole("link", { name: /Esha Jain Cancelled/ }).getAttribute("href")).toBe("/s/2026-10-07");
+  });
   it("names on each day; empty coming places say so and open the add page; past ones open the session", () => {
     render(
       <OpdWeek
@@ -139,13 +148,14 @@ describe("this week", () => {
         ]}
         sessionHref={(d, b) => `/s/${d}/${b}`}
         dayHref={(d, b) => `/d/${d}/${b}`}
+        weekHref={(m) => `/w/${m}`}
       />,
     );
     expect(screen.getByRole("heading", { name: "This week" })).toBeTruthy();
     expect(screen.getByRole("link", { name: /Asha Rao, Bela Shah/ }).getAttribute("href")).toBe("/s/2026-12-22/morning");
     expect(screen.getByRole("link", { name: /Nobody yet, add someone/ }).getAttribute("href")).toBe("/d/2026-12-23/evening");
     expect(screen.getByRole("link", { name: /Esha Jain/ }).getAttribute("href")).toBe("/d/2026-12-24/morning");
-    expect(screen.getAllByRole("link")).toHaveLength(3);
+    expect(screen.getAllByRole("link")).toHaveLength(5);
     expect(screen.getAllByText("No OPD")).toHaveLength(3);
   });
 });

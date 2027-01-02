@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { createAdminClient } from "@/lib/supabase/server";
 import { hashSetupToken } from "@/lib/auth/roster";
 import { LINK_NOT_CHECKED } from "@/lib/auth/setup";
-import { Button } from "@/components/ui/button";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { LinkProblem } from "@/components/auth/link-problem";
 import { SetupForm } from "./setup-form";
@@ -31,18 +30,14 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
     if (error) {
       console.error("setup: the link could not be read:", error.message);
       return (
-        <AuthShell title="Could not check your link" subtitle="Your link is not used up.">
-          <div className="space-y-5">
-            <p role="alert" className="text-body font-semibold text-foreground">{LINK_NOT_CHECKED}</p>
-            <Button asChild size="lg" className="w-full">
-              <a href={`/setup?t=${encodeURIComponent(token)}`}>Try again</a>
-            </Button>
-          </div>
+        <AuthShell path="/setup" title="Could not check your link" subtitle="Your link is not used up." part="Try again">
+          <p role="alert" className="f-big">{LINK_NOT_CHECKED}</p>
+          <a className="btn btn-blue f-go" href={`/setup?t=${encodeURIComponent(token)}`}>Try again</a>
         </AuthShell>
       );
     }
     if (!row) problem = "We don't recognise this link.";
-    else if (row.used_at) problem = "This link has already been used. If that was you, just sign in.";
+    else if (row.used_at) problem = "This link has already been used. If that was you, just log in.";
     else if (row.revoked_at) problem = "A newer link was sent, so this one no longer works. Use the latest one.";
     else if (new Date(row.expires_at as string).getTime() < nowMs()) problem = "This link has expired.";
     else email = row.email as string;
@@ -50,8 +45,10 @@ export default async function SetupPage({ searchParams }: { searchParams: Promis
 
   return (
     <AuthShell
+      path="/setup"
+      part={problem ? "What now?" : "New password"}
       title={problem ? "Link not working" : "Set your password"}
-      subtitle={problem ? "Easy to fix." : `For ${email}. You'll use it every time you sign in.`}
+      subtitle={problem ? "Easy to fix." : `For ${email}. You'll use it every time you log in.`}
     >
       {problem ? (
         <LinkProblem reason={problem} />

@@ -10,6 +10,10 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+// Server code, not tried here.
+vi.mock("./notifications/record-actions", () => ({ answerRecord: async () => null, changeRecord: async () => null }));
+vi.mock("next/navigation", async (real) => ({ ...(await real<object>()), useRouter: () => ({ refresh: () => undefined }) }));
+
 import { HomeBlocks } from "./dashboard/home-blocks";
 import { NotificationsListV2 } from "./notifications/notifications-v2";
 

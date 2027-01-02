@@ -50,7 +50,7 @@ export function CourseLibrary({ model }: { model: OverviewModel }) {
   const tabs: { id: Tab; label: string; count: number }[] = [
     { id: "lectures", label: "Lectures", count: model.weeks.reduce((n, w) => n + w.lessons.length, 0) },
     { id: "materials", label: "Materials", count: materials.length },
-    { id: "assignments", label: "Assignments", count: assignments.length },
+    { id: "assignments", label: "Tasks", count: assignments.length },
   ];
 
   return (
@@ -220,7 +220,7 @@ export function CourseLibrary({ model }: { model: OverviewModel }) {
             ))}
           </ul>
         ) : (
-          <EmptyState icon={<FileText className="size-8" aria-hidden />} title="No assignments" description="When there's work to hand in, it shows up here." />
+          <EmptyState icon={<FileText className="size-8" aria-hidden />} title="No tasks" description="When there's work to hand in, it shows up here." />
         )
       ) : null}
     </div>

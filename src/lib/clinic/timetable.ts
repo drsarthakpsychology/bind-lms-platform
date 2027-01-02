@@ -48,6 +48,7 @@ export function toSession(r: SessionRow): ClinicSession {
     batch: batchOfKind(r.kind),
     slotId: r.slot_id ?? null,
     ...(r.sort ? { sort: r.sort } : {}),
+    ...(r.recording_lesson_id ? { recordingLessonId: r.recording_lesson_id } : {}),
   };
 }
 

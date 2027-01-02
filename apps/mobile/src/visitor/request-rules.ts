@@ -23,3 +23,12 @@ export function validateRequest(v: { name: string; email: string; phone: string;
   if (!v.agreed) e.agreed = "Tick the box to carry on.";
   return e;
 }
+
+/** "Ask for a call": a name and a number. The email can stay empty. */
+export function validateCall(v: { name: string; email: string; phone: string }): Partial<Record<"name" | "email" | "phone", string>> {
+  const e: Partial<Record<"name" | "email" | "phone", string>> = {};
+  if (v.name.trim().length < 2) e.name = "Write your name.";
+  if (!validMobile(v.phone)) e.phone = v.phone.trim() ? "Check the number. In India it has 10 digits. Outside India, start with + and your country code." : "Write your WhatsApp number.";
+  if (v.email.trim() && !/^\S+@\S+\.\S+$/.test(v.email.trim())) e.email = "That does not look like an email address.";
+  return e;
+}

@@ -75,9 +75,9 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         links={<PersonLinks userId={p.studentId} email={p.email} here="people" v2 />}
         headerActions={<PersonQuick p={p} canWrite={canWrite} paymentReady={pipe.paymentReady} allowance={await emailAllowance(admin)} />}
         contact={[
+          { label: "Call", href: p.phone ? `tel:${p.phone}` : null },
           { label: noEmail ? ASK_EMAIL : "Email", href: noEmail ? null : `/admin/emails?folder=compose&to=${encodeURIComponent(p.email)}` },
           { label: "WhatsApp", href: wa, external: true },
-          { label: "Call", href: p.phone ? `tel:${p.phone}` : null },
         ]}
         facts={personFacts(p, pipe.paymentReady)}
         actions={

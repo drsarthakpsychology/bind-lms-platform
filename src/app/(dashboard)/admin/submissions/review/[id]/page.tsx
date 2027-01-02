@@ -77,6 +77,8 @@ export default async function ReviewOnePage({ params, searchParams }: { params: 
         note={s.note}
         audioPath={s.audio_storage_path}
         files={s.files.map((f) => ({ id: f.id as string, name: f.original_name as string, path: f.storage_path as string, format: (f.format as string | null) ?? null }))}
+        earlierFiles={s.earlierFiles.map((f) => ({ id: f.id as string, name: f.original_name as string, path: f.storage_path as string, format: (f.format as string | null) ?? null }))}
+        earlier={s.earlier}
         score={s.score}
         feedback={s.feedback}
         redoCount={s.redoCount}

@@ -159,7 +159,7 @@ export function RemoveClient({ data, batches, canWrite }: { data: RemovalData; b
         </section>
       ) : view === "requests" ? (
         <section aria-label="Asked to delete">
-          <p className="type-small text-muted-foreground">People who asked, from the app, for their account to be deleted. Approve to delete it, or decline to keep it.</p>
+          <p className="type-small text-muted-foreground">People who asked, from the app, for their account to be deleted. Delete it here, or decline to keep it.</p>
           {!data.requestsReady ? (
             <p className="py-6 type-small text-muted-foreground">Requests are not stored yet. Each one still reaches you as a notification.</p>
           ) : data.requests.length ? (

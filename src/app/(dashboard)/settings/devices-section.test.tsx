@@ -17,27 +17,27 @@ const lines = [
 ];
 
 describe("DevicesSection", () => {
-  it("lists each device; this browser cannot be signed out from here", () => {
+  it("lists each device; this browser cannot be logged out from here", () => {
     render(<DevicesSection lines={lines} browsersReady />);
     expect(screen.getByText("You are here")).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: "Sign out" })).toHaveLength(2);
-    expect(screen.getByRole("button", { name: "Sign out all other devices" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Log out" })).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Log out all other devices" })).toBeInTheDocument();
   });
 
   it("shows pending at once and ignores a second tap", async () => {
     render(<DevicesSection lines={lines} browsersReady />);
-    const [first] = screen.getAllByRole("button", { name: "Sign out" });
+    const [first] = screen.getAllByRole("button", { name: "Log out" });
     fireEvent.click(first);
     fireEvent.click(first);
-    expect(screen.getByText("Signing out…")).toBeInTheDocument();
+    expect(screen.getByText("Logging out…")).toBeInTheDocument();
     expect(one).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("button", { name: "Sign out all other devices" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Log out all other devices" })).toBeDisabled();
     await act(async () => release({ error: null }));
     expect(one).toHaveBeenCalledWith("browser", "fedcba9876543210");
   });
 
   it("only this browser: no sign-out-all button", () => {
     render(<DevicesSection lines={[lines[0]]} browsersReady />);
-    expect(screen.queryByRole("button", { name: "Sign out all other devices" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Log out all other devices" })).toBeNull();
   });
 });

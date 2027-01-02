@@ -24,7 +24,18 @@ import type { PushData } from "./contract";
  * Apple say are dead. A batch Expo did not take is kept and sent again by the
  * cron (push-retry.ts), a few times, then given up.
  */
-export type BellRow = { id?: string | null; user_id: string; type?: string | null; title: string; body?: string | null; href?: string | null };
+export type BellRow = {
+  id?: string | null;
+  user_id: string;
+  type?: string | null;
+  title: string;
+  body?: string | null;
+  href?: string | null;
+  /** The thing the notice is about, as a website path: a tap opens it straight away. Without it the notice itself opens. */
+  link?: string | null;
+  /** What a locked phone may show instead of the title and the words, which then stand only inside the app. */
+  lock?: { title?: string; body: string };
+};
 
 export type { ExpoMessage };
 
@@ -43,12 +54,13 @@ export function buildMessages(
     const p = prefs.get(r.user_id);
     // Reminders have their own switches (checked by the reminder runner); here only the master switch.
     if (p && (!p.push || (kind !== "reminders" && !p[kind]))) continue;
-    const href = r.href ?? (r.id ? `/notifications/${r.id}` : "/notifications");
+    // The id goes along too: an app without a screen for the target opens the notice by it.
+    const href = r.link ?? r.href ?? (r.id ? `/notifications/${r.id}` : "/notifications");
     for (const to of byUser.get(r.user_id) ?? []) {
       out.push({
         to,
-        title: r.title.slice(0, 140),
-        body: String(r.body ?? "").slice(0, 300),
+        title: (r.lock?.title ?? r.title).slice(0, 140),
+        body: String(r.lock ? r.lock.body : (r.body ?? "")).slice(0, 300),
         sound: "default",
         priority: "high",
         channelId: kind === "achievements" ? "achievements" : kind === "reminders" ? "reminders" : "messages",

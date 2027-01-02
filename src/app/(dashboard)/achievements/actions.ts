@@ -104,7 +104,7 @@ export async function loadMyAchievements(): Promise<{ earned: MyCredential[]; pr
 /** Signed download URL for the student's OWN issued certificate PDF. */
 export async function downloadMyCertificate(credentialId: string): Promise<{ url: string | null; error: string | null }> {
   const me = await requireSession();
-  if (!me) return { url: null, error: "Not signed in." };
+  if (!me) return { url: null, error: "Not logged in." };
   const admin = createAdminClient();
   // Try with recipient_email (email-linked certificates); older databases lack the column.
   let { data, error } = await admin

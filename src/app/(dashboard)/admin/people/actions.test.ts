@@ -38,6 +38,11 @@ function makeDb(paymentStep: boolean) {
   base.from = ((t: string) => {
     if (t !== "crm_contacts") return from(t);
     return {
+      select: () => ({
+        eq: (_c: string, email: string) => ({
+          maybeSingle: async () => (base.paymentStep ? { data: base.upserts.filter((r) => r.email === email).at(-1) ?? null, error: null } : { data: null, error: { message: "column crm_contacts.paid_at does not exist" } }),
+        }),
+      }),
       upsert: async (row: Record<string, unknown>) => {
         if (!base.paymentStep && "paid_at" in row) return { error: { message: 'column "paid_at" of relation "crm_contacts" does not exist' } };
         base.upserts.push(row);
@@ -69,6 +74,25 @@ describe("Pipeline: mark paid", () => {
     expect(db.upserts[0]).toMatchObject({ email: "aanya@example.com", paid_amount: 12000, paid_note: "UPI 4471", paid_by: "admin-1" });
     expect(typeof db.upserts[0].paid_at).toBe("string");
     expect(db.tables.crm_activities[0]).toMatchObject({ email: "aanya@example.com", kind: "payment" });
+  });
+  it("marked again: the first day stays, and the history says what stood there before", async () => {
+    await markPaid("aanya@example.com", true, 12000, "UPI 4471");
+    const first = db.upserts[0];
+    await markPaid("aanya@example.com", true, 15000, "");
+    expect(db.upserts[1]).toMatchObject({ paid_at: first.paid_at, paid_amount: 15000, paid_note: "UPI 4471", paid_by: "admin-1" });
+    expect(String(db.tables.crm_activities[1].body)).toMatch(/Payment changed to ₹15,000\. Before: ₹12,000 on .*UPI 4471/);
+  });
+  it("the same again writes nothing and adds no second line", async () => {
+    await markPaid("aanya@example.com", true, 12000, "UPI 4471");
+    await markPaid("aanya@example.com", true, 12000, "UPI 4471");
+    expect(db.upserts).toHaveLength(1);
+    expect(db.tables.crm_activities).toHaveLength(1);
+  });
+  it("not paid: the note stays, and the history keeps the day, the sum and the note", async () => {
+    await markPaid("aanya@example.com", true, 12000, "UPI 4471");
+    await markPaid("aanya@example.com", false);
+    expect(db.upserts[1]).toMatchObject({ paid_at: null, paid_amount: null, paid_note: "UPI 4471" });
+    expect(String(db.tables.crm_activities[1].body)).toMatch(/^Marked not paid\. Before: ₹12,000 on .*UPI 4471$/);
   });
   it("says what to paste, and writes nothing, before the database step", async () => {
     db = makeDb(false);

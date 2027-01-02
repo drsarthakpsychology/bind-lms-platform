@@ -222,6 +222,8 @@ async function route(req: RawRequest): Promise<RawResponse> {
   if (is("GET", "/config")) return ok(fx.config);
   if (is("GET", "/public/home")) return ok<C.PublicHome>(publicHome);
   if (is("POST", "/public/request-invitation")) {
+    // "Ask for a call" in the new app: a name and a number.
+    if (body.name && body.phone && body.policyAccepted === undefined) return ok<C.RequestInvitationResult>({ received: true });
     if (!body.name || !/^\S+@\S+\.\S+$/.test(String(body.email ?? ""))) return fail(400, "bad_request", "Check your name and email.", { fields: ["name", "email"] });
     if (body.policyAccepted !== true) return fail(400, "bad_request", "Tick the box to agree to the privacy policy.", { fields: ["policyAccepted"] });
     return ok<C.RequestInvitationResult>({ received: true });
@@ -237,6 +239,8 @@ async function route(req: RawRequest): Promise<RawResponse> {
     const kind = email.startsWith("lecture") ? "lecture" : email.startsWith("admin") ? "admin" : email.startsWith("viewadmin") ? "viewadmin" : "student";
     return ok<C.SignInResult>({ tokens: tokensFor(kind), me: meFor(kind), device: fx.device });
   }
+  // Any email gets the same answer; one that begins with "nomail" shows what a school without mail says.
+  if (is("POST", "/auth/forgot")) return ok({ ok: true, mailed: !String(body.email ?? "").startsWith("nomail") });
   if (is("POST", "/auth/refresh")) {
     const k = /^mock\.(\w+)\.refresh$/.exec(String(body.refreshToken ?? ""));
     return k ? ok<C.RefreshResult>({ tokens: tokensFor(k[1]!) }) : fail(401, "unauthenticated", "Sign in again.");

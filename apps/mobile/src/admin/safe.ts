@@ -5,7 +5,7 @@
  * (./contract.ts) into the shapes the screens were built on (./extra.ts),
  * so a screen never reads raw server JSON.
  */
-import { placeView } from "@/api/adapt-learn";
+import { placeView, readTaskDecisions } from "@/api/adapt-learn";
 import { queryOf } from "@/lib/query";
 import { datesIn, todayLine } from "./format";
 import type { DoubtList, DoubtRow, DoubtThread } from "@/api/contract";
@@ -289,6 +289,7 @@ export function safeDoubt(v: unknown): DoubtThread {
   return {
     ...row,
     ...(d.numberAsk === true ? { numberAsk: true as const } : {}),
+    ...(strOr(obj(d.closed).at) ? { closed: { reason: strOr(obj(d.closed).reason), at: str(obj(d.closed).at) } } : {}),
     body: str(d.body),
     replies: arr(d.replies).map((x) => {
       const p = obj(x);
@@ -414,6 +415,8 @@ export function taskRowFrom(v: unknown): X.TaskRow {
     note: strOr(r.note),
     hasAudio: bool(r.hasAudio),
     files: arr(r.files).map((f) => ({ id: str(obj(f).id), name: str(obj(f).name, "File"), format: strOr(obj(f).format) })).filter((f) => f.id),
+    ...(arr(r.earlierFiles).length ? { earlierFiles: arr(r.earlierFiles).map((f) => ({ id: str(obj(f).id), name: str(obj(f).name, "File"), format: strOr(obj(f).format) })).filter((f) => f.id) } : {}),
+    ...(readTaskDecisions(r.earlier) ? { earlier: readTaskDecisions(r.earlier) } : {}),
     quiz: quiz ? { right: num(quiz.right), total: num(quiz.total) } : null,
     score: numOr(r.score),
     feedback: strOr(r.feedback),
@@ -850,7 +853,7 @@ export function certTypesFrom(v: unknown): X.CertTypeList {
 
 export function pushPrefsFrom(v: unknown): X.AdminPushPrefs {
   const p = obj(v);
-  return { newDoubt: p.newDoubt !== false, newEnquiry: p.newEnquiry !== false, fallingBehind: p.fallingBehind === true, requests: p.requests !== false, casePdfs: p.casePdfs !== false };
+  return { newDoubt: p.newDoubt !== false, newEnquiry: p.newEnquiry !== false, fallingBehind: p.fallingBehind === true, requests: p.requests !== false, casePdfs: p.casePdfs !== false, work: p.work !== false };
 }
 
 /** A person's own record (GET /admin/people/:key), the row plus facts and the whole history. */
@@ -982,6 +985,7 @@ export function studentDetailsFrom(v: unknown): A.AdminStudentDetails {
     email: str(r.email),
     ...("rollNumber" in r ? { rollNumber: str(r.rollNumber) || null } : {}),
     values: Object.fromEntries(DETAIL_KEYS.map((key) => [key, str(values[key])])) as A.AdminDetailsValues,
+    ...(typeof r.rev === "string" ? { rev: r.rev } : {}),
     hasDetails: bool(r.hasDetails),
     lastChange: change && str(change.at) ? { at: str(change.at), by: str(change.by, "an admin"), fields: list(change.fields) } : null,
     canWrite: bool(r.canWrite),

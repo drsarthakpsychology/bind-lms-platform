@@ -5,10 +5,11 @@
  * "Waits for the server", answered by src/next/mock/teaching.ts in the preview, and hidden in the live app:
  * a screen asks `has.question` before it shows the part.
  */
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { queryOptions, useQueries, useQuery } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
 
 import type * as W from "@/api/contract";
+import type { AdminSessionRecording } from "@/api/contract-day";
 import type { AdminSubmission } from "@/admin/contract";
 import { arr, bool, num, numOr, obj, str, strOr } from "@/admin/safe";
 import { cohortLecturesFrom, learningFrom } from "@/admin/live";
@@ -100,12 +101,21 @@ export function useBatch(): { id: string | null; name: string; list: BatchRef[];
 /* ======================================================= Sessions ======================================================= */
 
 const SESSION = ["next", "session"] as const;
-/** Discussions, classes and role plays of a batch between two days. OPD is not a session. */
-export function useSessions(cohort: string | null, from: string, to: string) {
-  return useQuery({
-    queryKey: [...SESSION, "list", cohort ?? "", from, to],
+/** Discussions, classes and role plays of a batch between two days. OPD is not a session: only the calendar of every day asks for it too. */
+export function useSessions(cohort: string | null, from: string, to: string, opdToo = false) {
+  return useQuery(sessionsQuery(cohort, from, to, opdToo));
+}
+/** The same for several batches at once, each session once: the week at the top of Today. `ready`: every batch has answered for these days. */
+export function useSessionsOf(cohorts: readonly string[], from: string, to: string): { list: AdminSession[]; ready: boolean } {
+  const all = useQueries({ queries: cohorts.map((c) => sessionsQuery(c, from, to, true)) });
+  const list = [...new Map(all.flatMap((q) => q.data ?? []).map((s) => [s.id, s])).values()].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  return { list, ready: all.every((q) => q.data && !q.isPlaceholderData) };
+}
+function sessionsQuery(cohort: string | null, from: string, to: string, opdToo: boolean) {
+  return queryOptions({
+    queryKey: [...SESSION, "list", cohort ?? "", from, to, ...(opdToo ? ["opd"] : [])],
     enabled: !!cohort,
-    queryFn: async (): Promise<AdminSession[]> => S.sessionList(await get("/clinic/admin/attendance/sessions", { cohort: cohort ?? undefined, from, to })).sessions.filter((s) => !s.kind.startsWith("opd")).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)),
+    queryFn: async (): Promise<AdminSession[]> => S.sessionList(await get("/clinic/admin/attendance/sessions", { cohort: cohort ?? undefined, from, to })).sessions.filter((s) => opdToo || !s.kind.startsWith("opd")).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start)),
     placeholderData: keepWhileTyping([...SESSION, "list", cohort ?? ""], (key) => String(key[3])),
   });
 }
@@ -142,6 +152,20 @@ export function useQuestion(id: string, live = false) {
   const front = useIsFocused();
   return useQuery({ queryKey: [...SESSION, "question", id], enabled: !!id, refetchInterval: live && front ? 15_000 : false, queryFn: () => orHidden(async () => questionFrom(await get(`/clinic/admin/sessions/${enc(id)}/question`))) });
 }
+function recordingFrom(v: unknown): AdminSessionRecording | null {
+  const r = obj(v);
+  if (!bool(r.ready)) return null;
+  const one = (x: unknown) => {
+    const l = obj(x);
+    const only = arr(l.only).map((n) => str(n)).filter(Boolean);
+    return { id: str(l.id), title: str(l.title, "Lecture"), ...(only.length ? { only } : {}) };
+  };
+  const lectures = arr(r.lectures).map((x) => ({ ...one(x), week: numOr(obj(x).week), courseTitle: str(obj(x).courseTitle) })).filter((l) => l.id);
+  return { v: 1, ready: true, canWrite: bool(r.canWrite), sessionId: str(r.sessionId), linked: strOr(obj(r.linked).id) ? { ...one(r.linked), ...(bool(obj(r.linked).closed) ? { closed: true as const } : {}) } : null, lectures };
+}
+export const recordingKey = (id: string) => [...SESSION, "recording", id] as const;
+/** Which lecture is the recording of a session that is over. Null: nothing to show here. */
+export const useRecording = (id: string, over: boolean) => useQuery({ queryKey: recordingKey(id), enabled: over && !!id, queryFn: () => orHidden(async () => recordingFrom(await get(`/clinic/admin/sessions/${enc(id)}/recording`))) });
 export const askAbout = (label: string) => `In your own words: what is the difference between ${label}?`;
 export const useMistakes = (cohort: string | null) =>
   useQuery({
@@ -173,6 +197,8 @@ export const sessionCalls = {
   csvRange: async (cohort: string, from: string, to: string) => S.csvFile(await get("/clinic/admin/attendance/csv", { cohort, from, to })),
   /** Null: no question for this session, and he is not asked again. */
   saveQuestion: async (id: string, question: string | null) => questionFrom(await api.put<unknown>(`/clinic/admin/sessions/${enc(id)}/question`, { question })),
+  /** Null takes the link away. */
+  saveRecording: async (id: string, lessonId: string | null) => recordingFrom(await api.put<unknown>(`/clinic/admin/sessions/${enc(id)}/recording`, { lessonId })),
   /** Start was pressed by mistake: nobody was told yet and nobody is in. */
   undoStart: (id: string) => api.post<unknown>(`/clinic/admin/sessions/${enc(id)}/tracking`, { action: "undo_start" }),
 };

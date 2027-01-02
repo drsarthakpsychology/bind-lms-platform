@@ -6,8 +6,12 @@ vi.mock("next/navigation", () => ({
     throw new Error(`to ${to}`);
   },
 }));
-vi.mock("@/components/site/site-header", () => ({ SiteHeader: () => null }));
-vi.mock("@/components/site/site-footer", () => ({ SiteFooter: () => null }));
+vi.mock("server-only", () => ({}));
+vi.mock("@/components/front/plain-page", async () => {
+  const { firstFacts, frontView } = await import("@/lib/front/facts");
+  return { siteView: async () => frontView(firstFacts(Date.now()), Date.now()), PlainPage: (p: { children: React.ReactNode }) => p.children };
+});
+vi.mock("next/cache", () => ({ revalidateTag: vi.fn(), unstable_cache: (fn: unknown) => fn }));
 
 import VerifyPage, { metadata } from "./page";
 

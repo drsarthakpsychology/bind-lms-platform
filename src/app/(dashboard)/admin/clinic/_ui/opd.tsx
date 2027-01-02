@@ -22,6 +22,7 @@ import type {
 import { cn } from "@/lib/utils";
 import { useFresh } from "@/components/live/use-fresh";
 import { holidaysFrom, planRows, seatsFrom } from "./opd-logic";
+import { Ask } from "../../_v2/ask";
 import { Empty, Field, More, Notice, Tag, btn, control, table } from "../../_v2/kit";
 
 /**
@@ -396,8 +397,11 @@ function OpdPlanBody({ plan, actions, canWrite }: { plan: ClinicPlan; actions: P
     setMsg({ ok: true, text: "Draft ready. Check it, move anyone you need to, then publish." });
   }
 
+  /** Asked first, in the same sheet as everywhere else. */
+  const [ask, setAsk] = React.useState<"publish" | "discard" | null>(null);
+
   async function publish() {
-    if (!window.confirm(notify ? "Publish these OPD days and tell the students?" : "Publish these OPD days?")) return;
+    setAsk(null);
     setBusy(true);
     const x = await actions.publish({ cohortId: p.cohortId, notify }).catch(fail);
     setBusy(false);
@@ -407,7 +411,7 @@ function OpdPlanBody({ plan, actions, canWrite }: { plan: ClinicPlan; actions: P
   }
 
   async function discard() {
-    if (!window.confirm("Throw this draft away?")) return;
+    setAsk(null);
     setBusy(true);
     const x = await actions.discard(p.cohortId).catch(fail);
     setBusy(false);
@@ -417,6 +421,8 @@ function OpdPlanBody({ plan, actions, canWrite }: { plan: ClinicPlan; actions: P
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
+      <Ask open={ask === "publish"} title="Publish these OPD days?" body={notify ? "Students see their days and are told now." : "Students see their days. Nobody is told."} confirm={notify ? "Publish and tell them" : "Publish"} busy={busy} onConfirm={() => void publish()} onClose={() => setAsk(null)} />
+      <Ask open={ask === "discard"} title="Throw this draft away?" body="The days in the draft are lost. Students have not seen them." confirm="Throw it away" danger busy={busy} onConfirm={() => void discard()} onClose={() => setAsk(null)} />
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         {canWrite ? (
           <button type="button" disabled={busy} onClick={generate} className={draft ? btn.quiet : btn.primary}>
@@ -425,14 +431,14 @@ function OpdPlanBody({ plan, actions, canWrite }: { plan: ClinicPlan; actions: P
         ) : null}
         {canWrite && draft ? (
           <>
-            <button type="button" disabled={busy} onClick={publish} className={btn.primary}>
+            <button type="button" disabled={busy} onClick={() => setAsk("publish")} className={btn.primary}>
               Publish
             </button>
             <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 px-1">
               <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="size-5 accent-[var(--link)]" />
               <span className="type-small font-semibold">Tell students</span>
             </label>
-            <button type="button" disabled={busy} onClick={discard} className={btn.danger}>
+            <button type="button" disabled={busy} onClick={() => setAsk("discard")} className={btn.danger}>
               Throw draft away
             </button>
           </>

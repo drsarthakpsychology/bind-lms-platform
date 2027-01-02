@@ -79,6 +79,11 @@ export function casesBefore(visits: readonly ClinicVisitCase[], id: string, done
   return n;
 }
 export const caseWords = (from: number, count: number): string => (count < 2 ? `Case ${from + 1}` : `Cases ${from + 1} ${count === 2 ? "and" : "to"} ${from + count}`);
+/** The first PDF of a day that has to change: its place in the day, and the reason. The whole day when none is named. */
+export function firstWrong(v: Pick<ClinicVisitCase, "files" | "note"> | null | undefined): { no: number; note: string | null } {
+  const f = v?.files?.some((x) => x.fix === false) ? v.files.find((x) => x.fix) : undefined;
+  return { no: f?.caseNo ?? 1, note: f?.note ?? v?.note ?? null };
+}
 /** What the blocks on Today show. */
 export function casesNow(opd: OpdPage, visits: readonly ClinicVisitCase[], today: string): { done: number; total: number; sent: number[]; next: number | null; line: string } {
   const starts = caseStarts(opd, visits, today);
@@ -87,13 +92,13 @@ export function casesNow(opd: OpdPage, visits: readonly ClinicVisitCase[], today
   const returned = visits.find((v) => v.state === "sent_back");
   const next = Array.from({ length: Math.max(0, opd.total - opd.done) }, (_, i) => opd.done + i + 1).find((n) => !sent.includes(n)) ?? null;
   const inRow = sent.length > 0 && sent[sent.length - 1]! - sent[0]! === sent.length - 1;
-  const line = returned ? `Case ${from(returned) + 1} came back` : sent.length ? `${inRow ? caseWords(sent[0]! - 1, sent.length) : `Cases ${nameList(sent.map(String))}`} ${sent.length > 1 ? "are" : "is"} with Kavya` : next ? `Case ${next} is next` : "All cases are done";
+  const line = returned ? `Case ${from(returned) + firstWrong(returned).no} came back` : sent.length ? `${inRow ? caseWords(sent[0]! - 1, sent.length) : `Cases ${nameList(sent.map(String))}`} ${sent.length > 1 ? "are" : "is"} with Kavya` : next ? `Case ${next} is next` : "All cases are done";
   return { done: opd.done, total: opd.total, sent, next, line };
 }
-/** Tasks that can still be sent, soonest first. */
-export function dueTasks(rows: readonly AssignmentRow[], now: number): (AssignmentRow & { late: boolean })[] {
+/** Tasks that can still be sent: the ones that came back first, then soonest first. */
+export function dueTasks(rows: readonly AssignmentRow[], now: number): (AssignmentRow & { late: boolean; /** Kavya sent it back: it is not simply due. */ back: boolean })[] {
   const open = (r: AssignmentRow) => !r.closed && (r.state ? r.state === "not_done" || r.state === "redo" : r.status === "not_started");
-  return rows.filter(open).map((r) => ({ ...r, late: !!r.dueAt && Date.parse(r.dueAt) < now })).sort((a, b) => (a.dueAt ?? "9999").localeCompare(b.dueAt ?? "9999"));
+  return rows.filter(open).map((r) => ({ ...r, late: r.state !== "redo" && !!r.dueAt && Date.parse(r.dueAt) < now, back: r.state === "redo" })).sort((a, b) => Number(b.back) - Number(a.back) || (a.dueAt ?? "9999").localeCompare(b.dueAt ?? "9999"));
 }
 
 /* -------------------------------------------------------------- things */
@@ -165,12 +170,16 @@ export function opdStep(x: StepOf, now: Now): OpdStep {
   if (x.date > now.today) return "ready";
   if (x.life?.notThere) return "notgone";
   if (x.date < now.today || x.life?.left) return "papers";
+  // Reached was only said after the end: nothing more to ask, the papers are next.
+  if (x.life?.reached && minutesOf(istParts(Date.parse(x.life.reached.at)).time) >= minutesOf(x.end)) return "papers";
   if (x.life?.question && !x.life.question.answer) return "left?";
   if (x.life?.reached) return "there";
   // They never tapped and it is over: the papers matter more than the taps.
   if (now.minute >= minutesOf(x.end)) return "papers";
   // A server without the taps: half an hour in, sending is what is left to do.
   if (!x.taps && now.minute >= minutesOf(x.start) + 30) return "papers";
+  // "I have reached" is there the whole day of the OPD, packed or not.
+  if (x.taps && x.life) return "way";
   return x.onWay || x.packed || now.minute >= minutesOf(x.start) - 30 ? "way" : "ready";
 }
 
@@ -262,7 +271,7 @@ export function deck(list: readonly Thing[], now: Now): Thing[] {
 
 /** What the one button of a card does. */
 export type Do = { to: string } | { run: "reached" | "left" | "readCancel" | "next" | "whenLeft" | "leave" | "join" };
-export type FaceFact = { icon: IconName; text: string; undo?: "reached" | "left" | "late" | "leave" | "write" | "session"; tone?: "problem" };
+export type FaceFact = { icon: IconName; text: string; undo?: "reached" | "left" | "late" | "leave" | "write" | "session" | "reach"; tone?: "problem" };
 export type Face = { kind: string; icon: IconName; lead: string; big: string; facts: FaceFact[]; button: { word: string; icon?: IconName; do: Do }; tone?: "off"; to: string };
 
 const NEXT: Face["button"] = { word: "See what is next", icon: "next", do: { run: "next" } };
@@ -272,6 +281,12 @@ export function seen(t: ClinicDayTap, what: "reached" | "left", now: Now, words:
   if (!t.arrivedAt) return { icon: "offline", text: "Not sent yet. It goes when you are online", undo: what };
   return canUndo(t, now) ? { icon: "eye", text: words, undo: what } : { icon: "message", text: "Wrong? Tell Kavya", undo: "write" };
 }
+/**
+ * The OPD is over, or the papers are sent, and they never said that they reached: it can still be said until the day
+ * ends. The big button stays with what is next.
+ */
+export const reachFact = (t: OpdThing, now: Now): FaceFact | null =>
+  t.taps && t.life && !t.life.reached && t.date === now.today && !["cancelled", "leave", "ready", "way"].includes(t.step) ? { icon: "pin", text: "You did not say that you reached", undo: "reach" } : null;
 export const opdHref = (t: Pick<OpdThing, "date">): string => `/clinic/opd?day=${t.date}`;
 export const papersHref = (id: string): string => `/clinic/papers?day=${encodeURIComponent(id)}`;
 export const reflectionHref = (caseId: string): string => `/clinic/reflection/${encodeURIComponent(caseId)}`;
@@ -298,31 +313,31 @@ export function opdFace(t: OpdThing, now: Now, o: { way: number; packed: boolean
     case "ready":
       return { ...base, lead: whenLine(t, now), big: clock(t.start), facts: keepFacts(place, askedFact(t.leave) ?? who), button: !o.list ? { word: "See your OPD day", icon: "clinic", do: page } : o.packed ? { word: "All packed", icon: "check", do: page } : { word: "Get ready", icon: "bag", do: page } };
     case "way":
-      return { ...base, lead: whenLine(t, now), big: clock(t.start), facts: keepFacts(now.minute < minutesOf(t.start) && { icon: "clock", text: `Leave by ${clock(back(t.start, o.way))}` }, place, askedFact(t.leave) ?? (t.life?.late ? { icon: "late", text: `You said ${clock(t.life.late.newTime)}`, undo: canUndo(t.life.late, now) ? "late" : undefined } : null)), button: t.taps ? { word: "I have reached", icon: "pin", do: { run: "reached" } } : { word: "See your OPD day", icon: "clinic", do: page } };
+      return { ...base, lead: whenLine(t, now), big: clock(t.start), facts: keepFacts(now.minute < minutesOf(t.start) && { icon: "clock", text: `Leave by ${clock(back(t.start, o.way))}` }, place, askedFact(t.leave) ?? (t.life?.late ? { icon: "late", text: `You said ${clock(t.life.late.newTime)}`, undo: canUndo(t.life.late, now) ? "late" : undefined } : !o.packed && o.list && now.minute < minutesOf(t.start) ? { icon: "bag", text: "Look at what to bring" } : null)), button: t.taps ? { word: "I have reached", icon: "pin", do: { run: "reached" } } : { word: "See your OPD day", icon: "clinic", do: page } };
     case "there": {
       const at = t.life!.reached!;
       return { ...base, lead: "You reached at", big: clockAt(at.at), facts: keepFacts({ icon: "door", text: t.place ? `${t.place}, until ${clock(t.end)}` : `Until ${clock(t.end)}` }, seen(at, "reached", now, t.partners[0] ? `Kavya and ${first(t.partners[0])} see it` : "Kavya sees it")), button: { word: "I have left", icon: "leave", do: { run: "left" } } };
     }
     case "left?":
-      return { ...base, lead: "One question", big: "Left?", facts: keepFacts({ icon: "clinic", text: t.life?.reached ? `You reached at ${clockAt(t.life.reached.at)}` : `Your OPD was at ${clock(t.start)}` }, { icon: "eye", text: "Kavya sees the answer" }), button: { word: "Choose the time", icon: "clock", do: { run: "whenLeft" } } };
+      return { ...base, lead: "One question", big: "Left?", facts: keepFacts(reachFact(t, now), { icon: "clinic", text: t.life?.reached ? `You reached at ${clockAt(t.life.reached.at)}` : `Your OPD was at ${clock(t.start)}` }, { icon: "eye", text: "Kavya sees the answer" }), button: { word: "Choose the time", icon: "clock", do: { run: "whenLeft" } } };
     case "papers": {
       const days = daysBetween(t.date, now.today);
       if (t.pack?.state === "stopped") return { ...base, lead: "Your papers did not go", big: "Not sent", facts: keepFacts({ icon: "cross", text: "Something is wrong with a PDF. Look at it", tone: "problem" }, { icon: "lock", text: "Your PDF is kept on this phone" }), button: { word: "See the papers", icon: "paper", do: { to: papersHref(t.id) } } };
-      return { ...base, lead: days > 0 ? `Your OPD was ${days === 1 ? "yesterday" : `${days} days ago`}` : "Now send your papers", big: `Case ${t.from + 1}`, facts: keepFacts(!!t.life?.left && { icon: "leave", text: `You left at ${clockAt(t.life.left.at)}`, undo: canUndo(t.life.left, now) ? "left" : undefined }, days > 1 && { icon: "late", text: "Your papers are missing" }, { icon: "paper", text: "One PDF for each case" }, { icon: "check", text: "Counts when Kavya accepts" }), button: { word: "Send papers", icon: "send", do: { to: papersHref(t.id) } } };
+      return { ...base, lead: days > 0 ? `Your OPD was ${days === 1 ? "yesterday" : `${days} days ago`}` : "Now send your papers", big: `Case ${t.from + 1}`, facts: keepFacts(!!t.life?.left && { icon: "leave", text: `You left at ${clockAt(t.life.left.at)}`, undo: canUndo(t.life.left, now) ? "left" : undefined }, reachFact(t, now) ?? (!!t.life?.reached && !t.life.left && { icon: "pin", text: `You reached at ${clockAt(t.life.reached.at)}`, undo: canUndo(t.life.reached, now) ? "reached" : undefined }), days > 1 && { icon: "late", text: "Your papers are missing" }, { icon: "paper", text: "One PDF for each case" }, { icon: "check", text: "Counts when Kavya accepts" }), button: { word: "Send papers", icon: "send", do: { to: papersHref(t.id) } } };
     }
     case "going":
-      return { ...base, lead: t.pack?.state === "sending" ? "Sending" : "Waiting to send", big: n > 1 ? `${n} cases` : mine, facts: keepFacts(t.pack?.state === "sending" ? { icon: "send", text: "It goes on if you leave this page" } : { icon: "offline", text: "Not sent yet. It goes when you are online" }, { icon: "lock", text: "Your PDF is kept on this phone" }), button: { word: "See the papers", icon: "paper", do: { to: papersHref(t.id) } } };
+      return { ...base, lead: t.pack?.state === "sending" ? "Sending" : "Waiting to send", big: n > 1 ? `${n} cases` : mine, facts: keepFacts(t.pack?.state === "sending" ? { icon: "send", text: "It goes on if you leave this page" } : { icon: "offline", text: "Not sent yet. It goes when you are online" }, { icon: "lock", text: "Your PDF is kept on this phone" }, reachFact(t, now)), button: { word: "See the papers", icon: "paper", do: { to: papersHref(t.id) } } };
     case "back":
-      return { ...base, lead: "Kavya sent it back", big: `Case ${t.from + 1}`, facts: keepFacts({ icon: "paper", text: t.sent?.note || "Look at the papers again" }), button: { word: "Send a new PDF", icon: "send", do: { to: papersHref(t.id) } } };
+      return { ...base, lead: "Kavya sent it back", big: `Case ${t.from + firstWrong(t.sent).no}`, facts: keepFacts({ icon: "paper", text: firstWrong(t.sent).note || "Look at the papers again" }, reachFact(t, now)), button: { word: "Send a new PDF", icon: "send", do: { to: papersHref(t.id) } } };
     case "write": {
       const r = t.write[0]!;
       const late = r.state === "late" || !r.dueAt;
-      return { ...base, lead: late ? "Your reflection is" : "Reflection due", big: late ? "Late" : cap(dueWord(r.dueAt!, now.today)), facts: keepFacts(withKavya, { icon: "pen", text: t.write.length > 1 ? `${t.write.length} reflections to write` : "Three short answers" }), button: { word: "Write reflection", icon: "pen", do: { to: reflectionHref(r.caseId) } } };
+      return { ...base, lead: late ? "Your reflection is" : "Reflection due", big: late ? "Late" : cap(dueWord(r.dueAt!, now.today)), facts: keepFacts(withKavya, { icon: "pen", text: t.write.length > 1 ? `${t.write.length} reflections to write` : "Three short answers" }, reachFact(t, now)), button: { word: "Write reflection", icon: "pen", do: { to: reflectionHref(r.caseId) } } };
     }
     case "notgone":
-      return { ...base, lead: dayLine(t.date), big: "Not there", facts: keepFacts({ icon: "eye", text: "Kavya sees that you did not go" }), button: { word: "Change the answer", icon: "undo", do: { run: "whenLeft" } } };
+      return { ...base, lead: dayLine(t.date), big: "Not there", facts: keepFacts({ icon: "eye", text: "Kavya sees that you did not go" }, reachFact(t, now)), button: { word: "Change the answer", icon: "undo", do: { run: "whenLeft" } } };
     case "done":
-      return { ...base, lead: dayLine(t.date), big: "Done", facts: keepFacts(withKavya, t.sent?.state === "waiting" && { icon: "check", text: "Nothing more to do" }), button: NEXT };
+      return { ...base, lead: dayLine(t.date), big: "Done", facts: keepFacts(withKavya, t.sent?.state === "waiting" && { icon: "check", text: "Nothing more to do" }, reachFact(t, now)), button: NEXT };
   }
 }
 
@@ -356,26 +371,27 @@ export function sessionFace(t: SessionThing, now: Now): Face {
   }
 }
 
-/** The title of Today says what matters now. */
-export function todayTitle(front: Thing | null, all: readonly Thing[], now: Now): string {
-  if (!front) return "A free day";
-  const quiet = "Nothing more today";
-  if (front.kind === "opd") {
-    const n = front.write.length;
-    const said: Partial<Record<OpdStep, string>> = { cancelled: "Your OPD is cancelled", leave: "You have leave", there: "You are at OPD", "left?": "When did you leave?", papers: front.pack?.state === "stopped" ? "Your papers did not go" : front.date < now.today ? "Your papers are missing" : "Now send your papers", going: front.pack?.state === "sending" ? "Sending your papers" : "Your papers wait", back: `Send Case ${front.from + 1} again`, write: n > 1 ? `${n} reflections to write` : "One reflection to write", done: quiet, notgone: quiet };
-    const t = said[front.step];
-    if (t) return t;
-  } else {
-    if (front.phase === "in") return "You are in the session";
-    if (front.phase === "open") return "Your session is open";
-    if (leftNow(front, now)) return "You have left the session";
-    if (front.phase === "left" && front.question) return "One question for you";
-    if (isDone(front)) return quiet;
+/**
+ * The one line of news under "Today". Empty when the card in front says the same: it only adds that there is more
+ * than one thing, or that nothing is left.
+ */
+export function todayNews(front: Thing | null, all: readonly Thing[], now: Now): string {
+  if (!front || leftNow(front, now)) return "";
+  const today = all.filter((t) => t.date === now.today);
+  if (today.some((t) => !isDone(t)) || front.date < now.today) {
+    const place = placeWord(front, all, now);
+    return place === "Today" ? "" : place;
   }
-  const n = all.filter((t) => t.date === now.today && !isDone(t)).length;
-  if (n > 1 && front.date === now.today) return n === 2 ? "Two things today" : `${n} things today`;
-  if (front.date !== now.today && all.some((t) => t.date === now.today)) return quiet;
-  return `${front.kind === "opd" ? "OPD" : "Session"} ${onWord(front.date, now.today)} at ${clock(front.start)}`;
+  return today.length ? "Nothing more today" : "Nothing today";
+}
+/** The newest session they missed, for a week: a wrong mark or a recording is easy to overlook. */
+export function latestMiss(rows: readonly { sessionId: string; date: string; title: string; kind: ClinicSession["kind"]; state: string; start?: string }[], list: readonly Thing[], now: Now): { id: string; title: string; date: string } | null {
+  const all = [
+    ...rows.filter((r) => r.state === "missed" && !isOpdKind(r.kind)).map((r) => ({ id: r.sessionId, title: r.title, date: r.date, start: r.start ?? "" })),
+    ...list.filter((t): t is SessionThing => t.kind === "session" && t.phase === "missed").map((t) => ({ id: t.s.id, title: sessionTitle(t.s), date: t.date, start: t.start })),
+  ].filter((x) => x.date <= now.today && daysBetween(x.date, now.today) <= 7);
+  const last = all.sort((a, b) => (b.date + b.start).localeCompare(a.date + a.start))[0];
+  return last ? { id: last.id, title: last.title, date: last.date } : null;
 }
 /** The small line above the cards. */
 export function placeWord(t: Thing, list: readonly Thing[], now: Now): string {
