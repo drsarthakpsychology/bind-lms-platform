@@ -135,6 +135,8 @@ describe("the homepage", () => {
   it("asks the visitor nothing, and offers four places to go at the end of the first screen", async () => {
     const d = await draw();
     expect(d.querySelector(".h-hook, main fieldset:not(form fieldset)")).toBeNull();
+    // Four places: 2 by 2, or 4 in a row. Never 3 and 1, which left an empty box.
+    expect(/\.h-start ul\{[^}]*grid-template-columns:([^;]*);/.exec(HOME_CSS)?.[1]).toBe("repeat(2,minmax(0,1fr))");
     expect([...d.querySelectorAll(".h-door .h-start a")].map((x) => x.getAttribute("href"))).toEqual(["/site/psychology-internship", "/certificate", "/fees", "/syllabus"]);
   });
   it("moves only where people want movement, gently, and nothing waits for a script to be seen", () => {
