@@ -9,8 +9,8 @@ Plain HTML from the server (`src/lib/front/html.ts`), one style set, one small s
 | `parts.tsx` | Parts of a topic page |
 | `photos.ts`, `photo.tsx` | All pictures with their switch; `<Photo>` draws one or nothing |
 | `words.ts`, `questions.ts` | Fixed words; every question once |
-| `home.tsx`, `home-words.ts` | The homepage, in the order people know: picture, four places to go, short answers, class, one session, syllabus, app, two ways, Kavya. Its words are short on purpose; pictures stand in one even grid |
-| `styles/home.ts`, `public/front/home.js` | Its look and movement: each movement once in `MOVES`, run by the browser's own scroll timeline or, on older phones, by the script |
+| `home.tsx`, `home-words.ts` | The homepage, in the order people know: picture with four places to go, short answers, you with a patient, class and faces, two ways, what you learn, app, Kavya, address. At most seven phone screens. Its words are short on purpose; pictures stand in even grids |
+| `styles/home.ts`, `public/front/home.js` | Its look. Pictures settle by a few percent (`MOVES`), by the browser alone; the script only gives the top its white ground on a laptop |
 | `groups.ts` | What one learns, in groups: the homepage and `/syllabus`. Disorders stand only inside a group |
 | `call-form.tsx` | "Ask for a call": name, phone, how. On the homepage and on `/waitlist` |
 | `styles/site.ts` | Colours, type, frame, parts. `home`, `fee`, `patients`, `free`, `call` only where they are used |
@@ -25,11 +25,12 @@ Plain HTML from the server (`src/lib/front/html.ts`), one style set, one small s
 6. One wide picture between two parts: `<Photo id className="p-wide" sizes="100vw" caption />`, a landscape one.
 
 ## Rules
-- On the homepage lime is the one lit thing of a screen, and blue one full moment (step four of the session). Nothing may need the script to be read: look at it with less movement, without a script and with letters twice as large.
+- On the homepage lime is the one lit thing of a screen, and blue one full moment (the bar of four places). The space between two parts is twice `--gap`. Nothing may start invisible or need the script to be read: look at it with less movement, without a script and with letters twice as large.
 - Lime once on a screen: the frame has it. Further WhatsApp links are `btn-line` or words.
 - Red and anything crossed out: only `case-paper.tsx`. Pale blue: only things to choose.
 - "In person" beside every sentence on patients and corrections. No price, no college name.
 - What the training is not (`NOT_RCI`) stands only in the answer on RCI and in the policies (Kavya, 28 December 2026). So nothing else may hint at a recognition, a licence or patients online.
+- No counts of content ("18 modules"): hours, age and group size are the only numbers about the course. A group in `groups.ts` carries the real name of its field.
 - Captions say what happens, never who.
 - Everything must read well without a picture and without a script.
 

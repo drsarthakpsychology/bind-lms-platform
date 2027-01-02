@@ -25,7 +25,7 @@ export const HOME_HEADINGS = {
   scenarios: { tag: "Every weekend", title: "What do you do", accent: "when…?" },
   faculty: { tag: "Faculty", title: "Taught by people", accent: "who practise it." },
   fees: { tag: "Fees & joining", title: "What it costs.", accent: "How to join." },
-  curriculum: { tag: "Curriculum", title: "Seven disciplines.", accent: "All practical." },
+  curriculum: { tag: "Curriculum", title: "The disciplines.", accent: "All practical." },
   faq: { tag: "FAQ", title: "Still wondering?", accent: "Quick answers." },
   closing: { title: ["Theory ends here.", "Practice begins."] },
 } as const;

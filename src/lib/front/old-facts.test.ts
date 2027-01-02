@@ -9,7 +9,8 @@ import { LEARN } from "@/components/front/groups";
 import { TEACHERS } from "@/components/front/pages/doctors-page";
 import { INSTRUMENTS } from "@/lib/free/tests";
 import { CALM_TOOLS } from "@/lib/free/calm";
-import { firstFacts } from "./facts";
+import { firstFacts, frontView } from "./facts";
+import { searchList } from "./search-list";
 import { FRONT_PAGES, pageHtml, type FrontPath } from "./pages";
 import { homeHtml } from "./render";
 
@@ -18,6 +19,8 @@ import { homeHtml } from "./render";
  * stands now, in the words that stand there. What Kavya changed or what is no
  * longer true is in GONE. Kavya, 28 December 2026, 22:46: what the training is not
  * stands only in the answer on RCI (and in the policies); what one learns stands in groups.
+ * 2 January 2027: on the homepage each answer is one line; the whole answer stands on its page.
+ * 2 January 2027: no counts of content on the public site, so no number of modules, therapies or disciplines.
  * 22:59: every answer short, the answer first. 23:08: hours from 30; a clinical psychologist corrects too. OLD_FACTS_TABLE=<file> also writes the list as a table.
  */
 type Page = "/" | FrontPath;
@@ -25,18 +28,18 @@ const P = "/psychology-internship", C = "/certificate", F = "/fees", O = "/onlin
 const FACTS: [old: string, page: Page, ...words: string[]][] = [
   ["Headline (changed by Kavya)", "/", "Learn Psychology, Practically."],
   // Short on the homepage (Kavya, 28 December 2026, 22:59); the long answers stand on /questions, /fees and /doctors.
-  ["Quick answer: real patients", "/", "You interview real patients, in Ahmedabad."],
+  ["Quick answer: real patients", "/", "You interview real patients, in Ahmedabad"],
   ["Quick answer: degree", "/", "No degree needed."],
-  ["Quick answer: online or in person", "/", "Yes, live every weekend. Patients are in person."],
+  ["Quick answer: online or in person", "/", "Yes, live. Patients are in person.", "Live discussions every weekend"],
   ["Quick answer: who teaches", "/", "Dr. Sarthak Dave, MD (Psychiatry), leads the teaching."],
-  ["Quick answer: cost", "/", "Tell us your hours. You get your exact fee on WhatsApp."],
+  ["Quick answer: cost", "/", "You get your exact fee on WhatsApp."],
   ["3+ months, or a few weeks", Q, "From a few weeks to three months or more"],
-  ["7 disciplines", S, "Seven disciplines"],
-  ["18 modules, in order", S, "All 18 modules", "18 modules, in order"],
+  ["Every discipline", S, "Each discipline, and how to run a practice"],
+  ["All modules, in order", S, "All modules", "The modules, in order"],
   ["8 teachers, led by a psychiatrist", D, ...TEACHERS.map((t) => t.name)],
   ["90 to 400+ hours (now from 30)", P, "30 to 400 and more"],
   ["5 students in a patient group", P, "You belong to a group of five"],
-  ["18 therapies, and how to mix them", S, "18 therapies, how each works, and how to mix them", ...THERAPIES.map((t) => t.name)],
+  ["18 therapies, and how to mix them", S, "Therapies, how each works, and how to mix them", ...THERAPIES.map((t) => t.name)],
   ["2 live discussions every weekend", P, "Two every weekend: Saturday and Sunday"],
   ["1 certificate, signed by a psychiatrist", C, "Dr. Sarthak Dave, MBBS, MD (Psychiatry), signs the certificate"],
   ["Keep: recordings, 3 months", O, "for 3 months from the first day of your batch"],
@@ -121,6 +124,20 @@ describe("nothing of the old website is lost", () => {
   it.each(FACTS)("%s: %s", async (_, page, ...words) => {
     const t = (await text(page)).toLowerCase();
     for (const w of words) expect(t.includes(w.replace(/\s+/g, " ").toLowerCase()), `"${w}" on ${page}`).toBe(true);
+  });
+  it("counts no content anywhere, also not for search engines; hours, age and group size stay (Kavya, 2 January 2027)", async () => {
+    const number = "(?:\\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|sixteen|eighteen)\\+?";
+    const counts = new RegExp(`\\b${number} (?:[a-z]+ )?(?:therap(?:y|ies)|modules?|disciplines?|disorders|teachers|games|topics|subjects|self-checks|quizzes)\\b|introduction to \\d|modules? 1 to`, "i");
+    expect(["18 therapies", "All 18 modules", "Seven disciplines", "An introduction to 18", "module 1 to 18"].every((x) => counts.test(x))).toBe(true);
+    for (const p of ["/", ...Object.keys(FRONT_PAGES)] as Page[]) {
+      const html = await (p === "/" ? homeHtml("/", facts, undefined, NOW) : pageHtml(p, facts, NOW));
+      expect(html.replace(/<style[\s\S]*?<\/style>/g, "").match(new RegExp(`.{0,40}(?:${counts.source}).{0,20}`, "gi")), p).toBeNull();
+    }
+    expect(JSON.stringify(searchList(frontView(facts, NOW))).match(counts)).toBeNull();
+  });
+  it("names what one learns as the fields are called", () => {
+    const names: string[] = LEARN.map((g) => g.title);
+    for (const n of ["Clinical psychology", "Neuropsychology", "Child psychology", "Geriatric psychology", "Forensic psychology", "Psychopharmacology", "Psychological testing", "Therapies"]) expect(names).toContain(n);
   });
   it("what went away is nowhere", async () => {
     for (const p of ["/", ...Object.keys(FRONT_PAGES)] as Page[]) for (const [old, , words] of GONE) expect(await text(p), `${old} on ${p}`).not.toMatch(words);

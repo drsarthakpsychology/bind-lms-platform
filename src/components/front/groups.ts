@@ -3,6 +3,8 @@
  * the disorders only inside them. The homepage shows name and line, /syllabus
  * opens each group. Every word comes from src/components/home/content.ts; a new
  * topic goes there first.
+ * title: the real name of the field (Kavya, 2 January 2027); the line says it in everyday words.
+ * No counts of content anywhere: not how many therapies or modules there are.
  * at          the modules in which it stands (MODULES)
  * disorders   names of DISORDERS, medicines names of MEDICINES: both are links to their own place
  * subject     it stands in "The subjects behind it" (DISCIPLINES)
@@ -36,7 +38,7 @@ export const LEARN: readonly LearnGroup[] = [
     ],
   },
   {
-    id: "older-people", title: "Psychology of older people", line: "Geriatrics: memory, dementia, the caregiver.", subs: [
+    id: "older-people", title: "Geriatric psychology", line: "Older people: memory, dementia, the caregiver.", subs: [
       { name: "Memory", text: "Slow forgetting or sudden confusion: dementia, delirium or depression.", at: [13], disorders: ["Dementia & delirium"] },
       { name: "The interview", text: "How to interview elderly patients.", at: [2] },
       { name: "The caregiver", text: "Counselling, routine, memory aids and a safe home.", at: [13] },
@@ -51,7 +53,7 @@ export const LEARN: readonly LearnGroup[] = [
     ],
   },
   {
-    id: "defences-and-personality", title: "Defence mechanisms and personality", line: "What a person protects, and what it tells you.", subs: [
+    id: "defences-and-personality", title: "Personality psychology", line: "Defence mechanisms, and what they tell you.", subs: [
       { name: "Defence mechanisms", text: "Such as denial, projection and displacement. You spot them, read them and use them in the plan.", at: [3] },
       { name: "Thinking errors", text: "Spotting them in session.", at: [3] },
       { name: "Difficult moments in session", text: "Anger, splitting, and managing your own reactions to a patient.", at: [11] },
@@ -66,7 +68,7 @@ export const LEARN: readonly LearnGroup[] = [
     ],
   },
   {
-    id: "therapies", title: "Therapies", line: "An introduction to 18, and how to combine them.", subs: [
+    id: "therapies", title: "Therapies", line: "An introduction to each, and how to combine them.", subs: [
       { name: "Thoughts and habits", text: "CBT, REBT, exposure and ERP, behavioural activation.", at: [9] },
       { name: "Skills and acceptance", text: "DBT, ACT, mindfulness.", at: [10] },
       { name: "The person at the centre", text: "Person-centred, existential, Gestalt.", at: [10] },
@@ -79,14 +81,14 @@ export const LEARN: readonly LearnGroup[] = [
     ],
   },
   {
-    id: "medicines", title: "Medicines and side effects", line: "Common names, and what to watch for.", subs: [
+    id: "medicines", title: "Psychopharmacology", line: "Medicines and side effects: what to watch for.", subs: [
       { name: "The six groups", text: "What each is for. Common names, generic and brand.", at: [7], medicines: ["Antidepressants", "Antipsychotics", "Mood stabilisers", "Anti-anxiety", "Sleep medicines", "ADHD medicines"] },
       { name: "Side effect or symptom?", text: "Telling the medicine from the illness.", at: [7] },
       { name: "Red flags", text: "When to get medical help, and tell the psychiatrist.", at: [7] },
     ],
   },
   {
-    id: "families-and-crisis", title: "Couples, families, addiction and crisis", line: "Couple and family therapy, grief, safety.", subs: [
+    id: "families-and-crisis", title: "Family and addiction counselling", line: "Couples, families, grief, addiction, crisis.", subs: [
       { name: "Couples and families", text: "Couple and family therapy in Indian families.", at: [12] },
       { name: "Loss", text: "Grief counselling.", at: [12] },
       { name: "Addiction", text: "Addiction and de-addiction, with the family involved.", at: [12] },
@@ -94,14 +96,14 @@ export const LEARN: readonly LearnGroup[] = [
     ],
   },
   {
-    id: "forensic", title: "Forensic psychology and the law", line: "Fitness to stand trial, risk, reports.", subs: [
+    id: "forensic", title: "Forensic psychology", line: "Fitness to stand trial, risk, reports, the law.", subs: [
       { name: "In court", text: "Fitness to stand trial, forensic reports, POCSO cases.", at: [18] },
       { name: "Risk", text: "Risk of violence.", at: [18] },
       { name: "The law", text: "The Mental Healthcare Act 2017, involuntary admission, and what you can and can't do.", at: [1, 18] },
     ],
   },
   {
-    id: "notes-and-practice", title: "Notes, reports and running a practice", line: "Case notes, referral letters, fees and records.", subs: [
+    id: "notes-and-practice", title: "Professional practice", line: "Case notes, referral letters, fees and records.", subs: [
       { name: "Notes", text: "SOAP, DAP and BIRP notes, formulation with the five Ps.", at: [16] },
       { name: "Reports", text: "Referral letters, and presenting the case.", at: [2, 16] },
       { name: "Your portfolio", text: "One patient followed over time.", at: [16] },
