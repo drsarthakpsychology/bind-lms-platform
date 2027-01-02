@@ -57,6 +57,26 @@ beforeEach(() => {
   window.history.replaceState(null, "", "/admin/clinic/session/s?cohort=c1");
 });
 
+describe("live attendance: even rows", () => {
+  it("phones: the three dots stand beside the status, and a row with nothing to press has no second line", () => {
+    setup();
+    const phone = screen.getAllByRole("list").find((l) => within(l).queryByText("Kabir Asthana"))!;
+    const item = (name: string) => within(phone).getByText(name).closest("li")!;
+    const dots = within(item("Dev Shah")).getByRole("button", { name: "More for Dev Shah" });
+    expect(dots.parentElement).toHaveTextContent("Not in");
+    expect(within(item("Dev Shah")).getByRole("button", { name: "Mark Dev Shah present" }).parentElement).not.toContainElement(dots);
+    expect(within(item("Kabir Asthana")).getAllByRole("button")).toHaveLength(1);
+    expect(item("Kabir Asthana").lastElementChild).toBeEmptyDOMElement();
+  });
+
+  it("under 1280px the times and how long stand under the status instead of in three columns of their own", () => {
+    setup(live({ rows: [row({ userId: "1", name: "Zoya Khan", status: "present", inAt: IN, outAt: "2026-11-16T04:35:00Z", minutes: 120 })] }));
+    const t = within(screen.getByRole("table"));
+    for (const name of ["In", "Out", "Time"]) expect(t.getByRole("columnheader", { name }).className).toContain("hidden");
+    expect(t.getByText(/^In 8:05 am, Out 10:05 am, 2 h/).className).toContain("xl:hidden");
+  });
+});
+
 describe("live attendance: finding a student", () => {
   it("lists by name, whatever each student's state", () => {
     setup();

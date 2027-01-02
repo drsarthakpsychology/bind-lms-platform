@@ -84,7 +84,7 @@ export function CohortsListV2({
                       <td className={table.td}>
                         <Link href={`/admin/cohorts/${c.id}`} className={nameLink}>{c.name}</Link>
                       </td>
-                      <td className={table.td}><Status tone={cohortStatus(c.status).tone}>{cohortStatus(c.status).label}</Status></td>
+                      <td className={cn(table.td, "min-w-28")}><Status tone={cohortStatus(c.status).tone}>{cohortStatus(c.status).label}</Status></td>
                       <td className={cn(table.td, "text-muted-foreground [overflow-wrap:anywhere]")}>{c.course ?? "None"}</td>
                       <td className={cn(table.td, table.num)}>{c.members}</td>
                       <td className={cn(table.td, table.num)}>{c.lectures}</td>

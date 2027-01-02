@@ -186,7 +186,7 @@ const NO_CASE_ASK: FormField[] = [{ key: "note", type: "long_text", label: NO_CA
 function NoCaseForm({ v, send, onClose, onSent }: { v: ClinicVisitCase; send: NonNullable<VisitSendActions["noCase"]>; onClose: () => void; onSent: () => void }) {
   const router = useRouter();
   return (
-    <section aria-label={NO_CASE_WORDS.link} className="flex w-full max-w-xl min-w-0 flex-col gap-5">
+    <section aria-label={NO_CASE_WORDS.link} className="flex w-full min-w-0 flex-col gap-5">
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="type-h3">{NO_CASE_WORDS.link}</h2>
         <p className="type-small text-muted-foreground">{dayLine(v)}. {NO_CASE_WORDS.lead}</p>
@@ -257,7 +257,7 @@ function SendForm({ v, maxBytes, actions, put, onClose, onSent }: { v: ClinicVis
         return (
           <fieldset className="flex min-w-0 flex-col gap-4" aria-describedby={`${q.id}-help`}>
             <legend className="type-body font-semibold">{q.label}</legend>
-            <p id={`${q.id}-help`} className="type-small text-muted-foreground">
+            <p id={`${q.id}-help`} className="max-w-[60ch] type-small text-muted-foreground">
               {nos.length > 1 ? "Do not put two cases in one PDF. " : ""}
               {q.help}
             </p>
@@ -343,7 +343,7 @@ function SendForm({ v, maxBytes, actions, put, onClose, onSent }: { v: ClinicVis
 
   if (sent !== null) return <SentDay v={v} n={sent} />;
   return (
-    <section aria-label={`Cases for ${dayLong(v.date)}`} className="flex w-full max-w-xl min-w-0 flex-col gap-5">
+    <section aria-label={`Cases for ${dayLong(v.date)}`} className="flex w-full min-w-0 flex-col gap-5">
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="type-h3">{dayLine(v)}</h2>
         {v.lastDate ? <p className="type-small text-muted-foreground">Last date to send: {dayLong(v.lastDate)}</p> : null}

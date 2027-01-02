@@ -119,7 +119,7 @@ export function LessonScreenV2({
         {tab === "watch" ? (
           <div className="flex min-w-0 flex-col gap-6">
             {description ? (
-              <p className="type-reading whitespace-pre-line text-foreground/90 [overflow-wrap:anywhere]">{description}</p>
+              <p className="max-w-[60ch] type-reading whitespace-pre-line text-foreground/90 [overflow-wrap:anywhere]">{description}</p>
             ) : hasVideo ? null : (
               <p className="type-reading text-muted-foreground">This lecture&apos;s video is being prepared.</p>
             )}
@@ -134,7 +134,7 @@ export function LessonScreenV2({
 
         {/* Desktop: Previous / Next in the page. Phones and tablets: pinned low. */}
         <div className="mt-4 hidden border-t border-[var(--ds-hairline)] pt-6 lg:block">{nav}</div>
-        <MobileStickyAction offsetForNav className={cn("border-t border-[var(--ds-hairline)] lg:hidden", s.pin)}>
+        <MobileStickyAction offsetForNav wide className={cn("border-t border-[var(--ds-hairline)] lg:hidden", s.pin)}>
           {nav}
         </MobileStickyAction>
       </div>

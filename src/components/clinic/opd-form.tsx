@@ -172,7 +172,7 @@ function Steps({ a, round, team, actions, timeLabel, onCancel, onDone, draftKey 
     },
   };
   return (
-    <div className="flex w-full max-w-xl min-w-0 flex-col gap-5" data-testid="opd-form-steps">
+    <div className="flex w-full min-w-0 flex-col gap-5" data-testid="opd-form-steps">
       <KitForm
         fields={opdFields(ctx)}
         apart

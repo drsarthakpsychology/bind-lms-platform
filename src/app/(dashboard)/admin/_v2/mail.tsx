@@ -8,8 +8,8 @@ import { AdminPage, Empty, LoadError, Notice, Status, ViewTabs, btn, link, type 
 
 /**
  * Messages (v2). Folders are tabs across the top (no second sidebar), the
- * list is plain rows, and the open email reads beside the list on wide
- * screens or as its own screen on phones. Compose is the one primary action.
+ * list is plain rows over the whole width, and an opened email reads beside
+ * the list on wide screens or as its own screen on phones. Compose is the one primary action.
  * The compose form, notifications tab, failed list and reply box are the same
  * components as before, passed in by the page.
  */
@@ -99,10 +99,15 @@ export function MailV2({
       {panel ? (
         <div className="min-w-0">{panel}</div>
       ) : (
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-6)] xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:gap-[var(--ds-7)]">
+        <div className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-6)]", reading && "xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:gap-[var(--ds-7)]")}>
           <section aria-label={`${folder} list`} className={cn("flex min-w-0 flex-col gap-3", reading && "hidden xl:flex")}>
             {filter}
             {notes}
+            {!reading && list?.length ? (
+              <p className="hidden type-small text-muted-foreground xl:block">
+                Pick an email to read it. {canCompose ? "J / K to move · C to compose" : "J / K to move"}
+              </p>
+            ) : null}
             {failed ? (
               <LoadError what={failed} />
             ) : list && list.length ? (
@@ -136,8 +141,8 @@ export function MailV2({
             )}
           </section>
 
-          <section aria-label="Email" className={cn("min-w-0", !reading && "hidden xl:block")}>
-            {open ? (
+          {open ? (
+            <section aria-label="Email" className="min-w-0">
               <article className="flex min-w-0 flex-col gap-4">
                 <UpLink href={open.backHref} className="-ml-1 inline-flex min-h-11 items-center gap-1 self-start px-1 type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring xl:hidden">
                   <span aria-hidden>←</span> {open.backLabel}
@@ -164,13 +169,8 @@ export function MailV2({
                 <div className="max-w-[72ch] type-body whitespace-pre-line [overflow-wrap:anywhere]">{open.body}</div>
                 {open.controls ? <div className="max-w-[72ch] border-t border-[var(--ds-hairline)] pt-4">{open.controls}</div> : null}
               </article>
-            ) : (
-              <p className="py-16 text-center type-small text-muted-foreground">
-                Pick an email to read it.
-                <span className="mt-1 block type-caption font-medium">{canCompose ? "J / K to move · C to compose" : "J / K to move"}</span>
-              </p>
-            )}
-          </section>
+            </section>
+          ) : null}
         </div>
       )}
     </AdminPage>

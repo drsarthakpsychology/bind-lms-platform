@@ -68,41 +68,44 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
       {isToday ? <StartBanner sessions={data.sessions} today={data.today} canWrite={data.canWrite} track={track} q={q} /> : null}
       {/* From 1280px today's list is right there with the same count and Show code, so the tile would say it twice. */}
       {isToday ? <BlocksSwitch next={<div className="xl:hidden"><NowTile s={cur} href={curHref} now={now ?? 0} /></div>} old={null} /> : null}
-      <nav aria-label="Clinic" className="flex min-w-0 flex-wrap gap-2" data-testid="clinic-quick">
-        <BlocksSwitch next={null} old={curHref ? (
-          <Link href={curHref} className={btn.ink}>
-            <QrCode aria-hidden /> Today&apos;s session
+      {/* One row from 768px: find a student, and beside it what can be added. */}
+      <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        {/* Find any student fast: opens their attendance, leaves and cases (Progress). */}
+        <form role="search" action="/admin/clinic/trackers" method="get" className="flex min-w-0 items-center gap-2 md:max-w-xl md:flex-1">
+          {data.cohortId ? <input type="hidden" name="cohort" value={data.cohortId} /> : null}
+          <label htmlFor="clinic-find" className="sr-only">
+            Find a student by name or roll number
+          </label>
+          <input id="clinic-find" name="q" type="search" autoComplete="off" placeholder="Name or number" className="min-h-11 min-w-0 flex-1 rounded-md border border-[var(--ds-hairline)] bg-background px-3 type-body outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+          <button type="submit" className={btn.quiet}>
+            Find
+          </button>
+        </form>
+        <nav aria-label="Clinic" className="flex min-w-0 flex-wrap gap-2" data-testid="clinic-quick">
+          <BlocksSwitch next={null} old={curHref ? (
+            <Link href={curHref} className={btn.ink}>
+              <QrCode aria-hidden /> Today&apos;s session
+            </Link>
+          ) : (
+            <span className={cn(btn.quiet, "pointer-events-none text-muted-foreground")} aria-disabled="true">
+              No session today
+            </span>
+          )} />
+          {month ? <CalendarButton {...month} open={calendar?.open} /> : null}
+          {data.canWrite && actions && data.cohortId ? <AddSessionButton cohortId={data.cohortId} date={day >= data.today ? day : data.today} today={data.today} last={data.lastSession ?? null} add={actions.addSession} quiet={Boolean(cur)} /> : null}
+          {/* Blocks: OPD, requests and attendance are the tabs right above. */}
+          <Link href={`/admin/clinic/opd-board${q}`} data-in-tabs className={btn.quiet}>
+            OPD
           </Link>
-        ) : (
-          <span className={cn(btn.quiet, "pointer-events-none text-muted-foreground")} aria-disabled="true">
-            No session today
-          </span>
-        )} />
-        {month ? <CalendarButton {...month} open={calendar?.open} /> : null}
-        {data.canWrite && actions && data.cohortId ? <AddSessionButton cohortId={data.cohortId} date={day >= data.today ? day : data.today} today={data.today} last={data.lastSession ?? null} add={actions.addSession} quiet={Boolean(cur)} /> : null}
-        {/* Blocks: OPD, requests and attendance are the tabs right above. */}
-        <Link href={`/admin/clinic/opd-board${q}`} data-in-tabs className={btn.quiet}>
-          OPD
-        </Link>
-        <Link href={`/admin/clinic/requests${q}`} data-in-tabs className={btn.quiet}>
-          Requests
-          {data.pendingLeave ? <span className="type-num text-muted-foreground">{data.pendingLeave}</span> : null}
-        </Link>
-        <Link href={`/admin/clinic/attendance${q}`} data-in-tabs className={btn.quiet}>
-          Attendance
-        </Link>
-      </nav>
-      {/* Find any student fast: opens their attendance, leaves and cases (Progress). */}
-      <form role="search" action="/admin/clinic/trackers" method="get" className="flex min-w-0 max-w-xl items-center gap-2">
-        {data.cohortId ? <input type="hidden" name="cohort" value={data.cohortId} /> : null}
-        <label htmlFor="clinic-find" className="sr-only">
-          Find a student by name or roll number
-        </label>
-        <input id="clinic-find" name="q" type="search" autoComplete="off" placeholder="Name or number" className="min-h-11 min-w-0 flex-1 rounded-md border border-[var(--ds-hairline)] bg-background px-3 type-body outline-none focus-visible:ring-2 focus-visible:ring-ring" />
-        <button type="submit" className={btn.quiet}>
-          Find
-        </button>
-      </form>
+          <Link href={`/admin/clinic/requests${q}`} data-in-tabs className={btn.quiet}>
+            Requests
+            {data.pendingLeave ? <span className="type-num text-muted-foreground">{data.pendingLeave}</span> : null}
+          </Link>
+          <Link href={`/admin/clinic/attendance${q}`} data-in-tabs className={btn.quiet}>
+            Attendance
+          </Link>
+        </nav>
+      </div>
       {calendar ? null : <DayControl date={day} today={data.today} days={data.sessionDays ?? []} base={base} />}
       {!isToday ? (
         <p className="type-small font-semibold">

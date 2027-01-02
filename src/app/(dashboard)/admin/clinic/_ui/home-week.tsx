@@ -39,7 +39,7 @@ export function HomeWeekStrip({ first, load }: { first: HomeWeek; load: (day: st
   const days = Array.from({ length: 7 }, (_, i) => addDays(week.monday, i)).filter((d, i) => i < 6 || on(d).length);
   const list = day ? on(day) : [];
   return (
-    <section aria-labelledby="home-week" className="flex min-w-0 max-w-2xl flex-col gap-2">
+    <section aria-labelledby="home-week" className="flex min-w-0 flex-col gap-2">
       <div className="flex min-w-0 items-center gap-1">
         <h2 id="home-week" aria-live="polite" className="mr-auto type-h3 type-num">
           {week.monday === first.monday ? "This week" : `Week of ${dayShort(week.monday)}`}
@@ -56,7 +56,7 @@ export function HomeWeekStrip({ first, load }: { first: HomeWeek; load: (day: st
           <ChevronRight aria-hidden />
         </button>
       </div>
-      <div role="group" aria-label="Days" aria-busy={busy} className="grid min-w-0 auto-cols-fr grid-flow-col gap-1">
+      <div role="group" aria-label="Days" aria-busy={busy} className="grid min-w-0 auto-cols-fr grid-flow-col gap-0.5 sm:gap-1">
         {days.map((d) => {
           const here = on(d).filter((x) => !x.cancelled);
           const opd = here.some((x) => x.opd);

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { REQUIREMENT_KINDS, type AchievementRequirement } from "@/lib/achievements/rules";
 import { isEditableRule, MADE_FOR_YOU as MADE_FOR_YOU_RE, RULE_LABEL as RULE_WORDS, ruleText as ruleWords, TYPE_TONES } from "@/lib/achievements/type-words";
 import { createCertificateDraft, listCertificateEligible, saveAchievement, saveSignatureAsset, setAchievementEnabled, type AchievementRow } from "../../achievements/actions";
-import { Block, btn, Empty, More, nameLink, Notice, RowItem, Rows, Status, table } from "../../_v2/kit";
+import { AdminPage, Block, btn, Empty, More, nameLink, Notice, RowItem, Rows, Status, table } from "../../_v2/kit";
 import { field, label } from "../_ui/parts";
 
 type Facet = { id: string; title: string };
@@ -117,17 +117,20 @@ export function TypesAdmin({ types, courses, modules }: { types: AchievementRow[
     );
 
   return (
-    <div className="flex min-w-0 flex-col gap-[var(--ds-7)]">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
+    <AdminPage
+      title="Certificate types and badges"
+      actions={
         <button type="button" className={btn.primary} onClick={() => setEditing("new")}>
           <Plus aria-hidden /> New type
         </button>
-        {note ? (
-          <span role={note.tone === "alert" ? "alert" : "status"} className={cn("type-small", note.tone === "alert" ? "font-semibold text-status-alert-fg" : "text-muted-foreground")}>
-            {note.text}
-          </span>
-        ) : null}
-      </div>
+      }
+    >
+    <div className="flex min-w-0 flex-col gap-[var(--ds-7)]">
+      {note ? (
+        <p role={note.tone === "alert" ? "alert" : "status"} className={cn("type-small", note.tone === "alert" ? "font-semibold text-status-alert-fg" : "text-muted-foreground")}>
+          {note.text}
+        </p>
+      ) : null}
 
       <Block title="Certificate types" count={certs.length}>{list(certs, "Certificate types")}</Block>
       <Block title="Badges" count={badges.length} action={<Link href="/admin/credentials/studio?what=badge">Give a badge</Link>}>
@@ -161,6 +164,7 @@ export function TypesAdmin({ types, courses, modules }: { types: AchievementRow[
       />
       {eligibleFor ? <Eligible key={eligibleFor.id} a={eligibleFor} onClose={() => setEligibleFor(null)} /> : null}
     </div>
+    </AdminPage>
   );
 }
 

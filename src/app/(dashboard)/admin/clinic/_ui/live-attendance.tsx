@@ -281,9 +281,9 @@ export function LiveAttendance({
                   ) : null}
                   <th className={th()}>Student</th>
                   <th className={th()}>Status</th>
-                  <th className={th("text-right")}>In</th>
-                  <th className={th("text-right")}>Out</th>
-                  <th className={th("text-right")}>Time</th>
+                  <th className={th("hidden text-right xl:table-cell")}>In</th>
+                  <th className={th("hidden text-right xl:table-cell")}>Out</th>
+                  <th className={th("hidden text-right xl:table-cell")}>Time</th>
                   {canWrite ? <th className={th("text-right")}><span className="sr-only">Mark</span></th> : null}
                 </tr>
               </thead>
@@ -298,18 +298,24 @@ export function LiveAttendance({
                       ) : null}
                       <td className={table.td}>
                         <span className="font-semibold [overflow-wrap:anywhere]"><PersonPhoto id={r.userId} name={r.name} onlyPhoto className="mr-2 size-8 align-middle" />{r.name ?? "Student"}</span>
-                        {r.roll ? <span className="ml-2 text-muted-foreground">{r.roll}</span> : null}
+                        {r.roll ? <span className="block whitespace-nowrap text-muted-foreground xl:ml-2 xl:inline">{r.roll}</span> : null}
                         {r.note ? <span className="block text-muted-foreground [overflow-wrap:anywhere]">{r.note}</span> : null}
                       </td>
-                      <td className={table.td}>
+                      <td className={cn(table.td, "min-w-28")}>
                         <RowStatus r={r} />
+                        {/* Under 1280px there is no room for three more columns: the same facts in one line. */}
+                        {r.inAt || r.outAt ? (
+                          <span className="block type-caption text-muted-foreground type-num xl:hidden">
+                            {[r.inAt ? `In ${instantClock(r.inAt)}` : null, r.outAt ? `Out ${instantClock(r.outAt)}` : null, duration(r.minutes)].filter(Boolean).join(", ")}
+                          </span>
+                        ) : null}
                       </td>
-                      <td className={cn(table.td, table.num)}>{instantClock(r.inAt)}</td>
-                      <td className={cn(table.td, table.num)}>{instantClock(r.outAt)}</td>
-                      <td className={cn(table.td, table.num)}>{duration(r.minutes)}</td>
+                      <td className={cn(table.td, table.num, "hidden xl:table-cell")}>{instantClock(r.inAt)}</td>
+                      <td className={cn(table.td, table.num, "hidden xl:table-cell")}>{instantClock(r.outAt)}</td>
+                      <td className={cn(table.td, table.num, "hidden xl:table-cell")}>{duration(r.minutes)}</td>
                       {canWrite ? (
                         <td className={cn(table.td, "text-right")}>
-                          <span className="inline-flex flex-wrap justify-end gap-1">
+                          <span className="inline-flex items-center justify-end gap-1">
                             {presentButton(r)}
                             {tools && d.tracking?.ready ? <OnTimeQuick r={r} sessionId={sessionId} api={tools} onLive={setLive} /> : null}
                             <button type="button" className={btn.ghost} aria-label={`More for ${r.name ?? "student"}`} aria-expanded={markingId === r.userId} onClick={() => setMarking(markingId === r.userId ? null : { id: r.userId, byKey: false })}>
@@ -342,18 +348,21 @@ export function LiveAttendance({
                       </span>
                     </span>
                     <RowStatus r={r} />
+                    {canWrite && markingId !== r.userId ? (
+                      <button type="button" className={cn(btn.ghost, "-my-3 -mr-3 -ml-2")} aria-label={`More for ${r.name ?? "student"}`} onClick={() => setMarking({ id: r.userId, byKey: false })}>
+                        <MoreHorizontal aria-hidden />
+                      </button>
+                    ) : null}
                   </div>
                   {r.note ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{r.note}</p> : null}
                   {canWrite ? (
                     markingId === r.userId ? (
                       form(r)
                     ) : (
-                      <span className="flex flex-wrap gap-2">
+                      // Under the name, like every line of the row. Nothing to press: no line.
+                      <span className={cn("flex flex-wrap gap-2 empty:hidden", pickable && "min-[360px]:ml-11")}>
                         {presentButton(r)}
                         {tools && d.tracking?.ready ? <OnTimeQuick r={r} sessionId={sessionId} api={tools} onLive={setLive} /> : null}
-                        <button type="button" className={btn.ghost} aria-label={`More for ${r.name ?? "student"}`} onClick={() => setMarking({ id: r.userId, byKey: false })}>
-                          <MoreHorizontal aria-hidden />
-                        </button>
                       </span>
                     )
                   ) : null}

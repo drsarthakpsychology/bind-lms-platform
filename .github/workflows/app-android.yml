@@ -21,7 +21,7 @@
 #     EAS_PROJECT_ID            the Expo project id (needed for push tokens)
 #     FACEBOOK_APP_ID           a Facebook app id, so "Add to Instagram" opens the Story editor
 #
-# Website download: a run by hand with api_mode = live also publishes the APK
+# Website download: a run by hand with api_mode = live and to_website = yes also publishes the APK
 # as a GitHub release (tag android-<run number>, with android-latest.json).
 # The website copies it to its own storage within about 10 minutes and serves
 # it at /app. Push builds and mock builds publish nothing.
@@ -67,6 +67,12 @@ on:
         default: "beside"
         type: choice
         options: ["beside", "instead"]
+      to_website:
+        description: "Put this file on the website's download page? no: it is only made, and the owner looks at it first"
+        required: false
+        default: "no"
+        type: choice
+        options: ["no", "yes"]
   push:
     paths:
       - "apps/mobile/**"
@@ -291,7 +297,8 @@ jobs:
     name: Publish the APK for the website
     needs: [build, opens]
     # The new app beside today's never comes here. In place of today's it is stopped at the first step.
-    if: github.event_name == 'workflow_dispatch' && inputs.api_mode == 'live' && (inputs.look != 'next' || inputs.place == 'instead')
+    # Only when asked for in so many words: a file is made first, and the owner approves it.
+    if: github.event_name == 'workflow_dispatch' && inputs.to_website == 'yes' && inputs.api_mode == 'live' && (inputs.look != 'next' || inputs.place == 'instead')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

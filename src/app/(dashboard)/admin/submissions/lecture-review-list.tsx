@@ -113,7 +113,7 @@ export function LectureReviewList({ rows, canWrite, maxMarks, notReady }: { rows
           ) : null}
         </div>
       ) : null}
-      <ul className={rowList} aria-label="Students">
+      <ul className={cn(rowList, canWrite && tickable.length > 0 && "-mt-2 border-t-0")} aria-label="Students">
         {rows.map((r) => (
           <ReviewRowItem key={r.studentId} row={r} accepting={Boolean(r.submissionId && bulk.patches.has(r.submissionId))} canWrite={canWrite} maxMarks={maxMarks} notReady={notReady} ticked={r.submissionId ? ticked.has(r.submissionId) : false} onTick={r.state === "sent" && r.submissionId ? () => toggle(r.submissionId!) : null} />
         ))}

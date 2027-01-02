@@ -73,7 +73,7 @@ export function TopBar({
       )}
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >
-      <div className="flex h-14 items-center gap-2 px-2 sm:gap-3 sm:px-4 lg:tall:h-16">
+      <div className="flex h-14 items-center gap-2 pl-5 pr-2 sm:gap-3 sm:pl-6 sm:pr-4 md:pl-4 lg:tall:h-16">
         <button
           type="button"
           onClick={() => toggleSidebar(focusPage)}

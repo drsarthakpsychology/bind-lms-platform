@@ -27,7 +27,7 @@ export default async function ReflectPage() {
   // A support visit: nothing is read.
   if (await isSupportVisit()) {
     return (
-      <PageFrame title="Journal" back={{ href: "/me", label: "Me" }}>
+      <PageFrame title="Journal" width="reading" back={{ href: "/me", label: "Me" }}>
         <p className="max-w-[60ch] type-body">{JOURNAL_PRIVATE}</p>
       </PageFrame>
     );
@@ -39,7 +39,7 @@ export default async function ReflectPage() {
 
   if (await uiV2Role((await requireSession())?.role)) {
     return (
-      <PageFrame title="Journal" back={{ href: "/me", label: "Me" }} lead="Private to you. No teacher or admin sees it.">
+      <PageFrame title="Journal" width="reading" back={{ href: "/me", label: "Me" }} lead="Private to you. No teacher or admin sees it.">
         <JournalView
           v2
           key={loadFailed ? "failed" : "read"}

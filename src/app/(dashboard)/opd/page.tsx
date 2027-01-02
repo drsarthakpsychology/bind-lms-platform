@@ -15,6 +15,7 @@ import { OpdForm } from "@/components/clinic/opd-form";
 import { WhatIsOpd } from "@/components/clinic/what-is-opd";
 import { CaseCount, OpdPanel } from "@/components/clinic/opd-panel";
 import { MyPreference } from "@/components/clinic/pref-form";
+import { OpdPlanColumns } from "@/components/clinic/opd-plan-columns";
 import { OpdExtras } from "@/components/clinic/opd-extras";
 import { notInSchedule, prefState } from "@/components/clinic/round-format";
 import { TeamPanel } from "@/components/clinic/team-panel";
@@ -90,53 +91,60 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
   const openDay = Array.isArray(sp.day) ? sp.day[0] : sp.day;
 
   return (
-    <PageFrame title={TITLE[view]} back={view === "plan" ? { href: "/clinic", label: "Clinic" } : { href: "/opd", label: TITLE.plan }}>
+    <PageFrame title={TITLE[view]} width={view === "plan" ? "default" : "reading"} back={view === "plan" ? { href: "/clinic", label: "Clinic" } : { href: "/opd", label: TITLE.plan }}>
       <WhatIsOpd />
 
       {view === "plan" ? (
         <>
-          {day ? (
-            <div className="flex min-w-0 max-w-2xl flex-col gap-2">
-              <OpdDayCard as="section" d={day} />
-              {day.travel.length ? <TellAdmin send={tellAdminOpdProblem} words="Not right? Tell the admin" /> : null}
-            </div>
-          ) : plan ? (
-            <OpdPlanCard plan={{ ...plan, updates: [] }} onFillIn="/opd?view=availability" cases={false} upcoming={!res.ok} />
-          ) : null}
-          {res.ok ? (
-            <OpdPanel
-              count={false}
-              shown={day?.id}
-              data={res.data}
-              actions={{ chooseBatch }}
-              times={r?.round?.times ?? (team.ok ? team.data.times : undefined)}
-              teamMode={published || Boolean(t?.team)}
-              round={r ? (absent ? "absent" : published ? "published" : "waiting") : null}
-            />
-          ) : (
-            <ClinicNotReady error={res.error} />
-          )}
-          {plan?.updates.length ? (
-            <Closed title="Changes to my days">
-              <ul className="flex min-w-0 flex-col gap-1">
-                {plan.updates.slice(0, 5).map((u) => (
-                  <li key={u.id} className="type-small text-muted-foreground [overflow-wrap:anywhere]">
-                    {u.text}
-                  </li>
-                ))}
-              </ul>
-            </Closed>
-          ) : null}
-          {plan?.schedule?.length ? (
-            <Closed title="See my days in a calendar">
-              <OpdScheduleCalendar days={plan.schedule} />
-            </Closed>
-          ) : null}
-          <RowList>
-            <Row href="/opd?view=papers" icon={<FileUp />} title="My cases" meta={plan ? casesText(plan.cases) : res.ok ? `${res.data.quota.done} of ${res.data.quota.total} cases done` : undefined} />
-            {showForm || form || published || t ? <Row href="/opd?view=availability" icon={<ClipboardCheck />} title="My OPD answers" /> : null}
-            <Row href="/clinic/travel" icon={<Bus />} title="Travel" />
-          </RowList>
+          <OpdPlanColumns
+            card={
+              day ? (
+                <div className="flex min-w-0 flex-col gap-2">
+                  <OpdDayCard as="section" d={day} />
+                  {day.travel.length ? <TellAdmin send={tellAdminOpdProblem} words="Not right? Tell the admin" /> : null}
+                </div>
+              ) : plan ? (
+                <OpdPlanCard plan={{ ...plan, updates: [] }} onFillIn="/opd?view=availability" cases={false} upcoming={!res.ok} />
+              ) : null
+            }
+            links={
+              <RowList>
+                <Row href="/opd?view=papers" icon={<FileUp />} title="My cases" meta={plan ? casesText(plan.cases) : res.ok ? `${res.data.quota.done} of ${res.data.quota.total} cases done` : undefined} />
+                {showForm || form || published || t ? <Row href="/opd?view=availability" icon={<ClipboardCheck />} title="My OPD answers" /> : null}
+                <Row href="/clinic/travel" icon={<Bus />} title="Travel" />
+              </RowList>
+            }
+          >
+            {res.ok ? (
+              <OpdPanel
+                count={false}
+                shown={day?.id}
+                data={res.data}
+                actions={{ chooseBatch }}
+                times={r?.round?.times ?? (team.ok ? team.data.times : undefined)}
+                teamMode={published || Boolean(t?.team)}
+                round={r ? (absent ? "absent" : published ? "published" : "waiting") : null}
+              />
+            ) : (
+              <ClinicNotReady error={res.error} />
+            )}
+            {plan?.updates.length ? (
+              <Closed title="Changes to my days">
+                <ul className="flex min-w-0 flex-col gap-1">
+                  {plan.updates.slice(0, 5).map((u) => (
+                    <li key={u.id} className="type-small text-muted-foreground [overflow-wrap:anywhere]">
+                      {u.text}
+                    </li>
+                  ))}
+                </ul>
+              </Closed>
+            ) : null}
+            {plan?.schedule?.length ? (
+              <Closed title="See my days in a calendar">
+                <OpdScheduleCalendar days={plan.schedule} />
+              </Closed>
+            ) : null}
+          </OpdPlanColumns>
           {res.ok && res.data.extras ? <OpdExtras data={res.data.extras} save={saveInterest} /> : null}
         </>
       ) : null}

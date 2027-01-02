@@ -37,11 +37,12 @@ function step(name: string, from = file): { text: string; run: string } {
 const sh = (script: string, env: Record<string, string>) => spawnSync("bash", ["-e", "-c", script], { env: { PATH: process.env.PATH ?? "", NODE_ENV: "test", ...env }, encoding: "utf8" });
 
 const LIVE_BY_HAND = "if: github.event_name == 'workflow_dispatch' && inputs.api_mode == 'live'";
+const TO_WEBSITE = "if: github.event_name == 'workflow_dispatch' && inputs.to_website == 'yes' && inputs.api_mode == 'live'";
 
 describe("app-android.yml", () => {
   it("publishes only from a live build run by hand", () => {
     const publish = job("publish");
-    expect(publish).toContain(`    ${LIVE_BY_HAND} && (inputs.look != 'next' || inputs.place == 'instead')\n`);
+    expect(publish).toContain(`    ${TO_WEBSITE} && (inputs.look != 'next' || inputs.place == 'instead')\n`);
     expect(publish).toContain("needs: [build, opens]");
     expect(publish).toMatch(/gh release (create|upload) "\$tag"/);
     expect(publish).toContain('apk="out/vibha-psychology-live-${GITHUB_RUN_NUMBER}.apk"');

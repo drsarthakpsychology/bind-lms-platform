@@ -139,19 +139,19 @@ function StudentRow({ r, onOpen }: { r: ClinicOpdBoardRow; onOpen: () => void })
       <button type="button" onClick={onOpen} aria-haspopup="dialog" className="group/row flex min-h-14 w-full min-w-0 items-center gap-3 py-2.5 text-left outline-none transition-colors duration-[var(--ds-state)] hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring md:px-1">
         <span className="grid min-w-0 flex-1 gap-x-6 gap-y-0.5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_minmax(0,0.6fr)_minmax(0,0.8fr)] md:items-center">
           <span className="min-w-0">
-            <span className="block type-small font-semibold [overflow-wrap:anywhere]">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 type-small font-semibold [overflow-wrap:anywhere]">
               {r.name ?? "Student"}
               {r.priority !== "normal" ? (
-                <Tag tone={r.priority === "high" ? "warn" : "quiet"} className="ml-2 align-middle">
+                <Tag tone={r.priority === "high" ? "warn" : "quiet"}>
                   {PRIORITY_LABEL[r.priority]}
                 </Tag>
               ) : null}
               {r.onList === true ? (
-                <Tag tone={r.prefs === "waiting" ? "warn" : "quiet"} className="ml-2 align-middle">
+                <Tag tone={r.prefs === "waiting" ? "warn" : "quiet"}>
                   {r.prefs === "waiting" ? "Preferences: waiting" : "Preferences: filled"}
                 </Tag>
               ) : r.onList === false ? (
-                <Tag className="ml-2 align-middle">Off OPD list</Tag>
+                <Tag>Off OPD list</Tag>
               ) : null}
             </span>
             <span className="block type-caption text-muted-foreground [overflow-wrap:anywhere]">{[r.roll, r.duration?.label].filter(Boolean).join(" · ") || "Details missing"}</span>

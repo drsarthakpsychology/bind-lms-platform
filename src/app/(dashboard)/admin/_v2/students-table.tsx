@@ -333,7 +333,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                       <td className={cn(cell, "hidden xl:table-cell [overflow-wrap:anywhere]")}>
                         {r.cohorts.length ? r.cohorts.map((c) => c.name).join(", ") : <span className="text-muted-foreground">None</span>}
                       </td>
-                      <td className={cell}>{(() => { const v = accountView(r, lockPatch.patches.get(r.id)); return <Status tone={v.tone}>{v.label}</Status>; })()}</td>
+                      <td className={cn(cell, "min-w-24")}>{(() => { const v = accountView(r, lockPatch.patches.get(r.id)); return <Status tone={v.tone}>{v.label}</Status>; })()}</td>
                       <td className={cn(cell, "whitespace-nowrap")}>
                         <Status tone={PRESENCE_TONE[r.presence]}>{r.presence === "now" ? "On now" : ago(r.lastSeen)}</Status>
                       </td>

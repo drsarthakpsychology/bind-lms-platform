@@ -49,11 +49,9 @@ export function PapersList({ data, filters, initialQuery, today }: { data: Clini
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
       <div className="flex min-w-0 flex-col gap-2">
         <ListFinder {...find.bar} total={data.papers.length + (showMissing ? missing.length : 0)} shown={find.rows.length + (showMissing ? missFind.length : 0)} label="Find a student" sticky noun={{ one: "paper", many: "papers" }} more={status} />
-      </div>
-
       {showPapers ? (
         find.rows.length ? (
-          <ul aria-label="Papers" className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+          <ul aria-label="Papers" className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-b border-[var(--ds-hairline)]">
             {find.rows.map((p) => (
               <PaperRow key={p.id} p={p} href={papersHref({ ...filters, paper: p.id, q: find.query.trim() || null })} today={today} />
             ))}
@@ -63,6 +61,7 @@ export function PapersList({ data, filters, initialQuery, today }: { data: Clini
         )
       ) : null}
       {data.cursor && showPapers ? <p className="type-small text-muted-foreground">Showing the newest {data.papers.length}. Narrow by date to see older ones.</p> : null}
+      </div>
 
       {showMissing ? (
         <Block title="Missing papers" count={missFind.length}>

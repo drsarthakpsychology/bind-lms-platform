@@ -66,7 +66,7 @@ export function ProgressV2Body({
           <StatItem value={`${coursePct}%`} label="Course done" />
           <StatItem value={passed} sub={`of ${total}`} label="Tests passed" />
         </StatRow>
-        <ProgressLine pct={coursePct} label="Course done" className="max-w-xl" />
+        <ProgressLine pct={coursePct} label="Course done" />
       </div>
 
       {eligible ? (
@@ -78,7 +78,7 @@ export function ProgressV2Body({
         </Section>
       ) : next ? (
         <Hero
-          className="max-w-2xl [&_h2]:type-h1"
+          className="[&_h2]:type-h1"
           context="Next test"
           title={`Module ${next.num}: ${next.title}`}
           meta={`Pass with ${passMark}% or more. You have read ${next.pct}% of this module.`}
@@ -158,9 +158,9 @@ export function ProgressV2Bones() {
             </span>
           ))}
         </div>
-        <Bone className="h-1.5 w-full max-w-xl rounded-full" />
+        <Bone className="h-1.5 w-full rounded-full" />
       </div>
-      <Bone className="block h-44 w-full max-w-2xl rounded-[var(--ds-radius)]" />
+      <Bone className="block h-44 w-full rounded-[var(--ds-radius)]" />
       <div className="flex min-w-0 flex-col gap-3">
         <Heading w="8rem" />
         <Rows n={5} lead sub />

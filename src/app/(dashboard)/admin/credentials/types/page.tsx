@@ -28,8 +28,6 @@ export default async function TypesPage() {
   const admin = createAdminClient();
   const [types, { data: courses }] = await Promise.all([listAchievements(), admin.from("courses").select("id, title").order("title", { ascending: true })]);
   return (
-    <AdminPage title="Certificate types and badges">
-      <TypesAdmin types={types} courses={(courses ?? []) as { id: string; title: string }[]} modules={moduleFacets()} />
-    </AdminPage>
+    <TypesAdmin types={types} courses={(courses ?? []) as { id: string; title: string }[]} modules={moduleFacets()} />
   );
 }

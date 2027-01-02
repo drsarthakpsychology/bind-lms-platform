@@ -74,7 +74,7 @@ export function OpdDayCard({ d, href, as: As = "li", children }: { d: OpdDayData
   const label = d.date > d.today ? "Next OPD" : "OPD day";
   return (
     <As data-tone="blue" data-size={2} data-opd-day={d.moment} aria-label={As === "section" ? label : undefined} className="ds-tile-cell">
-      <div className="ds-tile ds-tile-start">
+      <div className="ds-tile">
         <span className="ds-tile-top">
           <Stethoscope aria-hidden className="size-5 shrink-0" />
           {href ? (

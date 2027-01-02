@@ -46,18 +46,19 @@ export function StudentProfileV2({ head, tabs, tab, children }: { head: ProfileH
           {" · "}
           {p.email}
           {" · "}
-          <span className="type-num">{telOf(p.mobile)?.words ?? (p.mobile || "No mobile")}</span>
+          <span className="whitespace-nowrap type-num">{telOf(p.mobile)?.words ?? (p.mobile || "No mobile")}</span>
         </>
       }
     >
-      <div className="-mt-2 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="-mt-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
         {p.status ? <Status tone={p.status.tone}>{p.status.label}</Status> : null}
         <Status tone={p.onNow ? "ok" : "quiet"}>{p.onNow ? "On VIBHA now" : `Last seen ${p.lastSeen === "Never" ? "never" : p.lastSeen}`}</Status>
-        <span className="type-small text-muted-foreground">{p.scopeLabel}</span>
-        <span className="flex min-w-0 flex-wrap gap-1">
+        {/* What they can open and their batch stay together, so a batch never stands alone in a line. */}
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="type-small text-muted-foreground">{p.scopeLabel}</span>
           {p.cohorts.length ? (
             p.cohorts.map((c) => (
-              <Link key={c.id} href={`/admin/cohorts/${c.id}`} className="inline-flex min-h-11 items-center rounded outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:min-h-0">
+              <Link key={c.id} href={`/admin/cohorts/${c.id}`} className="-my-2.5 inline-flex min-h-11 items-center rounded outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:my-0 lg:pointer-fine:min-h-0">
                 <Tag>{c.name}</Tag>
               </Link>
             ))
@@ -170,11 +171,11 @@ export function OverviewV2({
           <Block title="Progress">
             <div className="flex min-w-0 flex-col gap-3">
               {progress.available ? <Meter pct={progress.pct} label={`${progress.done} of ${progress.available} lectures`} /> : <p className="type-small text-muted-foreground">No lectures open yet.</p>}
-              <Figures
+              <Facts
                 items={[
-                  { value: week, label: "this week" },
-                  { value: month, label: "in 30 days" },
-                  { value: xp, label: "points in all" },
+                  { label: "This week", value: week },
+                  { label: "In 30 days", value: month },
+                  { label: "Points in all", value: xp },
                 ]}
               />
             </div>
@@ -336,6 +337,8 @@ export function CredentialsV2({ rows, manageHref, notReady, recordHref }: { rows
   return (
     <Block
       title="Certificates"
+      // The link goes under the title where both do not fit, so the title is never broken.
+      className="[&>div:first-child]:flex-wrap [&>div:first-child]:gap-y-0 [&_h2]:shrink-0"
       count={rows.length || undefined}
       action={
         <Link href={manageHref} className={link}>

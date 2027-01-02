@@ -478,7 +478,7 @@ export default async function LessonPage({
         />
       </div>
 
-      <MobileStickyAction offsetForNav className="lg:hidden" meta={lessonPosition ?? undefined}>
+      <MobileStickyAction offsetForNav wide className="lg:hidden" meta={lessonPosition ?? undefined}>
         <LessonNav
           prevHref={prevLesson ? `/courses/${courseId}/lessons/${prevLesson.id}` : null}
           nextHref={continueTarget}

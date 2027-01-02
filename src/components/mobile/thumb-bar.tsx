@@ -54,7 +54,7 @@ export function ThumbBar({
       // The reaction pop-up keeps clear of the bar (reactions/reaction-layer.tsx).
       data-reaction-avoid
       className={cn(
-        "thumb-bar fixed inset-x-0 z-40 border-t-2 border-foreground bg-card px-4 pt-2.5 md:static md:z-auto md:border-0 md:bg-transparent md:p-0",
+        "thumb-bar fixed inset-x-0 z-40 border-t border-[var(--ds-hairline)] bg-card px-4 pt-2.5 md:static md:z-auto md:border-0 md:bg-transparent md:p-0",
         className,
       )}
     >

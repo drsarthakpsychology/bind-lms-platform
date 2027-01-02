@@ -292,7 +292,7 @@ export function TaskBlock({ task, viewerId, compact = false, className }: { task
         </details>
       ) : null}
       <EarlierDecisions list={sub?.earlier} />
-      {task.instructions ? <p className="type-reading whitespace-pre-line text-foreground/90 [overflow-wrap:anywhere]">{task.instructions}</p> : null}
+      {task.instructions ? <p className="max-w-[60ch] type-reading whitespace-pre-line text-foreground/90 [overflow-wrap:anywhere]">{task.instructions}</p> : null}
       {detailBlock}
 
       {!open ? <p className="type-body font-semibold text-muted-foreground">The due time has passed.</p> : null}
