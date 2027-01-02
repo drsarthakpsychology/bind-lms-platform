@@ -37,7 +37,7 @@ export const HOME_CSS = CALL_CSS + String.raw`
 .h-pic img{position:absolute;max-width:none;width:var(--w);height:var(--h);left:calc(50% - var(--w)*.49);top:calc(var(--h)*-.248);mask-image:linear-gradient(#0000,#000 22%)}
 .h-start{position:relative;z-index:2;background:var(--blue)}
 /* with very large letters one under the other, as also the list of what one learns */
-.h-start ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:1px;background:rgb(255 255 255/.35)}
+.h-start ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:rgb(255 255 255/.35)}
 .h-start li{display:grid;background:var(--blue)}
 .h-start a{position:relative;display:grid;align-content:center;gap:2px;min-height:68px;padding:10px 34px 10px var(--side);color:#fff;text-decoration:none}
 .h-start li:nth-child(even) a{padding-left:16px}

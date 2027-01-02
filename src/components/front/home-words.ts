@@ -29,7 +29,7 @@ export const JOIN = [
 /** The six questions asked first; each answer is one line on a phone. All others: /questions. `ids`: old addresses such as /#faculty still lead to the right one. */
 export const answers = (v: FrontView): { q: string; a: string; href: string; ids: string[] }[] => [
   { q: "Will I only watch?", a: "No. You interview, in person.", href: "/psychology-internship", ids: ["programme"] },
-  { q: "Who corrects me?", a: "In person, a psychiatrist or a psychologist.", href: "/doctors", ids: ["doctors", "faculty", "safe"] },
+  { q: "Who corrects me?", a: "A psychiatrist or a clinical psychologist.", href: "/doctors", ids: ["doctors", "faculty", "safe"] },
   { q: "Will my college accept it?", a: "Yes. So far, every college has.", href: "/certificate", ids: ["college", "hours"] },
   { q: "Can I join online?", a: "Yes, live. Patients are in person.", href: "/online", ids: ["online"] },
   { q: "When does it start?", a: v.full ? `${v.start}. Ask for the next one.` : `${v.start ?? "Ask us for the next start"}.${v.seats ? ` ${v.seats}.` : ""}`, href: "/fees#dates", ids: ["week"] },
