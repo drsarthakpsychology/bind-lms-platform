@@ -212,3 +212,20 @@ describe("/admin/task-default", () => {
     expect(r.error?.message).toBe("Tick at least one thing students can send.");
   });
 });
+
+describe("two admins on one task", () => {
+  it("the second save is refused, nothing is written over, and an older app still saves", async () => {
+    const seen = (await read(await readTask(appReq(url, asAdmin), id))).data.rev as string;
+    expect(seen).toBeTruthy();
+    const put = (setup: LessonTaskSetup, rev?: string) => saveTask(appReq(url, { method: "PUT", ...asAdmin, body: { setup, ...(rev ? { rev } : {}) } }), id);
+    const first = await read(await put(quizSetup(), seen));
+    expect(first.status).toBe(200);
+    const was = rows();
+    const second = await read(await put({ ...quizSetup(), instructions: "Something else" }, seen));
+    expect(second.status).toBe(409);
+    expect(second.error!.details).toEqual({ changed: true });
+    expect(rows()).toEqual(was);
+    expect((await put({ ...quizSetup(), instructions: "Something else" }, first.data.task.rev)).status).toBe(200);
+    expect((await put(quizSetup())).status).toBe(200);
+  });
+});

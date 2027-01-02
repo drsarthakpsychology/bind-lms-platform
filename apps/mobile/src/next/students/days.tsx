@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { focusBatch } from "../api/focus";
 import type * as S from "../api/students";
 import { has, patchOne, studentsApi, useBatchList, useCanWrite, useFreeDays, useStudent, useStudentDays } from "../api/students";
-import { Badge, Button, Calendar, Card, changed, Counter, DateField, dayWords, Empty, Field, Group, KeyValue, later, Lines, Load, Notice, open, Panel, Quiet, Round, Row, Screen, Showing, T, timeWords, Toggle, todayIn, type DayMark } from "../kit";
+import { Badge, Button, Calendar, Card, changed, confirmed, Counter, DateField, dayWords, Empty, Field, Group, KeyValue, later, Lines, Load, Notice, open, Panel, Quiet, Round, Row, Screen, Showing, T, timeWords, Toggle, todayIn, type DayMark } from "../kit";
 import { firstOf, many, when, big } from "./logic";
 import { ChoiceWrap } from "./list";
 import { act, LookOnly, messageTo, Some, studentAt, useId } from "./parts";
@@ -101,17 +101,14 @@ function Leave({ d, may, onAway }: { d: S.StudentDays; may: boolean; onAway: (a:
 
 function Opd({ d, id, first, may }: { d: S.StudentDays; id: string; first: string; may: boolean }) {
   const [extra, setExtra] = React.useState(d.extra);
-  const setOn = (on: boolean) => {
-    let back = () => {};
-    later({
+  const setOn = (on: boolean) =>
+    void confirmed({
+      policy: "student.opd",
       word: on ? `${first} does OPD again` : `${first} is off the OPD list`,
       note: on ? undefined : "No cases are asked",
-      show: () => (back = patchOne<S.StudentDays>({ days: id }, (x) => ({ ...x, opd: on }))),
-      back: () => back(),
       run: () => studentsApi.setOpd(id, on, d.batchId ?? ""),
       changes: ["student.batch", "schedule.change"],
     });
-  };
   return (
     <Group title="How they do OPD">
       <Row icon="clinic" title="Does OPD" sub={d.opd ? "On the OPD list" : "Not doing OPD: no cases are asked"} end={<Toggle on={d.opd} off={!may} onChange={setOn} label="Does OPD" />} />
@@ -149,18 +146,17 @@ function DayPanel({ id, r, d, first, may, onClose }: { id: string; r: S.DayRow |
   const [to, setTo] = React.useState<string | null>(null);
   if (!x) return null;
   const partner = d?.partner && x.kind === "opd" && x.title.includes(d.partner.name) ? d.partner : null;
-  const others = partner ? `${first} and ${firstOf(partner.name)} were told` : `${first} was told`;
+  const others = partner ? `${first} and ${firstOf(partner.name)} are told` : `${first} is told`;
   const patch = (f: (rows: S.DayRow[]) => S.DayRow[]) => patchOne<S.StudentDays>({ days: id }, (o) => ({ ...o, rows: f(o.rows) }));
-  const move = () => {
-    if (!to) return;
-    let back = () => {};
-    onClose();
-    later({ word: `Moved to ${dayWords(to, true)}`, note: others, show: () => (back = patch((l) => l.map((y) => (y.id === x.id ? { ...y, date: to } : y)))), back: () => back(), run: () => studentsApi.dayMove(id, x.id, to), changes: "opd.move" });
+  const move = async () => {
+    if (!to) return false;
+    const ok = await confirmed({ policy: "day.move", button: true, word: `Moved to ${dayWords(to, true)}`, note: others, run: () => studentsApi.dayMove(id, x.id, to), changes: "opd.move" });
+    if (ok) onClose();
+    return ok;
   };
   const off = () => {
-    let back = () => {};
     onClose();
-    later({ word: `${dayWords(x.date, true)} is free again`, note: others, show: () => (back = patch((l) => l.filter((y) => y.id !== x.id))), back: () => back(), run: () => studentsApi.dayOff(id, x.id), changes: "opd.move" });
+    void confirmed({ policy: "day.off", ask: { title: `Take ${first} off ${dayWords(x.date, true)}?`, body: `The seat becomes free. ${others}.`, yes: "Take off this day" }, word: `${dayWords(x.date, true)} is free again`, note: others, run: () => studentsApi.dayOff(id, x.id), changes: "opd.move" });
   };
   const fix = async (on: boolean) => {
     onClose();
@@ -204,7 +200,7 @@ function DayPanel({ id, r, d, first, may, onClose }: { id: string; r: S.DayRow |
           {x.kind === "opd" && x.ahead && may ? (
             <>
               <Row icon="calendar" title="Move to another day" sub="Only allowed days are bright" onPress={() => setStep("move")} testID="day-move" />
-              <Row icon="cross" title="Take off this day" sub="The seat becomes free. Undo is there" onPress={off} testID="day-off" />
+              <Row icon="cross" title="Take off this day" sub="The seat becomes free. You are asked first" onPress={off} testID="day-off" />
               {has("dayFixed") ? <Row icon="pin" title="Keep this day fixed" sub="The planner never moves it" end={<Toggle on={x.fixed} onChange={(on) => void fix(on)} label="Keep this day fixed" />} /> : null}
             </>
           ) : null}
@@ -227,7 +223,7 @@ function AwayPanel({ id, batch, was, onClose, first }: { id: string; batch: stri
     if (!was) return;
     let back = () => {};
     onClose();
-    later({ word: "Days away taken off", show: () => (back = patchOne<S.StudentDays>({ days: id }, (o) => ({ ...o, away: o.away.filter((a) => a.id !== was.id) }))), back: () => back(), run: () => studentsApi.setAway(id, { remove: was.id }, batch), changes: "schedule.change" });
+    later({ policy: "away.remove", word: "Days away taken off", show: () => (back = patchOne<S.StudentDays>({ days: id }, (o) => ({ ...o, away: o.away.filter((a) => a.id !== was.id) }))), back: () => back(), run: () => studentsApi.setAway(id, { remove: was.id }, batch), changes: "schedule.change" });
   };
   const save = async () => {
     const ok = await act(() => studentsApi.setAway(id, { id: was?.id, from: from!, to: to ?? from!, reason: why.trim() }, batch), { done: "Saved. The planner looks again", changes: ["schedule.change", "student.edit"] });

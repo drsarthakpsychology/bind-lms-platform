@@ -183,6 +183,19 @@ describe("the number the admin saw", () => {
     expect([await w.done(), w.t().clinic_attendance!.length]).toEqual([6, 1]);
   });
 
+  it("Approve from an older app: a PDF that came after the first tap is read before the next one counts", async () => {
+    const w = world();
+    const { papers } = await w.old(2);
+    // It lists each PDF on its own, so the first case may be named though the second came later.
+    const approve = (now: number) => reviewPaper(w.db, ADMIN, papers[0]!, { decision: "approve" }, now);
+    await expect(approve(NOW + 5000)).rejects.toThrow("The student wrote 2 cases for");
+    w.t().clinic_case_papers![1]!.uploaded_at = new Date(NOW + 6000).toISOString();
+    await expect(approve(NOW + 7000)).rejects.toThrow("newer PDF");
+    expect(await w.done()).toBe(0);
+    expect((await approve(NOW + 8000)).status).toBe("approved");
+    expect(await w.done()).toBe(2);
+  });
+
   it("the student said absent, then sent a PDF: accepting counts it; absent set by an admin stays", async () => {
     const w = world();
     await submitCaseLog(w.db, S, { assignmentId: DAY, cases: 0, absent: true }, NOW);

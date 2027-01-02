@@ -153,8 +153,6 @@ export async function choosePdf(id: string, maxBytes: number, at?: number): Prom
   if (bad) return bad;
   const p = paperStore.get().packs[id];
   if (!p) return null;
-  const twin = p.files.findIndex((x, i) => i !== at && "uri" in x && x.name === f.name && x.size === f.size);
-  if (twin >= 0) return "You added this PDF already. Choose one PDF for each case.";
   const job = newPaperJob();
   let kept: string | null = null;
   try {

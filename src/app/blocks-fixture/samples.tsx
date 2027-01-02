@@ -1,3 +1,4 @@
+import { HomeWeekStrip } from "@/app/(dashboard)/admin/clinic/_ui/home-week";
 import { OpdWeek } from "@/app/(dashboard)/admin/clinic/_ui/opd-week";
 import { OpdWeekWide } from "@/app/(dashboard)/admin/clinic/_ui/opd-week-wide";
 import { OpdSessionSample } from "./opd-session-sample";
@@ -5,8 +6,11 @@ import { ThisWeek } from "@/app/(dashboard)/learn/this-week";
 import { MailV2 } from "@/app/(dashboard)/admin/_v2/mail";
 import { CoursesListV2 } from "@/app/(dashboard)/admin/_v2/courses";
 import { StudentsTableV2 } from "@/app/(dashboard)/admin/_v2/students-table";
-import { StudentNumbers, StudentNumbersLine } from "@/app/(dashboard)/admin/_v2/student-numbers";
+import { StudentNumbersLine } from "@/app/(dashboard)/admin/_v2/student-numbers";
 import { AdminPage, btn } from "@/app/(dashboard)/admin/_v2/kit";
+import { StudentProfileV2 } from "@/app/(dashboard)/admin/_v2/student-profile";
+import { NextStepLink } from "@/components/admin/person-header";
+import { StudentActionRail } from "@/components/admin/student-action-rail";
 import { ClinicToday } from "@/app/(dashboard)/admin/clinic/_ui/overview";
 import { SectionReaderV2 } from "@/components/study/reader-v2";
 
@@ -15,6 +19,12 @@ import { SectionReaderV2 } from "@/components/study/reader-v2";
 async function noop() {
   "use server";
   return { ok: false, error: "Sample page" } as never;
+}
+
+/** The small week of the admin home. */
+export function HomeWeekSample() {
+  const one = (id: string, date: string, name: string, opd: "morning" | null, come: number | null) => ({ id, date, start: "10:00", end: "13:00", name, opd, cancelled: false, come, cohortId: "c", cohort: null });
+  return <HomeWeekStrip load={noop} first={{ monday: "2026-12-21", today: "2026-12-23", items: [one("1", "2026-12-22", "OPD morning", "morning", 3), one("2", "2026-12-23", "Class 9", null, null), one("3", "2026-12-24", "OPD morning", "morning", 2)] }} />;
 }
 
 export function ThisWeekSample() {
@@ -36,7 +46,7 @@ export function OpdWeekSample() {
   ];
   return (
     <AdminPage title="OPD">
-      <OpdWeek days={days} today="2026-12-23" sessionHref={() => "#"} dayHref={() => "#"} canWrite />
+      <OpdWeek days={days} today="2026-12-23" weekHref={() => "#"} sessionHref={() => "#"} dayHref={() => "#"} canWrite />
       <OpdWeekWide days={days} today="2026-12-23" sessionHref={() => "#"} addHref={() => "#"} weekHref={() => "#"} freeAt={(d, b) => (d < "2026-12-24" ? 0 : 4 - (days.find((x) => x.date === d && x.batch === b)?.people.length ?? 4))} canWrite />
     </AdminPage>
   );
@@ -45,12 +55,23 @@ export function OpdWeekSample() {
 const NAMES = ["Aarav Shah", "Anika Verma", "Dev Patel", "Diya Mehta", "Isha Rao", "Kabir Singh", "Meera Nair", "Neel Joshi", "Riya Kapoor", "Zoya Khan"];
 
 export function StudentsSample() {
-  const rows = NAMES.map((name, i) => ({ id: `s${i}`, name, email: `${name.split(" ")[0].toLowerCase()}@example.com`, roll: `VSP-0${40 + i}`, mobile: null, account: i === 4 ? "invited" : "active", presence: (["now", "today", "week", "quiet", "never"] as const)[i % 5], lastSeen: i % 5 === 4 ? null : "2026-12-20T08:00:00Z", cohorts: [{ id: "c", name: "Cohort 2" }], min7: 40 * i, lecturesDone: i * 2, lecturesAvailable: 24, scope: "full", expiresAt: null, flags: i % 5 === 3 ? ["quiet"] : [] }));
+  const rows = NAMES.map((name, i) => ({ id: `s${i}`, name, email: `${name.split(" ")[0].toLowerCase()}@example.com`, roll: `VSP-0${40 + i}`, mobile: i % 3 ? `900000000${i}` : null, account: i === 4 ? "invited" : "active", presence: (["now", "today", "week", "quiet", "never"] as const)[i % 5], lastSeen: i % 5 === 4 ? null : "2026-12-20T08:00:00Z", cohorts: [{ id: "c", name: "Cohort 2" }], min7: 40 * i, lecturesDone: i * 2, lecturesAvailable: 24, scope: "full", expiresAt: null, flags: i % 5 === 3 ? ["quiet"] : [] }));
   return (
-    <AdminPage title="Students" lead={<>9 have signed in, 2 on VIBHA now<StudentNumbersLine details={2} neverIn={1} filtered={false} /></>} actions={<button type="button" className={btn.primary}>Add students</button>}>
-      <StudentNumbers details={2} neverIn={1} filtered={false} />
+    <AdminPage title="Students" lead={<StudentNumbersLine details={2} neverIn={1} filtered={false} />} actions={<button type="button" className={btn.primary}>Add students</button>}>
       <StudentsTableV2 rows={rows as never} cohorts={[{ id: "c", name: "Cohort 2" }]} canWrite />
     </AdminPage>
+  );
+}
+
+export function StudentSample() {
+  return (
+    <StudentProfileV2
+      tab="overview"
+      tabs={["Overview", "Clinic", "Access", "Activity", "Certificates", "Messages"].map((label) => ({ id: label.toLowerCase(), label }))}
+      head={{ id: "s1", name: "Anika Verma", roll: "VSP-041", email: "anika@example.com", mobile: "9000000001", status: { label: "Active", tone: "ok" }, scopeLabel: "Full platform", cohorts: [{ id: "c", name: "Cohort 2" }], lastSeen: "2 h ago", onNow: false, lecturesDone: 4, lecturesAvailable: 24, progressPct: 17, flags: [], isTest: false, next: { label: "Reply to her doubt", why: "It waits since yesterday." }, nextAction: <NextStepLink href="#">Reply</NextStepLink>, actions: <StudentActionRail id="s1" email="anika@example.com" name="Anika Verma" mobile="9000000001" canWrite /> }}
+    >
+      <p className="type-body">Her page goes on here.</p>
+    </StudentProfileV2>
   );
 }
 

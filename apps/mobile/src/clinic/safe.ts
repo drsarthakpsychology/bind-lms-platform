@@ -77,6 +77,7 @@ export function session(v: unknown): C.ClinicSession {
     place: strOr(r.place),
     ...(r.open === true ? { open: true } : {}),
     link: strOr(r.onlineLink) ?? strOr(r.link),
+    ...(strOr(r.recordingLessonId) ? { recording: strOr(r.recordingLessonId)! } : {}),
     compulsory: bool(r.compulsory, !isOpdKind(kind)),
     status: cancelled ? "cancelled" : strOr(r.movedFrom) ? "moved" : "scheduled",
     note: strOr(r.note),
@@ -261,7 +262,7 @@ export function attendance(v: unknown): C.MyAttendance {
   const rows = sortT(arr(r.sessions).filter(mineOnly).map(session))
     .filter((x) => x.mine && (x.mine.state !== "upcoming" || x.mine.notMarked || x.mine.casesSent) && x.mine.state !== "open" && x.status !== "cancelled")
     .reverse()
-    .map((x) => ({ sessionId: x.id, date: x.date, start: x.start, end: x.end, title: x.title || "Session", kind: x.kind, state: x.mine!.state, inAt: x.mine!.inAt, outAt: x.mine!.outAt, late: x.mine!.late, missedOpd: x.mine!.missedOpd, ...(x.mine!.notMarked ? { notMarked: true } : {}), ...(x.mine!.casesSent ? { casesSent: true } : {}), ...(x.mine!.online ? { online: true } : {}), ...(x.mine!.onlineHeld ? { onlineHeld: true } : {}) }));
+    .map((x) => ({ sessionId: x.id, date: x.date, start: x.start, end: x.end, title: x.title || "Session", kind: x.kind, state: x.mine!.state, inAt: x.mine!.inAt, outAt: x.mine!.outAt, late: x.mine!.late, missedOpd: x.mine!.missedOpd, ...(x.mine!.notMarked ? { notMarked: true } : {}), ...(x.mine!.casesSent ? { casesSent: true } : {}), ...(x.mine!.online ? { online: true } : {}), ...(x.mine!.onlineHeld ? { onlineHeld: true } : {}), ...(x.recording ? { recording: x.recording } : {}) }));
   // Every number comes from the server's one shared count. An older server sends no `counted`: fall back to its own numbers.
   const late = num(s.late);
   const leftEarly = num(s.leftEarly);
@@ -306,6 +307,7 @@ export function adminToday(v: unknown, sessions?: unknown): C.AdminClinicToday {
   const note = arr(obj(sessions).notes).map(obj).find((n) => n.date === date);
   return {
     cohorts: arr(r.cohorts).map((c) => ({ ...ref(c), ...(obj(c).ended ? { ended: true } : {}) })).filter((c) => c.id),
+    older: arr(r.older).map(ref).filter((c) => c.id),
     cohortId: strOr(r.cohortId),
     date,
     today,

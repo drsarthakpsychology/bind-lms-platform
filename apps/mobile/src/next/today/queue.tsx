@@ -1,18 +1,20 @@
+import { useQuery } from "@tanstack/react-query";
 import { useIsFocused, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
 import type { TodayKind } from "@/api/contract-today";
-import { isGone, useTodayNow, wayOf, type Card, type TodayData } from "@/next/api/today";
-import { Blocks, BlueCard, Burst, Button, Card as White, Empty, Facts, goBack, Load, Notice, Quiet, Round, Screen, Showing, Skeleton, Soch, Stack, SwipeRow, T, useLook } from "@/next/kit";
+import { isGone, todayQuery, useTodayNow, wayOf, type Card, type TodayData } from "@/next/api/today";
+import { Blocks, BlueCard, Burst, Button, Card as White, Empty, Facts, goBack, Load, Notice, open, Quiet, Round, Screen, Showing, Skeleton, Soch, Stack, SwipeRow, T, useLook } from "@/next/kit";
 import { GLIDE } from "@/next/kit/tokens";
 import { Acts, useDecide, type Way } from "./decide";
 import { Extra, FrontCard } from "./face";
+import { RecordScreen } from "./record";
 import { chooseWay, wayOfPage, WaySwitch, type Way as Shown } from "./view";
 import { WaitList, type Tab } from "./waiting";
 import { placeStore } from "./place";
-import { brief, cap, clockOf, KIND, kindTitle, nameOf } from "./words";
+import { brief, cap, KIND, kindTitle, nameOf } from "./words";
 import { timeWords } from "@/next/kit/date";
 
 const HOME = "/admin/home";
@@ -27,7 +29,7 @@ const LONG = 20;
  */
 export function Queue({ list }: { list?: boolean }) {
   const q = useTodayNow();
-  const p = useLocalSearchParams<{ kind?: string; key?: string; one?: string; tab?: string }>();
+  const p = useLocalSearchParams<{ kind?: string; key?: string; one?: string; tab?: string; batch?: string }>();
   const liked = wayOfPage.use((s) => s.queue);
   const [here, setHere] = React.useState<Shown | null>(list ? "list" : p.key ? "one" : null);
   const [kind, setKind] = React.useState<TodayKind | null>(p.kind && p.kind in KIND ? (p.kind as TodayKind) : null);
@@ -38,10 +40,10 @@ export function Queue({ list }: { list?: boolean }) {
     setStart(null);
     chooseWay("queue", w);
   };
-  if ((here ?? liked) === "list") return <WaitList kind={kind} setKind={setKind} tab={p.tab === "later" || p.tab === "done" ? (p.tab as Tab) : "waiting"} top={<WaySwitch way="list" onChange={pick} />} />;
+  if ((here ?? liked) === "list") return <WaitList kind={kind} setKind={setKind} batch={p.batch} tab={p.tab === "later" || p.tab === "done" ? (p.tab as Tab) : "waiting"} top={<WaySwitch way="list" onChange={pick} />} />;
   if (q.data && p.key && p.one === "1") return <Alone d={q.data} at={p.key} refetch={() => q.refetch()} />;
   return q.data ? (
-    <Line d={q.data} kind={kind} setKind={setKind} start={start} refetch={() => q.refetch()} top={<WaySwitch way="one" onChange={pick} />} />
+    <Line d={q.data} batch={p.batch} kind={kind} setKind={setKind} start={start} refetch={() => q.refetch()} top={<WaySwitch way="one" onChange={pick} />} />
   ) : (
     <Screen title="One thing" back={HOME} still>
       <Load q={q} what="the newest list" skeleton={<Skeleton kind="blue" />}>
@@ -57,11 +59,14 @@ type Ghost = { c: Card; way: Way; id: number };
 
 /** One thing out of the list: answered or put off, and the list is there again without it. */
 function Alone({ d, at, refetch }: { d: TodayData; at: string; refetch: () => unknown }) {
-  const found = d.cards.find((c) => c.key === at);
+  const here = d.cards.find((c) => c.key === at) ?? d.later.find((c) => c.key === at);
+  const out = !here && isGone(at);
+  // One batch is picked on Today, and this is of another one.
+  const all = useQuery({ ...todayQuery(null), enabled: !here && !out && d.cohortId !== null });
+  const found = here ?? (isGone(at) ? undefined : all.data?.cards.find((c) => c.key === at));
   const [kept, setKept] = React.useState(found ?? null);
   if (found && found !== kept) setKept(found);
   const front = useIsFocused();
-  const out = !found && isGone(at);
   const left = React.useRef(false);
   React.useEffect(() => {
     if (!out || !front || left.current) return;
@@ -70,23 +75,20 @@ function Alone({ d, at, refetch }: { d: TodayData; at: string; refetch: () => un
   }, [out, front]);
   const c = found ?? kept;
   if (c && (found || out)) return <One c={c} d={d} place={cap(KIND[c.kind].one)} done={0} total={1} kind={null} onAll={() => undefined} taken={false} knock={null} refetch={refetch} back={LIST} />;
-  const was = d.done.items.find((x) => x.key === at);
-  return (
-    <Screen title="Already answered" back={LIST} still>
-      <Empty title={was ? `Done at ${timeWords(clockOf(was.at))}` : "This one is not waiting any more"} pose="win" button="Back to the list" onPress={() => goBack(LIST)}>
-        {was ? "You answered it already. It is under Done today." : "Somebody answered it, or the student took it back."}
-      </Empty>
-    </Screen>
-  );
+  // Answered before: who asked, what, and what was decided.
+  return <RecordScreen of={{ key: at }} back={LIST} />;
 }
 
-function Line({ d, kind, setKind, start, refetch, top }: { d: TodayData; kind: TodayKind | null; setKind: (k: TodayKind | null) => void; start: string | null; refetch: () => unknown; top: React.ReactNode }) {
-  const cards = React.useMemo(() => (kind ? d.cards.filter((c) => c.kind === kind) : d.cards), [d.cards, kind]);
+function Line({ d, batch, kind, setKind, start, refetch, top }: { d: TodayData; /** From a notice: the things of this batch come first. */ batch?: string; kind: TodayKind | null; setKind: (k: TodayKind | null) => void; start: string | null; refetch: () => unknown; top: React.ReactNode }) {
+  const cards = React.useMemo(() => {
+    const list = kind ? d.cards.filter((c) => c.kind === kind) : d.cards;
+    return batch ? [...list.filter((c) => c.batch?.id === batch), ...list.filter((c) => c.batch?.id !== batch)] : list;
+  }, [d.cards, kind, batch]);
   const [total0] = React.useState(cards.length);
   const [done, setDone] = React.useState(0);
   // The card in front never moves by itself: what is new joins behind.
   const [front, setFront] = React.useState<Card | null>(() => cards.find((c) => c.key === start) ?? (start ? null : (cards[0] ?? null)));
-  const [missed, setMissed] = React.useState(() => !!start && !front);
+  const [missed] = React.useState(() => !!start && !front);
   const [stop, setStop] = React.useState<Card | null>(null);
   const [ghost, setGhost] = React.useState<Ghost | null>(null);
   const [end, setEnd] = React.useState(false);
@@ -151,16 +153,8 @@ function Line({ d, kind, setKind, start, refetch, top }: { d: TodayData; kind: T
   const left = cards.length;
   const place = done + left > 1 ? `${done + 1} of ${done + left}` : "One thing";
   if (end || (!front && !stop && !missed && !cards.length)) return <TheEnd d={d} kind={kind} done={done} left={d.counts.waiting} onMore={() => (setKind(null), setEnd(false), setFront(d.cards[0] ?? null))} />;
-  if (missed) {
-    const was = d.done.items.find((x) => x.key === start);
-    return (
-      <Screen title="Already answered" back={HOME} still>
-        <Empty title={was ? `Done at ${timeWords(clockOf(was.at))}` : "This one is not waiting any more"} pose="win" button={cards.length ? "See what waits" : "Back"} onPress={() => (cards.length ? (setMissed(false), setFront(cards[0]!)) : goBack(HOME))}>
-          {was ? "You answered it already. It is under Done today." : "Somebody answered it, or the student took it back."}
-        </Empty>
-      </Screen>
-    );
-  }
+  // Answered before, or of another batch: that one thing, by itself.
+  if (start && !front && !stop && !end && missed) return <Alone d={d} at={start} refetch={refetch} />;
   if (stop) {
     const n = d.counts.byKind[stop.kind] ?? cards.length;
     return (
@@ -227,17 +221,10 @@ function One({ c, d, place, done, total, kind, onAll, taken, knock, refetch, top
         dock={taken || !(x.main ?? x.second.length) ? undefined : <Acts x={x} />}
       >
         {top}
-        {/* Not beside the title: there stands Undo for ten seconds. */}
+        {/* How far he is, and the three dots of this card. */}
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: -4, marginBottom: -4 }}>
           <View style={{ flex: 1 }}>{total > 1 ? <Blocks kind="points" of={total} done={done} label={`${done} of ${total} done`} /> : only}</View>
-          {x.canLater && !taken ? (
-            <View style={{ minWidth: 86 }}>
-              <Quiet onPress={x.later} testID="later-button">
-                Later
-              </Quiet>
-            </View>
-          ) : null}
-          {x.more.length && !taken ? <Round icon="more" label="More" onPress={x.openMore} testID="more-button" /> : null}
+          {(x.more.length || x.canLater) && !taken ? <Round icon="more" label="More" onPress={x.openMore} testID="more-button" /> : null}
         </View>
         {total > 1 ? only : null}
         {knock}
@@ -312,7 +299,7 @@ function TheEnd({ d, kind, done, left, onMore }: { d: TodayData; kind: TodayKind
   if (!done)
     return (
       <Screen title="Nothing waits for you" back={HOME} still>
-        <Empty title="All quiet" button="Back" onPress={back}>
+        <Empty title="All quiet" button="See what is done" onPress={() => open(`${LIST}?tab=done`)}>
           Papers, leaves and calls come here by themselves.
         </Empty>
       </Screen>

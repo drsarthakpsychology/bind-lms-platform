@@ -1,9 +1,9 @@
 import "server-only";
 import { z } from "zod";
-import type { ClinicAdminDayTaps, ClinicAdminDayUndoBody, ClinicAdminDayUndoResult, ClinicBatch, ClinicDayPartner, ClinicDayQuestion, ClinicLeftWhenBody, ClinicOpdDayAnswer, ClinicOpdDayLife, ClinicOpdDayTapBody } from "@/lib/app-api/contract";
+import type { ClinicAdminDayReachedBody, ClinicAdminDayTaps, ClinicAdminDayUndoBody, ClinicAdminDayUndoResult, ClinicBatch, ClinicDayPartner, ClinicDayQuestion, ClinicLeftWhenBody, ClinicOpdDayAnswer, ClinicOpdDayLife, ClinicOpdDayTapBody } from "@/lib/app-api/contract";
 import { tableMissing } from "@/lib/app-api/devices";
 import { ApiFail } from "@/lib/app-api/respond";
-import { assertSandbox, loadSettings, must, namesOf, type Db } from "./data";
+import { assertSandbox, fetchAll, loadSettings, must, namesOf, type Db } from "./data";
 import { readPairs } from "./engine/pairs";
 import { daysOffCovers, type DaysOffRow } from "./leave";
 import { assertCohortOpen } from "./papers/records";
@@ -33,6 +33,8 @@ import type { AssignmentRow, LeaveRow, SessionRow } from "./types";
  */
 
 export const DAY_NOT_READY = "This is not switched on yet. It starts once the OPD day database update is run.";
+/** An admin's mark must say that an admin made it, so it waits for its own database step. */
+export const MARK_NOT_READY = "Not switched on yet. It starts once the database update for it is run. The student can still tap it in the app.";
 export const UNDO_MIN = 30;
 /** Running late that arrives later than this helps nobody. */
 const LATE_FRESH_MS = 10 * 60_000;
@@ -51,6 +53,7 @@ export const dayTapSchema = z.discriminatedUnion("action", [
 ]);
 export const leftWhenSchema = z.union([z.object({ ...base, leftAt: z.string().regex(TIME_RE) }).strict(), z.object({ ...base, notThere: z.literal(true) }).strict()]);
 export const adminDayUndoSchema = z.object({ cohortId: z.string().uuid(), userId: z.string().uuid(), date: base.date, what });
+export const adminDayReachedSchema = adminDayUndoSchema.omit({ what: true });
 
 type Row = {
   cohort_id: string; user_id: string; day: string;
@@ -58,6 +61,8 @@ type Row = {
   left_at: string | null; left_got: string | null; left_later: boolean; not_there: boolean;
   late_minutes: 10 | 20 | 30 | null; late_until: string | null; late_at: string | null; late_got: string | null;
   keys: string[]; rev: number;
+  /** Who said it for the student, and for which reached time (2027_01_02_day_reached_by_admin.sql). Another time means it is old. */
+  reached_mark?: { by: string; at: string } | null;
 };
 type Patch = Partial<Omit<Row, "cohort_id" | "user_id" | "day" | "keys" | "rev">>;
 type Held = { user_id: string; held_reason: string | null; held_time: string | null; held_at: string | null };
@@ -96,6 +101,16 @@ async function tapsOf(db: Db, cohortIds: readonly string[], day: string, userIds
   return soft((await (userIds ? q.in("user_id", [...userIds]) : q)) as Res<Row[]>, []);
 }
 
+/** What everyone said on the days of a batch, by `user|day`, for lists. Empty before the database step, and when it cannot be read. */
+export async function tapsBetween(db: Db, cohortId: string, from: string, to: string): Promise<Map<string, ClinicAdminDayTaps>> {
+  try {
+    const rows = await fetchAll<Row>(() => db.from("clinic_day_taps").select("*").eq("cohort_id", cohortId).gte("day", from).lte("day", to).order("day").order("user_id"));
+    return new Map(rows.map((r) => [`${r.user_id}|${r.day}`, adminTaps(r, undefined)]));
+  } catch {
+    return new Map();
+  }
+}
+
 /** "I am held up" from older app versions (travel.ts): the same news. Quiet when unreadable. */
 async function heldOf(db: Db, cohortIds: readonly string[], day: string): Promise<Map<string, Held>> {
   const r = (await db.from("clinic_travel").select("user_id, held_reason, held_time, held_at").in("cohort_id", [...cohortIds]).eq("day", day).not("held_at", "is", null)) as Res<Held[]>;
@@ -113,7 +128,7 @@ function lateOf(row: Row | null, held: Held | undefined): (NonNullable<ClinicAdm
 function adminTaps(row: Row | null, held: Held | undefined): ClinicAdminDayTaps {
   const late = lateOf(row, held);
   return {
-    reached: row?.reached_at && row.reached_got ? { at: same(row.reached_at), arrivedAt: same(row.reached_got) } : null,
+    reached: row?.reached_at && row.reached_got ? { at: same(row.reached_at), arrivedAt: same(row.reached_got), ...(row.reached_mark?.at === same(row.reached_at) ? { byAdmin: true as const } : {}) } : null,
     left: row?.left_at && row.left_got ? { at: same(row.left_at), arrivedAt: same(row.left_got), later: row.left_later } : null,
     notThere: Boolean(row?.not_there),
     late: late ? { minutes: late.minutes, newTime: late.newTime, reason: late.reason, at: late.at } : null,
@@ -195,7 +210,7 @@ export async function getOpdDay(db: Db, userId: string, now: number, date = loca
     end: p.end,
     sessionId: p.session?.id ?? null,
     cancelled: p.session?.status === "cancelled",
-    reached: t.reached ? { ...t.reached, undoUntil: undoUntil(row!.reached_got, now) } : null,
+    reached: t.reached ? { at: t.reached.at, arrivedAt: t.reached.arrivedAt, undoUntil: undoUntil(row!.reached_got, now) } : null,
     left: t.left ? { ...t.left, undoUntil: undoUntil(row!.left_got, now) } : null,
     notThere: t.notThere,
     late: late ? { minutes: late.minutes, newTime: late.newTime, at: late.at, undoUntil: undoUntil(late.got, now) } : null,
@@ -333,6 +348,35 @@ export async function adminUndoTap(db: Db, b: ClinicAdminDayUndoBody, now: numbe
   await assertSandbox([b.cohortId]);
   if ((await tapsOf(db, [b.cohortId], b.date, [b.userId])) === null) throw new ApiFail("unavailable", DAY_NOT_READY, { reason: "not_ready" });
   await change(db, { cohortId: b.cohortId, userId: b.userId, day: b.date }, null, now, (r) => takeBack(r, b.what, () => true, true));
+  const [row, held] = await Promise.all([readRow(db, b.cohortId, b.userId, b.date), heldOf(db, [b.cohortId], b.date)]);
+  return { day: adminTaps(row, held.get(b.userId)) };
+}
+
+/** Is there a place for who marked it (2027_01_02_day_reached_by_admin.sql)? */
+export async function canMarkReached(db: Db): Promise<boolean> {
+  const r = (await db.from("clinic_day_taps").select("reached_mark").limit(1)) as Res<unknown[]>;
+  if (r.error && (tableMissing(r.error) || r.error.code === "42703" || r.error.code === "PGRST204")) return false;
+  must(r, []);
+  return true;
+}
+
+/**
+ * An admin says that a student is there, for example when their phone is empty. The same one row as the student's own
+ * tap, so it is information only. On the day itself, and a tap of the student that is there already stays.
+ */
+export async function adminReached(db: Db, b: ClinicAdminDayReachedBody, actor: string, now: number): Promise<ClinicAdminDayUndoResult> {
+  await assertSandbox([b.cohortId]);
+  await assertCohortOpen(db, b.cohortId, true);
+  if (b.date !== localDate(now)) throw new ApiFail("conflict", "You can only mark this on the day of the OPD.");
+  const p = await placeOf(db, b.userId, b.date);
+  if (!p || p.a.cohort_id !== b.cohortId) throw new ApiFail("conflict", "This student has no OPD today. Reload and look again.");
+  if (p.session?.status === "cancelled") throw new ApiFail("conflict", "This OPD was cancelled.");
+  if (await onLeave(db, b.userId, p)) throw new ApiFail("conflict", "This student is on leave today.");
+  if ((await tapsOf(db, [b.cohortId], b.date, [b.userId])) === null) throw new ApiFail("unavailable", DAY_NOT_READY, { reason: "not_ready" });
+  if (!(await canMarkReached(db))) throw new ApiFail("unavailable", MARK_NOT_READY, { reason: "not_ready" });
+  const at = iso(now);
+  // Who marked it is saved in the same write, so a mark never stands there as the student's own.
+  await change(db, { cohortId: b.cohortId, userId: b.userId, day: b.date }, null, now, (r) => (r?.reached_at ? null : { reached_at: at, reached_got: at, reached_mark: { by: actor, at }, not_there: false }));
   const [row, held] = await Promise.all([readRow(db, b.cohortId, b.userId, b.date), heldOf(db, [b.cohortId], b.date)]);
   return { day: adminTaps(row, held.get(b.userId)) };
 }

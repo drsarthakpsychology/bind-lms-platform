@@ -32,7 +32,7 @@ export function BatchesISee({ batches, canWrite }: { batches: BatchLine[]; canWr
     <>
       {/* One batch has nothing to choose, unless it is switched off now. */}
       {running.length > 1 || running.some((b) => !b.seen) ? (
-        <Block title="Batches I see">
+        <Block id="batches-i-see" title="Batches I see">
           <p className="mb-2 type-small text-muted-foreground">Only ticked batches and their students show in admin. Students keep their own access.</p>
           <ul className={rowList}>
             {running.map((b) => (

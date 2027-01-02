@@ -96,12 +96,13 @@ export function MonthView({ first, opd, today, day: asked, load }: { first: Clin
             <ChevronRight aria-hidden />
           </button>
         </div>
-        <div aria-hidden className="mb-1 grid grid-cols-7 gap-1 text-center type-caption text-muted-foreground min-[380px]:gap-1.5">
+        {/* Every day at least 44 px wide on a phone of 360 px. */}
+        <div aria-hidden className="-mx-1 mb-1 grid grid-cols-7 gap-0.5 text-center type-caption text-muted-foreground min-[400px]:mx-0 min-[400px]:gap-1.5">
           {HEAD.map((h) => (
             <span key={h}>{h}</span>
           ))}
         </div>
-        <ol className="grid grid-cols-7 gap-1 min-[380px]:gap-1.5">
+        <ol className="-mx-1 grid grid-cols-7 gap-0.5 min-[400px]:mx-0 min-[400px]:gap-1.5">
           {monthGrid(month)
             .flat()
             .map((d, i) => {

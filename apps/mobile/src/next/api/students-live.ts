@@ -18,7 +18,8 @@ import { readAdminCases } from "@/clinic/papers";
 import { readBoard, type Board } from "@/clinic/plan";
 import { board as placeBoard, giveDay } from "./opd-live";
 import { courseEndCalls, readAdmin, readLetter } from "@/course-end/api";
-import type * as S from "./students-types";
+import { batchesOfRows, runningFirst, withFacts } from "./students-join";
+import * as S from "./students-types";
 import { dayWords, todayIn } from "../kit/date";
 
 const enc = encodeURIComponent;
@@ -35,40 +36,40 @@ const boards = new Map<string, { at: number; p: Promise<Board | null> }>();
 function board(id: string, now = false): Promise<Board | null> {
   const old = boards.get(id);
   if (old && !now && Date.now() - old.at < 30_000) return old.p;
-  const p = soft<Board | null>(get("/clinic/admin/opd/board", { cohort: id }).then(readBoard), null);
+  return soft<Board | null>(readNow(id), null);
+}
+/** Asked now. The answer is kept for the student's page; a failed one is not, so Try again really tries. */
+async function readNow(id: string): Promise<Board> {
+  const asked = get("/clinic/admin/opd/board", { cohort: id }).then(readBoard);
+  const p = soft<Board | null>(asked, null);
   boards.set(id, { at: Date.now(), p });
-  return p;
+  const b = await asked.catch((e: unknown) => {
+    if (boards.get(id)?.p === p) boards.delete(id);
+    throw e;
+  });
+  return b;
 }
 const forget = () => boards.clear();
 
 const STATE = { upcoming: "soon", active: "running", ended: "ended" } as const;
 async function batchList(): Promise<S.BatchInfo[]> {
   const [c, seen] = await Promise.all([get("/admin/cohorts").then(cohortsFrom), soft(get("/admin/batches").then(batchesFrom), [])]);
-  return c.items.map((b) => ({ id: b.id, name: b.name, state: STATE[b.status], starts: b.starts, ends: b.ends, size: b.members, hidden: seen.some((s) => s.id === b.id && !s.seen) }));
-}
-
-/** In two batches: the one that runs now comes first. The server lists them in no order, and every number here is for the first. */
-const RANK = { running: 0, soon: 1, ended: 2 } as const;
-export function runningFirst<T extends { id: string }>(mine: T[], all: Pick<S.BatchInfo, "id" | "state" | "starts">[]): T[] {
-  if (mine.length < 2) return mine;
-  const of = (x: T) => all.find((b) => b.id === x.id);
-  return [...mine].sort((a, b) => RANK[of(a)?.state ?? "ended"] - RANK[of(b)?.state ?? "ended"] || (of(b)?.starts ?? "").localeCompare(of(a)?.starts ?? ""));
+  return c.items.map((b) => {
+    const tick = seen.find((s) => s.id === b.id);
+    return { id: b.id, name: b.name, state: tick?.ended ? "ended" : STATE[b.status], starts: b.starts, ends: b.ends, size: b.members, hidden: tick?.seen === false };
+  });
 }
 
 const REASON: Record<string, S.ReasonKey> = { attendance: "sessions", quiet: "quiet", cases: "cases", assignments: "tasks" };
-function studentOf(r: AdminStudentRow, b: W.ClinicOpdBoardRow | null, help: { key: string; label: string }[], wrote: string | null, checked: boolean): S.Student {
+/** What the student's own row says. */
+function rowOf(r: AdminStudentRow): S.Student {
   const f = new Set(r.flags);
   const never = r.presence === "never";
-  const reasons: S.Reason[] = help.map((h) => ({ key: REASON[h.key] ?? "tasks", words: h.label }));
-  if (f.has("behind") && !reasons.some((x) => x.key === "lectures")) reasons.push({ key: "lectures", words: `Only ${r.lecturesDone} of ${r.lecturesAvailable} lectures` });
-  const opd = !!b && b.onList !== false && !r.lecturesOnly;
   const fixes: S.Fix[] = [];
   if (f.has("login")) fixes.push("login");
   if (f.has("email-failing")) fixes.push("mail");
   if (f.has("no-mobile") || !r.mobileNumber) fixes.push("mobile");
   if (f.has("no-details")) fixes.push("details");
-  if (opd && !b.next && b.cases.remaining > 0) fixes.push("opdDay");
-  if (opd && b.papers.due > 0) fixes.push("caseCount");
   return {
     id: r.id,
     name: r.name,
@@ -82,21 +83,37 @@ function studentOf(r: AdminStudentRow, b: W.ClinicOpdBoardRow | null, help: { ke
     login: never ? (f.has("login") ? "expired" : "invited") : "in",
     loginDay: null,
     lecturesOnly: r.lecturesOnly,
-    opd,
+    opd: false,
     startsOn: r.joinsOn ?? null,
-    cases: b ? { done: b.cases.done, asked: b.cases.required, extra: b.cases.extra ?? 0 } : null,
-    nextOpd: checked ? (b?.next ? { date: b.next.date, time: null, with: b.travelsWith?.[0] ? { id: b.travelsWith[0].userId, name: b.travelsWith[0].name ?? "their partner" } : null } : null) : undefined,
+    cases: null,
+    nextOpd: undefined,
     sessions: null,
     lectures: { done: r.lecturesDone, open: r.lecturesAvailable },
     lastSeen: r.lastSeen,
     now: r.presence === "now",
-    reasons,
+    reasons: f.has("behind") ? [{ key: "lectures", words: `Only ${r.lecturesDone} of ${r.lecturesAvailable} lectures` }] : [],
     fixes,
     numberUnseen: r.numberUnseen === true,
-    already: wrote ? `You wrote ${short(wrote)}` : null,
-    wrote: !!wrote,
+    already: null,
+    wrote: false,
     oftenLate: false,
   };
+}
+const opdFact = (b: W.ClinicOpdBoardRow): S.OpdFact => ({
+  id: b.userId,
+  onList: b.onList !== false,
+  cases: { done: b.cases.done, asked: b.cases.required, extra: b.cases.extra ?? 0 },
+  left: b.cases.remaining,
+  papersDue: b.papers.due,
+  next: b.next ? { date: b.next.date, with: b.travelsWith?.[0] ? { id: b.travelsWith[0].userId, name: b.travelsWith[0].name ?? "their partner" } : null } : null,
+});
+const helpFacts = (v: unknown): S.HelpFact[] => needHelpFrom(v).students.map((h) => ({ id: h.id, reasons: h.reasons.map((r) => ({ key: REASON[r.key] ?? "tasks", words: r.label })), wrote: h.messaged ?? null }));
+/** Undefined: an older server does not say it. */
+function hiddenFrom(v: unknown): S.HiddenBatches | undefined {
+  if (v === undefined || v === null) return undefined;
+  const h = obj(v);
+  const people = arr(h.people).map(obj).map((p) => ({ id: str(p.id), name: str(p.name, "Student"), email: str(p.email), roll: strOr(p.roll), mobile: strOr(p.mobile), batch: str(p.batch, "a batch") })).filter((p) => p.id);
+  return { batches: arr(h.batches).map(obj).map((b) => ({ id: str(b.id), name: str(b.name, "Batch") })).filter((b) => b.id), students: num(h.students, people.length), people };
 }
 
 const AT_SESSION: Record<string, [string, S.DayRow["tone"]]> = { present: ["Came", "good"], late: ["Came late", "good"], on_leave: ["On leave", "careful"], absent: ["Did not come", "problem"], left_early: ["Left early", "careful"] };
@@ -176,23 +193,26 @@ const RULE_WORD = (c: X.CertType) => c.ruleText || "You give it by hand";
 const issue = (b: S.GiveBody): X.StudioIssueInput => ({ kind: b.kind, title: b.title, heading: b.heading, lead: b.lead, connector: b.connector, citation: b.citation || undefined, issuedOn: b.day, expiresOn: b.ends, signatories: b.signs.map((x) => ({ name: x.name, role: x.role, signatureFrom: x.picture })), recipients: b.people.map((p) => ({ userId: p.id, name: p.name })), email: true, replaces: b.replaces ?? null });
 
 export const liveStudents: S.StudentsSource = {
+  // One read and nothing else: whatever happens to the facts beside the names, the names are there.
   async list() {
-    const [list, batches, help] = await Promise.all([getAll("/admin/students", { limit: 200 }).then(safeStudentList), batchList(), soft(get("/admin/need-help").then(needHelpFrom), null)]);
-    const run = batches.filter((b) => b.state !== "ended");
-    const got = await Promise.all(run.map((b) => board(b.id)));
-    const rows = new Map(got.flatMap((b) => b?.rows ?? []).map((r) => [r.userId, r]));
-    const why = new Map((help?.students ?? []).map((h) => [h.id, h]));
-    const checked = got.every((b) => !!b);
-    const ended = await soft(get("/admin/removal").then(removalFrom), null);
-    const gone = (ended?.people ?? []).filter((p) => p.state === "removed" && p.role === "student");
-    const students = list.items.filter((r) => !gone.some((g) => g.id === r.id)).map((r) => studentOf({ ...r, cohorts: runningFirst(r.cohorts, batches) }, rows.get(r.id) ?? null, why.get(r.id)?.reasons ?? [], why.get(r.id)?.messaged ?? null, checked));
-    const past = gone.map((g): S.Student => ({ id: g.id, name: g.name, photo: null, roll: g.rollNumber, email: g.email ?? "", mobile: null, batches: [], state: "ended", since: India(g.removedAt), login: "in", loginDay: null, lecturesOnly: false, opd: false, startsOn: null, cases: null, nextOpd: undefined, sessions: null, lectures: { done: 0, open: 0 }, lastSeen: null, now: false, reasons: [], fixes: [], already: null, wrote: false, oftenLate: false }));
-    return { students: [...students, ...past], batches, unchecked: [...(checked ? [] : ["cases and OPD days"]), ...(help ? [] : ["who needs help"])] };
+    const raw = obj(await getAll("/admin/students", { limit: 200 }));
+    const list = safeStudentList(raw);
+    const students = list.items.map(rowOf);
+    return { students, batches: batchesOfRows(students, list.cohorts), unchecked: [], hidden: hiddenFrom(raw.hidden), helpKnown: false };
+  },
+  sides: {
+    batches: batchList,
+    help: () => get("/admin/need-help").then(helpFacts),
+    async gone() {
+      const all = removalFrom(await get("/admin/removal")).people.filter((p) => p.state === "removed" && p.role === "student");
+      return all.map((g): S.Student => ({ id: g.id, name: g.name, photo: null, roll: g.rollNumber, email: g.email ?? "", mobile: null, batches: [], state: "ended", since: India(g.removedAt), login: "in", loginDay: null, lecturesOnly: false, opd: false, startsOn: null, cases: null, nextOpd: undefined, sessions: null, lectures: { done: 0, open: 0 }, lastSeen: null, now: false, reasons: [], fixes: [], already: null, wrote: false, oftenLate: false }));
+    },
+    board: async (id) => (await readNow(id)).rows.map(opdFact),
   },
   async one(id) {
     const [{ s, batch, row }, help, det, msgs, certs, visits, asks] = await Promise.all([
       home(id),
-      soft(get("/admin/need-help").then(needHelpFrom), null),
+      soft(get("/admin/need-help").then(helpFacts), null),
       soft(get(`/admin/students/${enc(id)}/details`).then(studentDetailsFrom), null),
       soft(get(`/admin/students/${enc(id)}/messages`).then(studentMessagesFrom), null),
       soft(get("/admin/certificates/issued", { student: id, limit: 50 }).then(certListFrom), null),
@@ -200,8 +220,7 @@ export const liveStudents: S.StudentsSource = {
       soft(get("/admin/course-requests").then(readAdmin), null),
     ]);
     void visits;
-    const h = help?.students.find((x) => x.id === id);
-    const v = studentOf(s, row, h?.reasons ?? [], h?.messaged ?? null, true);
+    const v = withFacts(rowOf(s), row ? opdFact(row) : null, help?.find((x) => x.id === id) ?? null, true);
     const clinic = await clinicOf(id, batch);
     const past = (clinic?.sessions ?? []).filter((x) => !isOpd(x.kind) && x.required && x.my.mark);
     const ask = [...(asks?.waiting ?? []), ...(asks?.working ?? [])].find((a) => a.userId === id && a.kind === "letter");
@@ -374,13 +393,19 @@ export const liveStudents: S.StudentsSource = {
     return { sent, left, url };
   },
   allowPhone: (id) => adminCalls.allowPhoneChange(id),
-  async save(id, w) {
+  async detailsRev(id) {
+    return studentDetailsFrom(await get(`/admin/students/${enc(id)}/details`)).rev;
+  },
+  async save(id, w, rev) {
     let note: string | null = null;
     if (w.email) note = (await adminCalls.saveSignIn(id, { email: w.email })).note;
     if (w.roll) note = (await adminCalls.saveSignIn(id, { rollNumber: w.roll })).note;
     if (w.name !== undefined || w.mobile !== undefined || w.city !== undefined || w.study !== undefined || w.work !== undefined) {
-      const now = studentDetailsFrom(await get(`/admin/students/${enc(id)}/details`)).values;
-      await adminCalls.saveStudentDetails(id, { ...now, ...(w.name !== undefined ? { full_name: w.name } : {}), ...(w.mobile !== undefined ? { phone: w.mobile } : {}), ...(w.city !== undefined ? { city: w.city } : {}), ...(w.study !== undefined ? { qualification: w.study } : {}), ...(w.work !== undefined ? { occupation: w.work } : {}) });
+      const d = studentDetailsFrom(await get(`/admin/students/${enc(id)}/details`));
+      const now = d.values;
+      // `rev`: as it stood when he opened the field. Without it, as it stands now: nothing saved in between is lost.
+      const seen = rev ?? d.rev;
+      await adminCalls.saveStudentDetails(id, { ...now, ...(seen ? { rev: seen } : {}), ...(w.name !== undefined ? { full_name: w.name } : {}), ...(w.mobile !== undefined ? { phone: w.mobile } : {}), ...(w.city !== undefined ? { city: w.city } : {}), ...(w.study !== undefined ? { qualification: w.study } : {}), ...(w.work !== undefined ? { occupation: w.work } : {}) });
     }
     return { note };
   },
@@ -391,7 +416,7 @@ export const liveStudents: S.StudentsSource = {
   askPhoto: (id) => api.post(`/admin/people/${enc(id)}/photo-again`, {}),
   askDetails: missing,
   setNote: missing,
-  remind: (ids, about) => api.post("/admin/messages", { to: "students", userIds: ids, title: about === "papers" ? "Your case papers" : about === "tasks" ? "Your lecture task" : "How are you?", body: about === "papers" ? "Your case papers have not arrived yet. Please send them in VIBHA. If something is in the way, write to me." : about === "tasks" ? "A lecture task is still open. Please send it in VIBHA. If something is in the way, write to me." : "I have not seen you in VIBHA for some days. Is everything fine? Write to me if I can help." }),
+  remind: (ids, about, key) => api.post("/admin/messages", S.remindBody(ids, about), key ? { key } : undefined),
   setOpd: (id, onList, cohortId) => (forget(), api.post("/clinic/admin/opd/list", { cohortId, onList, userIds: [id] } satisfies W.ClinicOpdListBody)),
   async setExtra(id, n, cohortId) {
     const row = (await board(cohortId, true))?.rows.find((r) => r.userId === id);
@@ -542,8 +567,8 @@ export const liveStudents: S.StudentsSource = {
   },
   addEmail: (key, email) => api.post<AddEmailSaved>(`/admin/people/${enc(key)}/add-email`, { email }),
   async paid(key, b) {
-    await adminCalls.markPaid(key, !!b, b?.amount);
-    if (b?.note) await adminCalls.note(key, b.note);
+    // The note goes with the payment: one write, so a second try never leaves half of it.
+    await adminCalls.markPaid(key, !!b, b?.amount, b?.note);
   },
   async emailMany(keys, subject, text) {
     const r = await adminCalls.contactPeople({ keys, subject, text });
@@ -562,4 +587,4 @@ async function dayAct(id: string, row: string, action: "remove" | "move" | "pin"
   forget();
   return api.post("/clinic/admin/opd/days", body);
 }
-export { messageOf };
+export { messageOf, runningFirst };

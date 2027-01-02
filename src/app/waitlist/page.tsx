@@ -10,7 +10,7 @@ import { COHORT, CONTACT, JOIN_STEPS } from "@/components/home/content";
 import { WaitlistForm } from "./waitlist-form";
 
 export const metadata: Metadata = publicPageMeta({
-  title: "Request an invitation",
+  title: "Ask for a call",
   description:
     "Ask to join VIBHA School of Psychology: practical psychology training and supervised internship in Ahmedabad and online. We call you back with your fee and dates.",
   path: "/waitlist",
@@ -20,7 +20,7 @@ export const metadata: Metadata = publicPageMeta({
 export const revalidate = 3600;
 
 /**
- * /waitlist: where every "Request an invitation" button lands. Invite-only,
+ * /waitlist: where every "Ask for a call" button lands. Invite-only,
  * so this captures the request and feeds the WhatsApp/Brevo enrolment flow.
  *
  * Layout: laptops get the short pitch (sticky) beside the form; phones get
@@ -36,7 +36,7 @@ export default function WaitlistPage() {
       <SiteHeader>
         {/* On a phone the menu has the login. */}
         <span className={FRONT_LIVE ? "hidden sm:inline" : undefined}>
-          <SiteHeaderLink href="/login">Sign in</SiteHeaderLink>
+          <SiteHeaderLink href="/login">Log in</SiteHeaderLink>
         </span>
         <SiteMenu path="/waitlist" />
       </SiteHeader>
@@ -48,7 +48,7 @@ export default function WaitlistPage() {
               <span aria-hidden className="size-2 rounded-full border border-foreground bg-primary" />
               {start.byInvitation}
             </p>
-            <h1 className="mt-3 text-display text-foreground">Request an invitation</h1>
+            <h1 className="mt-3 text-display text-foreground">Ask for a call</h1>
             <p className="mt-3 max-w-[46ch] text-body text-muted-foreground">
               Supervised clinical training, from a few weeks to three months or more depending on your track. {COHORT.where}. {start.sentence}
             </p>

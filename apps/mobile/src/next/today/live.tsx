@@ -1,99 +1,136 @@
 import * as React from "react";
+import { View } from "react-native";
 
 import { messageOf } from "@/api/errors";
 import { useStudents } from "@/admin/api";
 import { openLink } from "@/lib/open";
 import { focusBatch } from "@/next/api/focus";
 import { endSession, startSession, type Live, type TodayData } from "@/next/api/today";
-import { Beside, BlueCard, Button, open, Quiet, say, SwipeDeck, type Fact } from "@/next/kit";
+import { Group, open, Options, Panel, Quiet, Round, Row, say, type IconName } from "@/next/kit";
 import { timeWords } from "@/next/kit/date";
-import { cap, clockOf, due, firstName, inside, names, near, plural, short } from "./words";
+import { cap, clockOf, due, firstName, inside, names, near, plural } from "./words";
 
-/** From this long before the planned end the main button is End session. */
+/** From this long before the planned end the button is End. */
 const ENDING_MIN = 10;
 const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 
-/** Something on the live card has to be done now, so the lime button stands there. */
-export function urgent(l: Live | undefined): boolean {
-  return !!l && l.type === "session" && l.state !== "over" && (l.tracking?.canStart === true || (l.state === "now" && l.tracking?.state === "tracking"));
-}
-/** The four cards of Today: running, then next, then what is over today. */
-export const deckOf = (d: TodayData): Live[] => {
+/** What is on: running, then next, then what is over today. */
+export const liveOf = (d: TodayData): Live[] => {
   const ahead = d.live.filter((l) => l.state !== "over");
   return [...ahead.slice(0, 4), ...d.live.filter((l) => l.state === "over")].slice(0, 5);
 };
-
-export function LiveDeck({ d }: { d: TodayData }) {
-  const cards = deckOf(d);
-  const lime = urgent(cards[0]);
-  return (
-    <SwipeDeck
-      testID="live"
-      items={cards}
-      keyOf={(l) => l.id}
-      wide={(l) => l.date === d.today}
-      say={cards.length > 1 ? (i) => `${cap(near(cards[i]?.date ?? d.today, d.today, ""))}${cards[i]?.state === "over" ? ", over" : cards[i]?.state === "now" ? ", now" : ""}` : undefined}
-      row={(l, front) => <LiveCard l={l} d={d} front={front} lime={front && lime} />}
-    />
-  );
-}
-
-function LiveCard({ l, d, front, lime }: { l: Live; d: TodayData; front: boolean; lime: boolean }) {
-  return l.type === "opd" ? <Opd l={l} d={d} front={front} /> : <Session l={l} d={d} front={front} lime={lime} />;
-}
 const firsts = (list: Live["people"], most = 4) => names(list.map((p) => firstName(p.name)), most);
-/** The huge time: "11 am". */
-const big = timeWords;
+type Do = { icon: IconName; word: string; run: () => unknown; net?: boolean };
+type Said = { sub: string; more?: string; /** The one button on the row. */ main?: Do; /** Behind the three dots. */ rest: Do[]; go: () => void };
 
-function Opd({ l, d, front }: { l: Live; d: TodayData; front: boolean }) {
-  const day = () => {
-    if (l.batches.length === 1) focusBatch(l.batches[0]!.id, d.batches.length);
-    open(`/admin/opd?date=${l.date}&half=${l.opdBatch ?? "evening"}`);
-  };
-  const came = l.people.filter((p) => p.reachedAt);
-  const left = l.people.filter((p) => p.leftAt);
-  const late = l.heldUp.filter((h) => !came.some((p) => p.userId === h.userId));
-  const silent = l.people.filter((p) => (p.state === "wait" || p.state === "absent") && !p.reachedAt && !late.some((h) => h.userId === p.userId));
-  const call = useCall();
-  const tone = front && l.state !== "over" ? undefined : l.state === "over" ? "past" : "wait";
-  const base = { icon: "clinic", kind: l.title, onPress: day, fill: true, tone, testID: `live-${l.id}` } as const;
-  if (l.state === "over")
-    return <BlueCard {...base} lead={`Ended at ${timeWords(l.end)}`} big={came.length ? `${came.length} of ${due(l)}` : timeWords(l.end)} facts={[came.length ? { icon: "pin", text: `${came.length} reached, ${left.length} told us they left` } : null, l.papers ? { icon: "paper", text: l.papers.waiting ? `Papers from ${l.papers.waiting} wait for you` : "No papers yet" } : null]} />;
-  if (l.state === "now" && (came.length || late.length))
-    return (
-      <BlueCard
-        {...base}
-        lead={`Have reached, until ${timeWords(l.end)}`}
-        big={`${came.length} of ${due(l)}`}
-        facts={[
-          came.length ? { icon: "pin", text: came.map((p) => `${firstName(p.name)} ${short(p.reachedAt!)}`).join(", ") } : null,
-          ...late.map((h): Fact => ({ icon: "late", text: `${firstName(h.name)} is late, reaches at ${timeWords(h.reachesAt)}${h.reason ? `. ${h.reason}` : ""}` })),
-          silent.length ? { icon: "help", text: `Not heard from: ${firsts(silent)}` } : null,
-          { icon: "info", text: "Attendance comes with the papers" },
-        ]}
-      >
-        <Beside min={8}>
-          {silent.length === 1 || (late.length && !silent.length) ? (
-            <Quiet icon="phone" onPress={() => call((silent[0] ?? late[0])!.userId)}>{`Call ${firstName((silent[0] ?? late[0])!.name)}`}</Quiet>
-          ) : null}
-          <Quiet icon="people" onPress={day}>
-            See who is here
-          </Quiet>
-        </Beside>
-      </BlueCard>
-    );
+/** The classes of today and the next ones, each one small row: the row opens it, one button does what is due now. */
+export function LiveRows({ d }: { d: TodayData }) {
+  const say1 = useSaid(d);
+  const [dots, setDots] = React.useState<Live | null>(null);
+  const [last, setLast] = React.useState<Live | null>(null);
+  if (dots && dots !== last) setLast(dots);
+  const at = dots ?? last;
   return (
-    <BlueCard
-      {...base}
-      lead={l.state === "now" ? `Now, until ${timeWords(l.end)}` : `${cap(near(l.date, d.today, ""))} until ${timeWords(l.end)}`}
-      big={big(l.start)}
-      facts={[{ icon: "people", text: l.people.length ? firsts(l.people) : plural(l.counts.expected, "student") }, ...late.map((h): Fact => ({ icon: "late", text: `${firstName(h.name)} is late, reaches at ${timeWords(h.reachesAt)}` })), l.place ? { icon: "door", text: l.place } : null]}
-    >
-      <Quiet icon="people" onPress={day}>
-        See who comes
-      </Quiet>
-    </BlueCard>
+    <Group title="Classes and OPD">
+      {liveOf(d).map((l) => {
+        const x = say1(l);
+        const { main } = x;
+        return (
+          <Row
+            key={l.id}
+            icon={l.type === "opd" ? "clinic" : "people"}
+            tone={l.state === "over" ? "soft" : undefined}
+            title={l.title}
+            sub={x.sub}
+            more={x.more}
+            onPress={x.go}
+            end={
+              main || x.rest.length ? (
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+                  {main ? (
+                    <Quiet icon={main.icon} onPress={() => void main.run()} needsNet={main.net} testID="live-main">
+                      {main.word}
+                    </Quiet>
+                  ) : null}
+                  {x.rest.length ? <Round icon="more" label={`More for ${l.title}`} onPress={() => setDots(l)} testID={`live-more-${l.id}`} /> : null}
+                </View>
+              ) : undefined
+            }
+            testID={`live-${l.id}`}
+          />
+        );
+      })}
+      <Panel open={!!dots} onClose={() => setDots(null)} title={at?.title ?? ""} testID="live-panel">
+        <Options items={(at ? say1(at).rest : []).map((o) => ({ icon: o.icon, title: o.word, onPress: () => (setDots(null), void o.run()) }))} />
+      </Panel>
+    </Group>
   );
+}
+
+/** What a row says and what can be done with it. */
+function useSaid(d: TodayData): (l: Live) => Said {
+  const call = useCall();
+  const when = (l: Live) => [(l.date === d.today ? "" : `${cap(near(l.date, d.today, ""))}, `) + `${timeWords(l.start)} to ${timeWords(l.end)}`, l.date === d.today ? l.place : null].filter(Boolean).join(". ");
+  const opd = (l: Live): Said => {
+    const go = () => {
+      if (l.batches.length === 1) focusBatch(l.batches[0]!.id, d.batches.length);
+      open(`/admin/opd?date=${l.date}&half=${l.opdBatch ?? "evening"}`);
+    };
+    const came = l.people.filter((p) => p.reachedAt);
+    const late = l.heldUp.filter((h) => !came.some((p) => p.userId === h.userId));
+    const silent = l.people.filter((p) => (p.state === "wait" || p.state === "absent") && !p.reachedAt && !late.some((h) => h.userId === p.userId));
+    const lateWords = late.map((h) => `${firstName(h.name)} is late, reaches at ${timeWords(h.reachesAt)}`).join(". ");
+    if (l.state === "over") return { sub: `Ended at ${timeWords(l.end)}${came.length ? `. ${came.length} of ${due(l)} reached` : ""}`, more: l.papers?.waiting ? `Papers from ${l.papers.waiting} wait for you` : undefined, rest: [], go };
+    if (l.state === "now" && (came.length || late.length)) {
+      const one = silent.length === 1 ? silent[0]! : late.length && !silent.length ? late[0]! : null;
+      return {
+        sub: `${came.length} of ${due(l)} have reached, until ${timeWords(l.end)}`,
+        more: [lateWords, silent.length ? `Not heard from: ${firsts(silent)}` : ""].filter(Boolean).join(". ") || undefined,
+        rest: one ? [{ icon: "phone", word: `Call ${firstName(one.name)}`, run: () => call(one.userId) }] : [],
+        go,
+      };
+    }
+    const who = l.people.length ? firsts(l.people) : plural(l.counts.expected, "student");
+    // Another day is one line: who comes and where stand on its page.
+    return { sub: when(l), more: l.date === d.today ? [who, lateWords].filter(Boolean).join(". ") : undefined, rest: [], go };
+  };
+  const session = (l: Live): Said => {
+    const page = `/admin/session/${encodeURIComponent(l.id)}`;
+    const t = l.tracking;
+    const go = () => open(page);
+    const late = l.people.filter((p) => p.late).length;
+    const leave = l.people.filter((p) => p.state === "leave").length;
+    const out = l.people.filter((p) => p.state === "wait" || p.state === "absent");
+    if (l.state === "over")
+      return {
+        sub: `Ended at ${timeWords(t?.endedAt ? clockOf(t.endedAt) : l.end)}. ${inside(l)} of ${due(l)} were in`,
+        more: out.length ? `Not in: ${firsts(out)}` : undefined,
+        rest: out.length ? [{ icon: "message", word: "Message those who were not in", run: () => open(`/admin/message/new?to=${out.map((p) => encodeURIComponent(p.userId)).join(",")}`) }] : [],
+        go,
+      };
+    if (t?.state === "tracking") {
+      const ending = minutes(l.end) - minutes(clockOf(d.now)) <= ENDING_MIN;
+      const code: Do = { icon: "qr", word: "Show code", run: () => open(`${page}/code`) };
+      const early = l.state === "now" ? l.people.filter((p) => p.outAt) : [];
+      return {
+        sub: `${inside(l)} of ${due(l)} are in, until ${timeWords(l.end)}`,
+        more: [late ? `${late} late` : "", leave ? `${leave} on leave` : "", ...early.slice(0, 2).map((p) => `${firstName(p.name)} left at ${timeWords(clockOf(p.outAt!))}`)].filter(Boolean).join(", ") || undefined,
+        main: !d.canWrite ? undefined : ending ? { icon: "check", word: "End", run: () => endSession(l), net: true } : code,
+        rest: ending && d.canWrite ? [code] : [],
+        go,
+      };
+    }
+    const start = () => startSession(l.id).then(() => open(`${page}/code`), (e: unknown) => say(messageOf(e)));
+    return {
+      sub: l.state === "now" ? [`Should have started at ${timeWords(l.start)}`, l.place].filter(Boolean).join(". ") : when(l),
+      more: l.date === d.today ? `${plural(l.counts.expected, "student")}${leave ? `, ${leave} on leave` : ""}` : undefined,
+      // When its card stands first on Today, Start is there already.
+      main: t?.canStart === true && !d.cards.slice(0, 1).some((c) => c.kind === "sessionStart" && c.about.sessionId === l.id) ? { icon: "play", word: "Start", run: start, net: true } : undefined,
+      rest: [],
+      go,
+    };
+  };
+  return (l) => (l.type === "opd" ? opd(l) : session(l));
 }
 
 /** Calls a student: the number comes from the list of students, never from Today itself. */
@@ -104,87 +141,4 @@ function useCall(): (userId: string) => void {
     if (phone) void openLink(`tel:${phone.replace(/[^+\d]/g, "")}`);
     else say("We have no phone number for them.");
   };
-}
-
-/** The one thing to do now: a lime button on the first card, a quiet one on the others. */
-function Main({ lime, icon, press, word }: { lime: boolean; icon: "play" | "qr" | "check"; press: () => unknown; word: string }) {
-  return lime ? (
-    <Button icon={icon} onPress={press} needsNet testID="live-main">
-      {word}
-    </Button>
-  ) : (
-    <Quiet icon={icon} onPress={() => void press()} needsNet testID="live-main">
-      {word}
-    </Quiet>
-  );
-}
-
-function Session({ l, d, front, lime }: { l: Live; d: TodayData; front: boolean; lime: boolean }) {
-  const page = `/admin/session/${encodeURIComponent(l.id)}`;
-  const t = l.tracking;
-  const late = l.people.filter((p) => p.late).length;
-  const leave = l.people.filter((p) => p.state === "leave").length;
-  const early = l.state === "now" ? l.people.filter((p) => p.outAt) : [];
-  const out = l.people.filter((p) => p.state === "wait" || p.state === "absent");
-  const base = { icon: "people", kind: l.title, to: page, fill: true, testID: `live-${l.id}` } as const;
-  const start = () =>
-    startSession(l.id).then(
-      () => open(`${page}/code`),
-      (e: unknown) => {
-        say(messageOf(e));
-        throw e;
-      },
-    );
-  if (l.state === "over")
-    return (
-      <BlueCard {...base} tone="past" lead={`Ended at ${timeWords(t?.endedAt ? clockOf(t.endedAt) : l.end)}`} big={`${inside(l)} of ${due(l)}`} facts={[out.length ? { icon: "people", text: `Not in: ${firsts(out)}` } : { icon: "check", text: "Everybody was in" }]}>
-        {out.length ? (
-          <Quiet icon="message" onPress={() => open(`/admin/message/new?to=${out.map((p) => encodeURIComponent(p.userId)).join(",")}`)}>
-            Message them
-          </Quiet>
-        ) : null}
-      </BlueCard>
-    );
-  if (t?.state === "tracking") {
-    const ending = minutes(l.end) - minutes(clockOf(d.now)) <= ENDING_MIN;
-    return (
-      <BlueCard
-        {...base}
-        tone={front ? undefined : "wait"}
-        lead={`Are in, until ${timeWords(l.end)}`}
-        big={`${inside(l)} of ${due(l)}`}
-        facts={[
-          late || leave ? { icon: "late", text: [late ? `${late} late` : "", leave ? `${leave} on leave` : ""].filter(Boolean).join(", ") } : null,
-          ...early.slice(0, 2).map((p): Fact => ({ icon: "door", text: `${firstName(p.name)} left at ${timeWords(clockOf(p.outAt!))}` })),
-        ]}
-      >
-        {!d.canWrite ? null : ending ? <Main lime={lime} icon="check" word="End session" press={() => endSession(l)} /> : <Main lime={lime} icon="qr" word="Show code" press={() => open(`${page}/code`)} />}
-        <Beside min={8}>
-          <Quiet icon="people" onPress={() => open(page)}>
-            Who is in
-          </Quiet>
-          {ending && d.canWrite ? (
-            <Quiet icon="qr" onPress={() => open(`${page}/code`)}>
-              Show code
-            </Quiet>
-          ) : null}
-        </Beside>
-      </BlueCard>
-    );
-  }
-  const waits = t?.canStart === true;
-  return (
-    <BlueCard
-      {...base}
-      tone={front ? undefined : "wait"}
-      lead={l.state === "now" ? `Should have started, ${l.place ?? "today"}` : [cap(near(l.date, d.today, "")), l.place].filter(Boolean).join(", ")}
-      big={big(l.start)}
-      facts={[{ icon: "people", text: `${plural(l.counts.expected, "student")}${leave ? `, ${leave} on leave` : ""}` }]}
-    >
-      {waits ? <Main lime={lime} icon="play" word="Start session" press={start} /> : null}
-      <Quiet icon="list" onPress={() => open(page)}>
-        See details
-      </Quiet>
-    </BlueCard>
-  );
 }

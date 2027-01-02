@@ -31,8 +31,8 @@ describe("sign-in form without a connection", () => {
     for (const n of [1, 2]) {
       fireEvent.submit(container.querySelector("form")!);
       await waitFor(() => expect(h.login).toHaveBeenCalledTimes(n));
-      expect(await screen.findByText("Could not sign in. Check your connection and try again.")).toBeInTheDocument();
-      await waitFor(() => expect(screen.getByRole("button", { name: "Sign in" })).not.toBeDisabled());
+      expect(await screen.findByText("Could not log in. Check your connection and try again.")).toBeInTheDocument();
+      await waitFor(() => expect(screen.getByRole("button", { name: "Log in" })).not.toBeDisabled());
       expect(email().value).toBe("asha@example.com");
       expect(password().value).toBe("mango river lamp");
     }
@@ -67,5 +67,5 @@ it("the redirect after a good sign-in is passed on, not shown as an error", () =
   } catch (e) {
     signal = e;
   }
-  expect(() => notSentMessage(signal, "Could not sign in.")).toThrow();
+  expect(() => notSentMessage(signal, "Could not log in.")).toThrow();
 });

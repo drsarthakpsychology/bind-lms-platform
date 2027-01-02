@@ -73,7 +73,13 @@ export function requestCost(l: W.ClinicRequestItem["leaves"]): string | null {
 /* ----------------------------------------------------- one OPD day's cases */
 
 /** One PDF for each case, case 1 first. */
-export const readFiles = (v: unknown): W.ClinicCaseFile[] => arr(v).map(obj).map((f) => ({ paperId: str(f.paperId), name: strOr(f.name), caseNo: typeof f.caseNo === "number" ? f.caseNo : null })).filter((f) => f.paperId);
+export const readFiles = (v: unknown): W.ClinicCaseFile[] => arr(v).map(obj).map((f) => ({ paperId: str(f.paperId), name: strOr(f.name), caseNo: typeof f.caseNo === "number" ? f.caseNo : null, ...(typeof f.fix === "boolean" ? { fix: f.fix, note: strOr(f.note) } : {}) })).filter((f) => f.paperId);
+const DECIDED = ["accepted", "sent_back", "not_accepted", "taken_back", "asked_again"] as const;
+/** What was decided before (nothing from an older server). */
+export const readEarlier = (v: unknown): { earlier?: W.ClinicPaperDecision[] } => {
+  const list = arr(v).map(obj).filter((d) => str(d.at) && DECIDED.includes(d.decision as never));
+  return list.length ? { earlier: list.map((d) => ({ at: str(d.at), decision: d.decision as W.ClinicPaperDecision["decision"], reason: strOr(d.reason), ...(Array.isArray(d.caseNos) ? { caseNos: d.caseNos.filter((n): n is number => typeof n === "number") } : {}) })) } : {};
+};
 /** "Case 2". */
 export const caseName = (f: Pick<W.ClinicCaseFile, "caseNo">, i: number): string => `Case ${f.caseNo ?? i + 1}`;
 /** "3 cases"; says so when there are fewer PDFs than cases (the website's words). */
@@ -96,6 +102,7 @@ export function readVisitCase(v: unknown): W.ClinicVisitCase | null {
     note: strOr(r.note),
     canSend: bool(r.canSend),
     files: readFiles(r.files),
+    ...readEarlier(r.earlier),
     ...(/^\d{4}-\d{2}-\d{2}$/.test(str(r.lastDate)) ? { lastDate: str(r.lastDate) } : {}),
   };
 }

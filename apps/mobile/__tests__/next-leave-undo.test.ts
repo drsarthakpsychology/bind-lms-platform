@@ -4,7 +4,7 @@ import { netStore } from "@/api/online";
 import { queryClient } from "@/api/queries";
 import { api } from "@/auth";
 import { toast } from "@/lib/toast";
-import { deck, leftNow, sessionFace, sessionThing, todayTitle } from "@/next/day/logic";
+import { deck, leftNow, sessionFace, sessionThing, todayNews } from "@/next/day/logic";
 import type { Now } from "@/next/day/now";
 import { leaveSession, undoLeave } from "@/next/day/taps";
 
@@ -18,7 +18,7 @@ describe("the card", () => {
   it("stays in front with Undo for 5 minutes, then it is over", () => {
     expect(leftNow(t, now(4))).toBe(true);
     expect(deck([t], now(4))[0]).toBe(t);
-    expect(todayTitle(t, [t], now(4))).toBe("You have left the session");
+    expect(todayNews(t, [t], now(4))).toBe("");
     expect(sessionFace(t, now(4)).facts[0]).toMatchObject({ undo: "session", text: "By mistake? You can undo it until 12:05 pm" });
     expect(leftNow(t, now(5))).toBe(false);
     expect(sessionFace(t, now(5)).facts.some((f) => f.undo)).toBe(false);

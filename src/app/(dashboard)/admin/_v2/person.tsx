@@ -108,9 +108,9 @@ export type EnquiryV2 = {
 export function EnquiriesV2({ rows, lead }: { rows: EnquiryV2[]; lead: string }) {
   const acts = (r: EnquiryV2) => (
     <span className="flex min-w-0 flex-wrap gap-2">
-      {r.wa ? <a href={r.wa} target="_blank" rel="noopener noreferrer" className={btn.quiet}>WhatsApp</a> : null}
       {r.tel ? <a href={r.tel} className={btn.quiet}>Call</a> : null}
       <Link href={r.emailHref} className={btn.quiet}>Email</Link>
+      {r.wa ? <a href={r.wa} target="_blank" rel="noopener noreferrer" className={btn.quiet}>WhatsApp</a> : null}
       {r.makeHref ? <Link href={r.makeHref} className={btn.quiet}>Make a student</Link> : null}
     </span>
   );

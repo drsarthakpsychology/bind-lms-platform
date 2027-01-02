@@ -33,7 +33,7 @@ import { Pill, StoneList } from "../ui";
  */
 type Visit = W.ClinicVisitCase;
 export const MAX_CASES = 20;
-const PILL = { to_send: { text: "To send", tone: "warn" }, waiting: { text: "Waiting for approval", tone: "info" }, sent_back: { text: "Sent back", tone: "alert" }, accepted: { text: "Present", tone: "ok" } } as const;
+const PILL = { to_send: { text: "To send", tone: "warn" }, waiting: { text: "Kavya checks it", tone: "info" }, sent_back: { text: "Sent back", tone: "alert" }, accepted: { text: "Present", tone: "ok" } } as const;
 
 const ASK: FormField[] = [
   { key: "cases", type: "stepper", label: "How many cases did you take?", required: true },

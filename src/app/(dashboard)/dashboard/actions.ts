@@ -13,7 +13,7 @@ import { normalizeMobile } from "@/lib/phone";
  */
 export async function saveMobileNumber(raw: string): Promise<{ error: string | null }> {
   const profile = await requireSession();
-  if (!profile) return { error: "Not signed in." };
+  if (!profile) return { error: "Not logged in." };
 
   const number = normalizeMobile(raw);
   if (!number) return { error: "Enter a valid mobile number. Outside India, include the country code." };
@@ -35,7 +35,7 @@ export async function saveMobileNumber(raw: string): Promise<{ error: string | n
 /** "Later" in older apps only. It skips nothing any more: the page about the number (src/lib/profile-number) asks all the same. */
 export async function skipMobileNumber(): Promise<{ error: string | null }> {
   const profile = await requireSession();
-  if (!profile) return { error: "Not signed in." };
+  if (!profile) return { error: "Not logged in." };
 
   const supabase = await createClient();
   const { error } = await supabase

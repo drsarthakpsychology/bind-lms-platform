@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 const schema: z.ZodType<AddEmailBody> = z.object({ email: z.string().max(200) });
 
 /** POST /api/app/v1/admin/people/:key/add-email { email }: the email of somebody who gave only a phone number (the website's addEmail; super admin only). */
-export const POST = appRoute<{ key: string }>({ auth: "superAdmin" }, async ({ user, params, body, limitWrite }): Promise<AddEmailSaved> => {
+export const POST = appRoute<{ key: string }>({ auth: "superAdmin", once: true }, async ({ user, params, body, limitWrite }): Promise<AddEmailSaved> => {
   const email = emailOfKey(params.key);
   const b = await body(schema, 1024);
   await limitWrite(`app:people:${user.profile.id}`, 120);

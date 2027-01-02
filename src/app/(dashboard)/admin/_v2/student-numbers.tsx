@@ -1,59 +1,45 @@
 import * as React from "react";
 import Link from "next/link";
-import { FileSignature, KeyRound, Phone, Users } from "lucide-react";
 
-import { Tile, TileGrid } from "@/components/ds";
 import { BlocksSwitch } from "@/components/ds/v2";
 
-/** The same two numbers as short links in the line under the title, from 1280px: the list gets the height. */
 type Numbers = { details: number; neverIn: number; /** The list shows only those with details to fix. */ filtered: boolean; /** Signed in, and still without a mobile number. */ noNumber?: number; /** Have a number, but have not seen the page that says who sees it. Null: not switched on yet. */ notSeen?: number | null; onlyNumber?: boolean; /** Under 18 without a parent's yes, and those nobody asked. Null: not switched on, or not for this admin. */ parent?: { missing: number; ask: number; only: "parent" | "parent-ask" | null } | null };
 
-const line = "inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring xl:min-h-8";
+const line = "inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:min-h-8";
 
+/**
+ * The numbers that lead to a job, as short links in the one line under the title. Most filter the list on this page,
+ * and "Show everyone" turns that off; the last opens the logins. Zero is not said. Who is quiet or behind is not
+ * counted here: that is "Students who need help", one name and one number everywhere.
+ */
 export function StudentNumbersLine({ details, neverIn, filtered, noNumber = 0, onlyNumber = false, parent = null }: Numbers) {
-  const cls = "inline-flex min-h-8 items-center font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
-  const words = (
-    <span className="hidden xl:inline">
-      {filtered || onlyNumber || parent?.only ? <>, <Link href="/admin/students" className={cls}>Show everyone</Link></> : details ? <>, <Link href="/admin/students?filter=details" className={cls}>{details} with details to fix</Link></> : null}
-      {noNumber && !onlyNumber ? <>, <Link href="/admin/students?filter=number" className={cls}>{noNumber} without a number</Link></> : null}
-      {parent?.missing && !parent.only ? <>, <Link href="/admin/students?filter=parent" className={cls}>{parent.missing} without a parent&apos;s yes</Link></> : null}
-      {neverIn ? <>, <Link href="/admin/students/logins" className={cls}>{neverIn} never signed in</Link></> : null}
+  const jobs = [
+    filtered || onlyNumber || parent?.only ? { href: "/admin/students", words: "Show everyone" } : null,
+    details && !filtered ? { href: "/admin/students?filter=details", words: `${details} with details to fix` } : null,
+    noNumber && !onlyNumber ? { href: "/admin/students?filter=number", words: `${noNumber} without a number` } : null,
+    parent?.missing && !parent.only ? { href: "/admin/students?filter=parent", words: `${parent.missing} without a parent\u2019s yes` } : null,
+    parent?.ask && !parent.only ? { href: "/admin/students?filter=parent-ask", words: `${parent.ask} under 18 not asked yet` } : null,
+    neverIn ? { href: "/admin/students/logins", words: `${neverIn} never signed in` } : null,
+  ].filter((x) => x !== null);
+  const words = jobs.length ? (
+    <span className="flex min-w-0 flex-wrap items-center gap-x-4">
+      {jobs.map((j) => (
+        <Link key={j.href} href={j.href} className={line}>
+          {j.words}
+        </Link>
+      ))}
     </span>
-  );
+  ) : null;
   return <BlocksSwitch next={words} old={null} />;
 }
 
-/**
- * Blocks: the two numbers above the student list that lead to a job. The first
- * filters the list on this page (and turns the filter off again), the second
- * opens the logins. Who is quiet or behind is not counted here: that is
- * "Students who need help", one name and one number everywhere. Zero on both: nothing is drawn, the list comes first.
- */
-export function StudentNumbers({ details, neverIn, filtered, noNumber = 0, notSeen = null, onlyNumber = false, parent = null }: Numbers) {
-  const parentTile = parent?.missing || parent?.only === "parent";
-  const any = details || neverIn || filtered || noNumber || onlyNumber || parentTile;
-  if (!any && !notSeen && !parent?.ask && !parent?.only) return null;
-  const tiles = (
-    <TileGrid label="To look at" className="ds-tiles-low ds-tiles-fill lg:grid-cols-2! xl:hidden!">
-      {details || filtered ? <Tile tone={filtered ? "blue" : "wash"} href={filtered ? "/admin/students" : "/admin/students?filter=details"} icon={<Users />} label="Details to fix" big={details} meta={filtered ? "Show everyone" : undefined} /> : null}
-      {noNumber || onlyNumber ? <Tile tone={onlyNumber ? "blue" : "wash"} href={onlyNumber ? "/admin/students" : "/admin/students?filter=number"} icon={<Phone />} label="No number yet" big={noNumber} meta={onlyNumber ? "Show everyone" : undefined} /> : null}
-      {parentTile ? <Tile tone={parent.only === "parent" ? "blue" : "wash"} href={parent.only === "parent" ? "/admin/students" : "/admin/students?filter=parent"} icon={<FileSignature />} label="Parent's yes missing" big={parent.missing} meta={parent.only === "parent" ? "Show everyone" : undefined} /> : null}
-      {neverIn ? <Tile href="/admin/students/logins" icon={<KeyRound />} label="Never signed in" big={neverIn} /> : null}
-    </TileGrid>
-  );
+/** What is only good to know, above the list. */
+export function StudentNumbers({ notSeen = null, parent = null }: Pick<Numbers, "notSeen" | "parent">) {
+  if (!notSeen && parent?.only !== "parent-ask") return null;
   return (
     <>
-      <BlocksSwitch next={any ? tiles : null} old={null} />
-      {notSeen ? <p className="type-small text-muted-foreground">{notSeen === 1 ? "1 student has" : `${notSeen} students have`} not seen the page about their number yet, so their team does not see it.</p> : null}
-      {parent?.only === "parent-ask" ? (
-        <p className="type-small text-muted-foreground">
-          Open a student and answer &ldquo;Under 18 when joining&rdquo;. <Link href="/admin/students" className={line}>Show everyone</Link>
-        </p>
-      ) : parent?.ask && !parent.only ? (
-        <p className="type-small text-muted-foreground">
-          Under 18 when joining: <Link href="/admin/students?filter=parent-ask" className={line}>{parent.ask} not asked yet</Link>
-        </p>
-      ) : null}
+      {notSeen ? <p className="type-small text-muted-foreground">{notSeen === 1 ? "1 number is" : `${notSeen} numbers are`} not shared with the team yet.</p> : null}
+      {parent?.only === "parent-ask" ? <p className="type-small text-muted-foreground">Open a student and answer &ldquo;Under 18 when joining&rdquo;.</p> : null}
     </>
   );
 }

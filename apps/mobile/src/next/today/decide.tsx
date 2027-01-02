@@ -21,6 +21,9 @@ export const useRead = (c: Card): boolean => {
 };
 export const paperId = (c: Card): string => c.key.replace(/^paper:/, "");
 
+/** The id of a PDF, out of its address. */
+const fileId = (path: string): string => decodeURIComponent(/papers\/([^/]+)\/file/.exec(path)?.[1] ?? "");
+
 export type Way = "yes" | "no" | "later";
 /** What stands on a card: one main button, one beside it, the rest behind the dots. */
 export type Act = { id: string; word: string; icon?: IconName; press: () => unknown; tone?: "problem"; off?: string | false; net: boolean };
@@ -119,7 +122,7 @@ export function useDecide(c: Card, d: { now: string; today: string; laterReady: 
   const wide = c.kind === "deletion" ? 2 : 1;
   const second = others.slice(0, wide);
   const more = [...others.slice(wide), ...(c.who ? [student("open", `Open ${first}`, "me", `/admin/student/${encodeURIComponent(c.who.userId)}`)] : [])];
-  if (c.kind === "doubtReport" && c.who) more.push(student("write", `Write to ${first}`, "message", `/admin/message/new?to=${encodeURIComponent(c.who.userId)}`));
+  if (c.kind === "doubtReport" && c.who) more.push(student("write", `Message ${first}`, "message", `/admin/message/new?to=${encodeURIComponent(c.who.userId)}`));
   const canLater = d.laterReady && c.actions.length > 0 && (c.later.length > 0 || !!c.by);
 
   const at = last && "a" in last ? last : null;
@@ -127,7 +130,7 @@ export function useDecide(c: Card, d: { now: string; today: string; laterReady: 
   const nowDay = dayOf(d.now);
   const panels = (
     <>
-      {at?.what === "why" ? <WhyPanel key={at.a.key} ask={askOf(c, at.a, d.today)} open={is("why")} onClose={close} onSend={(note) => finish(at.a, { note })} keep={`today:${c.key}:${at.a.key}`} /> : null}
+      {at?.what === "why" ? <WhyPanel key={at.a.key} ask={askOf(c, at.a, d.today)} open={is("why")} onClose={close} files={c.kind === "paper" && at.a.key === "sendBack" ? c.readFirst.map((f, i) => ({ id: fileId(f.path), title: `Case ${f.caseNo ?? i + 1}` })) : undefined} onSend={(note, wrong) => finish(at.a, { note, ...(wrong.length ? { wrong } : {}) })} keep={`today:${c.key}:${at.a.key}`} /> : null}
       {at?.what === "day" ? <DayPanel c={c} today={d.today} open={is("day")} onClose={close} onPick={(x) => finish(at.a, { day: x })} /> : null}
       {at?.what === "who" && c.kind === "freeSeat" ? (
         <Panel open={is("who")} onClose={close} title="Who gets the seat?" testID="who">

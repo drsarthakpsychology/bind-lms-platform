@@ -7,7 +7,7 @@ export default function Loading() {
     <AdminLoading
       shape={
         <AdminShape title="Online attendance">
-          <TabsShape labels={["Waiting", "Approved", "Not approved", "All", "Mark online"]} />
+          <TabsShape labels={["Waiting", "Accepted", "Declined", "All", "Mark online"]} />
           <RowsShape n={6} />
         </AdminShape>
       }

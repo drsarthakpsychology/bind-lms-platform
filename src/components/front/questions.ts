@@ -98,7 +98,7 @@ export function questionGroups(v: FrontView): Group[] {
         { id: "online-ask", q: "Can I ask questions online?", a: "Yes, live, to the psychiatrist.", say: "doubt interact speak mic" },
         { id: "online-week", q: "How many hours a week is it online?", a: "It changes from week to week. Saturday and Sunday, from 8 am onwards.", say: "weekly time per week" },
         { id: "abroad", q: "I live outside India. Can I join?", a: "Yes, online. Saturday and Sunday, from 8 am India time.", say: "abroad foreign country nri overseas international" },
-        { id: "online-how", q: "How do I join a discussion?", a: "Live on your screen, on a service such as Zoom. You get your sign-in when you have joined.", say: "zoom link meet laptop phone class" },
+        { id: "online-how", q: "How do I join a discussion?", a: "Live on your screen, on a service such as Zoom. You get your login when you have joined.", say: "zoom link meet laptop phone class" },
         { id: "online-missed", q: "I missed a live discussion. What now?", a: `Watch the recording in the app. It stays ${RECORDINGS}.`, say: "recording recorded replay absent" },
       ],
     },
@@ -197,12 +197,12 @@ export function questionGroups(v: FrontView): Group[] {
       id: "app", title: "The app", items: [
         { id: "app", q: "What is in the app?", a: "Your days, cases, recordings and tasks.", say: "application software features platform lms", go: GO.app },
         { id: "phone", q: "Does it work on my phone?", a: "Yes. iPhone, Android or laptop.", say: "ios iphone android download play store laptop computer browser install", go: GO.app },
-        { id: "login", q: "How do I sign in?", a: "With the email you were invited with.", say: "login password account access", go: { href: "/login", label: "Log in" } },
+        { id: "login", q: "How do I log in?", a: "With the email you were invited with.", say: "login password account access", go: { href: "/login", label: "Log in" } },
         { id: "practise", q: "Can I practise without a patient?", a: "Yes, in our app. A new case every day.", say: "practice game quiz simulation case", go: { href: "/free#games", label: "Play the games" } },
         { id: "try-free", q: "Can I try something free first?", a: "Yes. Games, self-checks and calm exercises. No sign-up.", say: "demo trial sample free test", go: GO.games },
         { id: "self-check", q: "What are the free self-checks?", a: "Questionnaires clinicians use. They cannot diagnose, and your answers stay on your phone.", say: "phq gad mood depression anxiety stress quiz personality adhd breathing meditation", go: GO.free },
         { id: "record", q: "May I record or share the videos?", a: "No. You would lose your seat, with no refund.", say: "screenshot download piracy screen share" },
-        { id: "share-login", q: "Can I share my sign-in with a friend?", a: "No. It is for one person.", say: "password sharing account two" },
+        { id: "share-login", q: "Can I share my login with a friend?", a: "No. It is for one person.", say: "password sharing account two" },
       ],
     },
     {

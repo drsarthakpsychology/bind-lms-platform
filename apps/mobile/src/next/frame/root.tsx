@@ -23,7 +23,7 @@ import { setCaptureBlock, useScreenshotRule } from "@/lib/screenshots";
 import "@/lib/sign-out-clean";
 import { soundPlace } from "@/lib/sound";
 import { sweepFiles } from "@/lecture/held-files";
-import { AboveHost, GrowHost, KeyboardRoot, LookProvider, SayHost, useLook } from "@/next/kit";
+import { AboveHost, AskHost, GrowHost, KeyboardRoot, LookProvider, SayHost, useLook } from "@/next/kit";
 import { useShown } from "@/next/kit/motion";
 import { homeHref } from "@/nav/targets";
 import { noticeHref } from "@/next/nav/links";
@@ -174,6 +174,7 @@ function Shell() {
           {gate.low ? <View style={StyleSheet.absoluteFill}>{gate.node}</View> : null}
         </TopLines>
         <GrowHost />
+        <AskHost />
         <AboveHost />
       </View>
       <Watch onTop={setTop} />

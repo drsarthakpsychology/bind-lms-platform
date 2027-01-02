@@ -7,7 +7,8 @@ import { sessionTitle } from "@/clinic/logic";
 import { useOnlineJoined, useSessionQuestion } from "@/next/api/day";
 import { AskLeave, Badge, BlueCard, Button, Card, Empty, Field, goBack, Load, Notice, open, openTab, Quiet, Row, Screen, Skeleton, Stack, T } from "@/next/kit";
 import { hasJoined, useActs } from "./acts";
-import { cantComeHref, clock, isLive, relWord, sessionFace, sessionPhase, sessionThing, onWord, type Phase, type SessionThing, span } from "./logic";
+import { cantComeHref, clock, dayLine, isLive, relWord, sessionFace, sessionPhase, sessionThing, onWord, type Phase, type SessionThing, span } from "./logic";
+import { MissedButton } from "./missed";
 import { answerQuestion } from "./taps";
 import { useDay } from "./use-day";
 
@@ -73,6 +74,8 @@ export function SessionPage() {
           <Button icon={f.button.icon} onPress={() => acts.run(t, f.button.do)} testID="session-main">
             {f.button.word}
           </Button>
+        ) : t.phase === "missed" ? (
+          <MissedButton recording={s.recording} />
         ) : undefined
       }
       testID="session"
@@ -110,7 +113,7 @@ export function SessionPage() {
           ) : null}
         </Card>
       ) : null}
-      {t.phase === "missed" ? <Row icon="people" title="Were you there?" sub="Tell Kavya, he can correct it" to="/help" /> : null}
+      {t.phase === "missed" ? <Row icon="people" title="Were you there?" sub="Tell Kavya, he can correct it" to={`/help/message?about=session&what=${encodeURIComponent(`${sessionTitle(s)}, ${dayLine(t.date)}${t.start === "00:00" ? "" : ` at ${clock(t.start)}`}`)}`} testID="session-was-there" /> : null}
       {over ? <Row icon="list" title="My attendance" sub="What you came to, and what you can still miss" to="/clinic/attendance" /> : null}
       {acts.panels}
       <AskLeave on={answer !== null && !!answer.trim() && answer !== (ask?.answer ?? "")} home="/home">
@@ -124,7 +127,7 @@ function titleOf(t: SessionThing, today: string): string {
   return said[t.phase] ?? (t.date === today ? `Session today at ${clock(t.start)}` : `Session ${onWord(t.date, today)} at ${clock(t.start)}`);
 }
 /** A session of long ago is only known from the attendance list. */
-function fromRow(r: { sessionId: string; date: string; title: string; kind: ClinicSession["kind"]; state: NonNullable<ClinicSession["mine"]>["state"]; inAt: string | null; outAt: string | null; late: boolean; start?: string; end?: string } | undefined): ClinicSession | null {
+function fromRow(r: { sessionId: string; date: string; title: string; kind: ClinicSession["kind"]; state: NonNullable<ClinicSession["mine"]>["state"]; inAt: string | null; outAt: string | null; late: boolean; start?: string; end?: string; recording?: string } | undefined): ClinicSession | null {
   if (!r) return null;
-  return { id: r.sessionId, date: r.date, start: r.start ?? "00:00", end: r.end ?? "00:00", kind: r.kind, title: r.title || sessionTitle({ title: "", kind: r.kind }), place: null, link: null, compulsory: true, status: "scheduled", note: null, cohortIds: [], batch: null, mine: { state: r.state, inAt: r.inAt, outAt: r.outAt, late: r.late, leaveAt: null } };
+  return { id: r.sessionId, date: r.date, start: r.start ?? "00:00", end: r.end ?? "00:00", kind: r.kind, title: r.title || sessionTitle({ title: "", kind: r.kind }), place: null, link: null, ...(r.recording ? { recording: r.recording } : {}), compulsory: true, status: "scheduled", note: null, cohortIds: [], batch: null, mine: { state: r.state, inAt: r.inAt, outAt: r.outAt, late: r.late, leaveAt: null } };
 }

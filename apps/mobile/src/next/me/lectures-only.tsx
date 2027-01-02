@@ -20,7 +20,7 @@ export function LoHome() {
   const to = step ? hrefFor(step.target) : null;
   const update = useUpdateNotice();
   return (
-    <Screen title={q.data?.allDone ? "Everything is watched" : step ? "Carry on here" : "Today"} onRefresh={() => q.refetch()} testID="lo-home">
+    <Screen title="Today" under={q.data?.allDone ? "Everything is watched" : undefined} onRefresh={() => q.refetch()} testID="lo-home">
       {update}
       <Load q={q} skeleton="blue" what="your lectures">
         {(d) => (

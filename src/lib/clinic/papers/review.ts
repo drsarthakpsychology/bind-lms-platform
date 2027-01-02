@@ -11,6 +11,7 @@ import type {
 import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
 import { adminCohort, assertSandbox, namesOf, type Db } from "../data";
+import { isCheckedCase, paperDueOf } from "../case-count";
 import { paperState } from "../opd-store";
 import { isDate, localDate } from "../time";
 import { signedPaperLink, toPaper } from "./docs";
@@ -46,7 +47,7 @@ const DECIDABLE: readonly CasePaperRow["status"][] = ["submitted", "under_review
 
 export const reviewSchema = z
   .object({
-    decision: z.enum(["approve", "changes", "reject"]),
+    decision: z.enum(["approve", "changes", "reject", "take_back"]),
     note: z.string().trim().max(500).optional(),
   })
   .strict();
@@ -112,6 +113,7 @@ export async function listPapers(db: Db, who: Staff, query: PaperQuery, now: num
       if (accepted.has(r.assignment_id) || daySent.has(r.assignment_id) || dayListed.has(r.assignment_id)) continue;
       dayListed.add(r.assignment_id);
     }
+    if (isCheckedCase(r)) continue;
     for (const k of rules.kinds) {
       const ofKind = papers.filter((p) => p.case_id === r.id && p.kind === k);
       const state = paperState(ofKind, r.paper_due_on ?? null, today);
@@ -146,7 +148,7 @@ export async function listPapers(db: Db, who: Staff, query: PaperQuery, now: num
         .map((p) => {
           const r = recById.get(p.case_id)!;
           const n = names.get(p.user_id);
-          return { ...toPaper(p), caseId: p.case_id, userId: p.user_id, name: n?.name ?? null, roll: n?.roll ?? null, caseDate: r.case_date, caseSource: r.source, dueOn: r.paper_due_on ?? null, reviewer: p.reviewer_id ? (reviewers.get(p.reviewer_id)?.name ?? null) : null };
+          return { ...toPaper(p), caseId: p.case_id, userId: p.user_id, name: n?.name ?? null, roll: n?.roll ?? null, caseDate: r.case_date, caseSource: r.source, dueOn: paperDueOf(r), reviewer: p.reviewer_id ? (reviewers.get(p.reviewer_id)?.name ?? null) : null };
         });
   const offset = Math.max(0, Number.parseInt(query.cursor ?? "0", 10) || 0);
   const page = rows.slice(offset, offset + PAGE);
@@ -172,13 +174,14 @@ async function loadPaper(db: Db, paperId: string): Promise<CasePaperRow> {
   return p;
 }
 
-/** GET /clinic/admin/opd/papers/:id/file: a reviewer opens or downloads. A new paper becomes "under review". */
+/** GET /clinic/admin/opd/papers/:id/file: a reviewer opens or downloads. A new paper becomes "under review" and is closed for the student for a while. */
 export async function reviewerFile(db: Db, store: PaperStore, who: Staff, paperId: string, download: boolean, now: number): Promise<ClinicOpdFileLink> {
   const p = await loadPaper(db, paperId);
   await requireStaff(db, who, "opd.papers.review", p.cohort_id);
   const link = await signedPaperLink(db, store, p, who.id, download, now);
-  if (p.status === "submitted") {
-    await db.from("clinic_case_papers").update({ status: "under_review", reviewer_id: who.id, updated_at: new Date(now).toISOString() }).eq("id", p.id).eq("status", "submitted");
+  // Open on the admin's screen: the student cannot change it for READING_MS. Opened again, the time starts anew.
+  if (p.status === "submitted" || p.status === "under_review") {
+    await db.from("clinic_case_papers").update({ status: "under_review", reviewer_id: who.id, updated_at: new Date(now).toISOString() }).eq("id", p.id).in("status", ["submitted", "under_review"]);
   }
   return link;
 }
@@ -208,6 +211,12 @@ export async function reviewPaper(db: Db, who: Staff, paperId: string, body: z.i
   if (!DECIDABLE.includes(p.status)) throw new ApiFail("conflict", p.status === "superseded" ? "A newer version of this paper was uploaded. Review that one." : "This paper has no file yet.");
   const note = body.note?.trim() || null;
   const caseRec = needStep((await db.from("clinic_case_records").select("*").eq("id", p.case_id).maybeSingle()) as Res<CaseRecordRow>, null as CaseRecordRow | null);
+  if (body.decision === "take_back") {
+    if (p.status === "submitted" || p.status === "under_review") throw new ApiFail("conflict", "This paper is already waiting.");
+    if (caseRec?.source === "opd" && caseRec.assignment_id) await (await import("../visit-cases")).takeVisitBack(db, who, p.id, now, notify);
+    else await takePaperBack(db, who, p, caseRec, now, notify);
+    return adminPaperView(db, await loadPaper(db, paperId), caseRec);
+  }
   // The one PDF of an OPD day (23 Dec 2026) also counts the cases and the attendance: older app versions decide it here.
   const visits = await import("../visit-cases");
   if (await visits.isOpenVisitPaper(db, caseRec)) {
@@ -238,9 +247,17 @@ export async function reviewPaper(db: Db, who: Staff, paperId: string, body: z.i
   });
   if (was !== status) {
     const n = decisionNotice(body.decision, p.kind, rec?.case_date ?? localDate(now), note);
-    await notify({ userIds: [p.user_id], title: n.title, text: n.text, sentBy: who.id, link: "/opd" }).catch(() => 0);
+    await notify({ userIds: [p.user_id], title: n.title, text: n.text, sentBy: who.id, link: "/opd?view=papers" }).catch(() => 0);
   }
   return adminPaperView(db, { ...p, ...patch } as CasePaperRow, rec);
+}
+
+/** Undo the decision on a paper that is not of an OPD day: it waits again, and the student hears that nothing is asked of them. */
+async function takePaperBack(db: Db, who: Staff, p: CasePaperRow, rec: CaseRecordRow | null, now: number, notify: Notify): Promise<void> {
+  const r = (await db.from("clinic_case_papers").update({ status: "submitted", reviewer_id: null, reviewed_at: null, review_note: null, updated_at: new Date(now).toISOString() }).eq("id", p.id).eq("status", p.status).select("id")) as Res<{ id: string }[]>;
+  if (r.error?.code === "23505" || !needStep(r, []).length) throw new ApiFail("conflict", "This paper just changed. Reload the list.");
+  await logEvent(db, { cohort_id: p.cohort_id, user_id: p.user_id, entity: "paper", entity_id: p.id, action: "paper_taken_back", actor: who.id, before: { status: p.status }, after: { status: "submitted" } });
+  await notify({ userIds: [p.user_id], title: "Your case paper is waiting again", text: `Your paper for the case on ${fmtDay(rec?.case_date ?? localDate(now))} is looked at again. You do not have to send it again.`, sentBy: who.id, link: "/opd?view=papers" }).catch(() => 0);
 }
 
 /** One paper as the admin list shows it. */
@@ -254,7 +271,7 @@ export async function adminPaperView(db: Db, p: CasePaperRow, rec: CaseRecordRow
     roll: names.get(p.user_id)?.roll ?? null,
     caseDate: rec?.case_date ?? "",
     caseSource: rec?.source ?? "opd",
-    dueOn: rec?.paper_due_on ?? null,
+    dueOn: rec ? paperDueOf(rec) : null,
     reviewer: p.reviewer_id ? (names.get(p.reviewer_id)?.name ?? null) : null,
   };
 }

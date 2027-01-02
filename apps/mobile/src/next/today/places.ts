@@ -9,7 +9,7 @@ const act = (icon: IconName, title: string, sub: string, to: string, also = ""):
 export const FIND_PLACES: Place[] = [
   /* Things to do */
   act("paper", "Read case papers", "Those that wait for you", "/admin/queue?kind=paper", "accept pdf opd cases approve"),
-  act("message", "Write a message", "To one, some or all", "/admin/message/new", "send nudge notice whatsapp remind"),
+  act("message", "Send a message", "To one, some or all", "/admin/message/new", "send nudge notice whatsapp remind"),
   act("mail", "Make a designed email", "With pictures and a test", "/admin/message/email", "newsletter bulk"),
   act("plus", "Add students", "One by one, or a whole list", "/admin/students/add", "invite new spreadsheet login"),
   act("calendar", "Plan a session", "What, when, where and for whom", "/admin/sessions/edit", "discussion class role play add new timetable"),

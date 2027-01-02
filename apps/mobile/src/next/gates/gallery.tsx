@@ -33,7 +33,7 @@ const LIST: { title: string; items: One[] }[] = [
     title: "Coming in",
     items: [
       { id: "welcome", title: "Welcome", sub: "The very first page", page: () => <Welcome /> },
-      { id: "sign-in", title: "Sign in", sub: "Once, with email and password", page: () => <SignIn /> },
+      { id: "sign-in", title: "Log in", sub: "Once, with email and password", page: () => <SignIn /> },
       { id: "forgot", title: "Forgot the password", sub: "Three steps", page: () => <Forgot /> },
       { id: "setup", title: "Choose your password", sub: "From the link in the first email", page: () => <ChoosePassword token="sample" email="ananya.rao@example.com" /> },
       { id: "setup-old", title: "The link is too old", sub: "", page: () => <BadLink why="expired" /> },

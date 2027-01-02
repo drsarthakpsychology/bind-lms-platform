@@ -107,12 +107,12 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
         <BlockMeter done={c.cases.done} total={c.cases.required} />
       </Tile>
     ) : null,
-    tasks ? <Tile key="tasks" size={c || clinic === "failed" || ended || lecturesOnly ? 1 : last} href={tasks.href} icon={<ClipboardCheck />} label="Assignments" title={tasks.meta} /> : null,
+    tasks ? <Tile key="tasks" size={c || clinic === "failed" || ended || lecturesOnly ? 1 : last} href={tasks.href} icon={<ClipboardCheck />} label="Tasks" title={tasks.meta} /> : null,
     c?.form ? <Tile key="form" tone="wash" href="/opd?view=availability" icon={<ClipboardCheck />} label="My OPD answers" title={c.form.title} meta={c.form.meta} /> : null,
     c?.scan && !scanNow ? <Tile key="scan" href="/attendance/scan" icon={<ScanLine />} label="Scan" title={c.scan.title} meta="Opens 30 minutes before" /> : null,
     c?.team ? <Tile key="team" href={MY_TEAM_HREF} icon={<Users />} label="My team" title={c.team.title} meta={c.team.meta} /> : null,
     c ? <Tile key="cant" size={last} art={last === 2 ? "away" : undefined} href={CANT_COME_HREF} prefetch={false} icon={<CalendarX2 />} title="Leave" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null,
-    clinic === "failed" ? <Tile key="failed" size={ended || lecturesOnly ? 1 : last} href="/clinic" icon={<CalendarDays />} label="Clinic" title="Did not load" meta="Try again" /> : null,
+    clinic === "failed" ? <Tile key="failed" size={ended || lecturesOnly ? 1 : last} href="/clinic" icon={<Stethoscope />} label="Clinic" title="Did not load" meta="Try again" /> : null,
     ended || lecturesOnly ? <Tile key="certs" size={last} href="/achievements" icon={<Award />} label="Certificates" title="See what you earned" /> : null,
     help && (help.open || help.call) ? <Tile key="call" href={help.call ? "/calls" : "/calls?open=call"} prefetch={false} icon={<PhoneCall />} label={help.call ? "Your call" : undefined} title={help.call ?? HELP_WORDS.book} meta={help.call ? undefined : HELP_WORDS.bookMeta} /> : null,
     help ? <Tile key="problem" size={help.open || help.call ? 1 : 2} href="/calls?open=problem" prefetch={false} icon={<MessageSquareWarning />} title={HELP_WORDS.problem} meta={HELP_WORDS.problemMeta} /> : null,

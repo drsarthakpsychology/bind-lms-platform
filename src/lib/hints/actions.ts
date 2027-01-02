@@ -26,7 +26,7 @@ export type HintAnswer = { ok: true; give: HintGive; status: HintStatus } | { ok
  */
 export async function askHint(input: HintAsk): Promise<HintAnswer> {
   const me = await currentUser(HINT_GATES);
-  if (!me) return { ok: false, error: "Please sign in again.", status: null };
+  if (!me) return { ok: false, error: "Please log in again.", status: null };
   // Clinic detective: the browser never knows the answer; it is read from the signed deal here.
   // Rx Detective: the case and step are read from the signed run here too.
   const ask: HintAsk | null = input?.game === "detective" ? withDetectiveAnswer(me.id, input) : input?.game === "rx" ? withRxCase(me.id, input) : input?.game === "mse" ? withMseFinding(me.id, input) : input?.game === "ward" ? withWardDecision(me.id, input) : input;

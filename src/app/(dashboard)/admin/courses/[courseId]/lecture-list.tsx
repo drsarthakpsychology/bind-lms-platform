@@ -149,6 +149,8 @@ export function LectureList({
     if (!inFlight.current && timer.current === null) saved.current = server;
   }, [server]);
 
+  /** Says "Moved to" with Undo, once the save has answered. */
+  const moved = React.useRef<(() => void) | null>(null);
   const flush = React.useCallback(async () => {
     timer.current = null;
     if (inFlight.current) {
@@ -162,18 +164,26 @@ export function LectureList({
         const to = latest.current.draft;
         if (!to) break;
         const changes = orderChanges(saved.current, to);
-        if (!changes.length) continue;
+        if (!changes.length) {
+          if (timer.current === null) moved.current?.();
+          continue;
+        }
         const res = await saveLessonOrder(courseId, changes).catch(() => ({ error: "Could not reach the server, so the order was not saved. Check your internet and move it again." }));
         if (res.error) {
           // Back to the last order that saved, drop anything queued, and say what to do.
           if (timer.current !== null) window.clearTimeout(timer.current);
           timer.current = null;
           again.current = false;
+          moved.current = null;
+          toast.dismiss("lecture-order");
           setDraft(saved.current);
+          setSaid("");
           setOrderError(res.error);
           break;
         }
         saved.current = to;
+        // Only now: the order stands in the database. A newer move says its own line after its own save.
+        if (!again.current && timer.current === null) moved.current?.();
       } while (again.current);
     } finally {
       inFlight.current = false;
@@ -204,7 +214,7 @@ export function LectureList({
     timer.current = window.setTimeout(() => void flushNow.current(), SAVE_AFTER_MS);
   }, []);
 
-  /** Show the new order now, save it in a moment, and offer Undo. */
+  /** Show the new order now and save it in a moment. Saved: it says so and offers Undo. */
   const apply = React.useCallback(
     (next: Slot[], id: string, title: string) => {
       const before = slots;
@@ -212,22 +222,28 @@ export function LectureList({
       setOrderError(null);
       setDraft(next);
       setUnsaved(true);
-      queue();
       const where = placeWords(next, id);
-      setSaid(`${title} moved to ${where}.`);
-      toast.success(`Moved to ${where}.`, {
-        id: "lecture-order",
-        duration: 8000,
-        action: {
-          label: "Undo",
-          onClick: () => {
-            setDraft(before);
-            setUnsaved(true);
-            queue();
-            setSaid(`${title} is back at ${placeWords(before, id)}.`);
+      moved.current = () => {
+        moved.current = null;
+        setSaid(`${title} moved to ${where}.`);
+        toast.success(`Moved to ${where}.`, {
+          id: "lecture-order",
+          duration: 8000,
+          action: {
+            label: "Undo",
+            onClick: () => {
+              setDraft(before);
+              setUnsaved(true);
+              moved.current = () => {
+                moved.current = null;
+                setSaid(`${title} is back at ${placeWords(before, id)}.`);
+              };
+              queue();
+            },
           },
-        },
-      });
+        });
+      };
+      queue();
     },
     [slots, queue],
   );

@@ -115,7 +115,7 @@ function usePad() {
   };
   return { value, setValue, shake, state, setState, fault, setFault, no, clean };
 }
-const leftWords = (left: number) => (left === 1 ? "Wrong PIN. One more try, then you sign in again" : `Wrong PIN. ${left} tries left`);
+const leftWords = (left: number) => (left === 1 ? "Wrong PIN. One more try, then you log in again" : `Wrong PIN. ${left} tries left`);
 
 /** Choose a PIN after signing in: once, and once more. */
 export function SetPin() {

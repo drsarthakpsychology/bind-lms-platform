@@ -317,7 +317,7 @@ export function StudentTable({ rows, cohorts, canWrite, initialCohort = "", init
                       <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden><span className="block h-full bg-link" style={{ width: `${pct}%` }} /></span>
                     </div>
                     <div className="flex items-center justify-end gap-1.5">
-                      {canWrite ? <LoginQuick compact email={r.email} name={r.name} /> : null}
+                      
                       <button
                         type="button"
                         onClick={() => setOpen(isOpen ? null : r.id)}

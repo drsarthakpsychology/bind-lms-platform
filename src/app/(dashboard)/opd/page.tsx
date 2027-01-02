@@ -5,7 +5,7 @@ import { Bus, ChevronDown, ClipboardCheck, FileUp } from "lucide-react";
 import { PageFrame, Row, RowList } from "@/components/ds";
 import { CasePapers } from "@/components/clinic/case-papers";
 import { VisitSend } from "@/components/clinic/visit-send";
-import { OpdDayCard, opdDayData } from "@/components/clinic/opd-day-card";
+import { OpdDayCard, opdDayData, withReach } from "@/components/clinic/opd-day-card";
 import { casesText, OpdPlanCard } from "@/components/clinic/opd-plan-card";
 import { TellAdmin } from "@/components/clinic/tell-admin";
 import { OpdScheduleCalendar } from "@/components/clinic/opd-schedule-calendar";
@@ -19,7 +19,7 @@ import { OpdExtras } from "@/components/clinic/opd-extras";
 import { notInSchedule, prefState } from "@/components/clinic/round-format";
 import { TeamPanel } from "@/components/clinic/team-panel";
 import { nowMs } from "@/lib/crm/stages";
-import { chooseBatch, loadMyOpd } from "../_clinic/bridge";
+import { chooseBatch, loadMyOpd, loadMyOpdDay } from "../_clinic/bridge";
 import { askRoundChange, loadMyRound, saveChatLink, saveRoundPref, withdrawRoundChange } from "../_clinic/round-bridge";
 import { askFixedDay, loadMyTeam, withdrawFixedDay } from "../_clinic/team-bridge";
 import { ClinicNotReady } from "../_clinic/not-ready";
@@ -86,7 +86,7 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
   const form = Boolean(r) && state !== "published" && !plan;
   const av = plan?.availability;
   const showForm = Boolean(av && (av.datesSet === false || av.canEdit || av.canEditDetails || av.locked));
-  const day = res.ok ? opdDayData(res.data.visits, nowMs()) : null;
+  const day = res.ok ? await withReach(opdDayData(res.data.visits, nowMs()), loadMyOpdDay) : null;
   const openDay = Array.isArray(sp.day) ? sp.day[0] : sp.day;
 
   return (

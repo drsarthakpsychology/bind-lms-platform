@@ -113,7 +113,7 @@ function Hero() {
               <div className={s.ctaRow}>
                 <Magnetic>
                   <Link href={LINKS.apply} data-funnel="home-hero" className={`${s.btn} ${s.btnLime} ${s.btnLg}`}>
-                    Request an invitation <span aria-hidden>→</span>
+                    Ask for a call <span aria-hidden>→</span>
                   </Link>
                 </Magnetic>
                 <Magnetic>
@@ -630,7 +630,7 @@ function FeesJoin() {
             <div className={s.joinBtns}>
               <Magnetic>
                 <Link href={LINKS.apply} data-funnel="home-fees" className={`${s.btn} ${s.btnLime}`}>
-                  Request an invitation <span aria-hidden>→</span>
+                  Ask for a call <span aria-hidden>→</span>
                 </Link>
               </Magnetic>
               <a href={CONTACT.phoneHref} className={`${s.btn} ${s.btnWhite}`}>
@@ -945,7 +945,7 @@ function Closing() {
         <div className={s.ctaRow}>
           <Magnetic>
             <Link href={LINKS.apply} data-funnel="home-final" className={`${s.btn} ${s.btnLime} ${s.btnLg}`}>
-              Request an invitation <span aria-hidden>→</span>
+              Ask for a call <span aria-hidden>→</span>
             </Link>
           </Magnetic>
           <Magnetic>
@@ -1049,7 +1049,7 @@ function Footer() {
               <a href={CONTACT.phoneHref}>{LEGAL.phone}</a>
             </li>
             <li>
-              <Link href={LINKS.apply}>Request an invitation</Link>
+              <Link href={LINKS.apply}>Ask for a call</Link>
             </li>
             <li>
               <Link href={LINKS.login}>Student login</Link>
@@ -1061,7 +1061,7 @@ function Footer() {
         <p>
           Cookies: only what&apos;s needed to run the site. See the <Link href="/policies/cookies">Cookie Policy</Link>.
         </p>
-        <p>© 2026 VIBHA School of Psychology&nbsp;· Ahmedabad, India</p>
+        <p>© {new Date().getFullYear()} VIBHA School of Psychology&nbsp;· Ahmedabad, India</p>
       </div>
     </footer>
   );
@@ -1091,7 +1091,7 @@ export function HomePage() {
               Pick a disorder <span aria-hidden data-dir="down">↓</span>
             </a>
             <Link href={LINKS.apply} className={`${s.btn} ${s.btnLime} ${s.btnSm}`}>
-              Request an invitation
+              Ask for a call
             </Link>
           </div>
         </JourneyScene>

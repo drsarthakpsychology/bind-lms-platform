@@ -30,7 +30,7 @@ describe("Assignments page", () => {
   });
   it("says so plainly when there is nothing", async () => {
     h.rows = [];
-    expect(renderToStaticMarkup(await MyTasksPage())).toContain("No assignments yet");
+    expect(renderToStaticMarkup(await MyTasksPage())).toContain("No tasks yet");
   });
   it("sends an admin (not previewing as a student) to the review screen", async () => {
     h.role = "admin";

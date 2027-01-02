@@ -9,8 +9,9 @@
  */
 
 import type { Res } from "@/components/clinic/result";
-import type { ClinicRequestDecideBody } from "@/lib/app-api/contract";
+import type { ClinicAdminDayReachedBody, ClinicOpdDayTapBody, ClinicRequestDecideBody } from "@/lib/app-api/contract";
 import * as A from "@/lib/clinic/actions";
+import * as D from "@/lib/clinic/day-actions";
 import type {
   ClinicAdminBatchBody,
   ClinicAllowanceBody,
@@ -56,9 +57,14 @@ export async function requestEarly(body: ClinicEarlyLeaveBody) { return pass(A.c
 export async function cancelLeave(id: string) { return pass(A.clinicCancelLeave(id)); }
 export async function undoLeave(sessionId: string) { return pass(A.clinicUndoLeave(sessionId)); }
 export async function loadMyOpd() { return pass(A.clinicMyOpd()); }
+export async function loadMyOpdDay() { return pass(D.clinicOpdDay()); }
+export async function tapMyOpdDay(body: ClinicOpdDayTapBody) { return pass(D.clinicTapDay(body)); }
 export async function chooseBatch(body: ClinicBatchBody) { return pass(A.clinicChooseBatch(body)); }
 
 /* admin */
+export async function markReached(body: ClinicAdminDayReachedBody, back: boolean) { return pass(D.clinicAdminReached(body, back)); }
+export async function loadHomeWeek(day?: string) { return pass(D.clinicHomeWeek(day ?? null)); }
+export async function loadOpdDays(cohort?: string) { return pass(D.clinicOpdDays(cohort ?? null)); }
 export async function loadOverview(cohort?: string, date?: string) { return pass(A.clinicAdminOverview(cohort ?? null, date ?? null)); }
 export async function loadTimetable(cohort: string) { return pass(A.clinicListSlots(cohort)); }
 export async function saveSlot(id: string | null, body: ClinicSlotBody) { return pass(id ? A.clinicUpdateSlot(id, body) : A.clinicCreateSlot(body)); }

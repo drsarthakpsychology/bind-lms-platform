@@ -161,7 +161,7 @@ export async function runReminders(deps: RunDeps): Promise<ReminderReport> {
     }
     sent += part.length;
   }
-  const pushed = sent ? await deps.push(rows.slice(0, sent)) : 0;
+  const pushed = sent ? await deps.push(rows.slice(0, sent).map((r, i) => ({ ...r, link: go[i]!.link }))) : 0;
 
   // Keep the once-only log small: two months is plenty. "Only 1 leave left" is about the whole
   // course, not a day: without its row it would be sent again every two months.

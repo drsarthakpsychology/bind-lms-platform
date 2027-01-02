@@ -3,16 +3,17 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Activity, Bell, BookOpen, Home, Mail, Menu, Pill, Play, Stethoscope, Target, Users, MessageCircleQuestion, type LucideIcon } from "lucide-react";
+import { Bell, BookOpen, Home, Menu, Pill, Play, Stethoscope, Target, MessageCircleQuestion, type LucideIcon } from "lucide-react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { blockedBy } from "@/lib/access/features";
 import { isImmersiveSessionPath } from "./sidebar-gate";
 import { openNavDrawer } from "./sidebar-state";
 import { activeNavHref, isRunPath } from "./sections";
-import { NAV_ICONS } from "./nav-items";
-import { ADMIN_V2_TABS, v2Tabs } from "./v2-config";
-import { BLOCKS_ADMIN_TABS, blocksStudentItems } from "./blocks-config";
+import { NAV_ICONS, type NavItem } from "./nav-items";
+import { ADMIN_BAR_ITEMS } from "./admin-places";
+import { v2Tabs } from "./v2-config";
+import { blocksStudentItems } from "./blocks-config";
 import { withLecturesHref } from "./nav-config";
 import { shownPlace, usePendingNav } from "./nav-progress";
 
@@ -43,15 +44,6 @@ export const STUDENT_TABS_NO_STUDY: Tab[] = [
   { href: "/courses", label: "Lectures", icon: Play },
   { href: "/practice/medicines", label: "Medicines", icon: Pill },
   { href: "/practise", label: "Practise", icon: Stethoscope, match: ["/practice", "/games", "/prep", "/revise"] },
-];
-
-/** Admin: the 4 highest-frequency destinations; everything else is in More. */
-export const ADMIN_TABS: Tab[] = [
-  { href: "/admin", label: "Home", icon: Home, exact: true },
-  // Phone tabs follow the 2026-11 admin menu: Students, Activity, Messages, and More for the rest.
-  { href: "/admin/students", label: "Students", icon: Users, match: ["/admin/access", "/admin/cohorts"] },
-  { href: "/admin/activity", label: "Activity", icon: Activity, match: ["/admin/pulse", "/admin/learning", "/admin/lab"] },
-  { href: "/admin/emails", label: "Messages", icon: Mail },
 ];
 
 /** Lecture roster: lectures, practice and alerts. */
@@ -143,7 +135,7 @@ export function BottomTabBar({
   clinic = true,
   lecturesHref,
 }: {
-  /** The Blocks look: Today, Learn, Practise, Clinic, Me (admin: Today, Students, Clinic, Teaching, More). */
+  /** The Blocks look: Today, Learn, Practise, Clinic, Me. */
   blocks?: boolean;
   /** Blocks: false when the student's every batch has ended. */
   clinic?: boolean;
@@ -161,18 +153,16 @@ export function BottomTabBar({
   const reduce = useReducedMotion();
   const pending = usePendingNav();
   const base =
-    mode === "admin" ? ADMIN_TABS : scope === "lectures_only" ? LECTURE_ONLY_TABS : showStudy ? STUDENT_TABS : STUDENT_TABS_NO_STUDY;
+    scope === "lectures_only" ? LECTURE_ONLY_TABS : showStudy ? STUDENT_TABS : STUDENT_TABS_NO_STUDY;
   const v2Student = v2 && mode === "student";
-  // Admin, new design: the same five-tab bar as students; More opens the More screen (no drawer).
+  // Admin, in every look: the phone app's five tabs. More opens from the top of the page (in the oldest look also from the drawer).
   const v2Admin = v2 && mode === "admin";
   const v2Bar = v2Student || v2Admin;
-  const tabs: Tab[] = withLecturesHref(v2Student
-    ? (blocks ? blocksStudentItems({ scope, showStudy, blocked, clinic }) : v2Tabs({ scope, showStudy, blocked })).map((t) => ({ href: t.href, label: t.label, icon: NAV_ICONS[t.icon] ?? Home, exact: t.exact, match: t.match }))
-    : v2Admin
-      ? (blocks ? BLOCKS_ADMIN_TABS : ADMIN_V2_TABS).map((t) => ({ href: t.href, label: t.label, icon: NAV_ICONS[t.icon] ?? Home, exact: t.exact, match: t.match }))
-      : mode === "admin"
-      ? base
-      : base.filter((t) => !blockedBy(t.href, blocked)), mode === "admin" ? undefined : lecturesHref);
+  const toTab = (t: NavItem): Tab => ({ href: t.href, label: t.label, icon: NAV_ICONS[t.icon] ?? Home, exact: t.exact, match: t.match });
+  const tabs: Tab[] =
+    mode === "admin"
+      ? ADMIN_BAR_ITEMS.map(toTab)
+      : withLecturesHref(v2Student ? (blocks ? blocksStudentItems({ scope, showStudy, blocked, clinic }) : v2Tabs({ scope, showStudy, blocked })).map(toTab) : base.filter((t) => !blockedBy(t.href, blocked)), lecturesHref);
 
   // During a run (answering, reading one text, playing) the page's own Back
   // row is the only navigation (navigation/sections.ts).

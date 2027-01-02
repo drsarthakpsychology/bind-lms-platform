@@ -8,13 +8,17 @@ import { addDays, Badge, Button, Calendar, Confirm, DateField, Empty, Field, Fil
 import { cancelSession, putBackOn } from "./session-cancel";
 import { attempt, quietly, useBatchTop, useMay } from "./shared";
 import { CancelPanel } from "./session";
+import { isOpdKind } from "@/clinic/logic";
 import { cap, expected, inThisWeek, isOnline, placeWords, plural, spanWords, WHATS, whatOf, whenWords, type What } from "./words";
 
 type Only = { what: What | null; online: boolean; cancelled: boolean };
 const NONE: Only = { what: null, online: false, cancelled: false };
 const PAST_STEP = 30;
 
-/** T2. Every session, past and coming, on one calendar. */
+/** An OPD day opens under OPD: who comes is changed there. */
+const opdHref = (s: AdminSession) => `/admin/opd?date=${s.date}&half=${s.kind === "opd_evening" ? "evening" : "morning"}`;
+
+/** T2. Every session and OPD day, past and coming, on one calendar. */
 export function SessionsList() {
   const batch = useBatchTop();
   const { may, line } = useMay();
@@ -27,17 +31,21 @@ export function SessionsList() {
   const [find, setFind] = React.useState("");
   const [panel, setPanel] = React.useState<null | "filter" | "more" | "one" | "cancel" | "stop" | "remove" | "link" | "note" | "file">(null);
   const [one, setOne] = React.useState<AdminSession | null>(null);
-  const coming = useSessions(batch.id, addDays(today, -6), addDays(today, 120));
-  const past = useSessions(tab === "past" || cal ? batch.id : null, addDays(today, -Math.max(back, cal ? 120 : 0)), addDays(today, -1));
+  /** The calendar reads the month it shows, however old. */
+  const [month, setMonth] = React.useState(`${today.slice(0, 7)}-01`);
+  const shown = useSessions(cal ? batch.id : null, month, addDays(month, 30), true);
+  const known = !cal || (!!shown.data && !shown.isPlaceholderData);
+  const coming = useSessions(batch.id, addDays(today, -6), addDays(today, 120), true);
+  const past = useSessions(tab === "past" ? batch.id : null, addDays(today, -back), addDays(today, -1), true);
   const q = tab === "past" ? past : coming;
-  const all = [...new Map([...(past.data ?? []), ...(coming.data ?? [])].map((s) => [s.id, s])).values()];
+  const all = [...new Map([...(shown.data ?? []), ...(past.data ?? []), ...(coming.data ?? [])].map((s) => [s.id, s])).values()];
   const needle = find.trim().toLowerCase();
-  const fits = (s: AdminSession) => (!only.what || whatOf(s).what === only.what) && (!only.online || isOnline(s)) && (!only.cancelled || s.status === "cancelled") && (!needle || s.title.toLowerCase().includes(needle));
+  const fits = (s: AdminSession) => (!only.what || (!isOpdKind(s.kind) && whatOf(s).what === only.what)) && (!only.online || isOnline(s)) && (!only.cancelled || s.status === "cancelled") && (!needle || s.title.toLowerCase().includes(needle));
   const list = (day ? all.filter((s) => s.date === day) : (q.data ?? []).filter((s) => (tab === "past" ? s.date < today && s.date >= addDays(today, -back) : s.date >= today))).filter(fits);
   const rows = tab === "past" && !day ? [...list].reverse() : list;
-  const week = (coming.data ?? []).filter((s) => inThisWeek(s.date) && s.status !== "cancelled").length;
+  const week = (coming.data ?? []).filter((s) => !isOpdKind(s.kind) && inThisWeek(s.date) && s.status !== "cancelled").length;
   const marks: Record<string, DayMark> = {};
-  for (const s of all) if (s.status !== "cancelled" || !marks[s.date]) marks[s.date] = { word: s.status === "cancelled" ? "cancelled" : whatOf(s).what, full: s.status !== "cancelled", tone: s.status === "cancelled" ? "problem" : "word" };
+  for (const s of all) if (s.status !== "cancelled" || !marks[s.date]) marks[s.date] = { word: s.status === "cancelled" ? "cancelled" : isOpdKind(s.kind) ? "OPD" : whatOf(s).what, full: s.status !== "cancelled", tone: s.status === "cancelled" ? "problem" : "word" };
   const on = Number(!!only.what) + Number(only.online) + Number(only.cancelled);
   const more = (s: AdminSession) => (setOne(s), setPanel("one"));
 
@@ -45,16 +53,17 @@ export function SessionsList() {
     <>
       <Screen
         {...batch.top}
-        title={!coming.data ? "Sessions" : week ? `${plural(week, "session")} this week` : "No sessions this week"}
+        title="Sessions"
+        under={!coming.data ? undefined : week ? `${plural(week, "session")} this week` : "No sessions this week"}
         back="/admin/teaching"
         testID="sessions"
         side={
           <>
-            <Round icon="calendar" label={cal ? "Hide the calendar" : "Show the calendar"} dot={!!day} onPress={() => (setCal(!cal), setDay(null))} testID="sessions-calendar" />
+            <Round icon="calendar" label={cal ? "Hide the calendar" : "Show the calendar"} dot={!!day} onPress={() => (setCal(!cal), setDay(null), setMonth(`${today.slice(0, 7)}-01`))} testID="sessions-calendar" />
             <Round icon="more" label="More" onPress={() => setPanel("more")} testID="sessions-more" />
           </>
         }
-        onRefresh={() => Promise.all([coming.refetch(), past.refetch()])}
+        onRefresh={() => Promise.all([coming.refetch(), tab === "past" ? past.refetch() : null, cal ? shown.refetch() : null])}
         dock={
           may ? (
             <Button icon="plus" onPress={() => open(`/admin/sessions/edit${day && day >= today ? `?day=${day}` : ""}`)} testID="add-session">
@@ -70,7 +79,8 @@ export function SessionsList() {
             head={
               <Stack gap={12}>
                 {line}
-                {cal ? <Calendar value={day} marks={marks} onChange={(d: string) => setDay(d === day ? null : d)} testID="sessions-month" /> : null}
+                {cal ? <Calendar value={day} marks={marks} onMonth={(m) => (setMonth(m), setDay(null))} onChange={(d: string) => setDay(d === day ? null : d)} testID="sessions-month" /> : null}
+                {cal && !shown.data ? <Load q={shown} skeleton="text" what="this month">{() => null}</Load> : null}
                 {day ? (
                   <Showing onClear={() => setDay(null)}>{cap(whenWords(day))}</Showing>
                 ) : (
@@ -93,6 +103,8 @@ export function SessionsList() {
               q.data ? (
                 needle || on ? (
                   <T tone="soft">Nothing fits. Try another word or filter.</T>
+                ) : day && !known ? (
+                  <Skeleton kind="rows" n={2} />
                 ) : day ? (
                   <Empty title="Nothing on this day" pose={null}>
                     {day >= today ? "You can add a session here." : undefined}
@@ -105,8 +117,8 @@ export function SessionsList() {
               ) : null
             }
             row={(s) => {
-              const row = <SessionRow s={s} dots={may} />;
-              return may ? (
+              const row = <SessionRow s={s} dots={may && !isOpdKind(s.kind)} />;
+              return may && !isOpdKind(s.kind) ? (
                 <SwipeRow more={{ run: () => more(s) }} testID={`row-${s.id}`}>
                   {row}
                 </SwipeRow>
@@ -144,7 +156,7 @@ export function SessionsList() {
       <Panel open={panel === "one" && !!one} onClose={() => setPanel(null)} title={one ? `${whatOf(one).what}, ${whenWords(one.date)}` : ""}>
         {one ? <OnePanel s={one} close={() => setPanel(null)} to={setPanel} /> : null}
       </Panel>
-      <CancelPanel open={panel === "cancel"} onClose={() => setPanel(null)} n={one?.counts.expected ?? 0} onYes={(note) => (setPanel(null), cancelSession(one!, note))} />
+      <CancelPanel open={panel === "cancel"} onClose={() => setPanel(null)} n={one?.counts.expected ?? 0} onYes={async (note) => { const ok = await cancelSession(one!, note); if (ok) setPanel(null); return ok; }} />
       <StopPanel s={one} open={panel === "stop"} onClose={() => setPanel(null)} cohort={batch.id} />
       <Confirm open={panel === "remove"} onClose={() => setPanel(null)} title="Remove this session?" tone="problem" yes="Remove it" onYes={() => attempt(() => sessionCalls.removeSession(one!.id), "session.change", "Removed").then(() => setPanel(null))}>
         Nobody has a mark on it. It disappears from every calendar.
@@ -154,7 +166,8 @@ export function SessionsList() {
 }
 
 function SessionRow({ s, dots }: { s: AdminSession; dots: boolean }) {
-  const { what, topic } = whatOf(s);
+  const opd = isOpdKind(s.kind);
+  const { what, topic } = opd ? { what: s.kind === "opd_evening" ? "OPD evening" : "OPD morning", topic: "" } : whatOf(s);
   const n = s.counts;
   const off = s.status === "cancelled";
   const today = todayIn();
@@ -164,7 +177,7 @@ function SessionRow({ s, dots }: { s: AdminSession; dots: boolean }) {
   return (
     <Row
       lead={undefined}
-      icon={isOnline(s) ? "video" : what === "Role play" ? "game" : what === "Class" ? "book" : "people"}
+      icon={opd ? "clinic" : isOnline(s) ? "video" : what === "Role play" ? "game" : what === "Class" ? "book" : "people"}
       title={
         <T v="bold" style={[dots ? { paddingRight: 34 } : null, off ? { textDecorationLine: "line-through" } : null]}>
           {topic || what}
@@ -177,7 +190,7 @@ function SessionRow({ s, dots }: { s: AdminSession; dots: boolean }) {
       }
       more={off ? <Badge tone="problem">Cancelled</Badge> : live ? <Badge tone="word" icon="clock">{`${n.in + n.out} of ${expected(s)} are in`}</Badge> : over ? <Badge tone="good">{`${n.in + n.out} of ${expected(s)} came`}</Badge> : s.status === "moved" ? <Badge tone="careful">Time changed</Badge> : undefined}
       label={`${topic || what}, ${where}${off ? ", cancelled" : ""}`}
-      to={`/admin/session/${s.id}`}
+      to={opd ? opdHref(s) : `/admin/session/${s.id}`}
       testID={`session-${s.id}`}
     />
   );

@@ -78,14 +78,14 @@ export async function escapeView(teamId: string): Promise<EscapeView | null> {
 export async function createEscapeTeam(room: string): Promise<{ ok: true; teamId: string } | { ok: false; reason: string }> {
   const user = await currentUser();
   const r = roomById(room);
-  if (!user || !r) return { ok: false, reason: "Sign in again, then try." };
+  if (!user || !r) return { ok: false, reason: "Log in again, then try." };
   const t = await createTeam("escape", r.id, user.id, startEscape(r) as unknown as Record<string, unknown>);
   return t ? { ok: true, teamId: t.id } : { ok: false, reason: "Team play isn't switched on yet. Try the practice run." };
 }
 
 export async function joinEscapeTeam(code: string) {
   const user = await currentUser();
-  if (!user) return { ok: false as const, reason: "Sign in again, then try." };
+  if (!user) return { ok: false as const, reason: "Log in again, then try." };
   return joinTeam("escape", normaliseCode(code), user.id);
 }
 
@@ -150,7 +150,7 @@ const FAIL = "This did not load on our side. Try again in a minute.";
 export async function startEscapePractice(room: string): Promise<PracticeResult> {
   const user = await currentUser();
   const r = id.safeParse(room).success ? roomById(room) : undefined;
-  if (!user) return { ok: false, error: "Please sign in again." };
+  if (!user) return { ok: false, error: "Please log in again." };
   if (!r) return { ok: false, error: FAIL };
   const now = Date.now();
   const run = `${now.toString(36)}${Math.floor(Math.random() * 1e9).toString(36)}`;
@@ -162,7 +162,7 @@ export async function startEscapePractice(room: string): Promise<PracticeResult>
 /** Carry on a practice run saved half-way (its signed token): back at the door it was left on. */
 export async function resumeEscapePractice(token: string): Promise<PracticeResult> {
   const user = await currentUser();
-  if (!user) return { ok: false, error: "Please sign in again." };
+  if (!user) return { ok: false, error: "Please log in again." };
   const t = typeof token === "string" ? verify<PracticeToken>(token) : null;
   const cur = practiceState(t, user.id);
   if (!t || !cur || cur.st.done) return { ok: false, error: FAIL };
@@ -178,7 +178,7 @@ export async function resumeEscapePractice(token: string): Promise<PracticeResul
 export async function answerEscapePractice(input: { token: string; stage: number; answer: string }): Promise<PracticeResult> {
   const parsed = z.object({ token: z.string().min(10).max(2000), stage: z.number().int().min(0).max(10), answer: raw }).safeParse(input);
   const user = await currentUser();
-  if (!user) return { ok: false, error: "Please sign in again." };
+  if (!user) return { ok: false, error: "Please log in again." };
   if (!parsed.success) return { ok: false, error: FAIL };
   const t = verify<PracticeToken>(parsed.data.token);
   const cur = practiceState(t, user.id);

@@ -1,14 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { after } from "next/server";
 import { requireSuperAdmin, requireSuperAdminSandbox } from "@/lib/auth/guards";
 import { replyToDoubt } from "@/app/(dashboard)/doubts/actions";
 import { replyToInbound } from "@/app/(dashboard)/admin/emails/mail-actions";
-import { noticeForThread } from "@/app/api/cron/doubt-followup/followup";
 import { isUuid } from "@/app/(dashboard)/doubts/visibility";
 import { createAdminClient } from "@/lib/supabase/server";
-import { rateLimit } from "@/lib/rate-limit";
+import { addConcernNote, closeConcern } from "@/lib/doubts/notes";
+import { rateLimit, rateLimitWrite } from "@/lib/rate-limit";
 import { aiChat } from "@/lib/ai/client";
 import { AiGuardError, guardStudentCall } from "@/lib/ai/guards";
 import { AiUnavailableError } from "@/lib/ai/router";
@@ -26,12 +25,33 @@ export async function replyFromInbox(doubtId: string, body: string, key?: string
   if (!(await requireSuperAdminSandbox())) return { error: "Only the Super Admin can reply." };
   const res = await replyToDoubt(doubtId, body, undefined, key);
   if (res.error) return { error: res.error };
-  // The student's in-app notice, straight after the reply lands (the email,
-  // if it's still unopened in 48 h, comes from the daily follow-up run).
-  after(() => noticeForThread(doubtId));
+  // replyToDoubt told the student already, once (the email, if that is still
+  // unopened in 48 h, comes from the daily follow-up run).
   revalidatePath("/admin/inbox");
   revalidatePath("/admin/doubts");
   return { error: null, ...(res.earlier ? { earlier: true } : {}) };
+}
+
+/** A note on a private concern that only admins read. */
+export async function noteOnConcern(doubtId: string, text: string): Promise<R> {
+  const me = await requireSuperAdmin();
+  if (!me) return { error: "Only the Super Admin can write notes." };
+  if (!isUuid(doubtId)) return { error: "That concern is gone." };
+  if (!(await rateLimitWrite(`concern-note:${me.id}`, 30))) return { error: "Slow down a moment and try again." };
+  const r = await addConcernNote(me, doubtId, String(text ?? ""));
+  if (!r.error) revalidatePath(`/admin/doubts/${doubtId}`);
+  return r;
+}
+
+/** Close a private concern without a reply, with an optional line for the student. */
+export async function closeConcernAction(doubtId: string, reason: string): Promise<R> {
+  const me = await requireSuperAdmin();
+  if (!me) return { error: "Only the Super Admin can close it." };
+  if (!isUuid(doubtId)) return { error: "That concern is gone." };
+  if (!(await rateLimitWrite(`concern-close:${me.id}`, 30))) return { error: "Slow down a moment and try again." };
+  const r = await closeConcern(me, doubtId, String(reason ?? "") || null);
+  if (!r.error) for (const p of ["/admin/doubts", `/admin/doubts/${doubtId}`, "/admin"]) revalidatePath(p);
+  return r;
 }
 
 /** Reply to an emailed student reply from the Inbox (same sender as Messages). */

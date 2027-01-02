@@ -8,6 +8,7 @@ import { quietButton, textButton } from "@/components/ds/parts";
 import type { ClinicMyOpdCases, ClinicOpdCase, ClinicOpdFileLink, ClinicOpdPaperDone, ClinicOpdPaperKind, ClinicOpdPaperUpload } from "@/lib/app-api/contract";
 import type { PatientDetail } from "@/lib/privacy/patient-details";
 import { openFile } from "@/lib/open-file";
+import { EarlierDecisions } from "./earlier-decisions";
 import { cn } from "@/lib/utils";
 import { DetailsTick } from "./details-tick";
 import { PATIENT_DETAILS, dayShort } from "./format";
@@ -45,7 +46,7 @@ export function stateText(p: Slot, dueOn: string | null): { text: string; tone: 
     case "under_review":
       return { text: "Being checked now.", tone: "info" };
     case "approved":
-      return { text: "Approved", tone: "ok" };
+      return { text: "Accepted", tone: "ok" };
     case "changes_requested":
       return { text: `Needs changes${p.current?.reviewNote ? `: ${p.current.reviewNote}` : "."}`, tone: "alert" };
     case "rejected":
@@ -57,6 +58,9 @@ export function stateText(p: Slot, dueOn: string | null): { text: string; tone: 
 export function canUpload(p: Slot): boolean {
   return p.state === "pending" || p.state === "overdue" || p.state === "changes_requested" || p.state === "rejected";
 }
+
+/** Checked by the admin: accepted without a PDF. One may be added, nobody asks for it. */
+const mayAdd = (c: ClinicOpdCase, p: Slot) => c.completion === "verified" && !p.current;
 
 const caseTitle = (c: ClinicOpdCase) => `${c.source === "opd" ? "OPD visit" : c.source === "offline" ? "Done offline" : "Added by staff"}, ${dayShort(c.date)}${c.label ? `, ${c.label}` : ""}`;
 
@@ -84,7 +88,7 @@ export function CasePapers({ data, actions, put = xhrPutWithHeaders }: { data: C
         Cases done offline
       </h2>
       <p className="type-small text-muted-foreground">{owe ? `Upload one scanned PDF for each paper. Up to ${Math.round(data.maxBytes / (1024 * 1024))} MB.` : "All your papers are uploaded."}</p>
-      {owe ? <DetailsTick on={clean} onChange={setClean} /> : null}
+      {owe || cases.some((c) => c.papers.some((p) => mayAdd(c, p))) ? <DetailsTick on={clean} onChange={setClean} /> : null}
       <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
         {[...cases].reverse().map((c) => (
           <li key={c.id} className="flex min-w-0 flex-col gap-1 py-3">
@@ -92,6 +96,7 @@ export function CasePapers({ data, actions, put = xhrPutWithHeaders }: { data: C
             {c.papers.map((p) => (
               <PaperSlot key={p.kind} c={c} p={p} many={c.papers.length > 1} maxBytes={data.maxBytes} actions={actions} put={put} clean={clean} onSent={() => setClean(false)} />
             ))}
+            <EarlierDecisions list={c.earlier} />
           </li>
         ))}
       </ul>
@@ -193,9 +198,9 @@ function PaperSlot({ c, p, many, maxBytes, actions, put, clean, onSent }: { c: C
             <button type="button" className={quietButton} onClick={() => void send()}>
               Try again
             </button>
-          ) : canUpload(p) && phase.at !== "done" ? (
+          ) : (canUpload(p) || mayAdd(c, p)) && phase.at !== "done" ? (
             <button type="button" className={quietButton} onClick={() => (clean ? input.current?.click() : setPhase({ at: "failed", error: PATIENT_DETAILS.missing, retry: false }))}>
-              {p.state === "changes_requested" || p.state === "rejected" ? "Upload again" : "Upload case paper (PDF)"}
+              {p.state === "changes_requested" || p.state === "rejected" ? "Upload again" : mayAdd(c, p) ? "Add a PDF" : "Upload case paper (PDF)"}
             </button>
           ) : null}
           {p.current && (p.state === "submitted" || p.state === "under_review" || p.state === "approved") && phase.at !== "sending" ? (

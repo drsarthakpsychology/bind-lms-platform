@@ -39,10 +39,10 @@ function Page() {
   const waiting = (steps.data?.steps ?? []).filter((s) => s.state === "waiting");
   const broken = (use.data?.ai ?? []).filter((a) => !a.ok);
   const loaded = !!sys.data;
-  const title = !loaded ? "Storage and keys" : full ? `${full.name} are ${full.pct} percent full` : waiting.length ? "Something is not switched on" : "Everything is fine";
+  const news = !loaded ? undefined : full ? `${full.name} are ${full.pct} percent full` : waiting.length ? "Something is not switched on" : "Everything is fine";
   const act = (id: Fill["id"]) => (id === "videos" ? open("/admin/lectures") : id === "emails" ? open("/admin/emails") : setOld(true));
   return (
-    <Screen title={title} back="/admin/more" testID="page-storage" onRefresh={() => Promise.all([use.refetch(), sys.refetch(), steps.refetch()])}>
+    <Screen title="Storage and keys" under={news} back="/admin/more" testID="page-storage" onRefresh={() => Promise.all([use.refetch(), sys.refetch(), steps.refetch()])}>
       <NeedsNet />
       {full ? (
         <BlueCard icon="play" kind={full.name} lead={full.word} big={`${full.pct}%`} testID="storage-full">

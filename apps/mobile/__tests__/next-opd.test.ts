@@ -1,7 +1,8 @@
 import { mockOpd as opd, mockPapers } from "@/next/mock/opd";
 import { mockNow } from "@/next/mock/now";
 import { opdDate } from "@/next/mock/people";
-import { momentOf, needsMark } from "@/next/opd/words";
+import type { Visit } from "@/next/api/opd";
+import { canReach, goneWords, momentOf, needsMark, visitWords } from "@/next/opd/words";
 
 /** What may never break on an OPD day: his marks count nothing without papers, and Undo gives back exactly what was there. */
 const day = async (n: number, half: "morning" | "evening") => (await opd.day(opdDate(n))).sessions.find((s) => s.half === half)!;
@@ -40,4 +41,30 @@ test("a cancelled OPD leaves nobody without a day, and Undo brings everybody bac
   expect(now.told!.needDay.map((x) => x.userId).sort()).toEqual(s.visits.slice(1).map((v) => v.userId).sort());
   await c.undo!();
   expect(await day(1, "evening")).toEqual(s);
+});
+
+test("an admin marks reached only on the day, once, and only when the server can keep who marked it", () => {
+  const s = { date: "2026-12-28", cancelled: false };
+  const v = { reached: null, mark: "open" as const };
+  expect(canReach(s, v, s.date)).toBe(true);
+  expect(canReach({ ...s, reachedOff: true }, v, s.date)).toBe(false);
+  expect(canReach(s, v, "2026-12-29")).toBe(false);
+  expect(canReach(s, { ...v, reached: "2026-12-28T03:40:00Z" }, s.date)).toBe(false);
+});
+
+test("one word for where a student stands, the same as on the website", () => {
+  const v = (o: Partial<Visit> = {}) => ({ id: "1", userId: "u", name: "Riya Shah", phone: null, caseNos: [], cases: null, mark: "open", reached: null, left: null, late: null, notThere: false, papers: "none", reflection: "none", with: [], guests: 0, ...o }) as unknown as Visit;
+  const at = "2026-12-28T03:40:00Z";
+  expect(visitWords(v(), "today", false).state).toBe("Coming");
+  expect(visitWords(v({ late: { time: "09:30", reason: null } }), "running", false)).toMatchObject({ state: "Coming", line: "Late, comes at 9:30 am" });
+  expect(visitWords(v({ reached: at }), "running", false).state).toBe("Reached 9:10 am");
+  expect(visitWords(v({ reached: at, reachedByAdmin: true }), "running", false).line).toContain("marked by an admin");
+  // Reached is what the student said: after the day it is not "Came" by itself, and silence is not "Did not come".
+  expect(visitWords(v({ reached: at }), "over", false)).toMatchObject({ state: "Reached 9:10 am", line: "not marked" });
+  expect(visitWords(v(), "over", false).state).toBe("Not marked");
+  expect(visitWords(v({ papers: "waiting", mark: "came" }), "over", true)).toMatchObject({ state: "Came", line: "papers to read" });
+  expect(visitWords(v({ mark: "absent" }), "over", true).state).toBe("Did not come");
+  expect(visitWords(v({ mark: "leave" }), "over", true).state).toBe("On leave");
+  expect(visitWords(v(), "over", true, true).state).toBe("Cancelled");
+  expect(goneWords({ date: "2027-01-12", half: "evening" })).toMatchObject({ state: "Moved", line: "To Tue 12 Jan, evening" });
 });

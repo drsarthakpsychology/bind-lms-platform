@@ -114,7 +114,7 @@ function Pdf({ paperId, title, link }: { paperId: string; title: string; link: L
 
 /**
  * The right side of the OPD session page on a computer: the chosen student's
- * PDF, and the decision under it. J and K move between students.
+ * PDF, and the decision above it. J and K move between students.
  */
 export function PdfDesk({ name, detail, files, link, onNewTab, children }: { name: string; detail: string; files: DeskFile[]; link: LinkFn; onNewTab: (paperId: string) => void; children: React.ReactNode }) {
   const [at, setAt] = React.useState(0);
@@ -130,6 +130,8 @@ export function PdfDesk({ name, detail, files, link, onNewTab, children }: { nam
           <ExternalLink aria-hidden /> New tab
         </button>
       </div>
+      {/* Above the PDF, so the answer is on the screen without scrolling. */}
+      {children}
       {files.length > 1 ? (
         <span role="group" aria-label="Cases" className="flex flex-wrap gap-2">
           {files.map((f, i) => (
@@ -140,7 +142,6 @@ export function PdfDesk({ name, detail, files, link, onNewTab, children }: { nam
         </span>
       ) : null}
       <Pdf key={file.paperId} paperId={file.paperId} title={`The PDF of ${name}`} link={link} />
-      {children}
       <p className="type-caption text-muted-foreground">J next, K back</p>
     </section>
   );

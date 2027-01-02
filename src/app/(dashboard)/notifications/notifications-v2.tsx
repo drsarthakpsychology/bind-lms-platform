@@ -6,6 +6,7 @@ import { PageFrame, BackLink, EmptyLine, quietButton } from "@/components/ds";
 import { cn } from "@/lib/utils";
 import { FormPendingButton } from "@/components/ds/save";
 import { Rows, StreamBones } from "@/components/ds/loading";
+import { RowButtons } from "./record-buttons";
 
 export type NoteRow = {
   key: string;
@@ -17,6 +18,12 @@ export type NoteRow = {
   /** Already formatted ("2 h ago"). */
   when: string;
   unread: boolean;
+  /** The day it belongs to, for the small title above: "Today". */
+  group?: string;
+  /** For an admin: how the thing stands, when it is decided: "Accepted". */
+  word?: string | null;
+  /** For an admin: it still waits and is answered right here. */
+  answer?: { key: string; name: string | null } | null;
 };
 
 /** The first lines of a message, cut at a word, so every row stays about the same height. */
@@ -41,8 +48,12 @@ export function NotificationsV2({ rows, unread, markAll }: { rows: NoteRow[]; un
 }
 
 /** The frame: the title, at once. The unread line, Mark all read and the list stream in under it. */
-export function NotificationsV2Frame({ children }: { children: React.ReactNode }) {
-  return <PageFrame title="Notifications">{children}</PageFrame>;
+export function NotificationsV2Frame({ children, actions }: { children: React.ReactNode; actions?: React.ReactNode }) {
+  return (
+    <PageFrame title="Notifications" actions={actions}>
+      {children}
+    </PageFrame>
+  );
 }
 
 export function MarkAllForm({ markAll }: { markAll: () => Promise<void> }) {
@@ -87,8 +98,9 @@ export function NotificationsListV2({ rows }: { rows: NoteRow[] }) {
         <EmptyLine art={<SochSpot place="clear" fallback={<MemeArt sticker="sunlit-dog" size={72} />} />} title="Nothing new">Messages from the VIBHA team, badges and certificates you earn, and replies to your posts show here.</EmptyLine>
       ) : (
         <ul data-ds-list className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
-          {rows.map((n) => (
+          {rows.map((n, i) => (
             <li key={n.key} className="min-w-0">
+              {n.group && n.group !== rows[i - 1]?.group ? <h2 className={cn("pb-2 type-small font-semibold text-muted-foreground", i > 0 && "pt-6")}>{n.group}</h2> : null}
               <Link
                 href={n.href}
                 // Up to 30 rows: none is fetched before it is opened.
@@ -107,7 +119,9 @@ export function NotificationsListV2({ rows }: { rows: NoteRow[] }) {
                   </span>
                   {n.body ? <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{preview(n.body)}</span> : null}
                 </span>
+                {n.word ? <span className="shrink-0 self-center type-small font-semibold">{n.word}</span> : null}
               </Link>
+              {n.answer ? <RowButtons recordKey={n.answer.key} name={n.answer.name} href={`${n.href}?no=1`} /> : null}
             </li>
           ))}
         </ul>
@@ -117,7 +131,7 @@ export function NotificationsListV2({ rows }: { rows: NoteRow[] }) {
 }
 
 /** One notification, opened: who it is from, when, its title and the message as plain reading text. */
-export function NotificationDetailV2({ from, when, title, html }: { from: string; when: string; title: string; html: string }) {
+export function NotificationDetailV2({ from, when, title, html, children }: { from: string; when: string; title: string; html: string; /** Below the words: what it is about, for an admin. */ children?: React.ReactNode }) {
   return (
     <PageFrame width="reading" className="gap-4">
       <BackLink href="/notifications">Notifications</BackLink>
@@ -132,6 +146,7 @@ export function NotificationDetailV2({ from, when, title, html }: { from: string
           className="type-reading [overflow-wrap:anywhere] [&_a]:font-semibold [&_a]:text-link [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--ds-card-line)] [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground [&_h2]:mt-6 [&_h2]:mb-2 [&_h2]:type-h3 [&_h3]:mt-4 [&_h3]:mb-1 [&_h3]:font-semibold [&_hr]:my-6 [&_hr]:border-t [&_hr]:border-[var(--ds-hairline)] [&_li]:mb-1 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-6"
           dangerouslySetInnerHTML={{ __html: html }}
         />
+        {children}
       </article>
     </PageFrame>
   );

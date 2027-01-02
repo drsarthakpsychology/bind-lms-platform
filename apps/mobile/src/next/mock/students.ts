@@ -542,6 +542,7 @@ export const mockStudents: S.StudentsSource = {
     return wait({ sent: ids.length, left: [], url: "https://vibhapsychology.com/welcome/sample" });
   },
   allowPhone: (id) => ((get(id).x.phoneMore += 1), wait(null)),
+  detailsRev: async () => undefined,
   save(id, w) {
     const p = get(id);
     if (w.email && alive().some((x) => x.id !== id && x.email === w.email)) throw new ApiFailure("bad_request", "This email belongs to someone else in VIBHA.", 400);

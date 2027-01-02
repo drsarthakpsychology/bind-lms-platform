@@ -6,7 +6,7 @@ import { appRoute } from "@/lib/app-api/route";
 export const runtime = "nodejs";
 
 /** POST /api/app/v1/admin/cohorts/create: make a cohort (the website's createCohort). Super Admin only; refused in test mode. */
-export const POST = appRoute({ auth: "superAdmin" }, async ({ user, body, limitWrite }): Promise<{ id: string }> => {
+export const POST = appRoute({ auth: "superAdmin", once: true }, async ({ user, body, limitWrite }): Promise<{ id: string }> => {
   const b = await body(cohortCreateSchema, 2048);
   await limitWrite(`app:cohort:${user.profile.id}`, 20);
   const admin = createAdminClient();

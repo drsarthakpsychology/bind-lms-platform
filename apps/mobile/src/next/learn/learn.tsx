@@ -33,7 +33,7 @@ export function Learn() {
   const answered = (mine.data?.items ?? []).filter((d) => d.lastReplyBy === "faculty" && d.status !== "solved").length;
   const course = on.course;
   return (
-    <Screen title={on.started && on.next?.number ? `Go on with lecture ${on.next.number}` : "Learn"} testID="learn" onRefresh={() => Promise.all([on.q.refetch(), study ? home.refetch() : null])}>
+    <Screen title="Learn" testID="learn" onRefresh={() => Promise.all([on.q.refetch(), study ? home.refetch() : null])}>
       {on.q.data ? <GoOn on={on} /> : on.q.isError ? <ErrorBox what="your lectures" onRetry={() => on.q.refetch()} error={on.q.error} /> : <Skeleton kind="blue" n={1} />}
       <Beside min={8.4} gap={10}>
         <Door icon="play" title="Lectures" line={course ? `${course.completedCount} of ${course.totalLessons} watched` : "Week by week"} to="/lectures" testID="learn-lectures" />

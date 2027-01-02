@@ -8,7 +8,7 @@ import type { ClinicRemindResult } from "@/lib/app-api/contract";
 export const runtime = "nodejs";
 
 /** POST /api/app/v1/clinic/admin/opd/round/:id/remind: a notice to every student who has not answered. At most 6 an hour. */
-export const POST = appRoute<{ id: string }>({ auth: "superAdmin", sandbox: true }, async ({ user, params, limitWrite }): Promise<ClinicRemindResult> => {
+export const POST = appRoute<{ id: string }>({ auth: "superAdmin", sandbox: true, once: true }, async ({ user, params, limitWrite }): Promise<ClinicRemindResult> => {
   if (!isUuid(params.id)) throw new ApiFail("not_found");
   await limitWrite(`app:clinic-remind:${user.profile.id}`, 6);
   return remindRound(clinicDb(), params.id, user.profile.id, Date.now());

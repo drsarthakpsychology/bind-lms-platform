@@ -1,42 +1,41 @@
 import * as React from "react";
-import { View } from "react-native";
 
 import { useSession } from "@/auth";
 import { chooseBatch } from "@/next/api/focus";
 import { useTodayNow, type Card, type TodayData } from "@/next/api/today";
 import { useUpdateNotice } from "@/next/frame/update";
-import { useOtherTalks } from "@/next/messages/waits";
-import { Arrive, Button, Card as White, Empty, Group, Link, Load, Notice, open, Options, Panel, Quiet, Row, Screen, Showing, Skeleton, Stack, SwipeRow, T } from "@/next/kit";
+import { Arrive, Button, Card as White, Empty, Group, Load, Notice, open, Options, Panel, Quiet, Row, Screen, Skeleton, Stack, SwipeRow, T } from "@/next/kit";
 import { Acts, useDecide } from "./decide";
 import { Extra, Face } from "./face";
-import { LiveDeck, deckOf, urgent } from "./live";
-import { brief, missingLine, plural, said, topOf } from "./words";
+import { LiveRows } from "./live";
+import { lineHref } from "./waiting";
+import { WeekStrip } from "./week";
+import { brief, missingLine, newsOf, plural, said } from "./words";
 
 export const queueHref = (o: { kind?: string; key?: string } = {}): string => {
   const q = Object.entries(o).map(([k, v]) => `${k}=${encodeURIComponent(v ?? "")}`);
   return `/admin/queue${q.length ? `?${q.join("&")}` : ""}`;
 };
 
-/** Kavya's Today: what needs his yes now, and who is in the clinic now. */
+/** Kavya's Today: what waits for him with its buttons, then the classes, then the week. */
 export function Today() {
   const q = useTodayNow();
   const me = useSession((s) => s.me);
   const d = q.data;
   const [pick, setPick] = React.useState(false);
   const batch = d?.batches.find((b) => b.id === d.cohortId);
-  const top = d ? topOf(d, me?.name ?? "") : null;
   const many = (d?.batches.length ?? 0) > 1;
   const update = useUpdateNotice();
   return (
     <>
       <Screen
         testID="today"
-        title={top?.title ?? "Today"}
+        title="Today"
         over={many ? (batch?.name ?? "All batches") : undefined}
         onOver={many ? () => setPick(true) : undefined}
-        under={d && top ? <Sentence d={d} parts={top.parts} tail={top.tail} /> : undefined}
+        under={d ? newsOf(d, me?.name ?? "") : undefined}
         onRefresh={() => q.refetch()}
-        aside={d ? <Waits d={d} /> : undefined}
+        aside={d ? <Later d={d} /> : undefined}
       >
         {update}
         <Load
@@ -44,12 +43,12 @@ export function Today() {
           what="the newest list"
           skeleton={
             <Stack>
-              <Skeleton kind="blue" />
               <Skeleton kind="card" />
+              <Skeleton kind="rows" n={3} />
             </Stack>
           }
         >
-          {(x) => (x.live.length ? <LiveDeck d={x} /> : null)}
+          {(x) => <Waits d={x} />}
         </Load>
       </Screen>
       <Panel open={pick} onClose={() => setPick(false)} title="Which batch?" testID="batch-panel">
@@ -69,57 +68,42 @@ export function Today() {
   );
 }
 
-/** The parts of the sentence: each opens exactly those. */
-function Sentence({ d, parts, tail }: { d: TodayData; parts: ReturnType<typeof topOf>["parts"]; tail?: string }) {
-  return (
-    <View style={{ gap: 2 }}>
-      {tail ? <T tone="soft">{tail}</T> : null}
-      {parts.length ? (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 18 }}>
-          {parts.map((p) => (
-            <Link key={p.text} onPress={() => open(p.to ?? queueHref({ kind: p.kind }))} testID={`part-${p.kind ?? "more"}`}>
-              {p.text}
-            </Link>
-          ))}
-        </View>
-      ) : null}
-      {d.cohortId ? <Showing onClear={() => chooseBatch(null)}>{`Only ${d.batches.find((b) => b.id === d.cohortId)?.name ?? "one batch"}`}</Showing> : null}
-    </View>
-  );
-}
-
-/** Below the blue card: one waiting thing, with its buttons, and what comes after it. */
+/** The first thing that waits, with its buttons, and what comes after it. */
 function Waits({ d }: { d: TodayData }) {
-  // The session that should have started is the blue card already.
-  const top = deckOf(d)[0];
-  const cards = d.cards.filter((c) => !(c.kind === "sessionStart" && c.about.sessionId === top?.id));
-  const [first, next] = cards;
-  const more = d.counts.waiting - (d.cards.length - cards.length) - 1;
-  const asked = d.counts.enquiries ?? 0;
-  const lime = !urgent(top);
-  const talks = useOtherTalks();
+  const [first, next] = d.cards;
+  const n = d.counts.waiting;
   return (
-    <Stack gap={12}>
+    <Stack gap={8}>
       {d.missing.map((m) => (
         <Notice key={`${m.part}${m.batch?.id ?? ""}`} tone="careful">
           {missingLine(m)}
         </Notice>
       ))}
-      {d.notRead.length ? <Notice>{`Not counted here: ${d.notRead.map((b) => b.name).join(", ")}. Choose that batch above the title.`}</Notice> : null}
       {first ? (
         <Arrive key={first.key} from={14}>
-          <WaitingCard c={first} d={d} lime={lime} />
+          <WaitingCard c={first} d={d} />
         </Arrive>
-      ) : d.missing.length ? null : (
+      ) : d.missing.length || d.live.length ? null : (
         <NothingWaits d={d} />
       )}
-      {next && more > 0 ? <NextRow c={next} d={d} /> : null}
-      {next && more > 0 ? (
+      {next ? <NextRow c={next} d={d} /> : null}
+      {n > 1 ? (
         <Quiet icon="list" onPress={() => open("/admin/waiting")} testID="see-list">
-          {`See all ${d.counts.waiting} as a list`}
+          {`See all ${n}`}
         </Quiet>
       ) : null}
-      {talks ? <Row icon="message" title={plural(talks, "message waits for an answer", "messages wait for an answer")} sub="Doubts, emails and team messages" to="/admin/messages?show=all" testID="talks-row" /> : null}
+      {d.notRead.length ? <Notice>{`Not counted here: ${d.notRead.map((b) => b.name).join(", ")}. Choose that batch above the title.`}</Notice> : null}
+    </Stack>
+  );
+}
+
+/** Below what waits: the classes as small rows, the week, and what is only good to know. */
+function Later({ d }: { d: TodayData }) {
+  const asked = d.counts.enquiries ?? 0;
+  return (
+    <Stack gap={12}>
+      {d.live.length ? <LiveRows d={d} /> : null}
+      {d.batches.length ? <WeekStrip key={d.cohortId ?? "all"} d={d} /> : null}
       {d.later.length || d.done.count ? (
         <Row icon="list" title={[d.done.count ? `${d.done.count} done today` : "", d.later.length ? `${d.later.length} put off` : ""].filter(Boolean).join(", ")} sub="Look again, or take one back" to={`/admin/waiting?tab=${d.done.count ? "done" : "later"}`} testID="done-row" />
       ) : null}
@@ -138,19 +122,10 @@ function Waits({ d }: { d: TodayData }) {
 
 function NextRow({ c, d }: { c: Card; d: TodayData }) {
   const b = brief(c, d);
-  return (
-    <Row
-      icon={b.icon}
-      title={`Next: ${b.title}`}
-      sub={b.sub}
-      to={queueHref({ key: c.key })}
-      testID="next-row"
-    />
-  );
+  return <Row icon={b.icon} title={`Next: ${b.title}`} sub={b.sub} to={c.kind === "concern" ? lineHref(c) : queueHref({ key: c.key })} testID="next-row" />;
 }
 
 function NothingWaits({ d }: { d: TodayData }) {
-  if (d.live.some((l) => l.state === "now")) return <T tone="soft">Nothing else waits for you.</T>;
   return (
     <Empty title="All quiet" pose={d.done.count ? "win" : "rest"}>
       Papers, leaves and calls come here by themselves.
@@ -159,7 +134,7 @@ function NothingWaits({ d }: { d: TodayData }) {
 }
 
 /** The one waiting thing: read it, answer it here, the next one comes. */
-function WaitingCard({ c, d, lime }: { c: Card; d: TodayData; lime: boolean }) {
+function WaitingCard({ c, d }: { c: Card; d: TodayData }) {
   const x = useDecide(c, d, () => undefined);
   const s = said(c, d);
   // These need more room than a card: names, texts, points.
@@ -168,14 +143,14 @@ function WaitingCard({ c, d, lime }: { c: Card; d: TodayData; lime: boolean }) {
     <>
       <SwipeRow yes={!big && x.swipeYes ? { word: x.swipeWord, run: x.swipeYes } : undefined} more={x.more.length ? { run: x.openMore } : undefined} noDots testID="waiting">
         <White gap={12} testID="waiting-card">
-          <Face s={{ ...s, facts: s.facts.slice(0, 3) }} back={!!c.back} onMore={x.more.length ? x.openMore : undefined} />
+          <Face s={{ ...s, facts: s.facts.slice(0, 3) }} back={!!c.back} onMore={x.more.length || x.canLater ? x.openMore : undefined} />
           {big ? null : <Extra c={c} x={x} d={d} small />}
           {!c.actions.length ? null : big ? (
-            <Button soft={!lime} icon="next" onPress={() => open(queueHref({ key: c.key }))} testID="open-card">
+            <Button icon="next" onPress={() => open(queueHref({ key: c.key }))} testID="open-card">
               Look at it
             </Button>
           ) : (
-            <Acts x={x} soft={!lime} later />
+            <Acts x={x} />
           )}
         </White>
       </SwipeRow>

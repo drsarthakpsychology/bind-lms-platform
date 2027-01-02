@@ -1,5 +1,6 @@
 "use client";
 
+import { telOf } from "@/components/admin/phone-links";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -369,6 +370,11 @@ export function ResponsesV2({
                 <DialogDescription>Sent {open.when}</DialogDescription>
               </DialogHeader>
               <div className="flex flex-wrap gap-2">
+                {telOf(open.phone) ? (
+                  <a href={telOf(open.phone)!.tel} className={btn.quiet}>
+                    Call
+                  </a>
+                ) : null}
                 {canEdit && canEmail(open.email) ? (
                   <button
                     type="button"

@@ -1,6 +1,7 @@
 import { decodeSafe } from "@/lib/query";
 
 import type * as C from "./contract";
+import type { NoticeAbout } from "./contract-today";
 
 /**
  * Learn, Lectures and Me answers, read safely. Each function takes whatever
@@ -142,6 +143,12 @@ export function taskAssignmentFields(a: Obj): Partial<C.Assignment> {
   });
 }
 
+const DECIDED = ["accepted", "redo", "rejected", "returned", "reopened", "taken_back"] as const;
+/** What was decided about a hand-in before. Undefined when there is nothing (or from an older server). */
+export function readTaskDecisions(v: unknown): C.TaskDecision[] | undefined {
+  const list = arr(v).map(obj).filter((d) => str(d.at) && (DECIDED as readonly unknown[]).includes(d.decision));
+  return list.length ? list.map((d) => ({ at: str(d.at), decision: d.decision as C.TaskDecision["decision"], note: strOrNull(d.note) })) : undefined;
+}
 export function taskSubmissionFields(s: Obj): Partial<C.Submission> {
   const q = s.quiz && typeof s.quiz === "object" ? obj(s.quiz) : null;
   const state = known(s.state, TASK_STATES);
@@ -151,6 +158,8 @@ export function taskSubmissionFields(s: Obj): Partial<C.Submission> {
     linkHandle: has(s, "linkHandle") ? strOrNull(s.linkHandle) : undefined,
     redoCount: has(s, "redoCount") ? Math.max(0, num(s.redoCount)) : undefined,
     resends: has(s, "resends") ? Math.max(0, num(s.resends)) : undefined,
+    earlierFiles: arr(s.earlierFiles).length ? arr(s.earlierFiles).map(obj).filter((f) => f.id).map((f) => ({ id: str(f.id), name: str(f.name) || "File", format: strOrNull(f.format), sizeBytes: numOrNull(f.sizeBytes), status: str(f.status) || "ready", filePath: str(f.filePath) })) : undefined,
+    earlier: readTaskDecisions(s.earlier),
     reviewedAt: has(s, "reviewedAt") ? strOrNull(s.reviewedAt) : undefined,
     quiz: has(s, "quiz")
       ? q
@@ -537,13 +546,20 @@ export function journeyView(raw: unknown): C.Journey {
 
 /* ------------------------------------------------- Notifications, doubts */
 
+/** What a notice of an admin is about. Left out when the server does not say it. */
+export function aboutView(raw: unknown): Pick<C.NotificationRow, "about"> {
+  const a = obj(raw);
+  if (!Array.isArray(a.items)) return {};
+  return { about: { title: strOrNull(a.title), sub: strOrNull(a.sub), items: a.items.map(obj).filter((x) => x.key).map((x) => ({ key: str(x.key), kind: str(x.kind) as NoticeAbout["items"][number]["kind"], state: oneOf(x.state, ["waiting", "yes", "no", "gone"] as const, "gone"), word: str(x.word) })) } };
+}
+
 export function notificationListView(raw: unknown): C.NotificationList {
   const d = obj(raw);
   return {
     items: arr(d.items)
       .map(obj)
       .filter((n) => n.id)
-      .map((n) => ({ id: str(n.id), type: str(n.type, "message"), title: str(n.title), body: str(n.body), createdAt: str(n.createdAt), readAt: strOrNull(n.readAt), target: target(n.target, { screen: "notification", notificationId: str(n.id), web: "/notifications" } as C.AppTarget) })),
+      .map((n) => ({ id: str(n.id), type: str(n.type, "message"), title: str(n.title), body: str(n.body), createdAt: str(n.createdAt), readAt: strOrNull(n.readAt), target: target(n.target, { screen: "notification", notificationId: str(n.id), web: "/notifications" } as C.AppTarget), ...aboutView(n.about) })),
     nextCursor: strOrNull(d.nextCursor),
     unread: num(d.unread),
   };
@@ -551,7 +567,7 @@ export function notificationListView(raw: unknown): C.NotificationList {
 
 function doubtRow(raw: unknown): C.DoubtRow {
   const r = obj(raw);
-  return { id: str(r.id), title: str(r.title) || "Doubt", topic: strOrNull(r.topic), kind: r.kind === "complaint" ? "complaint" : "doubt", status: oneOf(r.status, ["open", "solved", "hidden"] as const, "open"), cohortId: strOrNull(r.cohortId), author: str(r.author) || "A batchmate", mine: bool(r.mine), replies: num(r.replies), lastReplyBy: r.lastReplyBy === "faculty" || r.lastReplyBy === "student" ? r.lastReplyBy : null, createdAt: str(r.createdAt), ...placeView(r.place), ...answerView(r.answer) };
+  return { id: str(r.id), title: str(r.title) || "Doubt", topic: strOrNull(r.topic), kind: r.kind === "complaint" ? "complaint" : "doubt", status: oneOf(r.status, ["open", "solved", "hidden"] as const, "open"), cohortId: strOrNull(r.cohortId), author: str(r.author) || "A batchmate", mine: bool(r.mine), replies: num(r.replies), lastReplyBy: r.lastReplyBy === "faculty" || r.lastReplyBy === "student" ? r.lastReplyBy : null, createdAt: str(r.createdAt), ...placeView(r.place), ...answerView(r.answer), ...(str(r.start) ? { start: str(r.start) } : {}) };
 }
 
 const PLACES = ["notes", "quiz", "lecture", "case", "medicine"] as const;
@@ -598,6 +614,7 @@ export function doubtThreadView(raw: unknown): C.DoubtThread {
   void _last;
   return {
     ...row,
+    ...(obj(d.closed).at ? { closed: { reason: str(obj(d.closed).reason) || null, at: str(obj(d.closed).at) } } : {}),
     body: str(d.body),
     replies: arr(d.replies)
       .map(obj)

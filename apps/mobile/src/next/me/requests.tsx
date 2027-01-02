@@ -4,12 +4,12 @@ import { View } from "react-native";
 
 import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
-import { queryClient, useMe } from "@/api/queries";
+import { useMe } from "@/api/queries";
 import { todayIST } from "@/clinic/logic";
-import { courseEndCalls, courseEndKeys, openCourseFile, requestFormId, useMyRequests } from "@/course-end/api";
+import { courseEndCalls, openCourseFile, requestFormId, useMyRequests } from "@/course-end/api";
 import { requestBody } from "@/course-end/request-form";
 import { askedLine, KIND_TITLE, stateWords } from "@/course-end/words";
-import { Badge, Button, Card, changed, DateField, dayWords, Empty, Facts, Field, forgetField, Group, KeyValue, later, Load, Quiet, Row, say, Screen, Stack, StepLine, T } from "@/next/kit";
+import { Badge, Button, Card, changed, confirmed, DateField, dayWords, Empty, Facts, Field, forgetField, Group, KeyValue, Load, open as go, Quiet, Row, say, Screen, Stack, StepLine, T } from "@/next/kit";
 import { useStepBack } from "./use-back";
 import { dayMonth, REPLIES, whenWas } from "./words";
 
@@ -19,11 +19,10 @@ const STEPS: Record<W.CourseRequestKind, string[]> = { letter: ["Asked", "Being 
 const stepOf = (r: W.CourseRequest) => (r.status === "waiting" ? 0 : r.status === "preparing" ? 1 : 2);
 
 function withdraw(r: W.CourseRequest): void {
-  const set = (fn: (d: W.MyCourseRequests) => W.MyCourseRequests) => queryClient.setQueryData<W.MyCourseRequests>(courseEndKeys.mine, (d) => (d ? fn(d) : d));
-  later({
+  void confirmed({
+    policy: "request.takeBack",
+    ask: { title: "Take it back?", body: "Kavya does not work on it any more. You can ask again.", yes: "Take it back" },
     word: "Taken back",
-    show: () => set((d) => ({ ...d, items: d.items.filter((x) => x.id !== r.id) })),
-    back: () => set((d) => ({ ...d, items: [r, ...d.items.filter((x) => x.id !== r.id)] })),
     run: () => courseEndCalls.cancel(r.id),
     changes: "letter.ask",
   });
@@ -56,7 +55,7 @@ function One({ r }: { r: W.CourseRequest }) {
   );
 }
 
-/** Letters, the certificate, my data: what I asked for with its three steps, and what I can ask for. */
+/** Letters and my data: what I asked for with its three steps, and what I can ask for. The certificate is asked for in Certificates and badges. */
 export function RequestsPage() {
   const { ask } = useLocalSearchParams<{ ask?: string }>();
   const q = useMyRequests();
@@ -75,7 +74,7 @@ export function RequestsPage() {
   const busy = (k: W.CourseRequestKind) => now.some((r) => r.kind === k);
   return (
     <Screen title={now.length === 1 ? `Your ${now[0]!.kind === "data" ? "data" : now[0]!.kind} is on its way` : now.length ? `${now.length} on their way` : "Letters"} back={home} onRefresh={() => q.refetch()} testID="requests">
-      <Load q={q} what="your letters" isEmpty={(d) => !d.ready} empty={<Empty title="This opens soon">Write to Kavya if you need a letter now.</Empty>}>
+      <Load q={q} what="your letters" isEmpty={(d) => !d.ready} empty={<Empty title="This opens soon" button="Write to Kavya" icon="pen" onPress={() => go("/help/message")}>Write to Kavya if you need a letter now.</Empty>}>
         {(d) => (
           <>
             {now.map((r) => (
@@ -83,9 +82,9 @@ export function RequestsPage() {
             ))}
             <Group title="Ask for">
               <Row icon="paper" title="A letter" sub="For a college, a job or a course" to="/requests?ask=letter" testID="ask-letter" />
-              {d.certificate && !busy("certificate") ? <Row icon="certificate" title="My certificate on paper" sub={d.given ? "By post, or collect it" : "Kavya looks at your cases and sessions first"} to="/requests?ask=certificate" testID="ask-certificate" /> : null}
               {!busy("data") ? <Row icon="lock" title="A copy of my data" sub="Everything VIBHA keeps about you, in one file" to="/requests?ask=data" testID="ask-data" /> : null}
             </Group>
+            {d.certificate ? <Row icon="certificate" title="Your certificate" sub="Ask for it in Certificates and badges" to="/certificates" testID="to-certificates" /> : null}
             {old.length ? (
               <Group title="Before">
                 {old.map((r) => (
@@ -150,7 +149,7 @@ function Ask({ kind, d }: { kind: W.CourseRequestKind; d: W.MyCourseRequests }) 
   return (
     <Screen
       title={title}
-      back="/requests"
+      back={kind === "certificate" ? "/certificates" : "/requests"}
       testID={`ask-${kind}-form`}
       dock={
         last ? (
@@ -174,7 +173,7 @@ function Ask({ kind, d }: { kind: W.CourseRequestKind; d: W.MyCourseRequests }) 
       {kind === "letter" && step === 0 ? (
         <Stack gap={16}>
           <Field label="What is it for?" hint="Master’s in clinical psychology" value={f.purpose} onChange={(purpose) => put({ purpose })} error={fault.purpose} max={200} keep="letter.purpose" doneWord="next" testID="letter-purpose" />
-          <Field label="Who will read it?" hint="The admissions office, name of the college" value={f.to} onChange={(to) => put({ to })} error={fault.to} max={200} keep="letter.to" testID="letter-to" />
+          <Field label="Who will read it?" hint="The admissions office" value={f.to} onChange={(to) => put({ to })} error={fault.to} max={200} keep="letter.to" testID="letter-to" />
           <DateField label="When do you need it?" value={f.by || null} onChange={(by) => put({ by })} possible={(day) => day >= todayIST()} />
         </Stack>
       ) : null}

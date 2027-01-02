@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 /** POST /api/app/v1/admin/certificates/:id/issue-draft: issue a course certificate draft (the website's issueCertificate; super admin only). */
-export const POST = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ user, params, limitWrite }): Promise<IssueDraftResult> => {
+export const POST = appRoute<{ id: string }>({ auth: "superAdmin", once: true }, async ({ user, params, limitWrite }): Promise<IssueDraftResult> => {
   const id = normaliseCertificateId(params.id);
   if (!id) throw new ApiFail("not_found");
   await limitWrite(`app:certwrite:${user.profile.id}`, 30);

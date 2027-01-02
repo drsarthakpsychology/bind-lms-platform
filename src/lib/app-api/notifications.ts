@@ -1,6 +1,8 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { NotificationList, NotificationRow } from "./contract";
+import { clinicDb } from "@/lib/clinic/db";
+import { aboutOf, noticeRecords } from "@/lib/today/record";
 import { toAppTarget } from "./target";
 
 /**
@@ -23,7 +25,8 @@ export function notificationRow(r: Row): NotificationRow {
   };
 }
 
-export async function listNotifications(userId: string, limit: number, cursor: string | null): Promise<NotificationList> {
+/** `admin`: each row also says what it is about and how that stands now. */
+export async function listNotifications(userId: string, limit: number, cursor: string | null, admin?: { id: string; role: string }): Promise<NotificationList> {
   const supabase = await createClient();
   const start = cursor && /^\d{1,6}$/.test(cursor) ? Number(cursor) : 0;
   const [{ data }, { count }] = await Promise.all([
@@ -36,5 +39,8 @@ export async function listNotifications(userId: string, limit: number, cursor: s
     supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null),
   ]);
   const rows = (data ?? []) as Row[];
-  return { items: rows.slice(0, limit).map(notificationRow), nextCursor: rows.length > limit ? String(start + limit) : null, unread: count ?? 0 };
+  const shown = rows.slice(0, limit);
+  // The bell never fails because of it: without it a row opens its own page.
+  const about = admin && shown.length ? await noticeRecords(clinicDb(), admin, shown, Date.now()).catch((e: unknown) => (console.error("notices: records not read:", e instanceof Error ? e.message : e), null)) : null;
+  return { items: shown.map((r) => ({ ...notificationRow(r), ...(about?.has(r.id) ? { about: aboutOf(about.get(r.id)!) } : {}) })), nextCursor: rows.length > limit ? String(start + limit) : null, unread: count ?? 0 };
 }

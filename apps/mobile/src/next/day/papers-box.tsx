@@ -60,9 +60,10 @@ export function PapersBox({ t, p }: { t: OpdThing; p: Papers }) {
           </Block>
         }
         title={f ? f.name : title}
-        sub={f ? ["size" in f ? mb(f.size) : "Kavya has it", going ? "" : "Tap to change"].filter(Boolean).join(". ") : "Choose the PDF"}
-        label={f ? `${title}, ${f.name}. Change it` : `${title}. Choose the PDF`}
-        onPress={going ? undefined : () => void choose(f ? i : undefined)}
+        sub={f ? ["size" in f ? mb(f.size) : "Kavya has it", going ? "" : "Tap to change"].filter(Boolean).join(". ") : "No PDF yet"}
+        label={f ? `${title}, ${f.name}. Change it` : `${title}. No PDF yet`}
+        // Without a file the one button below chooses it.
+        onPress={going || !f ? undefined : () => void choose(i)}
         end={f && !going ? <Round icon="cross" label={`Take out ${title}`} onPress={() => takeOut(t.id, i)} testID={`paper-out-${i}`} /> : undefined}
         testID={`paper-${i}`}
       />

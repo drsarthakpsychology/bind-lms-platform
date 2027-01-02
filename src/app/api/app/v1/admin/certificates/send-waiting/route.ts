@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const maxDuration = 300;
 
 /** POST /api/app/v1/admin/certificates/send-waiting: the waiting certificate emails, up to today's allowance (super admin only). */
-export const POST = appRoute({ auth: "superAdmin" }, async ({ user, limitWrite }): Promise<SendWaitingResult> => {
+export const POST = appRoute({ auth: "superAdmin", once: true }, async ({ user, limitWrite }): Promise<SendWaitingResult> => {
   await limitWrite(`app:sendwaiting:${user.profile.id}`, 5);
   const r = await sendWaitingCertificateEmails();
   if (r.error) failFrom(r.error);

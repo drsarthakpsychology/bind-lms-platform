@@ -5,8 +5,8 @@ import { Badge, Button, Empty, FilterButton, Load, open, Panel, Row, Rows, Scree
 import { count, Small, useCanSend } from "./parts";
 import { ago } from "./talks";
 
-export function formsTitle(items: FormRow[] | undefined): string {
-  if (!items) return "Forms";
+export function formsNews(items: FormRow[] | undefined): string | undefined {
+  if (!items) return undefined;
   const fresh = items.reduce((n, f) => n + f.fresh, 0);
   if (fresh) return count(fresh, "new answer");
   const on = items.filter((f) => f.open).length;
@@ -83,7 +83,8 @@ export function FormsPage() {
   const write = useCanSend();
   return (
     <Screen
-      title={formsTitle(q.data?.items)}
+      title="Forms"
+      under={formsNews(q.data?.items)}
       back="/admin/messages"
       onRefresh={q.refetch}
       dock={

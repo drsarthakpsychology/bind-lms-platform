@@ -4,6 +4,7 @@ import { loadLessonTask, saveLessonTask, type LessonTaskLoaded } from "@/app/(da
 import type { LessonTaskEditor, LessonTaskSaveResult, LessonTaskSetup } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { appRoute } from "@/lib/app-api/route";
+import { assertSeen, revOf } from "@/lib/ops/seen";
 import type { TaskSetup } from "@/lib/course/task-default";
 import { courseOfLesson, failFrom, idOrNotFound } from "../../../courses/builder";
 
@@ -61,7 +62,7 @@ const setupSchema = z
       .max(50),
   })
   .strict();
-const saveSchema = z.object({ setup: setupSchema }).strict();
+const saveSchema = z.object({ setup: setupSchema, rev: z.string().max(64).optional() }).strict();
 
 /** The website's loader answer in the app's shape. */
 function editorFrom(id: string, r: LessonTaskLoaded): LessonTaskEditor {
@@ -72,6 +73,7 @@ function editorFrom(id: string, r: LessonTaskLoaded): LessonTaskEditor {
   return {
     id,
     setup: r.setup,
+    rev: revOf(r.setup),
     exists: Boolean(r.exists),
     live: Boolean(r.live),
     hasHandIns: Boolean(r.hasHandIns),
@@ -101,6 +103,7 @@ export const PUT = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ use
   const b = await body(saveSchema, 400 * 1024);
   await limitWrite(`app:lesson:${user.profile.id}`, 30);
   const courseId = await courseOfLesson(id);
+  if (b.rev) assertSeen(b.rev, editorFrom(id, await loadLessonTask(id)).setup);
   const r = await saveLessonTask(courseId, id, "", b.setup);
   if (r.error) failFrom(r.error);
   let task: LessonTaskEditor | null = null;

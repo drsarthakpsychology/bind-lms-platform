@@ -52,8 +52,8 @@ export function useActs(d: Day, onNext?: () => void) {
     icon: f.icon,
     text: f.text,
     tone: f.tone,
-    undoWord: f.undo === "write" ? "Write" : undefined,
-    undo: f.undo ? () => (f.undo === "write" ? open("/help") : f.undo === "session" ? void undoLeave(t.key.slice(2)) : f.undo === "leave" ? void takeBackLeave((t.kind === "opd" ? t.leave : t.asked)?.id ?? "") : undo(t.date, f.undo!)) : undefined,
+    undoWord: f.undo === "write" ? "Write" : f.undo === "reach" ? "I have reached" : undefined,
+    undo: f.undo ? () => (f.undo === "reach" ? reached(t.date) : f.undo === "write" ? open("/help") : f.undo === "session" ? void undoLeave(t.key.slice(2)) : f.undo === "leave" ? void takeBackLeave((t.kind === "opd" ? t.leave : t.asked)?.id ?? "") : undo(t.date, f.undo!)) : undefined,
   });
 
   const reasons = info.data?.reasons.length ? info.data.reasons : REASONS;

@@ -61,7 +61,7 @@ function Fill({ to }: { to: Slot }) {
   const go = () => {
     const instead = Object.fromEntries(picked.map((id) => [id, insteadOf(id)]).filter((x): x is [string, string] => !!x[1]));
     goBack("/admin/opd");
-    act({ word: `${list(names)} ${names.length > 1 ? "come" : "comes"} ${short(to.date)}`, note: `${names.length > 1 ? "They are" : `${names[0]} is`} told`, run: () => opd.give(picked, to, instead), changes: "opd.giveSeat" });
+    act({ policy: "opd.give", word: `${list(names)} ${names.length > 1 ? "come" : "comes"} ${short(to.date)}`, note: `${names.length > 1 ? "They are" : `${names[0]} is`} told`, run: () => opd.give(picked, to, instead), changes: "opd.giveSeat" });
   };
   const tick = (c: Fit) => ({ id: c.p.id, title: c.p.name, sub: c.why, lead: <Face name={c.p.name} photo={c.p.photo} size={36} />, off: !picked.includes(c.p.id) && picked.length >= Math.max(1, free) && free > 1 });
   const bad = picked.length > free;

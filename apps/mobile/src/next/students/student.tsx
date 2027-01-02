@@ -4,8 +4,8 @@ import { View } from "react-native";
 import { ApiFailure } from "@/api/errors";
 import { focusBatch } from "../api/focus";
 import type * as S from "../api/students";
-import { has, patchStudents, studentsApi, useBatchList, useCanWrite, useStudent, useStudentMessages } from "../api/students";
-import { Avatar, Badge, Beside, Blocks, BlueCard, Button, Card, dayWords, Empty, Field, Group, later, Load, Notice, open, openTab, Panel, Quiet, Round, Row, Screen, T, timeWords } from "../kit";
+import { has, studentsApi, useBatchList, useCanWrite, useStudent, useStudentMessages } from "../api/students";
+import { Avatar, Badge, Beside, Blocks, BlueCard, Button, Card, confirmed, dayWords, Empty, Field, Group, Load, Notice, open, openTab, Panel, Quiet, Round, Row, Screen, T, timeWords } from "../kit";
 import { firstOf, many, matters, type Matter } from "./logic";
 import { MovePanel } from "./list";
 import { call, write } from "./open";
@@ -37,6 +37,7 @@ export default function StudentPage() {
           {(d) => (
             <>
               <LookOnly />
+              <Reach p={d} may={may} />
               <Now p={d} may={may} onBatch={() => setPanel("move")} running={(batches.data ?? []).filter((b) => b.state === "running").length} />
               <Numbers p={d} />
               <Group title={`About ${first}`}>
@@ -58,8 +59,7 @@ export default function StudentPage() {
             onClose={close}
             title={p.name}
             items={[
-              p.mobile ? { icon: "send", title: "WhatsApp", run: () => write(p.mobile!) } : null,
-              p.mobile ? { icon: "phone", title: "Call", sub: p.mobile, run: () => call(p.mobile!) } : null,
+              p.mobile ? { icon: "send", title: "WhatsApp", sub: p.mobile, run: () => write(p.mobile!), testID: "dots-whatsapp" } : null,
               may && p.state !== "ended" ? { icon: "key", title: "Send login link", sub: "An older link stops working", run: () => void sendLink(p) } : null,
               may ? { icon: "certificate", title: "Give a certificate or badge", run: () => open(`/admin/certificates/give?who=${p.id}`), testID: "dots-give" } : null,
               may && p.state !== "ended" ? { icon: "lock", title: "What they can open", run: () => open(`/admin/access?who=${p.id}`) } : null,
@@ -95,7 +95,23 @@ function Who({ p }: { p: S.StudentPage }) {
   );
 }
 
-/** One sentence and one button. What else is true stands behind one word. */
+/** As on a profile: Call and Message side by side. WhatsApp and the rest stand behind the three dots. */
+function Reach({ p, may }: { p: S.StudentPage; may: boolean }) {
+  return (
+    <Beside min={7}>
+      <Button icon="phone" off={p.mobile ? false : "No number"} onPress={() => call(p.mobile!)} testID="student-call">
+        Call
+      </Button>
+      {may && p.state !== "ended" ? (
+        <Button soft icon="message" onPress={() => messageTo([p.id])} testID="student-message">
+          Message
+        </Button>
+      ) : null}
+    </Beside>
+  );
+}
+
+/** One sentence, and what to do about it. What else is true stands behind one word. */
 function Now({ p, may, onBatch, running }: { p: S.StudentPage; may: boolean; onBatch: () => void; running: number }) {
   const [all, setAll] = React.useState(false);
   const list = matters(p);
@@ -128,12 +144,8 @@ function Now({ p, may, onBatch, running }: { p: S.StudentPage; may: boolean; onB
         return messageTo([p.id]);
     }
   };
-  const quiet = top.act !== "message" && p.state !== "ended";
-  const button = (
-    <Button key={top.act} icon={top.icon} needsNet={top.act === "link"} done="Sent" onPress={() => run(top)} testID="now-main">
-      {top.button}
-    </Button>
-  );
+  // Call and Message stand above already.
+  const own = top.act !== "message" && top.act !== "call";
   return (
     <BlueCard
       title={top.words}
@@ -141,24 +153,21 @@ function Now({ p, may, onBatch, running }: { p: S.StudentPage; may: boolean; onB
       facts={p.already && top.act === "message" && p.reasons.some((r) => r.key === "quiet") ? [{ icon: "mail", text: p.already }] : undefined}
       testID="now"
     >
-      {rest.length ? all ? rest.map((m, i) => (
-        <Row key={i} icon={m.icon} title={m.words} onPress={may ? () => void run(m) : undefined} />
-      )) : (
-        <Quiet end="down" onPress={() => setAll(true)} testID="now-rest">
-          {many(rest.length, "more thing")}
-        </Quiet>
-      ) : null}
-      {may ? (
-        quiet ? (
-          <Beside min={7} grow={[3, 2]}>
-            {button}
-            <Quiet icon="message" onPress={() => messageTo([p.id])} testID="now-message">
-              Message
+      {rest.length || (may && own) ? (
+        <>
+          {rest.length ? all ? rest.map((m, i) => (
+            <Row key={i} icon={m.icon} title={m.words} onPress={may ? () => void run(m) : undefined} />
+          )) : (
+            <Quiet end="down" onPress={() => setAll(true)} testID="now-rest">
+              {many(rest.length, "more thing")}
             </Quiet>
-          </Beside>
-        ) : (
-          button
-        )
+          ) : null}
+          {may && own ? (
+            <Quiet key={top.act} icon={top.icon} needsNet={top.act === "link"} onPress={() => void run(top)} testID="now-main">
+              {top.button}
+            </Quiet>
+          ) : null}
+        </>
       ) : null}
     </BlueCard>
   );
@@ -209,17 +218,18 @@ function EndPanel({ p, open: on, onClose }: { p: S.StudentPage; open: boolean; o
   const [why, setWhy] = React.useState("");
   const first = firstOf(p.name);
   const closes = [p.nextOpd ? `OPD on ${dayWords(p.nextOpd.date)} becomes free` : "", p.waits.leave ? "the leave request is closed" : "", p.nextOpd?.with ? `${firstOf(p.nextOpd.with.name)} is told to come alone` : ""].filter(Boolean);
-  const end = () => {
-    onClose();
-    let back = () => {};
-    later({
+  const end = async () => {
+    const ok = await confirmed({
+      policy: "student.end",
+      asked: true,
+      button: true,
       word: `${first} ended`,
-      note: p.nextOpd?.with ? `${firstOf(p.nextOpd.with.name)} is told in 10 seconds` : "Everything is kept",
-      show: () => (back = patchStudents([p.id], { state: "ended", since: new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10) })),
-      back: () => back(),
+      note: p.nextOpd?.with ? `${firstOf(p.nextOpd.with.name)} is told to come alone` : "Everything is kept",
       run: () => studentsApi.end(p.id, why.trim()),
       changes: "student.end",
     });
+    if (ok) onClose();
+    return ok;
   };
   return (
     <Panel open={on} onClose={onClose} title={`End ${first}?`} foot={<Button icon="leave" onPress={end} testID="end-yes">End and keep the records</Button>}>
@@ -237,7 +247,7 @@ function MessagesPanel({ p, open: on, onClose, may }: { p: S.StudentPage; open: 
   const q = useStudentMessages(p.id, on);
   const first = firstOf(p.name);
   return (
-    <Panel open={on} onClose={onClose} title={`Messages with ${first}`} foot={may ? <Button icon="message" onPress={() => (onClose(), messageTo([p.id]))}>{`Write to ${first}`}</Button> : undefined}>
+    <Panel open={on} onClose={onClose} title={`Messages with ${first}`} foot={may ? <Button icon="message" onPress={() => (onClose(), messageTo([p.id]))}>{`Message ${first}`}</Button> : undefined}>
       <Load q={q} n={3} what="the messages" empty={<T tone="soft">Nothing was written yet.</T>}>
         {(l) => (
           <Some items={l} n={8} word={(n) => `Show all ${n}`}>

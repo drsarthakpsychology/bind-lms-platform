@@ -2,7 +2,8 @@ import "server-only";
 import { batchIdFor, onceId } from "./once-id";
 import { createAdminClient } from "@/lib/supabase/server";
 import { htmlToPlain, sanitizeRich } from "@/lib/email/rich-html";
-import { queuePush } from "@/lib/app-api/push";
+import { queuePush, type BellRow } from "@/lib/app-api/push";
+import type { PushKind } from "@/lib/app-api/prefs";
 import type { PushData } from "@/lib/app-api/contract";
 import { sandboxRecipients } from "@/lib/test-mode/server";
 import { allRows } from "@/lib/db/all-rows";
@@ -28,6 +29,12 @@ export type NotifyInput = {
   askRead?: boolean;
   /** Extra fields on the phone notice (an admin notice that opens a given screen). */
   pushExtra?: Partial<PushData>;
+  /** What it is about, as a website path: a tap on the phone opens it (src/lib/app-api/push.ts). */
+  link?: string;
+  /** What a locked phone may show instead. */
+  lock?: BellRow["lock"];
+  /** Which switch of the student decides about the phone notice. Without it: Messages. */
+  pushAs?: PushKind;
 };
 
 export { batchIdFor, onceId };
@@ -131,7 +138,7 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
     targets = targets.filter((p) => mine.has(p.id as string));
   }
   // The same notice on the student's phone (Vibha Psychology app). Never blocks or fails this send.
-  if (rows.length) queuePush(rows, "messages", input.pushExtra);
+  if (rows.length) queuePush(rows.map((r) => ({ ...r, ...(input.link ? { link: input.link } : {}), ...(input.lock ? { lock: input.lock } : {}) })), input.pushAs ?? "messages", input.pushExtra);
 
   const mail = await emailCopies([...(targets as Person[]), ...resumed]);
   return { error: null, created: rows.length, ...mail, batchId, ...(rows.length ? {} : { alreadySent: true }) };

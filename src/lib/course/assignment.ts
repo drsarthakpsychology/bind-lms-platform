@@ -3,6 +3,7 @@ import type { Profile } from "@/lib/auth/session";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { mayOpenCourseContent } from "@/lib/course/content-access";
 import { publicQuiz, quizReview, readStoredAnswers, type PublicQuizQuestion, type QuizQuestion, type QuizReviewItem } from "@/lib/course/quiz";
+import { earlierDecisions, readDecisions, splitTries, tryBegan, type TaskDecision } from "@/lib/course/task-history";
 import {
   allowsFor,
   canSend,
@@ -158,7 +159,12 @@ export type SubmissionView = {
   text: string | null;
   note: string | null;
   hasAudio: boolean;
+  /** The files of the newest try. */
   files: { id: string; name: string; format: string | null; sizeBytes: number | null; status: string }[];
+  /** Files sent before a "Do it again": kept to look at, not part of what is checked now. */
+  earlierFiles: { id: string; name: string; format: string | null; sizeBytes: number | null; status: string }[];
+  /** Decisions before the one that stands, newest first. */
+  earlier: TaskDecision[];
   /** Marks (or the old grade). */
   score: number | null;
   /** The reviewer's words: on Do it again, Not accepted, Accepted or the old grade. */
@@ -192,10 +198,11 @@ export type SubRow = {
   resend_count?: number | null;
   reviewed_at?: string | null;
   quiz_answers?: unknown;
-  submission_files?: { id: string; original_name: string | null; format?: string | null; size_bytes?: number | null; status?: string | null }[] | null;
+  submission_files?: { id: string; original_name: string | null; format?: string | null; size_bytes?: number | null; status?: string | null; created_at?: string | null }[] | null;
+  decisions?: TaskDecision[];
 };
 
-export const SUBMISSION_BASE_COLUMNS = "id, status, text_content, audio_storage_path, note, submitted_at, is_late, score, feedback, submission_files(id, original_name, format, size_bytes, status)";
+export const SUBMISSION_BASE_COLUMNS = "id, status, text_content, audio_storage_path, note, submitted_at, is_late, score, feedback, submission_files(id, original_name, format, size_bytes, status, created_at)";
 export const SUBMISSION_EXTRA_COLUMNS = "link_url, link_handle, redo_count, resend_count, reviewed_at, quiz_answers";
 
 /** The rules `editable` needs; without them a sent or redo hand-in counts as editable (the old rule). */
@@ -213,6 +220,8 @@ export function submissionView(row: SubRow, ctx?: EditContext, now: number = Dat
     const showKey = !editable && ctx?.quiz && ctx.quiz.length === stored.picks.length;
     quiz = { right: stored.right, total: stored.total, picks: stored.picks, review: showKey ? quizReview(ctx!.quiz!, stored.picks) : null };
   }
+  const tries = splitTries(row.submission_files ?? [], tryBegan({ status: row.status, redoCount: Math.max(0, Number(row.redo_count) || 0), reviewedAt: row.reviewed_at ?? null }, row.decisions));
+  const file = (f: NonNullable<SubRow["submission_files"]>[number]) => ({ id: f.id, name: f.original_name ?? "file", format: f.format ?? null, sizeBytes: f.size_bytes ?? null, status: f.status ?? "ready" });
   return {
     id: row.id,
     status: legacyStatus(state),
@@ -222,7 +231,9 @@ export function submissionView(row: SubRow, ctx?: EditContext, now: number = Dat
     text: row.text_content ?? null,
     note: row.note ?? null,
     hasAudio: Boolean(row.audio_storage_path),
-    files: (row.submission_files ?? []).map((f) => ({ id: f.id, name: f.original_name ?? "file", format: f.format ?? null, sizeBytes: f.size_bytes ?? null, status: f.status ?? "ready" })),
+    files: tries.now.map(file),
+    earlierFiles: tries.earlier.map(file),
+    earlier: earlierDecisions(row.status, row.decisions),
     score: Number.isFinite(score) ? score : null,
     feedback: row.feedback ?? null,
     editable,
@@ -238,7 +249,11 @@ export function submissionView(row: SubRow, ctx?: EditContext, now: number = Dat
 /** One student's own hand-in for a task (with the new columns when they exist). */
 export async function readOwnSubmission(db: Db, assignmentId: string, userId: string): Promise<SubRow | null> {
   const withExtras = await db.from("submissions").select(`${SUBMISSION_BASE_COLUMNS}, ${SUBMISSION_EXTRA_COLUMNS}`).eq("assignment_id", assignmentId).eq("user_id", userId).maybeSingle();
-  if (!withExtras.error) return (withExtras.data as SubRow | null) ?? null;
+  if (!withExtras.error) {
+    const row = (withExtras.data as SubRow | null) ?? null;
+    // Only work that was decided once has a history.
+    return row?.reviewed_at ? { ...row, decisions: (await readDecisions(db, [row.id])).get(row.id) } : row;
+  }
   if (!isMissingColumn(withExtras.error)) console.error("readOwnSubmission:", withExtras.error.code, withExtras.error.message);
   const plain = await db.from("submissions").select(SUBMISSION_BASE_COLUMNS).eq("assignment_id", assignmentId).eq("user_id", userId).maybeSingle();
   return (plain.data as SubRow | null) ?? null;

@@ -207,7 +207,7 @@ function VisitRow({ v, send = false }: { v: ClinicVisit & ClinicVisitRoundFields
           </span>
           {travelWords(v.travelsWith ?? []) ? <span className="type-small font-semibold">{travelWords(v.travelsWith ?? [])}</span> : null}
         </span>
-        <StatusText tone={v.notMarked ? "quiet" : st.tone}>{v.log && !v.log.absent ? `Present, ${cases(v.log.cases)}` : v.sent ? "Waiting for approval" : v.back ? "Sent back" : v.notMarked ? "Not marked yet" : st.text}</StatusText>
+        <StatusText tone={v.notMarked ? "quiet" : st.tone}>{v.log && !v.log.absent ? `Present, ${cases(v.log.cases)}` : v.sent ? "Kavya checks it" : v.back ? "Sent back" : v.notMarked ? "Not marked yet" : st.text}</StatusText>
       </div>
       {v.log?.note ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{v.log.note}</p> : null}
       {send ? (

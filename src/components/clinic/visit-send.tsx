@@ -14,6 +14,7 @@ import type { ClinicMyVisitCases, ClinicOpdFileLink, ClinicOpdPaperUpload, Clini
 import { openFile } from "@/lib/open-file";
 import { cn } from "@/lib/utils";
 import { newId } from "./case-papers";
+import { EarlierDecisions } from "./earlier-decisions";
 import { BATCH_LABEL, PATIENT_DETAILS, cases, dayLong } from "./format";
 import { SENT_WORDS } from "@/lib/clinic/opd-day";
 import { PdfHowTo } from "./pdf-how-to";
@@ -33,7 +34,7 @@ export type VisitSendActions = {
   link: (paperId: string) => Promise<R<ClinicOpdFileLink>>;
 };
 
-const STATE = { to_send: { text: "To send", tone: "ink" }, waiting: { text: "Waiting for approval", tone: "quiet" }, sent_back: { text: "Sent back", tone: "alert" }, accepted: { text: "Present", tone: "good" } } as const;
+const STATE = { to_send: { text: "To send", tone: "ink" }, waiting: { text: "Kavya checks it", tone: "quiet" }, sent_back: { text: "Sent back", tone: "alert" }, accepted: { text: "Present", tone: "good" } } as const;
 
 export function VisitSend({ data, actions, put = xhrPutWithHeaders, day }: { data: ClinicMyVisitCases; actions: VisitSendActions; put?: PutFn; /** The OPD day this was opened for: its form is the open one. */ day?: string }) {
   const todo = data.visits.filter((v) => v.state === "sent_back" || (v.state === "to_send" && v.canSend));
@@ -126,6 +127,7 @@ function SentRow({ v, maxBytes, actions, put }: { v: ClinicVisitCase; maxBytes: 
           </button>
         ) : null}
       </span>
+      <EarlierDecisions list={v.earlier} />
       {err ? (
         <p role="alert" className="type-small text-status-alert-fg">
           {err}
@@ -154,7 +156,6 @@ const ASK: FormField[] = [
 ];
 
 type Job = { file: File; clientId: string; paperId: string | null };
-const sameFile = (x: File, y: File) => x.name === y.name && x.size === y.size && x.lastModified === y.lastModified;
 const countOf = (x: unknown) => Math.max(1, Math.min(MOST_CASES, Math.floor(Number(x)) || 1));
 const caseNos = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
@@ -182,10 +183,6 @@ function SendForm({ v, maxBytes, actions, put, onClose, onSent }: { v: ClinicVis
         const nos = caseNos(countOf(all.cases));
         const none = nos.find((n) => !jobs[n] && !kept.has(n));
         if (none) return nos.length === 1 ? "Add your PDF first." : `Add the PDF of case ${none}.`;
-        for (const n of nos) {
-          const twin = nos.find((m) => m < n && jobs[m] && jobs[n] && sameFile(jobs[m].file, jobs[n].file));
-          if (twin) return `Case ${twin} and case ${n} are the same PDF. Add one PDF for each case.`;
-        }
         return null;
       },
       missing: "Add your PDF first.",
@@ -287,6 +284,7 @@ function SendForm({ v, maxBytes, actions, put, onClose, onSent }: { v: ClinicVis
         {v.state === "sent_back" ? (
           <p className="type-body font-semibold text-status-alert-fg [overflow-wrap:anywhere]">Sent back{v.note ? `: ${v.note}` : ". Fix it and send again."}</p>
         ) : null}
+        <EarlierDecisions list={v.earlier} />
       </div>
       <KitForm fields={ASK} how={how} initial={{ cases: String(v.cases ?? 2), pdf: kept.size ? "sent" : "" }} draftKey={draftKey} sendLabel={v.state === "sent_back" ? "Send again" : "Send cases and ask for attendance"} sendingLabel={`Sending ${pct}%`} onSend={(a) => send(a)} onClose={onClose} />
       {patient ? (

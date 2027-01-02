@@ -53,7 +53,7 @@ export function SettingsV2({
           <div className="flex min-h-14 min-w-0 items-center justify-between gap-4 py-2">
             <dt className="shrink-0 type-body font-semibold">Email</dt>
             <dd className="min-w-0 text-right type-small text-muted-foreground">
-              <MiddleTruncate text={email ?? "Signed in"} />
+              <MiddleTruncate text={email ?? "Logged in"} />
             </dd>
           </div>
           <div className="flex min-h-14 min-w-0 items-center justify-between gap-4 py-2">

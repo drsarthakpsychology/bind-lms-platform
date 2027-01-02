@@ -9,7 +9,7 @@ import type { ClinicRoundPreview } from "@/lib/app-api/contract";
 export const runtime = "nodejs";
 
 /** PATCH /api/app/v1/clinic/admin/opd/round/:id/live { action: move | lead | visit | add | remove | chatLink, ..., notify? }: a change to the published schedule. */
-export const PATCH = appRoute<{ id: string }>({ auth: "superAdmin", sandbox: true }, async ({ user, params, body, limitWrite }): Promise<ClinicRoundPreview> => {
+export const PATCH = appRoute<{ id: string }>({ auth: "superAdmin", sandbox: true, once: true }, async ({ user, params, body, limitWrite }): Promise<ClinicRoundPreview> => {
   if (!isUuid(params.id)) throw new ApiFail("not_found");
   const b = await body(liveEditSchema, 2048);
   await limitWrite(`app:clinic-admin:${user.profile.id}`, 120);

@@ -86,7 +86,7 @@ function Builder({ id, from, kept }: { id: string; from: AdminFormEdit | null; k
   const remove = (uid: string) => {
     const was = list;
     setEdit(null);
-    later({ word: "Question removed", show: () => setList(removeQ(was, uid)), back: () => setList(was), run: async () => undefined });
+    later({ policy: "draft.part", local: true, word: "Question removed", show: () => setList(removeQ(was, uid)), back: () => setList(was) });
   };
   const editing = list.find((r) => r.uid === edit) ?? null;
   const close = () => {

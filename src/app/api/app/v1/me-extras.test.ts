@@ -16,6 +16,8 @@ const h = vi.hoisted(() => ({
   ach: vi.fn(),
   pdf: vi.fn(),
   enquiry: vi.fn(),
+  call: vi.fn(),
+  words: vi.fn(),
   cred: vi.fn(),
 }));
 
@@ -29,9 +31,9 @@ vi.mock("@/lib/rate-limit", async () => (await import("@/lib/app-api/test-guard"
 vi.mock("@/lib/rate-limit-fast", async () => (await import("@/lib/app-api/test-guard")).fastRateMock());
 vi.mock("@/lib/cohorts/access", () => ({ loadMyCohorts: async () => [{ id: "c1", name: "Cohort 2" }] }));
 vi.mock("@/app/(dashboard)/doubts/actions", () => ({ askDoubt: h.ask, replyToDoubt: h.reply, voteReply: h.vote, markSolved: h.solved }));
-vi.mock("@/lib/doubts/data", () => ({ loadDoubts: h.list, loadDoubt: h.thread, doubtsReady: h.ready }));
+vi.mock("@/lib/doubts/data", () => ({ loadDoubts: h.list, loadDoubt: h.thread, doubtsReady: h.ready, firstWordsOf: h.words }));
 vi.mock("@/app/(dashboard)/achievements/actions", () => ({ loadMyAchievements: h.ach, downloadMyCertificate: h.pdf }));
-vi.mock("@/lib/enquiry", () => ({ saveEnquiry: h.enquiry }));
+vi.mock("@/lib/enquiry", () => ({ saveEnquiry: h.enquiry, saveCallRequest: h.call }));
 vi.mock("@/lib/certificates/server", () => ({
   loadCredential: h.cred,
   recordKind: (r: { kind?: string }) => r.kind ?? "completion",
@@ -67,11 +69,32 @@ beforeEach(() => {
   clearDeviceCache();
   for (const f of Object.values(h)) f.mockReset();
   h.ready.mockResolvedValue(true);
+  h.words.mockResolvedValue(new Map());
   h.list.mockResolvedValue([row(), row({ id: "mine-1", mine: true })]);
   h.thread.mockResolvedValue(threadOf());
 });
 
 describe("doubts", () => {
+  it("switched off: the own private concerns stay open, in the list and by themselves", async () => {
+    G.blocks = ["doubts"];
+    G.db.tables.doubts = [{ id: D, user_id: STUDENT_ID, kind: "complaint" }];
+    h.list.mockResolvedValue([row({ mine: true }), row({ id: "c-1", mine: true, kind: "complaint" })]);
+    expect((await read(await doubts(appReq("/doubts?mine=1"), noParams))).data.items.map((d: { id: string }) => d.id)).toEqual(["c-1"]);
+    expect((await read(await thread(appReq(`/doubts/${D}`), params({ id: D })))).status).toBe(200);
+    G.db.tables.doubts = [{ id: D, user_id: STUDENT_ID, kind: "doubt" }];
+    expect((await read(await thread(appReq(`/doubts/${D}`), params({ id: D })))).error?.code).toBe("access_block");
+  });
+
+  it("my own list carries the first words of my private messages, and only of those", async () => {
+    h.list.mockResolvedValue([row({ id: "m-1", mine: true, kind: "complaint" }), row({ id: "m-2", mine: true }), row()]);
+    h.words.mockResolvedValue(new Map([["m-1", "I was in this session"]]));
+    const mine = (await read(await doubts(appReq("/doubts?mine=1"), noParams))).data.items;
+    expect(mine.map((d: { start?: string }) => d.start)).toEqual(["I was in this session", undefined]);
+    expect(h.words).toHaveBeenCalledWith(STUDENT_ID, ["m-1"]);
+    await doubts(appReq("/doubts"), noParams);
+    expect(h.words).toHaveBeenCalledTimes(1);
+  });
+
   it("lists the board with paging, mine only, and the student's cohorts", async () => {
     let r = await read(await doubts(appReq("/doubts?limit=1"), noParams));
     expect(r.data).toMatchObject({ items: [{ id: D }], nextCursor: "1", cohorts: [{ id: "c1", name: "Cohort 2" }], ready: true, wall: false });
@@ -160,6 +183,21 @@ describe("public", () => {
     expect((await read(await invite(appReq("/public/request-invitation", { token: null, device: null, body }), noParams))).data).toEqual({ received: true });
     expect(h.enquiry).toHaveBeenCalledWith(expect.objectContaining({ name: "Meera", status: "student" }), "app");
     expect((await read(await invite(appReq("/public/request-invitation", { token: null, device: null, body: { ...body, policyAccepted: false } }), noParams))).status).toBe(400);
+  });
+
+  it("ask for a call: a name and a number are enough, the email only if they like", async () => {
+    const send = async (body: object) => read(await invite(appReq("/public/request-invitation", { token: null, device: null, body }), noParams));
+    h.call.mockResolvedValue("saved");
+    expect((await send({ name: "Meera", phone: "98765 43210" })).data).toEqual({ received: true });
+    expect(h.call).toHaveBeenLastCalledWith({ name: "Meera", phone: "+91 98765 43210", email: undefined });
+    expect((await send({ name: "Meera", phone: "98765 43210", email: "Meera@Example.org" })).data).toEqual({ received: true });
+    expect(h.call).toHaveBeenLastCalledWith({ name: "Meera", phone: "+91 98765 43210", email: "meera@example.org" });
+    const bad = await send({ name: "Meera", phone: "123" });
+    expect([bad.status, bad.error?.message]).toEqual([400, expect.stringContaining("Check your phone number")]);
+    expect((await send({ name: "Meera" })).status).toBe(400);
+    expect(h.call).toHaveBeenCalledTimes(2);
+    h.call.mockResolvedValue("away");
+    expect((await send({ name: "Meera", phone: "98765 43210" })).status).toBe(500);
   });
 
   it("request an invitation is rate limited per network", async () => {

@@ -11,7 +11,7 @@ import { fakeDb, type FakeDb } from "@/lib/certificates/fake-db";
 let db: FakeDb;
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => db, createClient: async () => db }));
 
-import { istDay, notifyTaskAccepted, notifyTaskLive, notifyTaskRedo, remindNotSent, runTaskReminders, taskWindow } from "./tasks";
+import { istDay, notifyTaskAccepted, notifyTaskLive, notifyTaskRedo, notifyTaskRejected, remindNotSent, runTaskReminders, taskWindow } from "./tasks";
 
 const L = "lesson-1";
 const C = "course-1";
@@ -201,6 +201,15 @@ describe("do it again, accepted", () => {
     expect((await notifyTaskAccepted("s1")).skipped).toBe("already sent");
     db.tables.submissions = [sub({ status: "pending_review" })];
     expect((await notifyTaskAccepted("s1")).skipped).toBe("not accepted");
+  });
+  it("not accepted goes to that student once, kindly and with the reason", async () => {
+    db.tables.submissions = [sub({ status: "rejected", feedback: "It is about another lecture." })];
+    expect(await notifyTaskRejected("s1")).toEqual({ sent: 1 });
+    expect(notices()[0].title).toBe("About your task for Memory");
+    expect(String(notices()[0].body_html)).toContain("It is about another lecture.");
+    expect((await notifyTaskRejected("s1")).skipped).toBe("already sent");
+    db.tables.submissions = [sub({ status: "pending_review" })];
+    expect((await notifyTaskRejected("s1")).skipped).toBe("not turned down");
   });
   it("a blocked student gets nothing", async () => {
     db.tables.submissions = [sub({ user_id: "c", status: "approved" })];

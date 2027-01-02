@@ -25,10 +25,10 @@ export function PatientFound({ found, onSend }: { found: PatientDetail[]; onSend
 }
 
 /** The posting rules, once, before the first post. */
-export function Rules({ rules }: { rules: Conduct }) {
+export function Rules({ rules, bare }: { rules: Conduct; /** The panel around it has the title already. */ bare?: boolean }) {
   return (
     <View style={{ gap: 8 }}>
-      <T v="label">{rules.title}</T>
+      {bare ? null : <T v="label">{rules.title}</T>}
       <Lines items={rules.rules} />
       <Link onPress={() => void openLink(`${config.site}${rules.link.startsWith("/") ? rules.link : `/${rules.link}`}`)}>Read all the rules</Link>
     </View>

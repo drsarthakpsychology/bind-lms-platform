@@ -75,15 +75,15 @@ export function Menu({ v, path, live = true }: V & Way & { path: string }) {
   );
 }
 
-export function Top({ v, path, sells = true, live = true }: V & Way & { path: string; sells?: boolean }) {
+export function Top({ v, path, sells = true, live = true, quiet = false }: V & Way & { path: string; sells?: boolean; quiet?: boolean }) {
   return (
-    <header className="s-top">
+    <header className={quiet ? "s-top s-quiet" : "s-top"}>
       <div className="s-topIn">
         <a className="s-brand" href={trial(HOME, live)} aria-label={`${v.name}, home`}>VIBHA</a>
         <nav aria-label="Main" className="s-words">
           {MENU.map((x) => <a key={x.href} href={trial(x.href, live)} aria-current={here(x.href, path)}>{x.word}</a>)}
         </nav>
-        <a className="s-login" href="/login">Log in</a>
+        {path === "/login" ? null : <a className="s-login" href="/login">Log in</a>}
         <MenuButton className="s-topMenu" />
         {sells ? <WhatsApp v={v} path={path} className="s-topGo" /> : null}
       </div>
@@ -114,15 +114,16 @@ function Bottom({ v, path, live = true }: V & Way & { path: string }) {
 
 /**
  * bar    something else in the phone bar (the free page sells nothing: there it is the help line)
+ * quiet  a page with one job of its own (log in, check a certificate, a policy): no phone bar and no green button; the menu stands in the top on a phone too
  * path   the address of the page: marks it in the menu, chooses its WhatsApp message and what comes next
  */
-export function Frame({ v, path, bar, live = true, children }: V & Way & { path: string; bar?: React.ReactNode; children: React.ReactNode }) {
+export function Frame({ v, path, bar, quiet = false, live = true, children }: V & Way & { path: string; bar?: React.ReactNode; quiet?: boolean; children: React.ReactNode }) {
   const next = nextOf(path);
   return (
     <>
       <a className="skip" href="#text">Go to the text</a>
       {v.announcement ? <p className="s-news">{v.announcement}</p> : null}
-      <Top v={v} path={path} sells={!bar} live={live} />
+      <Top v={v} path={path} sells={!bar && !quiet} live={live} quiet={quiet} />
       <main id="text" tabIndex={-1}>{children}</main>
       {next ? (
         <nav className="s-next" aria-label="Go on">
@@ -130,7 +131,7 @@ export function Frame({ v, path, bar, live = true, children }: V & Way & { path:
         </nav>
       ) : null}
       <Bottom v={v} path={path} live={live} />
-      <nav className="s-bar" aria-label="Always here">
+      {quiet ? null : <nav className="s-bar" aria-label="Always here">
         {bar ?? (
           <>
             <WhatsApp v={v} path={path}><span className="s-long">Write on </span>WhatsApp</WhatsApp>
@@ -138,7 +139,7 @@ export function Frame({ v, path, bar, live = true, children }: V & Way & { path:
           </>
         )}
         <MenuButton className="btn btn-line" />
-      </nav>
+      </nav>}
       <Menu v={v} path={path} live={live} />
     </>
   );

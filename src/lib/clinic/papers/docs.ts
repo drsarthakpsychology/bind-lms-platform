@@ -5,8 +5,8 @@ import { z } from "zod";
 import type { ClinicOpdOldPapers, ClinicOpdRemoveOldPapersResult } from "@/lib/app-api/contract";
 import type { ClinicMyOpdCases, ClinicOpdCase, ClinicOpdFileLink, ClinicOpdPaper, ClinicOpdPaperDone, ClinicOpdPaperKind, ClinicOpdPaperUpload } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
-import { patientDetailsMessage } from "@/lib/privacy/patient-details";
 import { must, studentCohort, type Db } from "../data";
+import { isCheckedCase, paperDueOf } from "../case-count";
 import { paperKey, paperState } from "../opd-store";
 import { localDate } from "../time";
 import {
@@ -25,7 +25,9 @@ import {
   type CaseRecordRow,
   type PaperRules,
   type Staff,
+  isBeingRead,
 } from "./records";
+import { earlierOf, paperDecisions } from "./decisions";
 import { lookInside, type PaperCheck } from "./look-inside";
 import { backupFor } from "./relay-sign";
 import { PAPER_CONTENT_TYPE, type PaperStore } from "./storage";
@@ -94,8 +96,10 @@ export function toPaper(p: CasePaperRow): ClinicOpdPaper {
   };
 }
 
+const STANDS: Record<string, "accepted" | "sent_back" | "not_accepted"> = { approved: "accepted", changes_requested: "sent_back", rejected: "not_accepted" };
+
 /** One case as the student (and the admin) sees it: a state per kind the cohort needs, and every version. */
-export function caseView(rec: CaseRecordRow, papers: readonly CasePaperRow[], kinds: readonly ClinicOpdPaperKind[], today: string): ClinicOpdCase {
+export function caseView(rec: CaseRecordRow, papers: readonly CasePaperRow[], kinds: readonly ClinicOpdPaperKind[], today: string, now: number, decisions?: Awaited<ReturnType<typeof paperDecisions>>): ClinicOpdCase {
   const mine = papers.filter((p) => p.case_id === rec.id && p.status !== "uploading" && p.status !== "abandoned").sort((a, b) => b.version - a.version);
   const allKinds = [...new Set<ClinicOpdPaperKind>([...kinds, ...mine.map((p) => p.kind)])];
   return {
@@ -105,44 +109,50 @@ export function caseView(rec: CaseRecordRow, papers: readonly CasePaperRow[], ki
     date: rec.case_date,
     label: rec.label ?? null,
     assignmentId: rec.assignment_id ?? null,
-    paperDueOn: rec.paper_due_on ?? null,
+    paperDueOn: paperDueOf(rec),
     papers: allKinds.map((kind) => {
       const ofKind = mine.filter((p) => p.kind === kind);
-      const current = ofKind.find((p) => UPLOADED.includes(p.status)) ?? null;
-      return { kind, state: paperState(ofKind, rec.paper_due_on ?? null, today), current: current ? toPaper(current) : null };
+      const found = ofKind.find((p) => UPLOADED.includes(p.status)) ?? null;
+      // Opened a while ago and not decided: for the student it waits like any other, and can be changed.
+      const current = found?.status === "under_review" && !isBeingRead(found, now) ? { ...found, status: "submitted" as const } : found;
+      const state = current ? (current.status as Exclude<ReturnType<typeof paperState>, "pending" | "overdue">) : paperState(ofKind, paperDueOf(rec), today);
+      // A checked case is accepted without a PDF: older apps then ask for nothing either.
+      return { kind, state: isCheckedCase(rec) && state === "pending" ? "approved" : state, current: current ? toPaper(current) : null };
     }),
     history: mine.map(toPaper),
+    ...(decisions ? { earlier: earlierOf(decisions, mine.map((p) => p.id), STANDS[mine.find((p) => UPLOADED.includes(p.status))?.status ?? ""] ?? null) } : {}),
   };
 }
 
 /** A student's counting cases in one cohort with their papers (empty before the SQL). */
-export async function casesOf(db: Db, cohortId: string, userId: string, today: string, rules?: PaperRules): Promise<{ rules: PaperRules; cases: ClinicOpdCase[] } | null> {
+export async function casesOf(db: Db, cohortId: string, userId: string, now: number, rules?: PaperRules): Promise<{ rules: PaperRules; cases: ClinicOpdCase[] } | null> {
   const r = rules ?? (await paperRules(db, cohortId));
   const recs = soft((await db.from("clinic_case_records").select("*").eq("cohort_id", cohortId).eq("user_id", userId).order("case_date")) as Res<CaseRecordRow[]>, []);
   if (recs === null) return null;
   const live = recs.filter((x) => x.completion !== "void");
   const papers = live.length ? (soft((await db.from("clinic_case_papers").select("*").eq("user_id", userId).in("case_id", live.map((x) => x.id))) as Res<CasePaperRow[]>, []) ?? []) : [];
+  const decisions = papers.length ? await paperDecisions(db, cohortId, userId) : undefined;
   const ordered = [...live].sort((a, b) => a.case_date.localeCompare(b.case_date) || (a.slot ?? 0) - (b.slot ?? 0) || a.created_at.localeCompare(b.created_at));
-  return { rules: r, cases: ordered.map((x) => caseView(x, papers, r.kinds, today)) };
+  return { rules: r, cases: ordered.map((x) => caseView(x, papers, r.kinds, localDate(now), now, decisions)) };
 }
 
 /** GET /clinic/opd/cases: my cases and what each still needs. */
 export async function listMyCases(db: Db, userId: string, cohort: string | null, now: number): Promise<ClinicMyOpdCases> {
   const c = await studentCohort(db, userId, cohort);
   if (!c) return { v: 1, cohortId: null, maxBytes: DEFAULT_PAPER_RULES.maxBytes, kinds: DEFAULT_PAPER_RULES.kinds, cases: [] };
-  const got = await casesOf(db, c.cohortId, userId, localDate(now));
+  const got = await casesOf(db, c.cohortId, userId, now);
   const rules = got?.rules ?? (await paperRules(db, c.cohortId));
   return { v: 1, cohortId: c.cohortId, maxBytes: rules.maxBytes, kinds: rules.kinds, cases: got?.cases ?? [] };
 }
 
 /** A case without paper details (file names, review notes, versions), for staff who may not review papers. */
 export function withoutPaperDetails(c: ClinicOpdCase): ClinicOpdCase {
-  return { ...c, papers: c.papers.map((p) => ({ kind: p.kind, state: p.state, current: null })), history: [] };
+  return { ...c, papers: c.papers.map((p) => ({ kind: p.kind, state: p.state, current: null })), history: [], earlier: undefined };
 }
 
 /** One student's cases for the admin (same shape as the student's own list). 503 before the SQL. */
 export async function studentCases(db: Db, cohortId: string, userId: string, now: number): Promise<ClinicMyOpdCases> {
-  const got = await casesOf(db, cohortId, userId, localDate(now));
+  const got = await casesOf(db, cohortId, userId, now);
   if (!got) throw new ApiFail("unavailable", PAPERS_NOT_READY);
   return { v: 1, cohortId, maxBytes: got.rules.maxBytes, kinds: got.rules.kinds, cases: got.cases };
 }
@@ -151,7 +161,7 @@ export async function studentCases(db: Db, cohortId: string, userId: string, now
 export async function oneCase(db: Db, rec: CaseRecordRow, now: number): Promise<ClinicOpdCase> {
   const rules = await paperRules(db, rec.cohort_id);
   const papers = needStep((await db.from("clinic_case_papers").select("*").eq("case_id", rec.id)) as Res<CasePaperRow[]>, []);
-  return caseView(rec, papers, rules.kinds, localDate(now));
+  return caseView(rec, papers, rules.kinds, localDate(now), now);
 }
 
 /* ----------------------------------------------------------- upload */
@@ -195,7 +205,7 @@ export async function startUpload(db: Db, store: PaperStore, userId: string, cas
 
   const all = needStep((await db.from("clinic_case_papers").select("*").eq("case_id", rec.id).eq("kind", body.kind)) as Res<CasePaperRow[]>, []);
   if (all.some((p) => p.status === "approved")) throw new ApiFail("conflict", "This paper is already approved.");
-  if (all.some((p) => p.status === "under_review")) throw new ApiFail("conflict", "This paper is being reviewed now. Wait for the result.");
+  if (all.some((p) => isBeingRead(p, now))) throw new ApiFail("conflict", "This paper is being reviewed now. Wait for the result.");
   let version = all.reduce((m, p) => Math.max(m, p.version), 0) + 1;
   for (let attempt = 0; attempt < 3; attempt++) {
     if (version > 100) throw new ApiFail("conflict", "This paper was uploaded too many times. Ask the admin.");
@@ -211,7 +221,7 @@ export async function startUpload(db: Db, store: PaperStore, userId: string, cas
       original_name: name,
       status: "uploading",
       client_id: body.clientId,
-      due_on: rec.paper_due_on ?? null,
+      due_on: paperDueOf(rec),
       late: false,
     };
     const ins = (await db.from("clinic_case_papers").insert(row)) as Res<unknown>;
@@ -262,8 +272,8 @@ export async function abandon(db: Db, store: PaperStore, p: Pick<CasePaperRow, "
 /** What the server saw in an uploaded file. */
 export type SeenFile = { size: number; sha256: string; check: PaperCheck };
 
-/** Reads an uploaded file and says no when it did not arrive, is not a PDF, is too big or seems to name a patient. Hands nothing in. */
-export async function seeFile(db: Db, store: PaperStore, userId: string, p: CasePaperRow, now: number, falseAlarm = false): Promise<SeenFile> {
+/** Reads an uploaded file and says no only when it did not arrive, is not a PDF or is too big (owner, 2 Jan 2027: nothing inside is checked for the student; what was seen is only shown to the admin). Hands nothing in. */
+export async function seeFile(db: Db, store: PaperStore, userId: string, p: CasePaperRow, now: number): Promise<SeenFile> {
   const rules = await paperRules(db, p.cohort_id);
   const head = await store.head(p.r2_key);
   if (!head || !head.size) throw new ApiFail("bad_request", NOT_ARRIVED);
@@ -286,17 +296,14 @@ export async function seeFile(db: Db, store: PaperStore, userId: string, p: Case
     throw new ApiFail("bad_request", NOT_PDF);
   }
   const check: PaperCheck = await lookInside(bytes, await ownName(db, userId));
-  const patient = patientDetailsMessage(check.found);
-  if (patient && !falseAlarm) throw new ApiFail("bad_request", patient, { patientDetails: check.found });
   return { size: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex"), check };
 }
 
 /**
  * POST /clinic/opd/papers/:id/done: check the file and hand the paper in. Repeat-safe.
- * Typed text that seems to name a patient is refused with what was found; the upload stays, so
- * `falseAlarm` hands the same file in, and the admin sees the mark (paperChecks).
+ * Only the kind of file and its size can stop it. What was seen inside is a mark for the admin (paperChecks).
  */
-export async function finishUpload(db: Db, store: PaperStore, userId: string, paperId: string, now: number, falseAlarm = false, seen?: SeenFile): Promise<ClinicOpdPaperDone> {
+export async function finishUpload(db: Db, store: PaperStore, userId: string, paperId: string, now: number, seen?: SeenFile): Promise<ClinicOpdPaperDone> {
   const load = async () => needStep((await db.from("clinic_case_papers").select("*").eq("id", paperId).eq("user_id", userId).maybeSingle()) as Res<CasePaperRow>, null as CasePaperRow | null);
   const p = await load();
   if (!p) throw new ApiFail("not_found", "That paper was not found.");
@@ -305,29 +312,30 @@ export async function finishUpload(db: Db, store: PaperStore, userId: string, pa
     const rec = await ownCase(db, userId, row.case_id);
     const papers = needStep((await db.from("clinic_case_papers").select("*").eq("case_id", rec.id)) as Res<CasePaperRow[]>, []);
     const rules = await paperRules(db, rec.cohort_id);
-    return { paper: toPaper(row), case: caseView(rec, papers, rules.kinds, today) };
+    return { paper: toPaper(row), case: caseView(rec, papers, rules.kinds, today, now) };
   };
   // Sent again after it was handed in: the same answer, nothing written.
   if (UPLOADED.includes(p.status)) return done(p);
   if (p.status !== "uploading") throw new ApiFail("conflict", UPLOAD_EXPIRED);
   await assertCohortOpen(db, p.cohort_id, true);
 
-  const { size, sha256, check } = seen ?? (await seeFile(db, store, userId, p, now, falseAlarm));
+  const { size, sha256, check } = seen ?? (await seeFile(db, store, userId, p, now));
   const at = new Date(now).toISOString();
   const rec = await ownCase(db, userId, p.case_id);
-  const late = Boolean(rec.paper_due_on && today > rec.paper_due_on);
+  const due = paperDueOf(rec);
+  const late = Boolean(due && today > due);
 
   // The older version of this paper is kept as superseded first (one live paper per case and kind).
-  const older = needStep((await db.from("clinic_case_papers").select("id, status").eq("case_id", p.case_id).eq("kind", p.kind)) as Res<Pick<CasePaperRow, "id" | "status">[]>, []);
-  if (older.some((o) => o.id !== p.id && (o.status === "approved" || o.status === "under_review"))) {
+  const older = needStep((await db.from("clinic_case_papers").select("id, status, updated_at").eq("case_id", p.case_id).eq("kind", p.kind)) as Res<Pick<CasePaperRow, "id" | "status" | "updated_at">[]>, []);
+  if (older.some((o) => o.id !== p.id && (o.status === "approved" || isBeingRead(o, now)))) {
     await abandon(db, store, p, now);
     throw new ApiFail("conflict", "This paper was reviewed while you were uploading. Refresh to see it.");
   }
-  const toSupersede = older.filter((o) => o.id !== p.id && ["submitted", "changes_requested", "rejected"].includes(o.status)).map((o) => o.id);
-  if (toSupersede.length) needStep(await db.from("clinic_case_papers").update({ status: "superseded", updated_at: at }).in("id", toSupersede), null);
+  const toSupersede = older.filter((o) => o.id !== p.id && ["submitted", "under_review", "changes_requested", "rejected"].includes(o.status)).map((o) => o.id);
+  if (toSupersede.length) needStep(await db.from("clinic_case_papers").update({ status: "superseded", updated_at: at }).in("id", toSupersede).neq("status", "approved"), null);
   const upd = (await db
     .from("clinic_case_papers")
-    .update({ status: "submitted", bytes: size, sha256, uploaded_at: at, late, due_on: rec.paper_due_on ?? null, updated_at: at })
+    .update({ status: "submitted", bytes: size, sha256, uploaded_at: at, late, due_on: due, updated_at: at })
     .eq("id", p.id)
     .eq("status", "uploading")) as Res<unknown>;
   if (upd.error?.code === "23505") throw new ApiFail("conflict", "Another upload of this paper just finished. Refresh to see it.");

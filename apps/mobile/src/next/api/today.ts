@@ -2,15 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
 
 import { ApiFailure } from "@/api/errors";
-import type { AdminTodayData, TodayAction, TodayCard, TodayDay, TodayDecideResult, TodayDone, TodayKind, TodayLaterChoice, TodayLive } from "@/api/contract-today";
-import { queryClient } from "@/api/queries";
+import type { AdminTodayData, TodayAction, TodayCard, TodayDay, TodayDecideResult, TodayKind, TodayLaterChoice, TodayLive } from "@/api/contract-today";
+import { keys, queryClient } from "@/api/queries";
 import { api } from "@/auth";
 import { cohortStore } from "@/clinic/api";
 import { liveWorks, useLive } from "@/lib/live";
 import { createStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { changed, type Action as Happened } from "@/next/connections";
-import { cannotUndo, holdQuery, later, undoStore } from "@/next/undo";
+import { cannotUndo, confirmed, holdQuery, later, undoStore } from "@/next/undo";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 if (process.env.EXPO_PUBLIC_API_MODE === "mock") require("@/next/mock/today");
@@ -89,6 +89,8 @@ const show = (key: string) =>
     return { keys };
   });
 export const isGone = (key: string): boolean => key in goneStore.get().keys;
+/** The same, and the screen follows. */
+export const useGone = (key: string): boolean => goneStore.use((s) => key in s.keys);
 /** How he answered it, for the way the card leaves the queue. */
 export function wayOf(key: string): "yes" | "no" | "later" {
   const g = goneStore.get().keys[key];
@@ -127,7 +129,8 @@ export const goneToo = { away: (key: string) => hide(key, { how: "done" }), back
 
 async function settle(key: string): Promise<void> {
   try {
-    await queryClient.refetchQueries({ queryKey: ROOT, type: "active" });
+    // The list of notices says how each thing stands, so it follows too.
+    await Promise.all([queryClient.refetchQueries({ queryKey: ROOT, type: "active" }), queryClient.refetchQueries({ queryKey: keys.notifications, type: "active" })]);
   } catch {
     /* the page says so itself */
   }
@@ -137,11 +140,12 @@ async function settle(key: string): Promise<void> {
 /* ------------------------------------------------------------ one answer */
 
 /** What a panel or a card fills in for `asks`. */
-export type Fill = { note?: string; day?: TodayDay; ticks?: number[]; comment?: string; confirmName?: string; email?: string; userId?: string; days?: number; picks?: { userId: string; date: string; batch: TodayDay["batch"] }[]; ok?: string[] };
+export type Fill = { note?: string; /** Send back: only these PDFs are wrong. */ wrong?: string[]; day?: TodayDay; ticks?: number[]; comment?: string; confirmName?: string; email?: string; userId?: string; days?: number; picks?: { userId: string; date: string; batch: TodayDay["batch"] }[]; ok?: string[] };
 
 export function bodyOf(a: CardAction, f: Fill = {}): Record<string, unknown> {
   const b: Record<string, unknown> = { ...(a.body ?? {}) };
   if (f.note) b[a.asks?.includes("text") ? "text" : "note"] = f.note;
+  if (f.wrong?.length) b.wrong = f.wrong;
   if (f.day) {
     if (b.door === "request") b.day = f.day;
     else Object.assign(b, f.day);
@@ -199,6 +203,8 @@ export function happened(c: Card, a: CardAction): Happened {
 
 const noteOf = (id: number, note: string) => undoStore.set((s) => ({ list: s.list.map((w) => (w.id === id ? { ...w, note } : w)) }));
 
+/** Small, and nobody is told: no Undo bar. */
+const SMALL: ReadonlySet<Card["kind"]> = new Set<Card["kind"]>(["call", "callAfter"]);
 /**
  * Do what a button says, take the card away and offer Undo for ten seconds.
  *  hold    sent at once, the student hears after the ten seconds, Undo takes everything back
@@ -209,9 +215,9 @@ export function answer(c: Card, a: CardAction, o: { word: string; note?: string;
   const body = bodyOf(a, o.fill);
   let held: string | null = null;
   let over = false;
-  const run = async () => {
+  const run = async (name?: string) => {
     try {
-      const r = await send(a, body);
+      const r = await send(a, body, name);
       held = r?.undo?.id ?? null;
       // Told at once (its database step is not in, or there is no exact way back): no Undo that would only fail.
       if (a.undo === "hold" && !held) cannotUndo(id);
@@ -232,20 +238,27 @@ export function answer(c: Card, a: CardAction, o: { word: string; note?: string;
       throw e;
     }
   };
-  const undo =
-    a.undo === "hold"
+  // The student hears of it at once, so the phone waits first.
+  const waits = a.key === "callMissed";
+  const undo = waits
+    ? undefined
+    : a.undo === "hold"
       ? async () => {
-          if (!held) throw new ApiFailure("conflict", "The student was told already. You find it under Done today.", 409);
+          if (!held) throw new ApiFailure("conflict", "The student was told already. You find it under Done.", 409);
           await api.post("/admin/today/undo", { id: held });
         }
       : a.undo === "silent"
         ? () => send(a, a.undoBody ?? {})
         : undefined;
+  const small = SMALL.has(c.kind) && !waits;
   const id = later({
+    policy: small ? "today.small" : "today.answer",
     word: o.word,
     note: o.note,
     run,
-    undo,
+    undo: small ? undefined : undo,
+    // The phone waits itself: as a plain request the next open can finish it too.
+    ...(!small && !undo ? { keep: [{ method: a.method === "PATCH" ? ("PATCH" as const) : ("POST" as const), path: a.path, body }] } : {}),
     show: o.stays?.show ?? (() => hide(c.key, { how: "done", no: NO.has(a.key) })),
     back: () => (over ? undefined : (o.stays?.back ?? (() => show(c.key)))()),
     changes: happened(c, a),
@@ -259,7 +272,10 @@ export function answer(c: Card, a: CardAction, o: { word: string; note?: string;
     },
   });
 }
-const send = (a: CardAction, body: unknown) => (a.method === "PATCH" ? api.patch<Partial<TodayDecideResult> | null>(a.path, body) : api.post<Partial<TodayDecideResult> | null>(a.path, body, a.undo === "hold" ? holdQuery() : undefined));
+const send = (a: CardAction, body: unknown, key?: string) => {
+  const o = key ? { key } : undefined;
+  return a.method === "PATCH" ? api.patch<Partial<TodayDecideResult> | null>(a.path, body, o) : api.post<Partial<TodayDecideResult> | null>(a.path, body, a.undo === "hold" ? { ...holdQuery(), ...o } : o);
+};
 
 /** Not in ten seconds but now: starting a session, deleting for good. Rejects with the reason. */
 export async function answerNow(c: Card, a: CardAction, fill?: Fill): Promise<void> {
@@ -271,13 +287,12 @@ export async function answerNow(c: Card, a: CardAction, fill?: Fill): Promise<vo
 
 export function putOff(c: Card, choice: { choice: TodayLaterChoice; at: string }, word: string): void {
   later({
+    policy: "today.later",
     word,
     note: "The student sees no change",
     run: () => api.post("/admin/today/later", { key: c.key, choice: choice.choice }),
-    undo: () => api.post("/admin/today/later", { key: c.key, choice: null }),
     show: () => hide(c.key, { how: "later", until: choice.at }),
     back: () => show(c.key),
-    stands: () => void settle(c.key),
     changes: "queue.later",
     then: () => void settle(c.key),
   });
@@ -288,13 +303,6 @@ export async function bringBack(c: Card): Promise<void> {
   show(c.key);
   await queryClient.refetchQueries({ queryKey: ROOT, type: "active" });
 }
-/** After the ten seconds: the student is told again, unless the server says it is silent. */
-export async function takeBackDone(d: TodayDone): Promise<void> {
-  if (!d.takeBack) return;
-  await api.post(d.takeBack.path, d.takeBack.body);
-  changed("all.admin");
-}
-
 /** A private link to one PDF. It works for minutes only, so it is asked for when the file is opened. */
 export const paperFile = (path: string) => api.get<{ url: string }>(path);
 
@@ -305,7 +313,7 @@ export async function startSession(id: string): Promise<void> {
   await tracking(id, "start");
   changed("session.start");
 }
-/** Ends it now. Undo opens it again and takes back exactly the times that ending wrote. */
-export function endSession(l: Live): void {
-  later({ word: "Session ended", note: `${l.title}. Everybody inside is signed out`, run: () => tracking(l.id, "end"), undo: () => tracking(l.id, "reopen"), changes: "session.end" });
+/** Asks, then ends it. */
+export function endSession(l: Live): Promise<boolean> {
+  return confirmed({ policy: "session.end", word: "Session ended", note: "Everybody inside is signed out", ask: { title: `End ${l.title}?`, body: "Everybody inside is signed out.", yes: "End it" }, run: () => tracking(l.id, "end"), changes: "session.end" });
 }

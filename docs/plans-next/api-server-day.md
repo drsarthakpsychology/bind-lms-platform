@@ -159,6 +159,12 @@ POST `{ "assignmentId": "a5a5...", "action": "more_days", "days": 2 }`, `"leave_
 ```
 PUT `{ "question": "What is the first thing you check in delirium?" }`. `null`: no question, and he is not asked again. After the first answer the words cannot change (409). `askNow`: the session ended and nothing was written; ask him once.
 
+### GET and PUT /clinic/admin/sessions/:id/recording
+```json
+{ "v": 1, "ready": true, "canWrite": true, "sessionId": "5e5e...", "linked": { "id": "1e55...", "title": "Mood disorders" }, "lectures": [{ "id": "1e55...", "title": "Mood disorders", "week": 3, "courseTitle": "Foundations", "only": ["Batch 2"] }] }
+```
+PUT `{ "lessonId": "1e55..." }`, or `null` to take the link away. Only for a session that is over, never an OPD, and only a lecture that a batch of the session can open now. `only`: not every batch can. A student whose batch can not open it, or when it is hidden later, gets no `recordingLessonId` and sees "All lectures".
+
 ### GET /admin/cohorts/:id/end-check
 ```json
 { "v": 1, "canEnd": false, "papersWaiting": 5, "people": [{ "userId": "...", "name": "Riya", "roll": "R1", "papers": 2 }],

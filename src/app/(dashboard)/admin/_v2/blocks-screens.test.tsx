@@ -13,8 +13,7 @@ import { MeView } from "../../me/me-view";
 import { NowTile } from "../clinic/_ui/now-tile";
 import { AdminMoreScreen } from "../more/more-screen";
 import { CoursesListV2 } from "./courses";
-import { StudentNumbers } from "./student-numbers";
-import { AdminTodayBlocks } from "./today-blocks";
+import { StudentNumbersLine } from "./student-numbers";
 
 const session = (o: object) => ({ id: "s1", kind: "class", title: "Class 9", start: "10:00", end: "13:00", date: "2026-12-23", status: "scheduled", counts: { expected: 48, in: 31, out: 0, late: 0, onLeave: 2 }, ...o }) as never;
 
@@ -57,7 +56,7 @@ describe("Blocks screens", () => {
   });
 
   it("Students: the numbers filter the list or open the logins, and go away at zero", () => {
-    const at = (p: object) => <BlocksProvider value><StudentNumbers details={2} neverIn={1} filtered={false} {...p} /></BlocksProvider>;
+    const at = (p: object) => <BlocksProvider value><StudentNumbersLine details={2} neverIn={1} filtered={false} {...p} /></BlocksProvider>;
     const { rerender, container } = render(at({}));
     expect(screen.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["/admin/students?filter=details", "/admin/students/logins"]);
     rerender(at({ filtered: true }));
@@ -66,14 +65,11 @@ describe("Blocks screens", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("Today with no session: the first waiting job is the blue one; students who need help is one tap away", () => {
-    const { container } = render(<AdminTodayBlocks today={{ date: "2026-12-23", clinicFailed: false, sessions: [], waiting: [{ key: "r", label: "Requests", detail: "", href: "/admin/clinic/requests", icon: "calendarOff", count: 3 }] } as never} also={[]} dbPct={10} />);
-    expect(container.querySelector('[data-tone="blue"] a')).toHaveAttribute("href", "/admin/clinic/requests");
-    expect(screen.getByRole("link", { name: /Students who need help/ })).toHaveAttribute("href", "/admin/pulse");
-  });
-
-  it("More: three places, then display and account", () => {
-    render(<AdminMoreScreen email="a@example.com" viewOnly={false} blocks />);
-    expect(within(screen.getByRole("list", { name: "Places" })).getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["/admin/emails", "/admin/people", "/admin/flags"]);
+  it("More: everything outside the five tabs, once, under its heading", () => {
+    render(<AdminMoreScreen email="a@example.com" viewOnly={false} />);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Admissions", "Certificates and letters", "Settings", "Display", "Account"]);
+    const hrefs = screen.getAllByRole("link").map((l) => l.getAttribute("href"));
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+    expect(hrefs).toEqual(expect.arrayContaining(["/admin/people", "/admin/credentials/studio", "/admin/website", "/settings"]));
   });
 });

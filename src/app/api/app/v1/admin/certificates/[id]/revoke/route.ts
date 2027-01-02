@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 const schema = z.object({ reason: z.string().trim().min(1).max(500) });
 
 /** POST /api/app/v1/admin/certificates/:id/revoke (the studio's revokeStudioCertificate; super admin only). */
-export const POST = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ user, params, body, limitWrite }) => {
+export const POST = appRoute<{ id: string }>({ auth: "superAdmin", once: true }, async ({ user, params, body, limitWrite }) => {
   const id = normaliseCertificateId(params.id);
   if (!id) throw new ApiFail("not_found");
   const { reason } = await body(schema, 4096);

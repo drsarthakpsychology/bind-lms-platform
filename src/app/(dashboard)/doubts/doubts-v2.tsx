@@ -309,7 +309,7 @@ export function DoubtThreadV2({ thread, cohortId, viewerId, look }: { thread: Do
             {thread.kind === "complaint" ? <StatusWord icon={<Lock aria-hidden />}>Private: only you and VIBHA</StatusWord> : null}
             {thread.status === "solved" ? (
               <StatusWord tone="good" icon={<CheckCircle2 aria-hidden />}>
-                Solved
+                {thread.closed ? "Closed" : "Solved"}
               </StatusWord>
             ) : null}
           </div>
@@ -368,7 +368,7 @@ export function DoubtThreadV2({ thread, cohortId, viewerId, look }: { thread: Do
         ) : null}
       </Section>
 
-      {thread.kind !== "doubt" ? <p className="max-w-[60ch] type-small text-muted-foreground">The VIBHA team can see this and will get back to you. Other students cannot see it.</p> : null}
+      {thread.kind !== "doubt" ? <p className="max-w-[60ch] type-small text-muted-foreground">{thread.closed ? `${thread.closed.reason ? `${thread.closed.reason} ` : ""}VIBHA read your message and closed it. Write here again at any time.` : "The VIBHA team can see this and will get back to you. Other students cannot see it."}</p> : null}
 
       {canReply ? (
         <section aria-label="Your answer" className="flex min-w-0 flex-col gap-3">

@@ -29,7 +29,7 @@ export async function GET(
 
   const profile = await requireSession();
   if (!profile) {
-    return NextResponse.json({ error: "Not signed in." }, { status: 401 });
+    return NextResponse.json({ error: "Not logged in." }, { status: 401 });
   }
 
   const { fileId } = await ctx.params;

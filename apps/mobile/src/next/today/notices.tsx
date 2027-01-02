@@ -2,30 +2,28 @@ import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
+import { notificationListView } from "@/api/adapt-learn";
 import type { AppTarget, MessageBlock, MessageSpan, NotificationList, NotificationRow } from "@/api/contract";
+import { useMorePages } from "@/api/more-pages";
 import { keys, qo, queryClient, useNotification, useNotifications } from "@/api/queries";
 import { useSession, api } from "@/auth";
 import { openLink } from "@/lib/open";
 import { hrefFor } from "@/nav/targets";
-import { Badge, Button, Card, Empty, later, Load, open, Quiet, Row, Rows, Screen, Skeleton, Stack, T, type IconName } from "@/next/kit";
+import { aboutHref } from "@/next/api/records";
+import { useGone, useTodayNow, wayOf, type Card as TodayCard, type TodayData } from "@/next/api/today";
+import { Button, Card, Empty, later, Load, open, Quiet, Round, Row, Rows, Screen, Skeleton, Stack, T, useLook, type IconName } from "@/next/kit";
 import { timeWords } from "@/next/kit/date";
 import { noticeHref as waitingHref } from "@/next/nav/links";
-import { ago, cap, clockOf, dayOf, near } from "./words";
+import { Acts, useDecide } from "./decide";
+import { iconOfKind, Word } from "./record";
+import { ago, cap, clockOf, dayOf, groupOf, near } from "./words";
 
-/** Where an older notice of Kavya leads: to the card itself. Papers open as the list: after each answer it is there again. */
-const CARD: [RegExp, string][] = [
-  [/^\/admin\/clinic\/requests/, "/admin/queue"],
-  [/^\/admin\/clinic\/(opd-board\/)?papers/, "/admin/waiting?kind=paper"],
-  [/^\/admin\/(clinic\/)?calls/, "/admin/queue?kind=call"],
-  [/^\/admin\/course-requests/, "/admin/queue?kind=letter"],
-  [/^\/admin\/removal/, "/admin/queue?kind=deletion"],
-  [/^\/admin\/wall-reports/, "/admin/queue?kind=doubtReport"],
-];
+/** Where a notice of Kavya leads. A doubt or a concern opens where he answers it, never the page students see. */
 export function noticeHref(t: AppTarget | null | undefined): string | null {
   if (!t) return null;
   const web = t.web ?? "";
-  for (const [from, to] of CARD) if (from.test(web)) return to;
   if (web.startsWith("/admin/")) return waitingHref(web);
+  if (t.screen === "doubt") return waitingHref(`/admin/doubt/${encodeURIComponent(t.doubtId)}`);
   const own = t.screen === "notification" || t.screen === "notifications" ? null : hrefFor(t);
   return own ? waitingHref(own) : null;
 }
@@ -43,10 +41,13 @@ const iconOf = (n: NotificationRow): IconName => {
   return n.target.screen === "doubt" || n.target.screen === "doubts" ? "message" : "bell";
 };
 
-/** What happened while he was away. A tap opens the thing itself. */
+const NONE: NotificationList = { items: [], nextCursor: null, unread: 0 };
+/** What happened while he was away: one list, newest first. A tap opens the thing itself, also when it was answered long ago. */
 export function Notices() {
   const q = useNotifications();
+  const m = useMorePages(q.data ?? NONE, async (cursor) => notificationListView(await api.get<unknown>("/notifications", { query: { limit: 50, cursor } })));
   const admin = useSession((s) => s.me?.role === "admin" || s.me?.role === "view_admin");
+  const d = useTodayNow().data;
   const unread = q.data?.unread ?? 0;
   const now = new Date(q.dataUpdatedAt || 0).toISOString();
   const today = dayOf(now);
@@ -54,24 +55,13 @@ export function Notices() {
     const was = queryClient.getQueryData<NotificationList>(keys.notifications);
     const at = new Date().toISOString();
     later({
+      policy: "notices.read",
       word: "All marked as read",
       run: () => api.post("/notifications/read-all"),
       show: () => queryClient.setQueryData<NotificationList>(keys.notifications, (l) => (l ? { ...l, unread: 0, items: l.items.map((n) => (n.readAt ? n : { ...n, readAt: at })) } : l)),
       back: () => queryClient.setQueryData(keys.notifications, was),
       changes: "notice.read",
     });
-  };
-  const tap = (n: NotificationRow) => {
-    const to = noticeHref(n.target);
-    // Opening it marks it as read, on the server too.
-    if (!n.readAt) void queryClient.fetchQuery(qo.notification(n.id)).then(() => Promise.all([queryClient.invalidateQueries({ queryKey: keys.notifications }), queryClient.invalidateQueries({ queryKey: keys.me })])).catch(() => undefined);
-    open(to ?? `/notification/${encodeURIComponent(n.id)}`);
-  };
-  const group = (n?: NotificationRow) => {
-    if (!n) return "";
-    const day = dayOf(n.createdAt);
-    if (day === today) return "Today";
-    return near(day, today) === "yesterday" ? "Yesterday" : "Earlier";
   };
   if (!q.data)
     return (
@@ -83,43 +73,19 @@ export function Notices() {
     );
   return (
     <Screen
-      title={unread ? `${unread} new` : "Notices"}
+      title="Notices"
+      under={unread ? `${unread} new` : undefined}
       back
       testID="notices"
+      side={unread ? <Round icon="check" label="Mark all as read" onPress={readAll} testID="read-all" /> : undefined}
       onRefresh={() => q.refetch()}
       list={
         <Rows
-          data={q.data.items}
+          data={m.items}
           keyOf={(n) => n.id}
-          group={group}
-          head={
-            unread ? (
-              <Quiet icon="check" onPress={readAll} testID="read-all">
-                Mark all as read
-              </Quiet>
-            ) : null
-          }
-          row={(n) => (
-            <Row
-              icon={iconOf(n)}
-              title={n.title}
-              label={`${n.readAt ? "" : "New. "}${n.title}. ${n.body}`}
-              sub={n.body}
-              more={
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-                  {n.readAt ? null : (
-                    <Badge tone="word" icon="bell">
-                      New
-                    </Badge>
-                  )}
-                  <T v="small">{cap(ago(n.createdAt, now))}</T>
-                </View>
-              }
-              onPress={() => tap(n)}
-              grow={false}
-              testID={`notice-${n.id}`}
-            />
-          )}
+          group={(n) => groupOf(n.createdAt, today)}
+          onEnd={() => (m.more && !m.busy && !m.error ? void m.loadMore() : undefined)}
+          row={(n) => <NoticeRow n={n} now={now} d={d} />}
           empty={
             <Empty title="Nothing new">
               {admin ? "Papers, leaves, calls and enquiries ring here at any hour." : "Messages from Kavya and answers to your doubts come here."}
@@ -127,7 +93,75 @@ export function Notices() {
           }
         />
       }
+      strip={m.error ? <Quiet icon="refresh" onPress={() => void m.loadMore()}>{`${m.error} Try again`}</Quiet> : undefined}
     />
+  );
+}
+
+/** These are answered right here. The others have more to read or to choose: a tap opens them. */
+const HERE: readonly string[] = ["leave", "dayChange", "online", "paper", "letter"];
+/** Who and what, and at the right how it stands. Only what still waits has buttons: its main one and one other. */
+function NoticeRow({ n, now, d }: { n: NotificationRow; now: string; d: TodayData | undefined }) {
+  const items = n.about?.items ?? [];
+  const one = items.length === 1 ? items[0]! : null;
+  // Answered a moment ago on this phone: the server's list says it a little later.
+  const gone = useGone(one?.key ?? "");
+  const way = gone && one ? wayOf(one.key) : null;
+  const card = one?.state === "waiting" && !gone && HERE.includes(one.kind) ? d?.cards.find((c) => c.key === one.key) : undefined;
+  const open1 = items.filter((x) => x.state === "waiting").length;
+  const state = way === "yes" || way === "no" ? way : one ? one.state : "yes";
+  const word = way === "yes" ? "Accepted" : way === "no" ? (one?.kind === "paper" ? "Sent back" : "Declined") : one ? (one.state === "waiting" ? null : one.word) : items.length && !open1 ? "Done" : null;
+  const title = n.about?.title ?? n.title;
+  const sub = n.about?.title ? n.about.sub : n.body;
+  const when = cap(ago(n.createdAt, now));
+  const tap = () => {
+    // Opening it marks it as read, on the server too.
+    if (!n.readAt) void queryClient.fetchQuery(qo.notification(n.id)).then(() => Promise.all([queryClient.invalidateQueries({ queryKey: keys.notifications }), queryClient.invalidateQueries({ queryKey: keys.me })])).catch(() => undefined);
+    const own = `/notification/${encodeURIComponent(n.id)}`;
+    // Without a word of what it is about: an address when it is a page of its own, never a list that may be empty by now.
+    open(aboutHref(n.id, one && gone ? { title: null, sub: null, items: [{ ...one, state: "yes" }] } : n.about) ?? (n.about ? own : (noticeHref(n.target) ?? own)));
+  };
+  const row = (
+    <Row
+      icon={one ? iconOfKind(one.kind) : items[0] ? iconOfKind(items[0].kind) : iconOf(n)}
+      tone={n.readAt ? "soft" : undefined}
+      title={<T v={n.readAt ? "lead" : "bold"}>{title}</T>}
+      label={[n.readAt ? "" : "New", title, sub, word, when].filter(Boolean).join(". ")}
+      sub={sub || undefined}
+      more={<T v="small">{when}</T>}
+      end={
+        word || !n.readAt ? (
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            {word ? <Word state={state}>{word}</Word> : null}
+            {n.readAt ? null : <Dot />}
+          </View>
+        ) : undefined
+      }
+      onPress={tap}
+      grow={false}
+      testID={`notice-${n.id}`}
+    />
+  );
+  if (!card || !d?.canWrite) return row;
+  return (
+    <View style={{ gap: 6 }}>
+      {row}
+      <Answer key={card.key} c={card} d={d} />
+    </View>
+  );
+}
+function Dot() {
+  const { c } = useLook();
+  return <View testID="unread-dot" style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.word }} />;
+}
+function Answer({ c, d }: { c: TodayCard; d: TodayData }) {
+  const x = useDecide(c, d, () => undefined);
+  const no = x.second.find((a) => a.id === "decline" || a.id === "sendBack") ?? x.more.find((a) => a.id === "decline" || a.id === "sendBack");
+  return (
+    <>
+      <Acts x={{ ...x, second: no ? [no] : [] }} soft />
+      {x.panels}
+    </>
   );
 }
 
@@ -142,7 +176,9 @@ export function OneNotice() {
     void queryClient.invalidateQueries({ queryKey: keys.notifications });
     void queryClient.invalidateQueries({ queryKey: keys.me });
   }, [seen]);
-  const to = n ? noticeHref(n.target) : null;
+  // What it was about is deleted: its words stay, without a button that leads nowhere.
+  const gone = n?.about?.items.length === 0;
+  const to = n && !gone ? (aboutHref(n.id, n.about) ?? noticeHref(n.target)) : null;
   return (
     <Screen
       title={n?.title ?? "Notice"}
@@ -163,7 +199,8 @@ export function OneNotice() {
             <Card>
               <Stack gap={12}>{x.content.length ? x.content.map((b, i) => <BlockView key={i} b={b} />) : <T v="read">{x.body}</T>}</Stack>
             </Card>
-            {x.links.map((l, i) => {
+            {gone ? <T tone="soft">This is not here any more. Nothing is left to do.</T> : null}
+            {(to || gone ? [] : x.links).map((l, i) => {
               const at = noticeHref(l.target);
               return <Row key={i} icon="link" title={l.label} onPress={() => (at ? open(at) : l.url ? void openLink(l.url) : undefined)} grow={false} />;
             })}

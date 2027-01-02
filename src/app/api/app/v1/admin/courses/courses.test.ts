@@ -170,6 +170,17 @@ describe("lectures", () => {
     expect((await read(await task(appReq(`/admin/lessons/${LESSON}/task`, { ...asAdmin, body: { live: true } }), id(LESSON)))).data).toEqual({ id: LESSON, live: true });
     expect((await read(await video(appReq(`/admin/lessons/${LESSON}/video`, { ...asAdmin, body: { videoKey: "k" } }), id(LESSON)))).data).toEqual({ id: LESSON, video: "getting-ready" });
   });
+  it("two admins: words changed since the page was opened are not written over", async () => {
+    h.update.mockResolvedValue({ error: null, notice: null });
+    const put = (seen?: object) => details(appReq(`/admin/lessons/${LESSON}/details`, { method: "PUT", ...asAdmin, body: { title: "T", description: "", week: 2, ...(seen ? { seen } : {}) } }), id(LESSON));
+    const r = await read(await put({ title: "Lecture 0", description: null, week: 1 }));
+    expect(r.status).toBe(409);
+    expect(r.error).toMatchObject({ code: "conflict", details: { changed: true } });
+    expect(h.update).not.toHaveBeenCalled();
+    expect((await put({ title: "Lecture 1", description: null, week: 1 })).status).toBe(200);
+    // An app from before sends nothing of it.
+    expect((await put()).status).toBe(200);
+  });
   it("a deleted lecture is not found; a view admin cannot write", async () => {
     const gone = "77777777-7777-4777-8777-777777777777";
     expect((await task(appReq(`/admin/lessons/${gone}/task`, { ...asAdmin, body: { live: true } }), id(gone))).status).toBe(404);

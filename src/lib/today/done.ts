@@ -1,9 +1,10 @@
 import "server-only";
-import type { TodayDone, TodayKind } from "@/lib/app-api/contract-today";
+import type { TodayDone, TodayKind, TodayRecord } from "@/lib/app-api/contract-today";
 import { tableMissing } from "@/lib/app-api/devices";
 import { namesOf, type Db } from "@/lib/clinic/data";
 import { instant, localDate } from "@/lib/clinic/time";
 import { DECIDE } from "./cards";
+import { readRecords } from "./record";
 
 /**
  * What this admin decided today (India), read from the decisions themselves: whether it was done on
@@ -30,6 +31,25 @@ const SOURCES: Source[] = [
   { kind: "deletion", table: "app_deletion_requests", cols: "id, user_id, status, handled_at", by: "handled_by", at: "handled_at", only: ["done", "declined"], no: ["declined"], key: (r) => `deletion:${r.id}`, back: none },
 ];
 const SHOWN = 100;
+/** How far back "Done" goes, and how many it shows. */
+const DONE_DAYS = 30;
+const DONE_SHOWN = 300;
+
+/** Done: what any admin decided in the last 30 days, newest first. Each with who decided it and how it stands now. */
+export async function doneRecords(db: Db, me: { id: string; role: string }, keep: (userId: string) => boolean, now = Date.now()): Promise<TodayRecord[]> {
+  const from = new Date(now - DONE_DAYS * 86_400_000).toISOString();
+  const [lists, leaving] = await Promise.all([
+    Promise.all(SOURCES.map((s) => quiet(db.from(s.table).select(`id, user_id, status, ${s.at}`).gte(s.at, from).in("status", [...s.only]).order(s.at, { ascending: false }).limit(DONE_SHOWN)).then((rows) => rows.filter((r) => keep(r.user_id)).map((r) => ({ key: s.key(r), at: String(r[s.at]) }))))),
+    quiet(db.from("clinic_session_leaves").select("session_id, user_id, decision, decided_at").gte("decided_at", from).not("decision", "is", null).order("decided_at", { ascending: false }).limit(DONE_SHOWN)).then((rows) => rows.filter((r) => keep(r.user_id)).map((r) => ({ key: `leaving:${String(r.session_id)}:${r.user_id}`, at: String(r.decided_at) }))),
+  ]);
+  const keys = [...lists.flat(), ...leaving].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, DONE_SHOWN).map((x) => x.key);
+  return (await readRecords(db, me, keys, now)).filter((r) => r.state === "yes" || r.state === "no");
+}
+/** A part that cannot be read leaves the others standing. */
+const quiet = async (q: PromiseLike<Res>): Promise<Row[]> => {
+  const r = await Promise.resolve(q).catch(() => null);
+  return r && !r.error ? (r.data ?? []) : [];
+};
 
 /** `failed`: the kinds that could not be read, so the closing line never says too few without saying so. */
 export async function doneToday(db: Db, adminId: string, now: number, keep: (userId: string) => boolean): Promise<{ count: number; items: TodayDone[]; failed: TodayKind[] }> {

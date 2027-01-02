@@ -2198,8 +2198,10 @@ a.ds-tile:active { scale: 0.985; }
   :root:has([data-look="blocks"]) [data-admin-v2] > header :is(h1, p[class*="md:type-h1"]) { font-size: 1.75rem; line-height: 2.125rem; font-weight: 800; letter-spacing: -0.025em; }
 }
 :root:has([data-look="blocks"]) [data-in-tabs] { display: none; }
+/* The Clinic tile opens the same code: one button for it (admin/clinic/_ui/overview.tsx). */
+@media (max-width: 1279px) { :root:has([data-look="blocks"]) [data-on-tile] { display: none; } }
 :root:has([data-look="blocks"]) [data-view-tabs] { border-bottom: 0; }
-:root:has([data-look="blocks"]) [data-view-tabs] ul { margin-bottom: 0; gap: 0.375rem; }
+:root:has([data-look="blocks"]) [data-view-tabs] > [data-row] { gap: 0.375rem; }
 :root:has([data-look="blocks"]) [data-view-tabs] [data-ds-tab] { border-bottom: 0; border-radius: 999px; padding-inline: 1rem; background: var(--tile-plain); color: var(--foreground); font-weight: 650; }
 :root:has([data-look="blocks"]) [data-view-tabs] [data-ds-tab][aria-current="page"] { background: var(--tile-blue); color: var(--tile-on-blue); }
 :root:has([data-look="blocks"]) [data-view-tabs] [data-ds-tab][aria-current="page"] > span { color: inherit; }

@@ -9,7 +9,7 @@ import type { ClinicDayRequest } from "@/lib/app-api/contract";
 export const runtime = "nodejs";
 
 /** POST /api/app/v1/clinic/admin/opd/day-requests/:id { decision, note?, change?, apply? }: approve or reject (the student is told; the schedule updates). `apply` is for change requests. */
-export const POST = appRoute<{ id: string }>({ auth: "superAdmin", sandbox: true }, async ({ user, params, body, limitWrite }): Promise<ClinicDayRequest> => {
+export const POST = appRoute<{ id: string }>({ auth: "superAdmin", sandbox: true, once: true }, async ({ user, params, body, limitWrite }): Promise<ClinicDayRequest> => {
   if (!isUuid(params.id)) throw new ApiFail("not_found");
   const b = await body(changeDecisionSchema, 2048);
   await limitWrite(`app:clinic-admin:${user.profile.id}`, 120);

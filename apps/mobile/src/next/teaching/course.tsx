@@ -5,7 +5,7 @@ import type { AdminLessonCourse, CourseMaterialRow, CoursePersonRow } from "@/ad
 import { fileSizeWords, linkProblem, pickMaterialFile, replaceMaterial, uploadMaterial } from "@/admin/material-upload";
 import { courseTitleProblem, useCourseMaterials, useCoursePeople } from "@/admin/ops";
 import { lectureCalls, useDeleteWarning, useLectures } from "@/next/api/teaching";
-import { Avatar, Badge, Beside, Button, Card, Empty, ErrorBox, Field, goBack, Group, later, Lines, Load, Notice, open, Options, Panel, Quiet, Round, Row, Rows, say, Screen, Search, Skeleton, Stack, T, Tabs, Tick, type IconName } from "@/next/kit";
+import { Avatar, Badge, Beside, Button, Card, confirmed, Empty, ErrorBox, Field, goBack, Group, Lines, Load, Notice, open, Options, Panel, Quiet, Round, Row, Rows, say, Screen, Search, Skeleton, Stack, T, Tabs, Tick, type IconName } from "@/next/kit";
 import { attempt, quietly, useMay } from "./shared";
 import { plural } from "./words";
 
@@ -65,7 +65,7 @@ function One({ c, refresh }: { c: AdminLessonCourse; refresh: () => unknown }) {
   };
   const takeOut = (p: CoursePersonRow) => {
     setPane(null);
-    later({ word: `${p.name ?? p.email} is out of the course`, run: () => lectureCalls.coursePeople(c.id, { action: "unenroll", userId: p.id }), changes: "lecture.change" });
+    void confirmed({ policy: "course.takeOut", ask: { title: `Take ${p.name ?? p.email} out of the course?`, body: "They do not see its lectures any more.", yes: "Take out", tone: "problem" }, word: `${p.name ?? p.email} is out of the course`, run: () => lectureCalls.coursePeople(c.id, { action: "unenroll", userId: p.id }), changes: "lecture.change" });
   };
 
   const head = (
@@ -177,7 +177,7 @@ function One({ c, refresh }: { c: AdminLessonCourse; refresh: () => unknown }) {
                 ...(file.kind !== "link" ? [{ icon: "refresh" as const, title: "Put a newer file here", onPress: () => void addFile(file) }] : []),
                 { icon: "up", title: "One up", onPress: () => move(file, -1) },
                 { icon: "down", title: "One down", onPress: () => move(file, 1) },
-                { icon: "trash", title: "Remove", tone: "problem", onPress: () => (setPane(null), later({ word: `${file.title} is removed`, run: () => step({ step: "remove", materialId: file.id }), changes: "lecture.change" })) },
+                { icon: "trash", title: "Remove", tone: "problem", onPress: () => (setPane(null), void confirmed({ policy: "course.removeFile", ask: { title: `Remove ${file.title}?`, body: "Students do not see it any more.", yes: "Remove it", tone: "problem" }, word: `${file.title} is removed`, run: () => step({ step: "remove", materialId: file.id }), changes: "lecture.change" })) },
               ]}
             />
           </>

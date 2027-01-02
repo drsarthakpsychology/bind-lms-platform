@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: vi.fn() }) }));
-const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), dismiss: vi.fn() }));
 vi.mock("sonner", () => ({ toast: toasts }));
 const actions = vi.hoisted(() => ({
   saveLessonOrder: vi.fn(async () => ({ error: null as string | null })),
@@ -81,17 +81,21 @@ describe("LectureList (course editor)", () => {
     expect(screen.getByText("Risk moved to week 1, place 1 of 3.")).toBeInTheDocument();
   });
 
-  it("Undo on the toast puts the lecture back and saves nothing new when the order is as it was", async () => {
+  it("says Moved only when the order is saved, and offers Undo with it", async () => {
     vi.useFakeTimers();
+    let finish!: (v: { error: string | null }) => void;
+    actions.saveLessonOrder.mockImplementationOnce(() => new Promise((r) => (finish = r)));
     render(<LectureList courseId="k" lectures={course} cohorts={cohorts} canWrite />);
     fireEvent.keyDown(handle("Mental status"), { key: "ArrowUp" });
     expect(titles()).toEqual(["b", "a", "c", "d"]);
-    const opts = toasts.success.mock.calls.at(-1)![1] as { action: { label: string; onClick: () => void } };
-    expect(opts.action.label).toBe("Undo");
-    act(() => opts.action.onClick());
-    expect(titles()).toEqual(["a", "b", "c", "d"]);
     await act(async () => vi.advanceTimersByTime(700));
-    expect(actions.saveLessonOrder).not.toHaveBeenCalled();
+    expect(actions.saveLessonOrder).toHaveBeenCalledTimes(1);
+    expect(toasts.success).not.toHaveBeenCalled();
+    await act(async () => {
+      finish({ error: null });
+      await flushAll();
+    });
+    expect(toasts.success).toHaveBeenCalledWith("Moved to week 1, place 1 of 2.", expect.objectContaining({ action: expect.objectContaining({ label: "Undo" }) }));
   });
 
   const undoLast = () => (toasts.success.mock.calls.at(-1)![1] as { action: { onClick: () => void } }).action.onClick();
@@ -99,7 +103,7 @@ describe("LectureList (course editor)", () => {
     for (let i = 0; i < 6; i++) await Promise.resolve();
   };
 
-  it("Undo pressed while the save is running is saved right after it, never two saves at once", async () => {
+  it("a move back while the save is running is saved right after it, never two saves at once", async () => {
     vi.useFakeTimers();
     let finish!: (v: { error: string | null }) => void;
     actions.saveLessonOrder.mockImplementationOnce(() => new Promise((r) => (finish = r)));
@@ -107,7 +111,7 @@ describe("LectureList (course editor)", () => {
     fireEvent.keyDown(handle("Mental status"), { key: "ArrowUp" });
     await act(async () => vi.advanceTimersByTime(700));
     expect(actions.saveLessonOrder).toHaveBeenCalledTimes(1);
-    act(() => undoLast());
+    fireEvent.keyDown(handle("Mental status"), { key: "ArrowDown" });
     await act(async () => vi.advanceTimersByTime(700));
     // The first save is still running: nothing more is sent yet.
     expect(actions.saveLessonOrder).toHaveBeenCalledTimes(1);
@@ -150,14 +154,14 @@ describe("LectureList (course editor)", () => {
     expect(refresh).toHaveBeenCalledTimes(2);
   });
 
-  it("two quick moves then Undo: one save, of the order on screen", async () => {
+  it("two quick moves, the second one back: one save, of the order on screen", async () => {
     vi.useFakeTimers();
     render(<LectureList courseId="k" lectures={course} cohorts={cohorts} canWrite />);
     fireEvent.keyDown(handle("Mental status"), { key: "ArrowUp" });
     fireEvent.keyDown(handle("Risk"), { key: "ArrowUp" });
     expect(titles()).toEqual(["b", "a", "c", "d"]);
     expect(weekOf("c")).toBe("Week 1");
-    act(() => undoLast());
+    fireEvent.keyDown(handle("Risk"), { key: "ArrowDown" });
     expect(weekOf("c")).toBe("Week 2");
     expect(titles()).toEqual(["b", "a", "c", "d"]);
     await act(async () => {
@@ -184,6 +188,7 @@ describe("LectureList (course editor)", () => {
     });
     expect(titles()).toEqual(["a", "b", "c", "d"]);
     expect(screen.getByRole("alert").textContent).toBe("The new order was not saved. Check your internet and try again.");
+    expect(toasts.success).not.toHaveBeenCalled();
   });
 
   it("narrows by search, by what needs a look, and by cohort", () => {
@@ -207,7 +212,21 @@ describe("LectureList (course editor)", () => {
     expect(form.getByText(/Only a Super Admin can open the task\. The title, week and notes can still be saved\./)).toBeInTheDocument();
     fireEvent.change(form.getByRole("textbox", { name: "Title" }), { target: { value: "Interviewing basics" } });
     await act(async () => fireEvent.click(form.getByRole("button", { name: "Save" })));
-    expect(actions.updateLesson).toHaveBeenCalledWith("a", "k", { title: "Interviewing basics", description: "", week: 1, task: null });
+    expect(actions.updateLesson).toHaveBeenCalledWith("a", "k", { title: "Interviewing basics", description: "", week: 1, task: null, seen: { title: "Interviewing", description: "", week: 1, taskRev: undefined } });
+  });
+
+  it("changed by someone else while the editor was open: the typed title stays, their notes come in, and the next Save starts from there", async () => {
+    actions.updateLesson.mockResolvedValueOnce({ error: "x", changed: true, now: { title: "Interviewing", description: "Their notes", week: 1 } } as never);
+    render(<LectureList courseId="k" lectures={course} cohorts={cohorts} canWrite />);
+    await act(async () => fireEvent.click(within(document.querySelector('li[data-lecture="a"]') as HTMLElement).getAllByRole("button", { name: "Edit" })[0]));
+    const form = within(screen.getByRole("form", { name: "Edit Interviewing" }));
+    fireEvent.change(form.getByRole("textbox", { name: "Title" }), { target: { value: "Mine" } });
+    await act(async () => fireEvent.click(form.getByRole("button", { name: "Save" })));
+    expect(form.getByText(/^Changed by someone else just now/)).toBeInTheDocument();
+    expect(form.getByDisplayValue("Mine")).toBeInTheDocument();
+    expect(form.getByDisplayValue("Their notes")).toBeInTheDocument();
+    await act(async () => fireEvent.click(form.getByRole("button", { name: "Save" })));
+    expect(actions.updateLesson).toHaveBeenLastCalledWith("a", "k", expect.objectContaining({ title: "Mine", description: "Their notes", seen: expect.objectContaining({ description: "Their notes" }) }));
   });
 
   it("with no lectures a Super Admin lands on the new lecture form; a View Admin gets one plain line", () => {

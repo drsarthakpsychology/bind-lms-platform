@@ -76,7 +76,7 @@ function Page({ setup, booked, write, again }: { setup: CallSetup; booked: Admin
       word: paused ? "Students can book again" : "No new calls",
       note: paused ? undefined : booked.length ? "Booked calls stay" : undefined,
       changes: "call.done",
-      // Sent ten seconds later: with the hours as they are then, or it would put back what he changed meanwhile.
+      // With the hours as they are when it is sent, or it would put back what he changed meanwhile.
       run: () => callCalls.save({ ...(queryClient.getQueryData<{ setup: CallSetup }>(callKeys.admin)?.setup ?? setup), paused: !paused }),
       keep: () => queryClient.setQueryData(callKeys.admin, (x: { setup: CallSetup } | undefined) => (x ? { ...x, setup: { ...x.setup, paused: !paused } } : x)),
     });
@@ -93,7 +93,8 @@ function Page({ setup, booked, write, again }: { setup: CallSetup; booked: Admin
   };
   return (
     <Screen
-      title={hoursLine({ ...draft, paused })}
+      title="My hours"
+      under={hoursLine({ ...draft, paused })}
       back="/admin/more"
       testID="page-hours"
       onRefresh={dirty ? undefined : again}

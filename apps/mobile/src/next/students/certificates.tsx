@@ -5,8 +5,8 @@ import { View } from "react-native";
 import { openCourseFile } from "@/course-end/api";
 import { messageOf } from "@/api/errors";
 import type * as S from "../api/students";
-import { patchOne, studentsApi, useCanWrite, useGiven, useStudent } from "../api/students";
-import { Badge, Button, Card, dayWords, Empty, FilterButton, Group, later, Load, Notice, open, Options, Panel, Quiet, Round, Row, Rows, say, Screen, Search, Showing, T, type BadgeTone, type IconName } from "../kit";
+import { studentsApi, useCanWrite, useGiven, useStudent } from "../api/students";
+import { Badge, Button, Card, confirmed, dayWords, Empty, FilterButton, Group, Load, Notice, open, Options, Panel, Quiet, Round, Row, Rows, say, Screen, Search, Showing, T, type BadgeTone, type IconName } from "../kit";
 import { firstOf, many, matches } from "./logic";
 import { ChoiceWrap } from "./list";
 import { web } from "./open";
@@ -65,7 +65,7 @@ export default function CertificatesPage() {
   const letters = (d?.asked ?? []).filter((a) => a.kind === "letter" && (!student || a.studentId === student)).length;
   const open2 = (d?.asked ?? []).filter((a) => !student || a.studentId === student).length;
   const valid = given.filter((g) => g.state !== "cancelled" && g.state !== "draft").length;
-  const title = !d ? "Certificates and letters" : letters ? `${many(letters, "letter")} to write` : open2 ? `${many(open2, "request")} to finish` : `${valid} given`;
+  const news = !d ? undefined : letters ? `${many(letters, "letter")} to write` : open2 ? `${many(open2, "request")} to finish` : `${valid} given`;
   const head = d ? (
     <View style={{ gap: 12 }}>
       <LookOnly />
@@ -93,7 +93,8 @@ export default function CertificatesPage() {
     </View>
   ) : null;
   const props = {
-    title,
+    title: "Certificates and letters",
+    under: news,
     over: who?.name,
     back: student ? studentAt(student) : "/admin/more",
     side: d && may ? <Round icon="more" label="More" onPress={() => setPanel("dots")} testID="cert-dots" /> : undefined,
@@ -152,10 +153,8 @@ function AskPanel({ a, may, onClose }: { a: S.Asked | null; may: boolean; onClos
   const next = NEXT(x);
   const first = firstOf(x.name);
   const go = (to: S.Asked["stage"], word: string) => {
-    const old = x.stage;
-    let back = () => {};
     onClose();
-    later({ word, note: `${first} is told`, show: () => (back = patchOne<S.Certificates>("certificates", (c) => ({ ...c, asked: to === "ready" || to === "collected" ? c.asked.filter((y) => y.id !== x.id) : c.asked.map((y) => (y.id === x.id ? { ...y, stage: to } : y)) }))), back: () => back(), run: () => studentsApi.answerAsk(x.id, to), undo: () => studentsApi.answerAsk(x.id, old), changes: "letter.answer" });
+    void confirmed({ policy: "certificate.step", ask: { title: `${word}?`, body: `${first} is told at once.`, yes: word }, word, note: `${first} is told`, run: () => studentsApi.answerAsk(x.id, to), changes: "letter.answer" });
   };
   return (
     <>

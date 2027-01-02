@@ -112,7 +112,7 @@ export function useParts() {
   const q = useSwitches();
   return { ...q, data: q.data?.map((g) => ({ ...g, items: g.items.filter((i) => !GONE.has(i.key)) })).filter((g) => g.items.length) } as typeof q;
 }
-export const setPart = (key: string, on: boolean) => ask<{ key: string }>("POST", `/admin/switches/${encodeURIComponent(key)}`, { state: on ? "unlocked" : "off" });
+export const setPart = (key: string, on: boolean, from?: string) => ask<{ key: string }>("POST", `/admin/switches/${encodeURIComponent(key)}`, { state: on ? "unlocked" : "off", ...(from ? { from } : {}) });
 /** New rules that start off. `ready` false: the database step is not in yet, so it cannot be switched on. */
 export const rulesKey = ["admin", "switches", "rules"];
 export const useNewRules = () => useQuery({ queryKey: rulesKey, queryFn: () => ask<AppSwitches>("GET", "/admin/app-switches") });

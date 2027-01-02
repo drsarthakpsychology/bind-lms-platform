@@ -24,6 +24,7 @@ export function AdminHomeV2({
   dbPct,
   actions,
   quick,
+  week,
 }: {
   todo: HomeTodo[];
   live: HomeLive[];
@@ -36,6 +37,8 @@ export function AdminHomeV2({
   actions: React.ReactNode;
   /** The big buttons for the jobs done most days, with what waits (quick.tsx). */
   quick?: React.ReactNode;
+  /** The week of OPD and sessions (clinic/_ui/home-week.tsx). */
+  week?: React.ReactNode;
 }) {
   const total = todo.reduce((n, a) => n + a.count, 0);
   const shownLive = live.slice(0, 8);
@@ -53,6 +56,7 @@ export function AdminHomeV2({
       }
       actions={actions}
     >
+      {week}
       {quick}
 
       {dbPct >= 70 ? (

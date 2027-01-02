@@ -12,7 +12,7 @@ const schema = z.object({ opdDay: z.boolean(), sessionSoon: z.boolean(), scanOut
 /** Turn one or more clinic reminders on or off, for the signed-in person only. */
 export async function saveReminders(patch: Partial<ReminderPrefs>): Promise<{ ok: true; prefs: ReminderPrefs; synced: boolean } | { ok: false; error: string }> {
   const p = await requireSession();
-  if (!p) return { ok: false, error: "Sign in again." };
+  if (!p) return { ok: false, error: "Log in again." };
   const parsed = schema.safeParse(patch);
   if (!parsed.success) return { ok: false, error: "That setting was not saved. Reload the page and change it again." };
   if (!(await rateLimitWrite(`web:reminder-prefs:${p.id}`, 30))) return { ok: false, error: "Too many changes. Wait a minute." };

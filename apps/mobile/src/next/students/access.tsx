@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import type * as S from "../api/students";
 import { patchOne, patchStudents, studentsApi, useAccess, useCanWrite, useSections, useStudentList } from "../api/students";
-import { Badge, Button, Chips, Confirm, Empty, Group, later, Load, Notice, open, Panel, Quiet, Row, Screen, Search, Segmented, T, Toggle } from "../kit";
+import { Badge, Button, Chips, Confirm, confirmed, Empty, Group, later, Load, Notice, open, Panel, Quiet, Row, Screen, Search, Segmented, T, Toggle } from "../kit";
 import { firstOf, many } from "./logic";
 import { act, LookOnly, Some, useParam } from "./parts";
 
@@ -33,14 +33,14 @@ function One({ id, name }: { id: string; name: string }) {
   const first = firstOf(name);
   const d = q.data;
   const closed = d?.sections.filter((s) => !s.open || s.closedForAll).length ?? 0;
-  const save = (word: string, next: (a: S.Access) => S.Access, run: () => Promise<unknown>, undo: () => Promise<unknown>) => {
+  const save = (word: string, next: (a: S.Access) => S.Access, run: () => Promise<unknown>) => {
     let back = () => {};
-    later({ word, show: () => (back = patchOne<S.Access>({ access: id }, next)), back: () => back(), run, undo, changes: "student.access" });
+    later({ policy: "access.switch", word, show: () => (back = patchOne<S.Access>({ access: id }, next)), back: () => back(), run, changes: "student.access" });
   };
-  const scope = (to: "full" | "lectures") => d && to !== d.scope && save(to === "full" ? "Full course" : "Lectures only", (a) => ({ ...a, scope: to, sections: a.sections.map((s) => ({ ...s, open: to === "full" })) }), () => studentsApi.setAccess([id], { scope: to }), () => studentsApi.setAccess([id], { scope: d.scope, sections: Object.fromEntries(d.sections.map((s) => [s.key, s.open])) }));
-  const part = (s: S.Section, on: boolean) => save(`${s.name}: ${on ? "open" : "closed"}`, (a) => ({ ...a, sections: a.sections.map((x) => (x.key === s.key ? { ...x, open: on } : x)) }), () => studentsApi.setAccess([id], { sections: { [s.key]: on } }), () => studentsApi.setAccess([id], { sections: { [s.key]: !on } }));
+  const scope = (to: "full" | "lectures") => d && to !== d.scope && void confirmed({ policy: "access.scope", ask: to === "full" ? { title: `Full course for ${first}?`, body: "Every part opens.", yes: "Open everything" } : { title: `Only lectures for ${first}?`, body: "All other parts close. What they did is kept.", yes: "Only lectures" }, word: to === "full" ? "Full course" : "Lectures only", run: () => studentsApi.setAccess([id], { scope: to }), changes: "student.access" });
+  const part = (s: S.Section, on: boolean) => save(`${s.name}: ${on ? "open" : "closed"}`, (a) => ({ ...a, sections: a.sections.map((x) => (x.key === s.key ? { ...x, open: on } : x)) }), () => studentsApi.setAccess([id], { sections: { [s.key]: on } }));
   const give = (l: { id: string; title: string; course: string }, on: boolean) =>
-    save(`${l.title}: ${on ? "given" : "taken back"}`, (a) => (on ? { ...a, held: [{ ...l, open: true, given: true, from: [] }, ...a.held], others: a.others.filter((o) => o.id !== l.id) } : { ...a, held: a.held.flatMap((h) => (h.id !== l.id ? [h] : h.from.length ? [{ ...h, given: false }] : [])), others: a.others }), () => studentsApi.giveLecture(id, l.id, on), () => studentsApi.giveLecture(id, l.id, !on));
+    save(`${l.title}: ${on ? "given" : "taken back"}`, (a) => (on ? { ...a, held: [{ ...l, open: true, given: true, from: [] }, ...a.held], others: a.others.filter((o) => o.id !== l.id) } : { ...a, held: a.held.flatMap((h) => (h.id !== l.id ? [h] : h.from.length ? [{ ...h, given: false }] : [])), others: a.others }), () => studentsApi.giveLecture(id, l.id, on));
   const groups = [...new Set((d?.sections ?? []).map((s) => s.group))];
   const own = (d?.held ?? []).filter((h) => h.given);
   return (

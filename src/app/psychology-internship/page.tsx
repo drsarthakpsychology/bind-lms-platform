@@ -66,7 +66,7 @@ export default function PsychologyInternshipPage() {
             <small>School of Psychology</small>
           </Link>
           <Link href={LINKS.apply} data-funnel="internship-top" className={`${s.btn} ${s.btnLime} ${s.btnSm}`}>
-            Request an invitation
+            Ask for a call
           </Link>
         </div>
       </header>
@@ -84,7 +84,7 @@ export default function PsychologyInternshipPage() {
             </p>
             <div className={s.btnRow} style={{ marginTop: 24 }}>
               <Link href={LINKS.apply} data-funnel="internship-top" className={`${s.btn} ${s.btnLime}`}>
-                Request an invitation
+                Ask for a call
               </Link>
               <a href={CONTACT.whatsappHref} className={`${s.btn} ${s.btnWhite}`} target="_blank" rel="noopener noreferrer">
                 WhatsApp us
@@ -170,7 +170,7 @@ export default function PsychologyInternshipPage() {
               <p className={s.cardText}>{CONTACT.address.join(" ")}</p>
               <div className={s.btnRow} style={{ marginTop: 8 }}>
                 <Link href={LINKS.apply} data-funnel="internship-end" className={`${s.btn} ${s.btnLime}`}>
-                  Request an invitation
+                  Ask for a call
                 </Link>
                 <a href={CONTACT.phoneHref} className={`${s.btn} ${s.btnWhite}`}>
                   Call {CONTACT.phone}

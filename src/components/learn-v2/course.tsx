@@ -218,7 +218,7 @@ export function CourseV2({ model }: { model: OverviewModel }) {
           ) : null}
 
           {tab === "assignments" ? (
-            <RowList label="Assignments">
+            <RowList label="Tasks">
               {assignments.map((a) =>
                 a.href ? (
                   <Row key={a.id} href={a.href} icon={<FileText />} title={a.title} meta={`Week ${a.week} · ${a.lessonTitle}`} trailing={(() => { const st = taskStatusLabel(a); return <span className={cn(st.todo && "font-bold text-foreground")}>{st.label}</span>; })()} />

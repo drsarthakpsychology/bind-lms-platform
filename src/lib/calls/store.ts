@@ -123,8 +123,12 @@ async function admins(db: Db): Promise<string[]> {
   const r = await db.from("profiles").select("id").eq("role", "admin").neq("status", "blocked");
   return ((r.data ?? []) as { id: string }[]).map((x) => x.id);
 }
-/** For a notice, which also shows on a locked phone: of something personal only that, the words are on the Calls page. */
+/** What a locked phone shows of a call: that there is one and when. Who, why and which number stand inside the app. */
+const quiet = (title: string, body: string) => ({ title, body });
+/** For the notice inside the app: of something personal only that, the words are on the Calls page. */
 const about = (topic: Row["topic"], reason: string) => (topic === "personal" ? `${TOPICS[topic]}.` : `${TOPICS[topic]}: ${short(reason)}`);
+const adminLink = (id: string) => `/admin/calls?call=${id}`;
+const myLink = (id: string) => `/calls?call=${id}`;
 const short = (s: string) => (s.length > 160 ? `${s.slice(0, 157)}...` : s);
 
 /** POST /me/calls. Sending the same form again gives the same call. */
@@ -148,7 +152,8 @@ export async function bookCall(db: Db, userId: string, body: z.infer<typeof book
   if (ins.error?.code === "23505") throw new ApiFail("conflict", HELP_WORDS.one);
   check(ins);
   const who = await nameOf(db, userId);
-  await notify({ toAdmins: true, userIds: await admins(db), title: `${who} booked a call`, text: `${whenWords(row.starts_at, localDate(now))}. ${about(body.topic, body.reason)}`, sentBy: null, link: "/admin/calls", linkLabel: "Open Calls" }).catch(() => 0);
+  await notify({ toAdmins: true, userIds: await admins(db), title: `${who} booked a call`, text: `${whenWords(row.starts_at, localDate(now))}. ${about(body.topic, body.reason)}`, sentBy: null, link: adminLink(row.id), linkLabel: "Open the call", lock: quiet("A call is booked", `${whenWords(row.starts_at, localDate(now))}.`) }).catch(() => 0);
+  await notify({ userIds: [userId], title: "Your call is booked", text: `${whenWords(row.starts_at, localDate(now))}. We call you on ${body.phone}.`, sentBy: null, link: myLink(row.id), linkLabel: "See my call", lock: quiet("Your call is booked", `${whenWords(row.starts_at, localDate(now))}.`) }).catch(() => 0);
   return toCall({ ...row, cancelled_by: null, cancel_reason: null } as Row, now);
 }
 
@@ -159,7 +164,7 @@ export async function cancelMyCall(db: Db, userId: string, id: string, now: numb
   check(r);
   const was = (r.data as { starts_at: string }[] | null)?.[0];
   if (!was) throw new ApiFail("conflict", "This call can no longer be cancelled. Reload the page.");
-  await notify({ toAdmins: true, userIds: await admins(db), title: `${await nameOf(db, userId)} cancelled a call`, text: `${whenWords(was.starts_at, localDate(now))}. That time is free again.`, sentBy: null, link: "/admin/calls", linkLabel: "Open Calls" }).catch(() => 0);
+  await notify({ toAdmins: true, userIds: await admins(db), title: `${await nameOf(db, userId)} cancelled a call`, text: `${whenWords(was.starts_at, localDate(now))}. That time is free again.`, sentBy: null, link: adminLink(id), linkLabel: "Open the call", lock: quiet("A call is cancelled", `${whenWords(was.starts_at, localDate(now))}. That time is free again.`) }).catch(() => 0);
   return { message: "Your call is cancelled." };
 }
 
@@ -233,7 +238,7 @@ export async function decideCall(db: Db, adminId: string, b: CallDecideBody, now
     if (row.status !== "booked" || Date.parse(row.ends_at) <= now) throw new ApiFail("conflict", "This call is not coming up any more. Reload the page.");
     if (!text) throw new ApiFail("bad_request", "Write the reason for the student.", { fields: ["text"] });
     await move({ status: "cancelled", cancelled_by: "admin", cancel_reason: text.slice(0, 300) });
-    await notify({ userIds: [row.user_id], title: "Your call is cancelled", text: `${whenWords(row.starts_at, localDate(now))}. ${text.slice(0, 300)} You can pick another time.`, sentBy: adminId, link: "/calls", linkLabel: "Pick another time" }).catch(() => 0);
+    await notify({ userIds: [row.user_id], title: "Your call is cancelled", text: `${whenWords(row.starts_at, localDate(now))}. ${text.slice(0, 300)} You can pick another time.`, sentBy: adminId, link: myLink(row.id), linkLabel: "Pick another time", lock: quiet("Your call is cancelled", `${whenWords(row.starts_at, localDate(now))}. You can pick another time.`) }).catch(() => 0);
     return { message: "Cancelled. The student is told why." };
   }
   if (row.status === "cancelled") throw new ApiFail("conflict", "This call was cancelled.");
@@ -244,6 +249,8 @@ export async function decideCall(db: Db, adminId: string, b: CallDecideBody, now
   }
   if (Date.parse(row.starts_at) > now) throw new ApiFail("conflict", "This call has not started yet.");
   await move({ status: b.action });
+  // Told once for each call, also when it is marked, taken back and marked again.
+  if (b.action === "missed") await notify({ userIds: [row.user_id], title: "We called, you did not pick up", text: `${whenWords(row.starts_at, localDate(now))}. You can pick another time.`, sentBy: adminId, link: myLink(row.id), linkLabel: "Pick another time", once: `call-missed:${row.id}` }).catch(() => 0);
   return { message: b.action === "done" ? "Marked done." : "Marked as not picked up." };
 }
 
@@ -263,8 +270,8 @@ export async function remindCalls(db: Db, now: number, notify: Notify = sendCall
     const mine = await db.from("call_bookings").update({ reminded_at: at }).eq("id", c.id).eq("status", "booked").is("reminded_at", null).select("id");
     if (mine.error || !mine.data?.length) continue;
     const when = whenWords(c.starts_at, localDate(now));
-    await notify({ userIds: [c.user_id], title: "Your call is soon", text: `${when}. We call you on ${c.phone}. Keep your phone near you.`, sentBy: null, link: "/calls", linkLabel: "See my call" }).catch(() => 0);
-    await notify({ toAdmins: true, userIds: staff, title: `Call with ${await nameOf(db, c.user_id)} soon`, text: `${when}. ${about(c.topic, c.reason)}`, sentBy: null, link: "/admin/calls", linkLabel: "Open Calls" }).catch(() => 0);
+    await notify({ userIds: [c.user_id], title: "Your call is soon", text: `${when}. We call you on ${c.phone}. Keep your phone near you.`, sentBy: null, link: myLink(c.id), linkLabel: "See my call", lock: quiet("Your call is soon", `${when}. Keep your phone near you.`) }).catch(() => 0);
+    await notify({ toAdmins: true, userIds: staff, title: `Call with ${await nameOf(db, c.user_id)} soon`, text: `${when}. ${about(c.topic, c.reason)}`, sentBy: null, link: adminLink(c.id), linkLabel: "Open the call", lock: quiet("A call is soon", `${when}.`) }).catch(() => 0);
     reminded++;
   }
   return { reminded };

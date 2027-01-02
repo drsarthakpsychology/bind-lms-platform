@@ -8,7 +8,8 @@ import type { StudentTask } from "@/lib/course/student-task";
 import type { TaskState } from "@/lib/course/task";
 import { checkPostLink, type PostLinkKind } from "@/lib/course/post-link";
 import { cn } from "@/lib/utils";
-import { SubmissionForm } from "./submission-form";
+import { EarlierDecisions } from "@/components/clinic/earlier-decisions";
+import { OwnFileLink, SubmissionForm } from "./submission-form";
 import { TaskLinkForm } from "./task-link-form";
 import { TaskTextForm } from "./task-text-form";
 import { TaskQuizForm } from "./task-quiz-form";
@@ -278,6 +279,19 @@ export function TaskBlock({ task, viewerId, compact = false, className }: { task
       {state === "rejected" ? <NotePanel title={marks ? `Not accepted. ${marks}` : "Not accepted"}>{feedback ?? "This task is closed."}</NotePanel> : null}
       {state === "returned" && (feedback || marks) ? <NotePanel title={marks ?? "Feedback"}>{feedback ?? ""}</NotePanel> : null}
 
+      {sub?.earlierFiles?.length ? (
+        <details className="min-w-0">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">Earlier try ({sub.earlierFiles.length === 1 ? "1 file" : `${sub.earlierFiles.length} files`})</summary>
+          <ul className="flex min-w-0 flex-col gap-1 pb-2 type-small">
+            {sub.earlierFiles.map((f) => (
+              <li key={f.id}>
+                <OwnFileLink fileId={f.id} name={f.name} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+      <EarlierDecisions list={sub?.earlier} />
       {task.instructions ? <p className="type-reading whitespace-pre-line text-foreground/90 [overflow-wrap:anywhere]">{task.instructions}</p> : null}
       {detailBlock}
 

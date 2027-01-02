@@ -149,3 +149,16 @@ describe("papers review: decisions", () => {
     expect(d.tables.clinic_case_papers[0]).toMatchObject({ case_id: C3, due_on: "2026-11-20" });
   });
 });
+
+describe("take back a decision on a paper that is not of an OPD day", () => {
+  it("waits again without a note, the student is told, and the decision stays in the history", async () => {
+    const d = db();
+    Object.assign(d.tables.clinic_case_records.find((r) => r.id === d.tables.clinic_case_papers.find((p) => p.id === P1)!.case_id)!, { source: "offline", assignment_id: null });
+    const told = vi.fn(async () => 1);
+    await reviewPaper(d, owner, P1, { decision: "changes", note: "Page 2 is missing" }, NOW, told);
+    await reviewPaper(d, owner, P1, { decision: "take_back" }, NOW, told);
+    expect(d.tables.clinic_case_papers.find((p) => p.id === P1)).toMatchObject({ status: "submitted", review_note: null });
+    expect(told).toHaveBeenLastCalledWith(expect.objectContaining({ title: "Your case paper is waiting again" }));
+    await expect(reviewPaper(d, owner, P1, { decision: "take_back" }, NOW, told)).rejects.toMatchObject({ code: "conflict" });
+  });
+});

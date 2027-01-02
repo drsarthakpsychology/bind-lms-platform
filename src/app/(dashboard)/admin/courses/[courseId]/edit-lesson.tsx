@@ -9,6 +9,7 @@ import { loadLessonTask, type LessonTaskLoaded } from "./assignment-actions";
 import { TaskBlock } from "./task-block";
 import type { TaskSetup } from "@/lib/course/task-default";
 
+import { mergeSeen, mergedWords } from "@/lib/ops/merge";
 import { cn } from "@/lib/utils";
 import { Field, btn, control } from "../../_v2/kit";
 import { OpensByItself } from "./opens-by-itself";
@@ -20,7 +21,9 @@ export type EditLessonInitial = {
   week: number;
 };
 
-type Loaded = Omit<LessonTaskLoaded, "setup" | "error"> & { setup: TaskSetup };
+type Loaded = Omit<LessonTaskLoaded, "setup" | "error"> & { setup: TaskSetup; /** As it was read: what the save is checked against. */ seen: TaskSetup };
+
+const WORD: Record<keyof EditLessonInitial, string> = { title: "title", description: "notes", week: "week" };
 
 /**
  * One lecture's editor, opened under its row: the title, week and notes, the
@@ -58,10 +61,14 @@ export function LectureEditor({
   const [week, setWeek] = useState(initial.week);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
 
+  // The words as they stood when the editor opened: they go along with the save.
+  const [seen, setSeen] = useState(initial);
+  const [merged, setMerged] = useState<string | null>(null);
   // The week on the row can change by a drag while this editor is open: follow it unless the admin typed one here.
   const [seenWeek, setSeenWeek] = useState(initial.week);
   if (seenWeek !== initial.week) {
     setSeenWeek(initial.week);
+    setSeen((s) => ({ ...s, week: initial.week }));
     if (week === seenWeek) setWeek(initial.week);
   }
 
@@ -74,7 +81,7 @@ export function LectureEditor({
           return;
         }
         setTaskError(null);
-        setLoaded({ ...r, setup: r.setup });
+        setLoaded({ ...r, setup: r.setup, seen: r.setup });
       } catch {
         setTaskError("The task did not open. Check your internet.");
       }
@@ -97,10 +104,31 @@ export function LectureEditor({
     if (isPending) return;
     setSaved(false);
     setNotice(null);
+    setMerged(null);
+    const mine = { title, description, week };
     const got: { r?: Awaited<ReturnType<typeof updateLesson>> } = {};
-    const ok = await saving.run(async () => (got.r = await updateLesson(lessonId, courseId, { title, description, week, task: loaded?.setup ?? null })));
+    const ok = await saving.run(async () => (got.r = await updateLesson(lessonId, courseId, { title, description, week, task: loaded?.setup ?? null, seen: { ...seen, taskRev: loaded?.rev } })));
     const done = got.r;
-    if (!ok || !done) return;
+    if (!ok || !done) {
+      // Somebody else saved in between, or only a part was saved: the next Save starts from what stands there now.
+      const now = done?.now ? { title: done.now.title, description: done.now.description ?? "", week: done.now.week ?? week } : null;
+      const task = done?.task?.setup ? { ...done.task, setup: done.task.setup, seen: done.task.setup } : null;
+      if (now) setSeen(now);
+      if (done?.changed) {
+        const words = now ? mergeSeen(seen, mine, now) : null;
+        const block = task && loaded ? mergeSeen(loaded.seen, loaded.setup, task.setup) : null;
+        if (words) {
+          setTitle(words.value.title);
+          setDescription(words.value.description);
+          setWeek(words.value.week);
+        }
+        if (task && block) setLoaded({ ...task, setup: block.value });
+        setMerged(mergedWords([...(words?.both ?? []).map((k) => WORD[k]), ...(block?.both.length ? ["the task"] : [])]));
+        saving.reset();
+      } else if (task) setLoaded((l) => (l ? { ...task, setup: l.setup } : l));
+      return;
+    }
+    setSeen(mine);
     setSaved(true);
     setNotice(done.notice ?? null);
     if (loaded) {
@@ -161,6 +189,7 @@ export function LectureEditor({
         </div>
       )}
 
+      <SaveError message={merged} />
       <SaveError message={saving.error ? `Not saved. Your edits are still here. ${saving.error}` : null} />
       {notice ? (
         <p role="status" className="rounded-md bg-status-pending-bg px-3 py-2 type-small font-semibold text-status-pending-fg">

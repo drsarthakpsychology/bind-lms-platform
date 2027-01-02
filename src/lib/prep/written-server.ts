@@ -9,6 +9,7 @@ import "server-only";
  */
 import { randomUUID } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/server";
+import { tellAdminsWaiting } from "@/lib/notify/admin-waiting";
 import { sendNotifications } from "@/lib/notify/send";
 import { adminSight } from "@/lib/people/sight";
 import { joinTry, isEmptyTry, readTry, rowOf, scoreOf, summarise, type SummaryRow, type WrittenKind, type WrittenSummary, type WrittenTry } from "./written";
@@ -178,7 +179,10 @@ export async function sendToTeacher(userId: string, t: WrittenTry, q: { question
   const again = await db.from(REVIEWS).update(row).match({ ...key, status: "sent" }).select("id");
   if (!again.error && again.data?.length) return { ok: true };
   const { error } = await db.from(REVIEWS).insert({ ...key, ...row });
-  if (!error) return { ok: true };
+  if (!error) {
+    tellAdminsWaiting(db as unknown as Parameters<typeof tellAdminsWaiting>[0], { kind: "written_sent", userId, what: "written answer" });
+    return { ok: true };
+  }
   if (error.code === "23505") return { ok: false, error: "Your teacher has marked this try already. Improve it, then send the new one." };
   return { ok: false, error: missing(error) ? "Sending to your teacher is not open yet. Your answer is safe." : "It did not go through. Try again." };
 }
@@ -245,7 +249,7 @@ export async function markReview(id: string, teacherId: string, ticks: number[],
   if (error) return { error: "The marks were not saved. Try again." };
   if (!data?.length) return { error: "The student sent a newer copy. Open it again." };
   if (r.status === "sent") {
-    await sendNotifications({ userIds: [r.userId], title: "Your answer is marked", html: `<p>Your teacher marked your answer. Open it to see your marks.</p><p><a href="/prep/written/${r.kind}/${r.item}">See your marks</a></p>`, type: "message", sentBy: teacherId }).catch(() => null);
+    await sendNotifications({ userIds: [r.userId], title: "Your answer is marked", html: `<p>Your teacher marked your answer. Open it to see your marks.</p><p><a href="/prep/written/${r.kind}/${r.item}">See your marks</a></p>`, type: "message", sentBy: teacherId, link: `/prep/written/${r.kind}/${r.item}` }).catch(() => null);
   }
   return { error: null };
 }

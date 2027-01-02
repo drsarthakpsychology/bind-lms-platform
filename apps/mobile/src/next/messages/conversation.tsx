@@ -9,11 +9,11 @@ import { adminDetailsLine, findPatientDetailsBy } from "@/lib/patient-details";
 import { pathFromLink } from "@/nav/targets";
 import { TOPICS } from "@/calls/words";
 import { talkCalls, useAsked, useAudience, useStudentMail, useThread } from "@/next/api/messages";
-import { Avatar, Badge, BlueCard, Button, Beside, Card, Empty, Field, Group, Icon, KeyValue, Load, Notice, open, Options, Panel, Quiet, Round, Row, say, Screen, Segmented, Stack, T, Ticks, useLook } from "@/next/kit";
+import { Avatar, Badge, BlueCard, Button, Beside, Card, Empty, Field, Group, Icon, KeyValue, Load, Notice, open, Options, Panel, Quiet, Round, Row, say, Screen, Segmented, Skeleton, Stack, T, Ticks, useLook } from "@/next/kit";
 import { gutter, radius } from "@/next/kit/tokens";
 import { goBack, leaveTo } from "@/next/nav/open";
-import { adminCalls } from "@/admin/api";
-import { answer, archive, callCancel, callDone, callMissed, isAway, leaveReport, removeUpdate, settle, showTalk, typedKey, useReopen, wayStore } from "./act";
+import { answer, archive, callCancel, callDone, callMissed, closeConcern, decideNumber, isAway, leaveReport, removeUpdate, showTalk, typedKey, useReopen, wayStore } from "./act";
+import { ClosePanel, ConcernNotesBox } from "./concern";
 import { HidePanel } from "./hide-panel";
 import { PutOffPanel } from "./put-off";
 import { TalkRow } from "./talk-row";
@@ -59,6 +59,13 @@ export function ConversationPage() {
     const known = refOf(at);
     // A notice can open a doubt that is not in the list yet: ask for it by itself.
     if (q.data && !t && !audience.isLoading && (known.kind === null || known.kind === "doubt" || known.kind === "concern")) return <Alone key={at} refId={known.ref} choose={choose} home={home} />;
+    // A call from a notice can be newer than the list on the phone: it is on its way.
+    if (!t && known.kind === "call" && q.isFetching)
+      return (
+        <Screen title="Conversation" back="/admin/messages" testID="conversation">
+          <Skeleton kind="card" />
+        </Screen>
+      );
     return (
       <Screen title="Conversation" back="/admin/messages" testID="conversation">
         <Load q={q} skeleton="card" what="this conversation">
@@ -90,7 +97,7 @@ function WithStudent({ id, name, batch, talks }: { id: string; name: string; bat
       dock={
         write ? (
           <Button icon="pen" onPress={() => open(`/admin/message/new?to=${encodeURIComponent(id)}`)} testID="write-one">
-            {`Write to ${first(name)}`}
+            {`Message ${first(name)}`}
           </Button>
         ) : undefined
       }
@@ -209,6 +216,7 @@ function Reading({ t, left, next, one: alone, all = false, choose }: { t: Talk; 
   const [one, setOne] = React.useState(0);
   const [more, setMore] = React.useState(false);
   const [hiding, setHiding] = React.useState(false);
+  const [closing, setClosing] = React.useState(false);
   const [helping, setHelping] = React.useState(false);
   const [helped, setHelped] = React.useState(false);
 
@@ -220,10 +228,7 @@ function Reading({ t, left, next, one: alone, all = false, choose }: { t: Talk; 
     answer(t, refs, text, t.kind === "team" && one === 1 ? (lastStudent?.memberId ?? undefined) : undefined, ownTo);
     next();
   };
-  const decide = (keep: boolean) => {
-    settle(t, keep ? "It stays hidden" : `${first(t.who)} sees the page about it first`, () => adminCalls.decideNumber(t.ref, keep));
-    next();
-  };
+  const decide = (keep: boolean) => void decideNumber(t, keep).then((ok) => ok && next());
   const help = async () => {
     setHelping(true);
     try {
@@ -248,9 +253,10 @@ function Reading({ t, left, next, one: alone, all = false, choose }: { t: Talk; 
     ...(t.whoId ? [{ icon: "people" as const, title: `Open ${first(t.who)}’s page`, onPress: () => (setMore(false), open(studentPage(t.whoId!))) }] : []),
     ...(t.kind === "email" && !t.whoId && t.email ? [{ icon: "people" as const, title: "Open their enquiry", onPress: () => (setMore(false), open(`/admin/enquiry/${personKey(t.email!.email)}`)) }] : []),
     ...(write && t.kind === "doubt" && t.state !== "hidden" ? [{ icon: "eye" as const, title: "Hide it from students", sub: "You choose a reason", onPress: () => (setMore(false), setHiding(true)) }] : []),
+    ...(write && t.kind === "concern" && thread.data?.status === "open" && !thread.data.numberAsk ? [{ icon: "check" as const, title: "Close without a reply", sub: "You can say why", onPress: () => (setMore(false), setClosing(true)), testID: "close-concern" }] : []),
     ...(write && t.state === "hidden" ? [{ icon: "eye" as const, title: "Show it to students again", onPress: after(() => showTalk(t)) }] : []),
     ...(write && t.kind === "email" ? [{ icon: "check" as const, title: "Put away without an answer", onPress: after(() => archive(t)) }] : []),
-    ...(write && t.kind === "team" ? [{ icon: "trash" as const, title: "Remove it for the team", onPress: after(() => removeUpdate(t)) }] : []),
+    ...(write && t.kind === "team" ? [{ icon: "trash" as const, title: "Remove it for the team", onPress: () => (setMore(false), void removeUpdate(t).then((ok) => ok && next())) }] : []),
   ];
 
   const dock = !canAnswer ? undefined : (
@@ -338,12 +344,23 @@ function Reading({ t, left, next, one: alone, all = false, choose }: { t: Talk; 
       ) : write ? null : (
         <ViewOnly />
       )}
+      {t.kind === "concern" ? <ConcernNotesBox refId={t.ref} /> : null}
       {t.whoId ? <AlsoAsked t={t} talks={talks} choose={choose} /> : null}
 
       <PutOffPanel t={off ? t : null} onClose={() => setOff(false)} onDone={next} />
       <Panel open={more} onClose={() => setMore(false)} title={first(t.who)}>
         <Options items={menu} />
       </Panel>
+      <ClosePanel
+        open={closing}
+        name={first(t.who)}
+        onClose={() => setClosing(false)}
+        onYes={(why) => {
+          setClosing(false);
+          closeConcern(t, why);
+          next();
+        }}
+      />
       <HidePanel
         t={hiding ? t : null}
         refId={reported?.doubtId ?? undefined}
@@ -485,7 +502,7 @@ function Reported({ t, write, onHide, next }: { t: Talk; write: boolean; onHide:
 
 /* ---------------------------------------------------------------- calls */
 
-const REASONS = ["I am in the OPD at that time", "I am not well today", "Please write to me instead"];
+const REASONS = ["I am in the OPD at that time", "I am not well today", "Please message me instead"];
 function CallPage({ t, left, next }: { t: Talk; left: number; next: () => void }) {
   const c = t.call!;
   const write = useCanSend();
@@ -581,10 +598,13 @@ function CallPage({ t, left, next }: { t: Talk; left: number; next: () => void }
           <Button
             tone="problem"
             off={!why.trim() ? "Choose or write a reason" : false}
-            onPress={() => {
-              setCancel(false);
-              callCancel(t, why.trim());
-              next();
+            onPress={async () => {
+              const ok = await callCancel(t, why.trim());
+              if (ok) {
+                setCancel(false);
+                next();
+              }
+              return ok;
             }}
             testID="call-cancel-yes"
           >

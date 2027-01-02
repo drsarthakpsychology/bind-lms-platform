@@ -165,7 +165,7 @@ async function findCase(input: { mode: "daily" | "practice" | "replay"; caseId?:
  */
 export async function dailyRest(input: { mode: "daily" | "practice"; caseId?: string; log?: unknown }): Promise<{ ok: true; rest: CaseRest } | { ok: false; error: string }> {
   const me = await currentPlayer({ path: "/practice" });
-  if (!me) return { ok: false, error: "Please sign in again." };
+  if (!me) return { ok: false, error: "Please log in again." };
   const found = await findCase(input);
   if (!found.ok) return found;
   const { row, stored } = await loadRow(me.id, found.mode, istToday(), found.c.id, true);
@@ -193,7 +193,7 @@ const OLD_APP = "This case is open as a full work-up. Update the app or open it 
  */
 export async function dailyMove(input: { mode: "daily" | "practice" | "replay"; caseId?: string; log?: unknown; action?: AnyAction; /** The taps of a stage and the move that ends it, in order. All count, or none. */ actions?: AnyAction[]; format?: "workup"; ahead?: boolean }): Promise<MoveResult> {
   const me = await currentPlayer({ path: "/practice" });
-  if (!me) return { ok: false, error: "Please sign in again." };
+  if (!me) return { ok: false, error: "Please log in again." };
   const day = istToday();
   if (input.mode === "replay") return replayMove(me, day, input);
   const found = await findCase(input);
@@ -348,7 +348,7 @@ async function replayMove(me: { id: string; admin: boolean }, day: string, input
 /** The work-ups a student may investigate again: who and where only, never the diagnosis. */
 export async function investigateList(): Promise<{ ok: true; cases: InvestigateItem[] } | { ok: false; error: string }> {
   const me = await currentPlayer({ path: "/practice" });
-  if (!me) return { ok: false, error: "Please sign in again." };
+  if (!me) return { ok: false, error: "Please log in again." };
   const day = istToday();
   const held = upcomingDaily(day);
   const today = todaysCase(day).id;
@@ -430,7 +430,7 @@ async function workupMove(
  */
 export async function nextPractice(localHistory: PracticeRecord[] = [], current?: string): Promise<{ ok: true; caseId: string; target: number; recycled: boolean } | { ok: false; error: string }> {
   const me = await currentPlayer({ path: "/practice" });
-  if (!me) return { ok: false, error: "Please sign in again." };
+  if (!me) return { ok: false, error: "Please log in again." };
   const day = istToday();
   const daily = todaysCase(day).id;
   let history: PracticeRecord[] = Array.isArray(localHistory) ? localHistory.filter((h) => h && typeof h.id === "string").slice(-50) : [];
@@ -465,7 +465,7 @@ export async function nextPractice(localHistory: PracticeRecord[] = [], current?
  */
 export async function nextAiCase(input: { topic?: string | null; setting?: "indian" | "global" | null; exclude?: string[] } = {}): Promise<{ ok: true; caseId: string } | { ok: false; error: string }> {
   const me = await currentPlayer({ path: "/practice" });
-  if (!me) return { ok: false, error: "Please sign in again." };
+  if (!me) return { ok: false, error: "Please log in again." };
   const topic = AI_TOPICS.some((t) => t.id === input.topic) ? input.topic! : null;
   const setting = input.setting === "indian" || input.setting === "global" ? input.setting : null;
   let exclude = Array.isArray(input.exclude) ? input.exclude.filter((x) => typeof x === "string" && x.startsWith("ai-")).slice(-100) : [];
@@ -502,7 +502,7 @@ const AI_KEY_NAMES = PROVIDER_PRIORITY.json.map((id) => PROVIDERS.find((p) => p.
 /** A student says an AI case looks wrong. It leaves practice until an admin checks it. */
 export async function flagAiCaseAction(input: { caseId: string; reason: string }): Promise<{ ok: boolean; message: string }> {
   const me = await currentPlayer({ path: "/practice" });
-  if (!me) return { ok: false, message: "Please sign in again." };
+  if (!me) return { ok: false, message: "Please log in again." };
   if (typeof input.caseId !== "string" || !input.caseId.startsWith("ai-")) return { ok: false, message: "Only AI cases can be reported here." };
   if (!(await rateLimit(`ai-case-flag:${me.id}`, 10, 60 * 60 * 1000))) return { ok: false, message: "Too many reports in an hour. Try later." };
   const reason = String(input.reason ?? "").trim().slice(0, 500);

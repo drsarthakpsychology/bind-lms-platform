@@ -21,7 +21,7 @@ const draftKey = (userId: string) => `journal:draft:${userId}`;
 
 /** Plain words for a failed save (the server sends short codes). */
 function saveError(status: number, code: string | undefined): string {
-  if (status === 401) return "You were signed out. Your entry is still here: sign in again in a new tab, then save.";
+  if (status === 401) return "You were logged out. Your entry is still here: log in again in a new tab, then save.";
   if (status === 429) return "That was a lot of saves at once. Wait a minute and try again.";
   if (status === 403) return code ?? "The journal is not open for your account.";
   return "Not saved. Your entry is still here. Save again in a minute.";

@@ -53,6 +53,7 @@ import { partnersByDay } from "./travel-partners";
 import { sentBackNotes } from "./visit-cases";
 import { anyScannable } from "./scannable";
 import { toSession } from "./timetable";
+import { onlyOpenRecordings } from "./session-recording";
 import { markOpdDirty } from "./engine/guard";
 import { paperDueOn } from "./opd-store";
 import { assertCohortOpen, loadRecordSync, paperRules, papersStillDue } from "./papers/records";
@@ -84,7 +85,7 @@ export async function getToday(db: Db, userId: string, cohort: string | null | u
   const ctx = await context(db, userId, cohort, now);
   if (!ctx) return { v: 1, date: today, cohortId: null, note: null, sessions: [], opd: null, leavesLeft: null, logsDue: 0, scan: false };
   const { b } = ctx;
-  const sessions = mySessions(b, userId, b.sessions.filter((s) => s.date === today), now);
+  const sessions = await onlyOpenRecordings(db, userId, mySessions(b, userId, b.sessions.filter((s) => s.date === today), now));
   const notes = await notesIn(db, ctx.cohortId, today, today);
   const visits = myVisits(b, userId, today);
   const v = visits.find((x) => x.date === today);
@@ -120,7 +121,7 @@ export async function getWeek(db: Db, userId: string, cohort: string | null | un
   const ctx = await context(db, userId, cohort, now);
   if (!ctx) return { v: 1, from, to, cohortId: null, days: dateRange(from, to).map((date) => ({ date, note: null, sessions: [] })) };
   const notes = await notesIn(db, ctx.cohortId, from, to);
-  const all = mySessions(ctx.b, userId, ctx.b.sessions.filter((s) => s.date >= from && s.date <= to), now);
+  const all = await onlyOpenRecordings(db, userId, mySessions(ctx.b, userId, ctx.b.sessions.filter((s) => s.date >= from && s.date <= to), now));
   return { v: 1, from, to, cohortId: ctx.cohortId, days: dateRange(from, to).map((date) => ({ date, note: notes.get(date) ?? null, sessions: all.filter((s) => s.date === date) })) };
 }
 
@@ -132,7 +133,7 @@ export async function getMyAttendance(db: Db, userId: string, cohort: string | n
   const list = mySessions(ctx.b, userId, ctx.b.sessions.filter((s) => s.date <= today), now)
     .filter((s) => s.required || s.my.inAt || s.my.status === "on_leave")
     .reverse();
-  return { v: 1, cohortId: ctx.cohortId, summary: summaryOf(list, ctx.b.sessionsOnly), sessions: list };
+  return { v: 1, cohortId: ctx.cohortId, summary: summaryOf(list, ctx.b.sessionsOnly), sessions: await onlyOpenRecordings(db, userId, list) };
 }
 
 /* -------------------------------------------------------------- scan */
@@ -230,7 +231,7 @@ export async function getMyLeave(db: Db, userId: string, cohort: string | null |
   if (!ctx) return { v: 1, cohortId: null, balance: { allowance: 0, used: 0, pending: 0, left: 0 }, requests: [], upcoming: [] };
   const map = sessionMap(ctx.b);
   const today = todayOf(now);
-  const upcoming = mySessions(ctx.b, userId, ctx.b.sessions.filter((s) => s.date >= today && s.status !== "cancelled"), now);
+  const upcoming = await onlyOpenRecordings(db, userId, mySessions(ctx.b, userId, ctx.b.sessions.filter((s) => s.date >= today && s.status !== "cancelled"), now));
   // Days off OPD from the same screen (absent for a student with no OPD yet).
   const daysOff = await myLeaveDaysOff(db, userId, ctx.cohortId, now);
   return { v: 1, cohortId: ctx.cohortId, balance: balanceOf(ctx.b, userId), requests: ctx.b.leaves.map((l) => toLeaveRequest(l, map)), upcoming, ...(daysOff ? { daysOff } : {}) };

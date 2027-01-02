@@ -13,7 +13,7 @@ import { stepsSummary } from "./pending-steps-words";
  * never makes (assignment_quizzes has no "id") fails here as it would live.
  */
 const SCHEMA: Record<string, string[]> = {
-  clinic_sessions: ["id", "sort", "tracking_started_at", "tracking_started_by", "tracking_stopped_at", "tracking_stopped_by"],
+  clinic_sessions: ["id", "sort", "recording_lesson_id", "tracking_started_at", "tracking_started_by", "tracking_stopped_at", "tracking_stopped_by"],
   clinic_attendance: ["id", "session_id", "on_time", "on_time_by", "on_time_at", "mode", "online_mark_id"],
   clinic_online_requests: ["id"],
   clinic_online_marks: ["id"],
@@ -24,7 +24,11 @@ const SCHEMA: Record<string, string[]> = {
   clinic_phone_sharing: ["user_id", "told_at", "asked_doubt"],
   clinic_team_updates: ["id"],
   clinic_team_replies: ["id"],
-  clinic_day_taps: ["day", "user_id"],
+  clinic_day_taps: ["day", "user_id", "reached_mark"],
+  clinic_opd_assignments: ["id", "reminded_at"],
+  submission_decisions: ["id"],
+  doubt_notes: ["id"],
+  doubt_closings: ["id"],
   clinic_session_leaves: ["session_id", "user_id"],
   clinic_leave_backs: ["left_at"],
   admin_today_later: ["item_key"],

@@ -130,7 +130,7 @@ export async function startMock(specId: string): Promise<MockPaperView | { error
   const spec = specById(specId);
   if (!spec || !specVisible(spec)) return { error: "That mock doesn't exist." };
   const me = await who();
-  if (!me) return { error: "Please sign in again." };
+  if (!me) return { error: "Please log in again." };
   const now = new Date();
   // One read of prep_seen gives both the counts and the times.
   const [seenRows, book] = me.learner ? await Promise.all([loadSeenRows(me.id), loadAnswers(me.id)]) : [new Map<string, { n: number; at: string | null }>(), null];
@@ -168,7 +168,7 @@ export async function submitMock(input: z.input<typeof submitSchema>): Promise<M
   const spec = specById(d.specId);
   if (!spec) return { error: "That mock doesn't exist." };
   const me = await who();
-  if (!me) return { error: "Please sign in again." };
+  if (!me) return { error: "Please log in again." };
   const now = new Date();
 
   const stored = d.attemptId && me.learner ? await loadAttempt(me.id, d.attemptId) : null;

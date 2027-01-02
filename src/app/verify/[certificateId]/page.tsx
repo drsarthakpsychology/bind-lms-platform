@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { createAdminClient } from "@/lib/supabase/server";
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
+import { PlainPage, siteView } from "@/components/front/plain-page";
 import { normaliseCertificateId } from "@/lib/certificates/id";
 import { certStatus, istDay } from "@/lib/certificates/kinds";
 import { layoutCertificate } from "@/lib/certificates/layout";
@@ -53,11 +52,5 @@ export default async function VerifyCertificatePage({ params }: { params: Promis
     body = <VerifyView facts={facts} certificate={show ? <CertificateSvg layout={layoutCertificate(docFromRecord(cred))} images={images} /> : undefined} />;
   }
 
-  return (
-    <div className="flex min-h-dvh flex-col bg-background">
-      <SiteHeader />
-      <main className="flex-1">{body}</main>
-      <SiteFooter />
-    </div>
-  );
+  return <PlainPage v={await siteView()} path="/verify">{body}</PlainPage>;
 }

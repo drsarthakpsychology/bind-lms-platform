@@ -1,6 +1,5 @@
 import { blockedBy } from "@/lib/access/features";
 import type { NavItem } from "@/components/navigation/nav-items";
-import { adminV2SidebarItems } from "@/components/navigation/v2-config";
 
 /**
  * Icons are referenced by string name (keys into NAV_ICONS in nav-items.tsx),
@@ -13,11 +12,11 @@ export const STUDENT_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Home", icon: "home", exact: true },
   { href: "/study", label: "Study", icon: "bookOpen" },
   { href: "/courses", label: "Lectures", icon: "play" },
-  { href: "/assignments", label: "Assignments", icon: "clipboardCheck" },
+  { href: "/assignments", label: "Tasks", icon: "clipboardCheck" },
   // Medicines sits next to Exam Prep (both are "look it up and revise").
   { href: "/practice/medicines", label: "Medicines", icon: "pill" },
   // Psychology Entrance & Competitive Exam Preparation: short label here; the page title carries the full name.
-  { href: "/practise", label: "Practise", icon: "stethoscope" },
+  { href: "/practise", label: "Practise", icon: "gamepad" },
   { href: "/prep", label: "Exam practice", icon: "target" },
   { href: "/progress", label: "My progress", icon: "chart", section: "More" },
   { href: "/doubts", label: "Doubts", icon: "doubt", section: "More" },
@@ -35,7 +34,7 @@ export const STUDENT_ITEMS: NavItem[] = [
 export const LECTURE_ONLY_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Home", icon: "home", exact: true },
   { href: "/courses", label: "Lectures", icon: "play" },
-  { href: "/assignments", label: "Assignments", icon: "clipboardCheck" },
+  { href: "/assignments", label: "Tasks", icon: "clipboardCheck" },
   { href: "/doubts", label: "Doubts", icon: "doubt" },
   { href: "/progress", label: "My progress", icon: "chart" },
 ];
@@ -68,182 +67,6 @@ export function withLecturesHref<T extends { href: string; match?: string[] }>(i
 export function withoutBlocked(items: NavItem[], blocked: string[] = []): NavItem[] {
   return blocked.length ? items.filter((i) => !blockedBy(i.href, blocked)) : items;
 }
-
-/**
- * Admin navigation (2026-11 redesign).
- * One place per job: every admin task has exactly one home, other screens
- * only link to it. Sidebar places are grouped (People / Communicate / Teach /
- * Settings) so ten places still scan as four chunks; each place shows its
- * other pages as tabs (ADMIN_SECTIONS). Old addresses keep working: hidden
- * tabs still mark a page as belonging to a place, and moved pages redirect.
- */
-export type AdminSection = {
-  key: string;
-  label: string;
-  icon: string;
-  href: string;
-  /** Sidebar group header. */
-  group?: string;
-  /** `hidden` tabs only mark a page as belonging here (not shown as a tab). */
-  tabs: { href: string; label: string; hidden?: boolean; /** Super Admin only: a View Admin is sent away from it, so the tab is left out for them. */ superOnly?: boolean }[];
-};
-
-export const ADMIN_SECTIONS: AdminSection[] = [
-  { key: "home", label: "Home", icon: "home", href: "/admin", tabs: [] },
-  {
-    key: "students",
-    label: "Students",
-    icon: "clipboardList",
-    href: "/admin/students",
-    group: "Students",
-    tabs: [
-      { href: "/admin/students", label: "All students" },
-      { href: "/admin/access", label: "Access for many" },
-      { href: "/admin/students/logins", label: "Logins" },
-    ],
-  },
-  {
-    key: "cohorts",
-    label: "Batches",
-    icon: "users",
-    href: "/admin/cohorts",
-    group: "Students",
-    tabs: [{ href: "/admin/cohorts", label: "Batches", hidden: true }],
-  },
-  {
-    key: "activity",
-    label: "Activity",
-    icon: "activity",
-    href: "/admin/activity",
-    group: "Students",
-    tabs: [
-      { href: "/admin/activity", label: "Live & students" },
-      { href: "/admin/pulse", label: "Students who need help" },
-      { href: "/admin/learning", label: "Learning insights" },
-      { href: "/admin/lab", label: "Lab work" },
-    ],
-  },
-  {
-    key: "pipeline",
-    label: "Pipeline",
-    icon: "radar",
-    href: "/admin/people",
-    group: "Students",
-    tabs: [
-      { href: "/admin/people", label: "Pipeline" },
-      { href: "/admin/requests", label: "Where people stop" },
-    ],
-  },
-  {
-    // Schedule, QR attendance, leave and OPD cases (owner spec, 16 Nov 2026).
-    key: "clinic",
-    label: "Clinic",
-    icon: "calendar",
-    href: "/admin/clinic",
-    group: "Clinic and OPD",
-    tabs: [
-      // One OPD area (owner, 20 Dec 2026): its seven steps live on the OPD pages themselves.
-      { href: "/admin/clinic", label: "Today" },
-      { href: "/admin/clinic/timetable", label: "Sessions" },
-      { href: "/admin/clinic/attendance", label: "Attendance" },
-      { href: "/admin/clinic/requests", label: "Requests" },
-      { href: "/admin/clinic/opd-board", label: "OPD" },
-      { href: "/admin/clinic/trackers", label: "Progress" },
-      { href: "/admin/clinic/allowances", label: "Leaves allowed", hidden: true },
-      { href: "/admin/clinic/opd", label: "OPD cases", hidden: true },
-      { href: "/admin/clinic/schedule", label: "OPD schedule", hidden: true },
-      { href: "/admin/clinic/teams", label: "OPD teams", hidden: true },
-    ],
-  },
-  {
-    key: "mail",
-    label: "Messages",
-    icon: "mail",
-    href: "/admin/emails",
-    group: "Today",
-    // Messages has its own folder rail (Inbox / Compose / Notifications / Sent / Failed).
-    tabs: [{ href: "/admin/emails", label: "Messages", hidden: true }],
-  },
-  { key: "forms", label: "Forms", icon: "clipboardCheck", href: "/admin/forms", group: "Teaching", tabs: [{ href: "/admin/forms", label: "Forms", hidden: true }] },
-  {
-    key: "content",
-    label: "Content",
-    icon: "bookOpen",
-    href: "/admin/courses",
-    group: "Teaching",
-    tabs: [
-      { href: "/admin/courses", label: "Courses & lectures" },
-      { href: "/admin/flags", label: "What's live" },
-    ],
-  },
-  {
-    key: "review",
-    label: "Review",
-    icon: "inbox",
-    href: "/admin/submissions",
-    group: "Today",
-    tabs: [
-      { href: "/admin/submissions", label: "Submissions" },
-      { href: "/admin/nudge", label: "Nudge students" },
-      { href: "/admin/calls", label: "Calls" },
-      { href: "/admin/doubts", label: "Doubts & concerns" },
-      { href: "/admin/sim-review", label: "Practice sessions", hidden: true },
-    ],
-  },
-  {
-    key: "credentials",
-    label: "Certificates",
-    icon: "award",
-    href: "/admin/credentials/studio",
-    group: "Certificates",
-    tabs: [
-      { href: "/admin/credentials/studio", label: "Issue" },
-      { href: "/admin/credentials/issued", label: "Issued" },
-      { href: "/admin/credentials/requests", label: "Letters, certificates, data" },
-      { href: "/admin/credentials/types", label: "Types" },
-      { href: "/admin/credentials/settings", label: "Settings" },
-      // The old address: it sends you into the tabs above.
-      { href: "/admin/credentials", label: "Certificates", hidden: true },
-    ],
-  },
-  {
-    key: "system",
-    label: "System",
-    icon: "gauge",
-    href: "/admin/infra",
-    group: "Settings",
-    tabs: [
-      { href: "/admin/infra", label: "Usage & AI providers" },
-      { href: "/admin/management", label: "Admins", superOnly: true },
-      { href: "/admin/website", label: "Your website" },
-      { href: "/admin/tools", label: "Support key" },
-    ],
-  },
-];
-
-/**
- * Flat list for the mobile drawer and the older sidebar: the same grouped
- * list as the new design (Today, Teaching, Students, Clinic and OPD,
- * Certificates, Settings, More), so both designs agree.
- */
-export const ADMIN_ITEMS: NavItem[] = adminV2SidebarItems(ADMIN_SECTIONS);
-
-/** Which admin section a path belongs to (longest matching tab wins). */
-export function adminSectionFor(pathname: string): AdminSection | null {
-  if (pathname === "/admin") return ADMIN_SECTIONS[0];
-  let best: { s: AdminSection; len: number } | null = null;
-  for (const s of ADMIN_SECTIONS) {
-    for (const tab of s.tabs) {
-      if (pathname === tab.href || pathname.startsWith(tab.href + "/")) {
-        if (!best || tab.href.length > best.len) best = { s, len: tab.href.length };
-      }
-    }
-  }
-  return best?.s ?? null;
-}
-
-/** Sidebar items for admin: one per section; active across all its tabs. */
-export const ADMIN_SIDEBAR: NavItem[] = ADMIN_ITEMS;
 
 /** Study-side places that only appear once Study is unlocked (no links to locked screens). */
 const STUDY_ONLY = ["/study", "/practise", "/prep"];

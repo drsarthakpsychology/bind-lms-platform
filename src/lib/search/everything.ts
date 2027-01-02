@@ -67,6 +67,8 @@ export type SearchResult = {
   href: string;
   /** The phone app screen (an Expo Router path). */
   app: string;
+  /** Students, for admins: the number to ring. */
+  mobile?: string;
 };
 
 export type SearchAnswer = {
@@ -227,10 +229,11 @@ async function studentDocs(now: number): Promise<Doc[]> {
       type: "student",
       gate: "admin",
       title: String(p.name ?? "").trim() || email.split("@")[0]!,
-      meta: [roll, email].filter(Boolean).join(" · "),
+      meta: [roll, String(p.mobile_number ?? ""), email].filter(Boolean).join(" · "),
       keywords: [email, email.split("@")[0]!, roll, String(p.mobile_number ?? "")].filter(Boolean),
       href: `/admin/students/${e(id)}`,
       app: `/student/${e(id)}`,
+      ...(p.mobile_number ? { mobile: String(p.mobile_number) } : {}),
     });
   });
   studentCache = { at: now, docs };
@@ -265,7 +268,7 @@ export function typesFor(open: ReadonlySet<GateKey>): SearchType[] {
 
 // ------------------------------------------------------------- search
 
-const strip = (d: Doc): SearchResult => ({ id: d.id, type: d.type, title: d.title, meta: d.meta, href: d.href, app: d.app });
+const strip = (d: Doc): SearchResult => ({ id: d.id, type: d.type, title: d.title, meta: d.meta, href: d.href, app: d.app, ...(d.mobile ? { mobile: d.mobile } : {}) });
 
 export function parseTypes(raw: string | null | undefined): SearchType[] | undefined {
   const list = String(raw ?? "")

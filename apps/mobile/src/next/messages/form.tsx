@@ -40,7 +40,7 @@ export function FormPage() {
     void Share.share(Platform.OS === "ios" ? { url: f.url } : { message: f.url, title: f.title }).catch(() => say("Could not share the link."));
   };
   const flip = (v: boolean) =>
-    later({ word: v ? "Open again" : "Closed", note: v ? "The link works" : "The link says it is closed", show: () => setState(v), back: () => setState(!v), run: () => formCalls.change(String(id), v ? "open" : "close"), changes: "form.change", then: () => setTimeout(() => setState(null), 1500) });
+    later({ policy: "form.open", word: v ? "Open again" : "Closed", note: v ? "The link works" : "The link says it is closed", show: () => setState(v), back: () => setState(!v), run: () => formCalls.change(String(id), v ? "open" : "close"), changes: "form.change", then: () => setTimeout(() => setState(null), 1500) });
   const act = async (a: "copy" | "remove") => {
     setPanel(null);
     try {
@@ -80,7 +80,7 @@ export function FormPage() {
     </Load>
   );
   const dock = !write || !f ? undefined : all.length ? (
-    <Button icon="mail" off={!n ? "Nobody to write to" : false} onPress={email} testID="email-people">
+    <Button icon="mail" off={!n ? "Nobody to message" : false} onPress={email} testID="email-people">
       {n === all.length && n > 1 ? `Email all ${n}` : `Email ${count(n, "person", "people")}`}
     </Button>
   ) : f.url ? (

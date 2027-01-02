@@ -26,7 +26,7 @@ const createOrAddSchema = z.union([extraCreateSchema, extraSchema]);
  *   { cohortId, userId, count, note? }  add paid extra cases (Super Admin only, as before).
  *   { cohortId, title, note?, slots }   offer extra days. Staff permission "opd.schedule" (the Super Admin always).
  */
-export const POST = appRoute({ auth: "admin", sandbox: true }, async ({ user, body, limitWrite }): Promise<ClinicOpdExtrasView | ClinicQuotaRow> => {
+export const POST = appRoute({ auth: "admin", sandbox: true, once: true }, async ({ user, body, limitWrite }): Promise<ClinicOpdExtrasView | ClinicQuotaRow> => {
   await limitWrite(`app:clinic-admin:${user.profile.id}`, 120);
   const b = await body(createOrAddSchema, 256 * 1024);
   const who = { id: user.profile.id, role: user.profile.role };

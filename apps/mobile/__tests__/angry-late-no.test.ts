@@ -19,7 +19,7 @@ it("a message that may not have gone is offered again, and never takes the place
   await tick();
   expect(toastStore.get().text).toContain("Look under Sent");
   expect((await draftKept.read())?.title).toBe("Mine");
-  draftKept.clear();
+  await prefs.remove("vibha.next.message");
   await tick();
   const kept = await draftKept.read();
   expect(kept).toMatchObject({ title: "Hall", text: "Room 4 today" });

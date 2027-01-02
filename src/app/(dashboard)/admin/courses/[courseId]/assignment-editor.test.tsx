@@ -54,4 +54,20 @@ describe("lecture page task card", () => {
     expect(await screen.findByText("Not authorized.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Edit task|Set up a task/ })).toBeNull();
   });
+
+  it("changed by someone else: the editor opens again with what was typed, and their other changes", async () => {
+    const at = { error: null, exists: true, live: true, hasHandIns: false, needsDbStep: false };
+    h.load.mockResolvedValue({ ...at, rev: "r1", setup: { ...fresh(), kind: "text", instructions: "Old" } });
+    h.save.mockResolvedValueOnce({ error: "x", changed: true, now: { ...at, rev: "r2", setup: { ...fresh(), kind: "text", instructions: "Old", guidelines: "Theirs" } } });
+    render(<AssignmentEditor courseId="c1" lessonId="l1" assignment={row} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Edit task" }));
+    fireEvent.change(screen.getByLabelText("Instructions"), { target: { value: "Mine" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save task" }));
+    expect(await screen.findByText(/^Changed by someone else just now/)).toBeInTheDocument();
+    expect(h.save.mock.calls[0][4]).toBe("r1");
+    fireEvent.click(screen.getByRole("button", { name: "Save task" }));
+    await vi.waitFor(() => expect(h.save).toHaveBeenCalledTimes(2));
+    expect(h.save.mock.calls[1][3]).toMatchObject({ instructions: "Mine", guidelines: "Theirs" });
+    expect(h.save.mock.calls[1][4]).toBe("r2");
+  });
 });

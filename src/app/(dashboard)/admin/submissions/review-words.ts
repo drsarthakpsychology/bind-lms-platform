@@ -4,11 +4,13 @@
  * No server imports, so client components can use it.
  */
 
+import { DECIDED, TASK_REASONS } from "@/lib/admin/decision-words";
+
 export type ReviewTab = "check" | "redo" | "accepted" | "rejected" | "notsent" | "all";
 
 export const REVIEW_TABS: { id: ReviewTab; label: string }[] = [
   { id: "check", label: "To check" },
-  { id: "redo", label: "Do it again" },
+  { id: "redo", label: DECIDED.sendBack },
   { id: "accepted", label: "Accepted" },
   { id: "rejected", label: "Not accepted" },
   { id: "notsent", label: "Not sent" },
@@ -23,17 +25,18 @@ export function reviewTabOf(v: unknown): ReviewTab {
 export const REVIEW_STATE_LABELS: Record<string, string> = {
   not_done: "Not sent",
   sent: "Sent",
-  redo: "Do it again",
+  redo: DECIDED.sendBack,
   accepted: "Accepted",
   rejected: "Not accepted",
   returned: "Graded (old)",
 };
 
-/** The three one-tap notes for "Ask to redo" (plan 2.7). */
+/** The one-tap notes for Send back: three about a post, then the phone app's three about the work. */
 export const REDO_NOTES = [
   "I could not open this post. Make it public and send the link again.",
   "This post is not about this lecture.",
   "This is not your own post.",
+  ...TASK_REASONS,
 ] as const;
 
 export const REVIEW_MESSAGES = {

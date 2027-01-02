@@ -1,9 +1,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, Lightbulb } from "lucide-react";
+import { PhoneLinks } from "@/components/admin/phone-links";
 import { PersonPhoto } from "@/components/person/person-photo";
 import { Badge } from "@/components/ui/badge";
-import { mobileDisplay, waNumber } from "@/lib/crm/views";
 import { cn } from "@/lib/utils";
 
 export type PersonHeaderProps = {
@@ -46,13 +46,8 @@ export function PersonHeader(p: PersonHeaderProps) {
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-small text-muted-foreground">
             <span className="font-mono font-semibold text-foreground">{p.roll ?? "No roll number"}</span>
             <span className="min-w-0 break-all">· {p.email}</span>
-            {p.mobile ? (
-              <a className="font-semibold text-link underline" href={`https://wa.me/${waNumber(p.mobile)}`} target="_blank" rel="noopener noreferrer">
-                · WhatsApp {mobileDisplay(p.mobile)}
-              </a>
-            ) : (
-              <span>· No mobile</span>
-            )}
+            <span aria-hidden>·</span>
+            <PhoneLinks mobile={p.mobile} name={p.name} />
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {p.status ? <Badge variant={p.status.tone}>{p.status.label}</Badge> : null}
@@ -136,7 +131,7 @@ export function NextStepLink({ href, children }: { href: string; children: React
   return (
     <Link
       href={href}
-      className="inline-flex h-9 items-center gap-1.5 rounded-md border-2 border-foreground bg-primary px-4 text-sm font-bold text-primary-foreground hard-shadow-xs pointer-coarse:min-h-11"
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--ds-card-line)] bg-background px-4 type-small font-semibold outline-none hover:border-foreground/60 focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:min-h-9"
     >
       {children} <ArrowRight className="size-4" aria-hidden />
     </Link>

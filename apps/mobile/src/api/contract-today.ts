@@ -200,7 +200,7 @@ export type TodayDecideBody =
   | { door: "absent"; sessionId: string; userIds: string[]; note?: string }
   /** The same reminder as the nudge page: send your OPD cases. */
   | { door: "remind"; sessionId: string; userIds: string[] }
-  | { door: "seat"; cohortId: string; date: string; batch: ClinicBatch; userId: string; /** The day they give up for it. */ instead?: string }
+  | { door: "seat"; cohortId: string; date: string; batch: ClinicBatch; userId: string; /** The day they give up for it. */ instead?: string; /** Who comes with them on the same day. */ others?: string[]; /** The day each of them gives up. */ swaps?: Record<string, string> }
   | { door: "cancelled"; cohortId: string; sessionId: string; picks: { userId: string; date: string; batch: ClinicBatch }[] }
   | { door: "moreDays"; assignmentId: string; days: number };
 export type TodayDecideResult = {
@@ -224,3 +224,44 @@ export type TalkLater = { key: string; until: string; at: string };
 export type TalkLaterList = { v: 1; ready: boolean; items: TalkLater[] };
 /** POST /admin/messages/later. until null: it is back now. */
 export type TalkLaterBody = { key: string; until: string | null; at: string };
+
+/* ----------------------------------------- what was decided, and what a notice is about */
+
+/** waiting: still open. yes and no: decided. gone: taken back by the student, replaced by something newer, or deleted. */
+export type TodayRecordState = "waiting" | "yes" | "no" | "gone";
+/**
+ * One thing a student asked or sent, open or decided long ago. GET /admin/today/record?key= (one) or ?notice= (all
+ * that a notice is about), and GET /admin/today/done (the last 30 days, newest first, decided by any admin).
+ * `line` is one plain sentence without the time: "You accepted this." The time is `at`.
+ */
+export type TodayRecord = {
+  /** The same key as the card on Today. A doubt or a concern: "doubt:<id>". */
+  key: string;
+  kind: TodayKind | "doubt";
+  /** Null for a private concern, and when the record is deleted. */
+  who: TodayPerson | null;
+  /** "Riya Shah asked for OPD leave" */
+  title: string;
+  /** What it is about, in one line. */
+  what: string | null;
+  /** The student's own words. */
+  words: string | null;
+  askedAt: string | null;
+  state: TodayRecordState;
+  /** One or two words for the right side of a list: "Accepted". */
+  word: string;
+  line: string | null;
+  at: string | null;
+  /** What the admin wrote with the answer. */
+  note: string | null;
+  /** Papers that can still be read. */
+  files: { path: string; name: string | null; caseNo: number | null }[];
+  /** Only when it can really be taken back now: it then waits again. */
+  change: TodayDone["takeBack"];
+  /** The website page where it is answered. */
+  web: string | null;
+};
+export type TodayRecords = { v: 1; records: TodayRecord[] };
+
+/** On a row of the bell, for an admin: the things it is about and how they stand. Empty `items`: nothing of it is there any more. */
+export type NoticeAbout = { /** Replaces a count that is old by now. */ title: string | null; sub: string | null; items: Pick<TodayRecord, "key" | "kind" | "state" | "word">[] };

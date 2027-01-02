@@ -63,6 +63,15 @@ describe("timetable expansion", () => {
   });
 });
 
+describe("the recording of a session", () => {
+  const row = { id: SID, cohort_ids: [COHORT], slot_id: null, date: "2026-11-16", start_time: "08:00:00", end_time: "10:00:00", kind: "class" as const, title: "Mood", place: null, online_link: null, compulsory: true, status: "scheduled" as const, origin: "one_off" as const, note: null, moved_from: null };
+  it("is told when a lecture is linked, and not at all before the database step or without one", () => {
+    expect(toSession({ ...row, recording_lesson_id: "les-1" }).recordingLessonId).toBe("les-1");
+    expect("recordingLessonId" in toSession(row)).toBe(false);
+    expect("recordingLessonId" in toSession({ ...row, recording_lesson_id: null })).toBe(false);
+  });
+});
+
 describe("QR token and code", () => {
   const secret = newSecret();
   const now = Date.parse("2026-11-16T03:00:10Z");

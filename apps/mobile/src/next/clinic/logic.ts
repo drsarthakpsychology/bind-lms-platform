@@ -1,4 +1,4 @@
-import type { ClinicOnlineRequest, ClinicOpdAwayRange, ClinicVisitCase } from "@/api/contract";
+import type { ClinicOnlineRequest, ClinicOpdAwayRange, ClinicOpdCase, ClinicPaperDecision, ClinicVisitCase } from "@/api/contract";
 import type { ReflectionCase } from "@/api/contract-day";
 import type { ClinicSession, LeaveRequest, MyAttendance } from "@/clinic/contract";
 import { dateLabel, indiaDayOf, isOpd, rangeLabel, relDay, timeLabel } from "@/clinic/logic";
@@ -72,11 +72,20 @@ export function sessionWord(r: Pick<Row, "state" | "late" | "online">): { word: 
 
 /** back: to fix and send again. send: the day is over, papers are missing. day: planned. none: no day yet. */
 export type CaseState = "accepted" | "waiting" | "back" | "send" | "day" | "none";
-export type Case = { n: number; state: CaseState; date: string | null; start: string | null; end: string | null; visitId: string | null; /** Which case of that day. */ caseNo: number; sentAt: string | null; paperId: string | null; note: string | null; lastDate: string | null; reflection: ReflectionCase | null; /** Done outside our OPD, written in by Kavya. */ outside?: boolean };
+export type Case = { n: number; state: CaseState; date: string | null; start: string | null; end: string | null; visitId: string | null; /** Which case of that day. */ caseNo: number; sentAt: string | null; paperId: string | null; note: string | null; lastDate: string | null; reflection: ReflectionCase | null; /** Done outside our OPD, written in by Kavya. It counts already, also while its paper is still owed. */ outside?: boolean; /** The case itself, when it needs a paper (outside our OPD). */ record?: ClinicOpdCase; /** Decisions before the one that stands. */ earlier?: readonly ClinicPaperDecision[] };
+
+/** Where the papers of a case done outside our OPD stand: what the student has to do comes before what waits. */
+export function outsideState(c: Pick<ClinicOpdCase, "papers" | "completion">): "accepted" | "waiting" | "back" | "send" {
+  const s = c.papers.map((p) => p.state);
+  if (s.some((x) => x === "changes_requested" || x === "rejected")) return "back";
+  // Checked by Kavya: accepted without a paper.
+  if (c.completion !== "verified" && s.some((x) => x === "pending" || x === "overdue")) return "send";
+  return s.some((x) => x === "submitted" || x === "under_review") ? "waiting" : "accepted";
+}
 
 const RANK: Record<CaseState, number> = { accepted: 0, back: 1, send: 1, waiting: 1, day: 2, none: 3 };
 /** The cases as numbered blocks: accepted ones first, then what is open, then the days to come, then those without a day. */
-export function casesOf(o: { total: number; done: number; offline: number; perVisit: number; visits: readonly OpdVisitRound[]; sent: readonly ClinicVisitCase[]; reflections: readonly ReflectionCase[]; today: string }): Case[] {
+export function casesOf(o: { total: number; done: number; offline: number; perVisit: number; visits: readonly OpdVisitRound[]; sent: readonly ClinicVisitCase[]; reflections: readonly ReflectionCase[]; today: string; /** What the server says about each case done outside our OPD. Missing: they only show as done. */ outside?: readonly ClinicOpdCase[] }): Case[] {
   const list: Omit<Case, "n">[] = [];
   const blank = { date: null, start: null, end: null, visitId: null, caseNo: 1, sentAt: null, paperId: null, note: null, lastDate: null, reflection: null };
   // Cases that count without an OPD day of ours: also one Kavya added that the plan does not name.
@@ -84,7 +93,13 @@ export function casesOf(o: { total: number; done: number; offline: number; perVi
     const s = o.sent.find((x) => x.assignmentId === v.id);
     return (s ? s.state === "accepted" : v.status === "logged") ? n + (s?.cases ?? v.cases ?? 1) : n;
   }, 0);
-  for (let i = 0; i < Math.max(o.offline, o.done - own); i++) list.push({ ...blank, state: "accepted", outside: true });
+  const outside = [...(o.outside ?? [])].filter((c) => c.source !== "opd" && c.completion !== "void").sort((a, b) => (a.date < b.date ? -1 : 1));
+  for (const c of outside) {
+    const now = c.papers.find((p) => p.state === "changes_requested" || p.state === "rejected")?.current ?? c.papers.find((p) => p.current)?.current ?? null;
+    const state = outsideState(c);
+    list.push({ ...blank, state, outside: true, record: c, date: c.date, sentAt: now?.uploadedAt ?? null, paperId: now?.id ?? null, note: state === "back" ? (now?.reviewNote ?? null) : null, lastDate: c.completion === "verified" ? null : c.paperDueOn, reflection: o.reflections.find((r) => r.caseId === c.id) ?? null });
+  }
+  for (let i = outside.length; i < Math.max(o.offline, o.done - own); i++) list.push({ ...blank, state: "accepted", outside: true });
   for (const v of [...o.visits].sort((a, b) => (a.date < b.date ? -1 : 1))) {
     if (v.status === "absent" || v.status === "leave") continue;
     const s = o.sent.find((x) => x.assignmentId === v.id);
@@ -93,11 +108,16 @@ export function casesOf(o: { total: number; done: number; offline: number; perVi
     const many = paper === "to_send" ? (state === "day" ? Math.max(1, o.perVisit) : 1) : Math.max(1, s?.cases ?? v.cases ?? 1);
     // Accepted with 0 cases: the day counts, no case.
     if (state === "accepted" && (s?.cases ?? v.cases) === 0) continue;
+    // Of several PDFs of one day only some may be wrong: the reason stands at those.
+    const file = (c: number) => s?.files?.find((f) => (f.caseNo ?? 1) === c);
+    const told = state === "back" && !!s?.files?.some((f) => f.fix === false);
     for (let c = 1; c <= many; c++)
-      list.push({ state, date: v.date, start: v.start, end: v.end, visitId: v.id, caseNo: c, sentAt: s?.sentAt ?? null, paperId: s?.files?.find((f) => (f.caseNo ?? 1) === c)?.paperId ?? (c === 1 ? (s?.paperId ?? null) : null), note: s?.note ?? v.backNote ?? null, lastDate: s?.lastDate ?? null, reflection: o.reflections.find((r) => r.assignmentId === v.id && (r.caseNo ?? 1) === c) ?? null });
+      list.push({ ...(s?.earlier?.length ? { earlier: s.earlier } : {}), state: told && file(c)?.fix === false ? "waiting" : state, date: v.date, start: v.start, end: v.end, visitId: v.id, caseNo: c, sentAt: s?.sentAt ?? null, paperId: s?.files?.find((f) => (f.caseNo ?? 1) === c)?.paperId ?? (c === 1 ? (s?.paperId ?? null) : null), note: told ? (file(c)?.note ?? null) : (s?.note ?? v.backNote ?? null), lastDate: s?.lastDate ?? null, reflection: o.reflections.find((r) => r.assignmentId === v.id && (r.caseNo ?? 1) === c) ?? null });
   }
-  const sorted = list.map((c, i) => ({ c, i })).sort((a, b) => RANK[a.c.state] - RANK[b.c.state] || a.i - b.i).map((x) => x.c);
-  const must = sorted.filter((c) => RANK[c.state] < 2).length;
+  // One done outside counts at once, so it keeps its place at the front whatever its paper says: Today counts the same way.
+  const rank = (c: Omit<Case, "n">) => (c.outside ? 0 : RANK[c.state]);
+  const sorted = list.map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map((x) => x.c);
+  const must = sorted.filter((c) => rank(c) < 2).length;
   // Days to come fill what is missing; more days than cases are only days.
   const out = sorted.slice(0, Math.max(o.total, must));
   while (out.length < o.total) out.push({ ...blank, state: "none" });
@@ -157,7 +177,7 @@ export function sayDay(date: string, today: string): string {
   return r === "Today" || r === "Tomorrow" || r === "Yesterday" ? r.toLowerCase() : `on ${dateLabel(date, true)}`;
 }
 /** One thing on a day: an OPD, a discussion, a class. `state` is where I stand in it. */
-export type Thing = { id: string; kind: "opd" | "online" | "session"; date: string; start: string; end: string; title: string; place: string | null; link: string | null; note: string | null; moved: boolean; off: boolean; state: "ahead" | "leave" | "came" | "missed" | "open" | "done"; late: boolean; online: boolean; inAt: string | null; outAt: string | null; visit: OpdVisitRound | null; with: string[]; /** It has ended (a day before today, or today and the clock is past its end). */ over: boolean };
+export type Thing = { id: string; kind: "opd" | "online" | "session"; date: string; start: string; end: string; title: string; place: string | null; link: string | null; /** The lecture that is its recording. */ recording?: string; note: string | null; moved: boolean; off: boolean; state: "ahead" | "leave" | "came" | "missed" | "open" | "done"; late: boolean; online: boolean; inAt: string | null; outAt: string | null; visit: OpdVisitRound | null; with: string[]; /** It has ended (a day before today, or today and the clock is past its end). */ over: boolean };
 
 export function thingOf(s: ClinicSession, visits: readonly OpdVisitRound[]): Thing {
   const opd = isOpd(s.kind);
@@ -172,6 +192,7 @@ export function thingOf(s: ClinicSession, visits: readonly OpdVisitRound[]): Thi
     title: opd ? "OPD" : s.title.trim() || "Session",
     place: s.place,
     link: s.link,
+    ...(s.recording ? { recording: s.recording } : {}),
     note: s.note,
     moved: s.status === "moved",
     off: s.status === "cancelled",

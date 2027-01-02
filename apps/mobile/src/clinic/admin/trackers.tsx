@@ -134,7 +134,7 @@ function TrackersBody({ d, show, query }: { d: ClinicStudents; show: string | nu
             due.length ? (
               <Locked>
                 <View style={{ alignItems: "flex-start" }}>
-                  <SmallButton label={`Remind ${due.length} ${due.length === 1 ? "student" : "students"}`} busy={!!busy} onPress={() => d.cohortId && run("clinic", () => adminClinicCalls.remind(d.cohortId!), { done: (r) => `Reminder sent to ${r.notified}` })} testID="trk-remind" />
+                  <SmallButton label={`Remind ${due.length} ${due.length === 1 ? "student" : "students"}`} busy={!!busy} onPress={() => d.cohortId && run("clinic", () => adminClinicCalls.remind(d.cohortId!), { done: (r) => (!r.notified && r.already ? "Everyone was reminded already" : `Reminder sent to ${r.notified}`) })} testID="trk-remind" />
                 </View>
               </Locked>
             ) : null

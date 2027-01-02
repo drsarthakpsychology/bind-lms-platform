@@ -7,7 +7,7 @@ import { queryClient } from "@/api/queries";
 import { callCalls, callFormId, callKeys, useMyCalls } from "@/calls/api";
 import { clockWords, pastLine, STATUS_WORD, timeOf, TOPIC_KEYS, TOPICS } from "@/calls/words";
 import { dateLabel, indiaDayOf, todayIST } from "@/clinic/logic";
-import { BlueCard, Button, Calendar, Card, changed, dayWords, Empty, Field, forgetField, Group, KeyValue, later, Load, open, Quiet, Row, say, Screen, Stack, StepLine, T } from "@/next/kit";
+import { BlueCard, Button, Calendar, Card, changed, confirmed, dayWords, Empty, Field, forgetField, Group, KeyValue, Load, open, Quiet, Row, say, Screen, Stack, StepLine, T } from "@/next/kit";
 import { Words } from "./parts";
 import { useStepBack } from "./use-back";
 import { REPLIES, whenDue } from "./words";
@@ -18,9 +18,7 @@ export function CallsPage() {
   const next = q.data?.next ?? null;
   const cancel = () => {
     if (!next) return;
-    const old = q.data!;
-    const set = (d: MyCalls) => queryClient.setQueryData(callKeys.mine, d);
-    later({ word: "Call cancelled", note: "Kavya is told", show: () => set({ ...old, next: null }), back: () => set(old), run: () => callCalls.cancel(next.id), changes: "call.book" });
+    void confirmed({ policy: "call.cancelOwn", ask: { title: "Cancel this call?", body: "Kavya is told. The time is free for others.", yes: "Cancel the call" }, word: "Call cancelled", note: "Kavya is told", run: () => callCalls.cancel(next.id), changes: "call.book" });
   };
   if (q.data?.ready && !next && q.data.open && q.data.days.length) return <Book d={q.data} />;
   return (

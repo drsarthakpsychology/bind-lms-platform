@@ -109,7 +109,7 @@ function StudentRow({ s }: { s: AdminStudentRow }) {
       end={
         <View style={{ flexDirection: "row" }}>
           {phone ? <Round icon="phone" label={`Call ${s.name}`} onPress={() => void openLink(`tel:${phone}`)} /> : null}
-          <Round icon="message" label={`Write to ${s.name}`} onPress={() => open(`/admin/message/new?to=${encodeURIComponent(s.id)}`)} />
+          <Round icon="message" label={`Message ${s.name}`} onPress={() => open(`/admin/message/new?to=${encodeURIComponent(s.id)}`)} />
         </View>
       }
     />

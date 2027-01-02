@@ -3,8 +3,12 @@ import { createHash } from "node:crypto";
 import type { Profile } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/server";
 import { stripMarkup } from "@/lib/sanitize";
-import { queuePush } from "./push";
+import { queuePush, type BellRow } from "./push";
 import { tableMissing } from "./devices";
+
+/** Where such a request is answered. */
+const DELETIONS = "/admin/remove";
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 
 /**
  * "Ask to delete my account" from the app. Nothing is deleted here: the
@@ -36,12 +40,14 @@ export async function requestDeletion(profile: Profile, name: string | null, rea
     const text = `${who}${profile.email && name ? ` (${profile.email})` : ""} asked for their account to be deleted, from the app.${clean ? ` Reason: ${clean}` : ""}`;
     const rows = (admins ?? []).map((a) => {
       const id = crypto.randomUUID();
-      return { id, user_id: String(a.id), type: "message", credential_id: null, title: "Account deletion request", body: text.slice(0, 500), href: `/notifications/${id}`, sent_by: profile.id };
+      const html = `<p>${esc(text)}</p><p><a href="${DELETIONS}">Answer it</a></p>`;
+      return { id, user_id: String(a.id), type: "message", credential_id: null, title: "Account deletion request", body: text.slice(0, 500), body_html: html, href: `/notifications/${id}`, sent_by: profile.id };
     });
     if (rows.length) {
       const r = await db.from("notifications").insert(rows);
       told = !r?.error;
-      if (told) queuePush(rows, "messages");
+      // A locked phone shows no name, no address and no reason.
+      if (told) queuePush(rows.map((r): BellRow => ({ ...r, link: DELETIONS, lock: { body: "Open it to read and answer." } })), "messages");
     }
   } catch (e) {
     console.error("deletion request notice failed:", e instanceof Error ? e.message : e);

@@ -308,7 +308,7 @@ export function SubmissionReviewRow({
   );
 }
 
-const STATUS_WORDS: Record<string, string> = { pending_review: "To check", approved: "Accepted", returned: "Graded", redo: "Do it again", rejected: "Not accepted" };
+const STATUS_WORDS: Record<string, string> = { pending_review: "To check", approved: "Accepted", returned: "Graded", redo: "Sent back", rejected: "Not accepted" };
 
 /** Admin v2 status: a dot plus words, never colour alone. */
 function V2Status({ status, late }: { status: string; late: boolean }) {

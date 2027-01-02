@@ -1,5 +1,5 @@
 import type * as C from "./contract";
-import { arr, courseSummaryView, num, numOrNull, obj, progressView, str, strOrNull, target, taskAssignmentFields, taskSubmissionFields } from "./adapt-learn";
+import { aboutView, arr, courseSummaryView, num, numOrNull, obj, progressView, str, strOrNull, target, taskAssignmentFields, taskSubmissionFields } from "./adapt-learn";
 
 /**
  * Home, a lecture and one notification, read safely (the other answers are
@@ -161,6 +161,7 @@ export function notificationDetailView(raw: unknown): C.NotificationDetail {
     createdAt: str(d.createdAt),
     readAt: strOrNull(d.readAt),
     target: target(d.target, { screen: "notification", notificationId: id, web: "/notifications" } as C.AppTarget),
+    ...aboutView(d.about),
     from: str(d.from),
     content,
     links: arr(d.links)

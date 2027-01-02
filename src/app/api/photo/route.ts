@@ -9,6 +9,6 @@ export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
   if (!isSameOrigin(request)) return NextResponse.json({ error: "Forbidden origin." }, { status: 403 });
   const me = await requireSession();
-  if (!me) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
+  if (!me) return NextResponse.json({ error: "Not logged in." }, { status: 401 });
   return NextResponse.json({ photos: await photoIndex(me) }, { headers: { "Cache-Control": "private, no-store" } });
 }

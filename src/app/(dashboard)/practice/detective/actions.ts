@@ -35,7 +35,7 @@ export type DealResult = { ok: true; token: string; run: string; rounds: DealtRo
  */
 export async function dealDetective(family: Family, seen: unknown = []): Promise<DealResult> {
   const me = await currentPlayer({ path: "/practice" });
-  if (!me) return { ok: false, error: "Please sign in again." };
+  if (!me) return { ok: false, error: "Please log in again." };
   const f: Family = FAMILIES.some((x) => x.id === family) ? family : "mixed";
   const run = newRun();
   const ids = poolFor(f).map(itemOf);

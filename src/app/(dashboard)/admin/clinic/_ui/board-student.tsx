@@ -545,7 +545,7 @@ export function OfflineCases({ userId, cohortId, actions, after }: { userId: str
           const r = await actions.addOffline({ cohortId, userId, count: n, verified: checked, ...(remarks.trim() ? { remarks: remarks.trim() } : {}) });
           setBusy(false);
           if (!r.ok) return setErr(failText(r));
-          toast.success(`${n} ${n === 1 ? "case" : "cases"} added. The student can now upload their papers.`);
+          toast.success(`${n} ${n === 1 ? "case" : "cases"} added. ${checked ? "They count as accepted." : "The student is asked for the PDF."}`);
           setCount("1");
           setRemarks("");
           after();

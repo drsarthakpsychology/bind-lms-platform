@@ -36,7 +36,7 @@ export async function sendMyTry(input: unknown): Promise<{ error: string | null 
   const id = await me();
   const t = readTry(input);
   const q = t && writtenItem(t.kind, t.item);
-  if (!id) return { error: "Sign in again, then send." };
+  if (!id) return { error: "Log in again, then send." };
   if (!t || !q || q.shape === "line" || q.shape === "points") return { error: "This answer cannot be sent." };
   if (!(await rateLimitWrite(`written:send:${id}`, 20, 86_400_000))) return { error: "You have sent many answers today. Send more tomorrow." };
   const r = await sendToTeacher(id, t, { question: q.question, points: q.points, marks: q.pointMarks });
@@ -45,7 +45,7 @@ export async function sendMyTry(input: unknown): Promise<{ error: string | null 
 
 export async function addMyPhoto(base64: string): Promise<{ path: string } | { error: string }> {
   const id = await me();
-  if (!id) return { error: "Sign in again, then add the photo." };
+  if (!id) return { error: "Log in again, then add the photo." };
   if (typeof base64 !== "string" || base64.length > 4_200_000) return { error: "This photo is too big." };
   if (!(await rateLimitWrite(`written:photo:${id}`, 60, 86_400_000))) return { error: "You have added many photos today. Add more tomorrow." };
   return uploadPhoto(id, base64);

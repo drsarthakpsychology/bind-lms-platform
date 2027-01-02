@@ -2,8 +2,9 @@ import * as React from "react";
 
 import { CAN, opd, usePapers, useSeats, type CaseRow, type PaperFilter } from "@/next/api/opd";
 import { Badge, Button, Confirm, Counter, Empty, ErrorBox, Field, FilterButton, open, openTab, Options, Panel, Picker, Quiet, Round, Row, Rows, Screen, Search, Showing, Skeleton, SwipeRow, T, Tick, Updated } from "@/next/kit";
+import { EarlierDecisions } from "@/next/clinic/earlier";
 import { todayOf, useClock } from "./clock";
-import { act, Face, lookOnly, Reach, send, useBatchTop } from "./parts";
+import { act, Face, lookOnly, Reach, send, sure, useBatchTop } from "./parts";
 import { ago, apart, caseWords, count, first, near, paperHref, short } from "./words";
 
 const FILTERS: { id: PaperFilter; title: string; sub: string; tone: "word" | "careful" | "good" | "plain" }[] = [
@@ -38,7 +39,7 @@ export function PapersPage({ show }: { show?: string }) {
   const done = filter === "accepted" || filter === "late" || (!!f && !filter);
   const list = [...list0].sort((a, b) => (done ? b.date.localeCompare(a.date) : ORDER.indexOf(a.state) - ORDER.indexOf(b.state) || a.date.localeCompare(b.date)));
   const remind = (r: CaseRow[]) => send(() => opd.remindPapers(r), "message.send");
-  const title = !q.data ? "Case papers" : waiting.length ? `${count(waiting.length, "paper")} to read` : "Every paper is read";
+  const news = !q.data ? undefined : waiting.length ? `${count(waiting.length, "paper")} to read` : "Every paper is read";
   const can = top.canWrite && (q.data?.canWrite ?? true);
 
   const row = (r: CaseRow) => {
@@ -79,7 +80,8 @@ export function PapersPage({ show }: { show?: string }) {
   return (
     <>
       <Screen
-        title={title}
+        title="Case papers"
+        under={news}
         over={top.over}
         onOver={top.onOver}
         back="/admin/opd"
@@ -136,9 +138,10 @@ function OneCase({ r, close, can, remind, today }: { r: CaseRow | null; close: (
   if (!x) return null;
   const name = first(x.name);
   const nag = x.state === "missing" || x.state === "reflection" || x.state === "back";
+  const decided = x.state === "back" || x.state === "accepted" || x.state === "late" || x.state === "reflection";
   const more = (days: number) => {
     close();
-    act({ word: `${count(days, "more day")} for ${name}`, note: `${name} is told`, run: () => opd.moreTime(x, days), changes: "papers.sendBack" });
+    act({ policy: "opd.small", word: `${count(days, "more day")} for ${name}`, note: `${name} is told`, run: () => opd.moreTime(x, days), changes: "papers.sendBack" });
   };
   return (
     <Panel
@@ -162,11 +165,13 @@ function OneCase({ r, close, can, remind, today }: { r: CaseRow | null; close: (
       {x.same ? <T tone="careful">{x.same}</T> : null}
       {x.state === "back" ? <T>{`Sent back: ${x.backNote ?? "no reason written"}. ${name} has not sent it again.`}</T> : null}
       {x.reflectionText ? <T v="read">{x.reflectionText}</T> : CAN.reflections && (x.state === "reflection" || x.state === "read") ? <T tone="soft">The reflection is not written yet.</T> : null}
+      <EarlierDecisions list={x.earlier} testID="case-earlier" />
       {nag ? <Reach userId={x.userId} phone={x.phone} name={name} /> : null}
       <Options
         items={[
           ...(can && CAN.moreTime && x.state === "missing" ? [{ icon: "clock" as const, title: "2 more days", onPress: () => more(2), testID: "case-more" }, { icon: "calendar" as const, title: "A week more", onPress: () => more(7) }] : []),
           ...(nag && x.paperId ? [{ icon: "eye" as const, title: "Open the papers", onPress: () => { close(); open(paperHref(x.paperId, x.name)); } }] : []),
+          ...(can && decided && x.paperId ? [{ icon: "undo" as const, title: "Take back the decision", sub: x.state === "back" ? `${name} does not have to send it again` : "The cases and that day do not count until you accept again", onPress: () => { close(); void sure({ policy: "opd.save", word: `Taken back for ${name}`, note: "The papers wait for you again", run: () => opd.takeBackPaper(x), changes: "papers.accept" }); }, testID: "case-take-back" }] : []),
           { icon: "me", title: `All cases of ${name}`, onPress: () => { close(); open(`/admin/student/${x.userId}/cases`); } },
         ]}
       />
@@ -182,13 +187,15 @@ function AddOutside({ open: on, close }: { open: boolean; close: () => void }) {
   const [seen, setSeen] = React.useState(true);
   const people = q.data?.people ?? [];
   const p = people.find((x) => x.id === who);
-  const go = () => {
-    if (!who || !p) return;
+  const go = async () => {
+    if (!who || !p) return false;
+    const ok = await sure({ policy: "opd.save", button: true, word: `${count(n, "case")} for ${first(p.name)}`, note: seen ? "Counted now" : "It counts when the papers are accepted", run: () => opd.addOutside(who, n, note.trim(), seen), changes: "papers.accept" });
+    if (!ok) return false;
     close();
-    act({ word: `${count(n, "case")} for ${first(p.name)}`, note: seen ? "Counted now" : "It counts when the papers are accepted", run: () => opd.addOutside(who, n, note.trim(), seen), waits: true, changes: "papers.accept" });
     setWho(null);
     setNote("");
     setN(1);
+    return true;
   };
   return (
     <Panel open={on} onClose={close} title="A case done outside" testID="sheet-outside" foot={<Button icon="plus" off={who ? false : "Choose a student"} onPress={go} testID="outside-add">{p ? `Add ${count(n, "case")} for ${first(p.name)}` : "Add"}</Button>}>

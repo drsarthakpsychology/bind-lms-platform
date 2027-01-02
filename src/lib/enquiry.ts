@@ -47,24 +47,27 @@ const SUSPICIOUS = "(May be a robot: a hidden box was filled.)";
  * "Ask us to call you"; see src/lib/people/phone-only.ts). The same number
  * again on the same day in India renews its row: the new time, marked "Asked again",
  * and the team is told again.
- * Whose email was added since (addEmail) stays that person.
+ * Whose email was added since (addEmail) stays that person. The phone app may send an email too, and does not ask how.
  * No terms are accepted here, so none are recorded. "away": not saved.
  */
-export async function saveCallRequest(input: { name: string; phone: string; how: "person" | "online"; suspicious?: true }, now = Date.now()): Promise<"saved" | "away"> {
+export async function saveCallRequest(input: { name: string; phone: string; how?: "person" | "online"; email?: string; suspicious?: true }, now = Date.now()): Promise<"saved" | "away"> {
   const name = stripMarkup(input.name).trim();
-  const ask = `Please call me. I want to join ${input.how === "online" ? "online" : "in person"}.${input.suspicious ? ` ${SUSPICIOUS}` : ""}`;
+  const ask = `Please call me.${input.how ? ` I want to join ${input.how === "online" ? "online" : "in person"}.` : ""}${input.suspicious ? ` ${SUSPICIOUS}` : ""}`;
   try {
     const db = createAdminClient();
     const today = new Date(`${localDate(now)}T00:00:00+05:30`).toISOString();
     const had = await db.from("enquiries").select("id, email, message, created_at").eq("phone", input.phone).eq("source", "call form").order("created_at", { ascending: false }).limit(1);
     if (had.error) throw new Error(had.error.message);
     const last = had.data?.[0] as { id: string; email: string; message: string | null; created_at: string } | undefined;
-    const email = last?.email ?? phoneOnlyEmail(input.phone);
+    // A row we have keeps its address, also one without an email: a typed one stands in the words, and Kavya adds it.
+    const typed = input.email ? stripMarkup(input.email) : undefined;
+    const email = last?.email ?? typed ?? phoneOnlyEmail(input.phone);
+    const said = typed && typed !== email ? `${ask} Email: ${typed}` : ask;
     const sameDay = last && Date.parse(last.created_at) >= Date.parse(today) ? last : undefined;
     // The first time of the day stays in the words, because the row takes the new time.
     const first = sameDay && (/^Asked again today, first at (\d\d:\d\d)\./.exec(sameDay.message ?? "")?.[1] ?? hhmm(localTime(Date.parse(sameDay.created_at))));
-    const row = { name, phone: input.phone, message: first ? `Asked again today, first at ${first}. ${ask}` : ask };
-    const done = sameDay ? await db.from("enquiries").update({ ...row, created_at: new Date(now).toISOString() }).eq("id", sameDay.id) : await db.from("enquiries").insert({ ...row, email, status: "other", source: "call form" });
+    const row = { name, phone: input.phone, message: first ? `Asked again today, first at ${first}. ${said}` : said };
+    const done = sameDay ? await db.from("enquiries").update({ ...row, email, created_at: new Date(now).toISOString() }).eq("id", sameDay.id) : await db.from("enquiries").insert({ ...row, email, status: "other", source: "call form" });
     if (done.error) throw new Error(done.error.message);
     tellTeam({ name, email, phone: input.phone, how: input.how, again: Boolean(last), suspicious: input.suspicious, at: now });
     return "saved";

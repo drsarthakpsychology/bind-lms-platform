@@ -47,9 +47,8 @@ export function More() {
   const adminsN = (team.data?.items ?? []).filter((x) => !x.waiting).length;
   const keysN = (system.data?.keys ?? []).filter((x) => !x.revokedAt).length;
 
-  const title = shut ? "The app is closed" : full ? full.id === "emails" ? "Emails are almost used up" : `Space for ${full.name.toLowerCase()} is almost full` : "More";
   return (
-    <Screen title={title} back="/admin/home" testID="page-more" onRefresh={() => Promise.all([parts.refetch(), closed.refetch(), use.refetch(), steps.refetch()])}>
+    <Screen title="More" back="/admin/home" testID="page-more" onRefresh={() => Promise.all([parts.refetch(), closed.refetch(), use.refetch(), steps.refetch()])}>
       {shut ? (
         <BlueCard tone="off" icon="lock" kind={`Since ${timeOf(shut.since)}`} lead={shut.message}>
           <Quiet icon="door" tone="problem" onPress={() => void setClosed({ closed: false }).then(() => changed("app.close"), (e: unknown) => say(messageOf(e)))} testID="more-open-again">
@@ -134,7 +133,8 @@ export function LogOut({ open, onClose }: { open: boolean; onClose: () => void }
   );
 }
 
-function BatchesPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+/** Batches I see. Also opened from Students, where a hidden batch is said out loud. */
+export function BatchesPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const q = useBatchesISee();
   const over = useFlips<boolean>();
   const { canWrite } = useAdminRole();

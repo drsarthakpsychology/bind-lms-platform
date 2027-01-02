@@ -13,7 +13,7 @@ export const runtime = "nodejs";
 export const GET = appRoute({ auth: "admin" }, async ({ user }): Promise<AdminForms> => formsList(createAdminClient(), isSuperAdmin(user.profile)));
 
 /** POST /api/app/v1/admin/forms: make a form (the website's own createForm, which checks the caller again). Super Admin only. */
-export const POST = appRoute({ auth: "superAdmin" }, async ({ user, body, limitWrite }): Promise<AdminFormSaved> => {
+export const POST = appRoute({ auth: "superAdmin", once: true }, async ({ user, body, limitWrite }): Promise<AdminFormSaved> => {
   const draft = await body(formDraftSchema, FORM_BODY_MAX);
   await limitWrite(`app:forms:${user.profile.id}`, 30);
   const r = await createForm(draft);

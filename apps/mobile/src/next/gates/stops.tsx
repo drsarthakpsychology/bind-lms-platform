@@ -79,8 +79,8 @@ export function OtherPhone({ onContinue }: { onContinue: () => void }) {
       testID="other-device"
       pose="think"
       title="You are on another phone now"
-      lead="VIBHA works on one phone at a time, so this one was signed out."
-      facts={[{ icon: "warn", text: "Was that not you? Sign in here, then write to us, so we can keep your account safe" }]}
+      lead="VIBHA works on one phone at a time, so this one was logged out."
+      facts={[{ icon: "warn", text: "Was that not you? Log in here, then write to us, so we can keep your account safe" }]}
       foot={
         <>
           <Button icon="phone" onPress={onContinue}>

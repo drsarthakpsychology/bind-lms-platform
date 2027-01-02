@@ -3,7 +3,8 @@ import Link from "next/link";
 
 import { PageFrame } from "@/components/ds";
 import { Bone } from "@/components/ds/loading";
-import { adminSectionFor } from "@/components/navigation/nav-config";
+import { adminPlaceOf } from "@/components/navigation/admin-places";
+import { FitTabs } from "@/components/navigation/fit-tabs";
 import { CameFrom, UpLink } from "@/components/navigation/way-back";
 import { cn } from "@/lib/utils";
 import "./admin-v2.css";
@@ -80,8 +81,7 @@ export function AdminPage({
   return (
     <PageFrame width={width} area="admin" className={cn("gap-[var(--ds-5)] md:gap-[var(--ds-6)]", className)}>
       <div data-admin-v2 className="contents">
-      <header className="flex min-w-0 flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-6">
-        <div className="min-w-0 space-y-1">
+      <header className="flex min-w-0 flex-col gap-1">
           {/* Where the admin came from (Today, a student), when the breadcrumb does not already name it. */}
           <CameFrom list={!opened && !trail?.length && !back} steps={[...(trail ?? []).flatMap((c) => (c.href ? [c.href] : [])), ...(back ? [back.href] : [])].filter((h) => h !== "/admin")} />
           {trail?.length ? (
@@ -91,10 +91,12 @@ export function AdminPage({
               <span aria-hidden>←</span> {back.label}
             </UpLink>
           ) : null}
-          <h1 className="type-h2 [overflow-wrap:anywhere] md:type-h1">{title}</h1>
+          {/* The name of the page, and beside it what can be done: one line, also on a phone, when both fit. */}
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <h1 className="min-w-0 flex-[1_1_auto] type-h2 [overflow-wrap:anywhere] md:type-h1">{title}</h1>
+            {actions ? <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div> : null}
+          </div>
           {lead ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{lead}</p> : null}
-        </div>
-        {actions ? <div className="flex min-w-0 flex-wrap items-center gap-2 md:shrink-0">{actions}</div> : null}
       </header>
       {children}
       </div>
@@ -105,9 +107,9 @@ export function AdminPage({
 /** Breadcrumbs for a page that has a way back: Home, the place it belongs to (when that is not the way back), the way back, then this page. */
 export function crumbsFromBack(back: { href: string; label: string }, title: string): { label: string; href?: string }[] {
   const path = back.href.split(/[?#]/)[0] ?? back.href;
-  const section = adminSectionFor(path);
+  const place = adminPlaceOf(path);
   const out: { label: string; href?: string }[] = [{ label: "Home", href: "/admin" }];
-  if (section && section.key !== "home" && section.href !== back.href && section.label !== back.label && path !== "/admin/more") out.push({ label: section.label, href: section.href });
+  if (place && place.key !== "today" && place.href !== path && place.label !== back.label) out.push({ label: place.label, href: place.href });
   if (back.href !== "/admin") out.push({ label: back.label, href: back.href });
   out.push({ label: title });
   return out;
@@ -168,30 +170,19 @@ export function Block({
   );
 }
 
-/** Underlined view tabs (links, so each view has an address). Scrolls sideways on phones. */
+/** View tabs (links, so each view has an address). What does not fit on a phone is under three dots. */
 export function ViewTabs({ label, tabs, current }: { label: string; tabs: { id: string; label: React.ReactNode; href: string; count?: number | null }[]; current: string }) {
   return (
-    <nav aria-label={label} data-view-tabs className="min-w-0 border-b border-[var(--ds-hairline)]">
-      <ul className="-mb-px flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {tabs.map((t) => (
-          <li key={t.id} className="shrink-0">
-            <Link
-              href={t.href}
-              aria-current={current === t.id ? "page" : undefined}
-              data-keep
-              data-ds-tab
-              className={cn(
-                "inline-flex h-11 min-w-11 items-center justify-center gap-1.5 border-b-2 px-3 type-small font-semibold whitespace-nowrap outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] focus-visible:ring-2 focus-visible:ring-ring",
-                current === t.id ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t.label}
-              {t.count ? <span className="type-caption type-num text-muted-foreground">{t.count}</span> : null}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <FitTabs
+      key={current}
+      label={label}
+      data={{ "data-view-tabs": "" }}
+      tabs={tabs.map((t) => ({ key: t.id, href: t.href, label: t.label, count: t.count, current: t.id === current }))}
+      navClassName="border-b border-[var(--ds-hairline)]"
+      rowClassName="h-11 gap-x-1"
+      tabClassName="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 border-b-2 border-transparent px-3 type-small font-semibold text-muted-foreground outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      openClassName="border-foreground text-foreground"
+    />
   );
 }
 

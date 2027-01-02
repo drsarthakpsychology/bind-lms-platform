@@ -24,7 +24,7 @@ describe("Switching a feature off saves at once, with Undo (website)", () => {
       fireEvent.click(screen.getByRole("button", { name: "Off" }));
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)).toEqual({ key: "osce", status: "off" });
+    expect(JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)).toEqual({ key: "osce", status: "off", from: "unlocked" });
     expect(screen.queryByText(/Hide OSCE\?/)).toBeNull();
     const [line, opts] = toastMock.success.mock.calls[0] as [string, { action: { label: string; onClick: () => void } }];
     expect(line).toBe("OSCE is off. Students no longer see it, and their progress is kept.");
@@ -33,7 +33,7 @@ describe("Switching a feature off saves at once, with Undo (website)", () => {
       opts.action.onClick();
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(JSON.parse((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body as string)).toEqual({ key: "osce", status: "unlocked" });
+    expect(JSON.parse((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].body as string)).toEqual({ key: "osce", status: "unlocked", from: "off" });
     // Undoing does not offer another Undo.
     expect(toastMock.success).toHaveBeenCalledTimes(1);
     vi.unstubAllGlobals();
@@ -54,6 +54,18 @@ describe("Switching a feature off saves at once, with Undo (website)", () => {
     });
     expect(screen.getByRole("alert").textContent).toMatch(/Could not reach the server: check your internet/);
     vi.unstubAllGlobals();
+  });
+
+  it("changed by someone else meanwhile: the switch shows how it stands and says so", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ error: "x", changed: true, now: "unlocked" }), { status: 409 }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<FlagToggle flagKey="look" label="Look" status="live" v2 />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "On" }));
+    });
+    expect(JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)).toEqual({ key: "look", status: "unlocked", from: "live" });
+    expect(screen.getByRole("alert").textContent).toMatch(/^Changed by someone else just now/);
+    expect(screen.getByRole("button", { name: "On" }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("On saves at once", async () => {

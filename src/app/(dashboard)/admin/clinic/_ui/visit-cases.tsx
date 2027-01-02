@@ -8,8 +8,11 @@ import { StudentLink } from "@/components/admin/student-link";
 import { BATCH_LABEL, PATIENT_DETAILS, dayShort } from "@/components/clinic/format";
 import type { ClinicAdminVisitCase, ClinicAdminVisitCases, ClinicOpdFileLink, ClinicVisitDecideBody, ClinicVisitDecideResult } from "@/lib/app-api/contract";
 import { pdfCheckLines } from "@/lib/privacy/patient-details";
+import { EarlierDecisions } from "@/components/clinic/earlier-decisions";
+import { WhichCases, wrongOf } from "./which-cases";
 import { sentWords } from "./opd-pdf-desk";
 import { Block, Empty, Field, More, Rows, RowItem, Status, btn, control } from "../../_v2/kit";
+import { PaperReasons } from "./paper-reasons";
 import { openFile } from "@/lib/open-file";
 
 /**
@@ -42,7 +45,7 @@ export function VisitCases({ data, actions, write }: { data: ClinicAdminVisitCas
     }
     const line = `${v.name ?? "Student"}: ${r.data.message}`;
     if (body.decision === "take_back") toast.success(line);
-    else toast.success(line, { duration: 10_000, action: { label: "Undo", onClick: () => void run(v, { decision: "take_back" }) } });
+    else toast.success(line, { duration: 10_000, action: { label: "Take it back", onClick: () => void run(v, { decision: "take_back" }) } });
     router.refresh();
     return true;
   };
@@ -80,6 +83,7 @@ export function VisitCases({ data, actions, write }: { data: ClinicAdminVisitCas
                 <Who v={v} />
                 {v.check?.same ? <Status tone="warn">{v.check.same}</Status> : null}
                 {v.note ? <span className="type-small [overflow-wrap:anywhere]">To fix: {v.note}</span> : null}
+                <EarlierDecisions list={v.earlier} />
                 {write ? <TakeBack busy={busy === v.paperId} locked={busy !== null} onClick={() => void run(v, { decision: "take_back" })} /> : null}
               </RowItem>
             ))}
@@ -110,6 +114,7 @@ export function VisitCases({ data, actions, write }: { data: ClinicAdminVisitCas
                   <Pdfs v={v} open={open} />
                   {write ? <TakeBack busy={busy === v.paperId} locked={busy !== null} onClick={() => void run(v, { decision: "take_back" })} /> : null}
                 </span>
+                <EarlierDecisions list={v.earlier} />
               </RowItem>
             ))}
           </Rows>
@@ -163,6 +168,7 @@ function Pdfs({ v, open }: { v: ClinicAdminVisitCase; open: Open }) {
 function Waiting({ v, write, busy, locked, run, open }: { v: ClinicAdminVisitCase; write: boolean; busy: boolean; locked: boolean; run: Run; open: Open }) {
   const [back, setBack] = React.useState(false);
   const [note, setNote] = React.useState("");
+  const [wrong, setWrong] = React.useState<string[]>([]);
   const [err, setErr] = React.useState<string | null>(null);
   return (
     <RowItem>
@@ -176,15 +182,14 @@ function Waiting({ v, write, busy, locked, run, open }: { v: ClinicAdminVisitCas
           onSubmit={(e) => {
             e.preventDefault();
             if (!note.trim()) return setErr("Write what the student has to fix.");
-            void run(v, { decision: "send_back", note: note.trim() });
+            void run(v, { decision: "send_back", note: note.trim(), ...wrongOf(wrong) });
           }}
         >
-          <button type="button" disabled={locked} className={`${btn.quiet} self-start`} onClick={() => { setErr(null); setNote(PATIENT_DETAILS.note); }}>
-            {PATIENT_DETAILS.reason}
-          </button>
+          <PaperReasons date={v.date} note={note} disabled={locked} onNote={(t) => { setErr(null); setNote(t); }} />
           <Field label="What to fix">
             <input autoFocus value={note} maxLength={500} onChange={(e) => { setErr(null); setNote(e.target.value); }} className={control} />
           </Field>
+          <WhichCases files={v.files ?? []} wrong={wrong} onChange={setWrong} />
           {err ? (
             <p role="alert" className="type-small text-status-alert-fg">
               {err}
@@ -202,7 +207,7 @@ function Waiting({ v, write, busy, locked, run, open }: { v: ClinicAdminVisitCas
       ) : (
         <span className="flex flex-wrap gap-2">
           {write ? (
-            <button type="button" disabled={locked} className={btn.ink} aria-label={`Accept ${v.name ?? "student"}, ${dayShort(v.date)}`} onClick={() => void run(v, { decision: "accept", ...(v.cases === null ? {} : { cases: v.cases }) })}>
+            <button type="button" disabled={locked} className={btn.ink} aria-label={`Accept ${v.name ?? "student"}, ${dayShort(v.date)}`} onClick={() => void run(v, { decision: "accept", ...(v.cases === null ? {} : { cases: v.cases }), ...(v.files?.length ? { papers: v.files.map((f) => f.paperId) } : {}) })}>
               {busy ? "Accepting" : "Accept"}
             </button>
           ) : null}
@@ -214,6 +219,7 @@ function Waiting({ v, write, busy, locked, run, open }: { v: ClinicAdminVisitCas
           ) : null}
         </span>
       )}
+      <EarlierDecisions list={v.earlier} />
     </RowItem>
   );
 }

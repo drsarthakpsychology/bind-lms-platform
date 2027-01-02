@@ -9,7 +9,10 @@ import { FileText, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Status, Tag, btn, control, nameLink, rowList, type Tone } from "../_v2/kit";
 import { MoreMenu } from "../_v2/more-menu";
+import { EarlierDecisions } from "@/components/clinic/earlier-decisions";
+import type { TaskDecision } from "@/lib/app-api/contract";
 import { acceptMany, acceptSubmission, askRedo, getSubmissionAudioUrl, getSubmissionFileUrl, rejectSubmission, reopenSubmission } from "./actions";
+import { DECIDE } from "@/lib/admin/decision-words";
 import { REDO_NOTES, REVIEW_STATE_LABELS } from "./review-words";
 
 /** One student on the lecture's roster (or a hand-in from someone no longer on it), ready to show. */
@@ -29,6 +32,9 @@ export type LectureRowView = {
   hasAudio: boolean;
   audioPath: string | null;
   files: { id: string; name: string; format: string | null; storagePath: string }[];
+  /** Sent before "Do it again". */
+  earlierFiles?: { id: string; name: string; format: string | null; storagePath: string }[];
+  earlier?: TaskDecision[];
   quiz: { right: number; total: number } | null;
   score: number | null;
   feedback: string | null;
@@ -43,7 +49,7 @@ type Panel = "accept" | "redo" | "reject" | "reopen" | null;
 
 /**
  * The rows of one lecture's task. Super Admins get the actions (Accept with
- * marks and feedback, Ask to redo with a note, Not accepted with a note,
+ * marks and feedback, Send back with a note, Not accepted with a note,
  * Reopen an accepted one) and ticks for "Accept all ticked". View-only
  * admins see everything with no buttons; the server refuses them anyway.
  */
@@ -278,7 +284,26 @@ function ReviewRowItem({ row, accepting = false, canWrite, maxMarks, notReady, t
             </p>
           ) : null}
 
-          {canWrite && id && (state === "sent" || state === "accepted") ? (
+          {row.earlierFiles?.length ? (
+            <details className="min-w-0">
+              <summary className="inline-flex min-h-11 cursor-pointer items-center type-small font-semibold text-muted-foreground">Earlier try ({row.earlierFiles.length === 1 ? "1 file" : `${row.earlierFiles.length} files`})</summary>
+              <ul className="flex min-w-0 flex-col gap-1">
+                {row.earlierFiles.map((f) => (
+                  <li key={f.id} className="flex min-w-0 items-center gap-2 type-small">
+                    <span className="min-w-0 truncate">{f.name}</span>
+                    {fileUrls[f.id] ? (
+                      <a href={fileUrls[f.id]} target="_blank" rel="noopener noreferrer" className="font-semibold text-link underline underline-offset-4">Open</a>
+                    ) : (
+                      <button type="button" className={btn.ghost} onClick={() => preview(f)}>Get link</button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+          <EarlierDecisions list={row.earlier} />
+
+          {canWrite && id && (state === "sent" || state === "accepted" || state === "rejected") ? (
             <div className="flex min-w-0 flex-wrap items-center gap-2 pt-1">
               {state === "sent" || (pending && panel !== "reopen") ? (
                 <>
@@ -286,7 +311,7 @@ function ReviewRowItem({ row, accepting = false, canWrite, maxMarks, notReady, t
                     Accept
                   </button>
                   <button type="button" className={panel === "redo" ? btn.ink : btn.quiet} aria-expanded={panel === "redo"} onClick={() => open("redo")} disabled={pending || notReady} title={notReady ? "Needs a database update first" : undefined}>
-                    Ask to redo
+                    {DECIDE.sendBack}
                   </button>
                   <MoreMenu label="More answers" disabled={pending || notReady} items={[{ label: "Not accepted", meta: "You write why next.", danger: true, onSelect: () => open("reject") }]} />
                 </>
@@ -322,7 +347,7 @@ function ReviewRowItem({ row, accepting = false, canWrite, maxMarks, notReady, t
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" className={btn.primary} onClick={confirm} disabled={pending || (noteNeeded && !note.trim())}>
                   {pending ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden /> : null}
-                  {panel === "accept" ? "Accept" : panel === "redo" ? "Send: do it again" : panel === "reject" ? "Mark not accepted" : "Reopen and ask again"}
+                  {panel === "accept" ? "Accept" : panel === "redo" ? "Send back with this note" : panel === "reject" ? "Mark not accepted" : "Reopen and ask again"}
                 </button>
                 <button type="button" className={btn.ghost} onClick={() => setPanel(null)} disabled={pending}>
                   Cancel

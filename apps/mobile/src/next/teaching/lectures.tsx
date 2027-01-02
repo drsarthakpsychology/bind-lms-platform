@@ -24,13 +24,14 @@ export function lectureBadge(l: AdminLessonRow): { word: string; tone: BadgeTone
   if (!l.hasVideo || l.video === "none") return { word: "No video", tone: "careful" };
   return { word: STATE[l.status].word, tone: STATE[l.status].tone };
 }
-/** Open, coming soon or hidden: at once, with Undo. Nobody is told before the 10 seconds are over. */
+/** Open, coming soon or hidden: at once. Press another one to change it back. */
 export function setLectureState(l: AdminLessonRow, status: LessonStatus): void {
   if (status === l.status) return;
   // The server keeps the wish and opens it when the video is ready: nothing is shown as open before.
   const waits = status === "unlocked" && l.video === "getting-ready";
   let back = () => {};
   later({
+    policy: "lecture.state",
     word: waits ? "Opens when the video is ready" : status === "unlocked" ? `${l.title} is open` : status === "live" ? "Shown as coming soon" : "Hidden",
     show: () => {
       back = patchLecture(l.id, waits ? { opensAt: new Date().toISOString() } : { status });
@@ -116,7 +117,8 @@ export function Lectures() {
 
   return (
     <Screen
-      title={order ? "Change the order" : !q.data ? "Lectures" : `${plural(all.length, "lecture")}${hidden ? `, ${hidden} hidden` : ""}`}
+      title={order ? "Change the order" : "Lectures"}
+      under={order || !q.data ? undefined : `${plural(all.length, "lecture")}${hidden ? `, ${hidden} hidden` : ""}`}
       over={course?.title}
       onOver={courses.length > 1 && !order ? () => setPanel("course") : undefined}
       back="/admin/teaching"

@@ -15,7 +15,7 @@ import { columns } from "./home";
 import { MENU, nextOf } from "./menu";
 import { closeUp } from "./pages/class-page";
 import { photoBase, PHOTOS, shows, WALL } from "./photos";
-import { HOME_CSS } from "./styles/home";
+import { HOME_CSS, RISE } from "./styles/home";
 import { SITE_CSS } from "./styles/site";
 
 const NOW = Date.parse("2026-12-28T10:00:00+05:30");
@@ -139,14 +139,43 @@ describe("the homepage", () => {
     expect(/\.h-start ul\{[^}]*grid-template-columns:([^;]*);/.exec(HOME_CSS)?.[1]).toBe("repeat(2,minmax(0,1fr))");
     expect([...d.querySelectorAll(".h-door .h-start a")].map((x) => x.getAttribute("href"))).toEqual(["/site/psychology-internship", "/certificate", "/fees", "/syllabus"]);
   });
-  it("moves only where people want movement, gently, and nothing waits for a script to be seen", () => {
-    const frames = [...HOME_CSS.matchAll(/@keyframes [\w-]+\{((?:[^{}]*\{[^{}]*\})*)\}/g)];
-    expect(frames).toHaveLength(1);
-    for (const [, body] of frames) for (const [, p] of body!.matchAll(/(?:^|[{;])\s*([a-z-]+):/g)) expect(p).toBe("transform");
-    expect(HOME_CSS.indexOf("animation:")).toBeGreaterThan(HOME_CSS.indexOf("@media(prefers-reduced-motion:no-preference)"));
-    expect(HOME_CSS).not.toMatch(/scripting:|[{;]opacity:|visibility:/);
-    // Pictures in a grid never move apart, and nothing holds the page still.
-    expect(HOME_CSS).not.toMatch(/translate|position:(sticky|fixed)/);
+  // Kavya, 2 January 2027: "I like that scroll kind of animation, but they were too much. So subtle motions, and not this weird kind of spacing."
+  it("moves only where people want movement, gently, and everything stands there when it does not move", () => {
+    const frames = [...HOME_CSS.matchAll(/@keyframes ([\w-]+)\{((?:[^{}]*\{[^{}]*\})*)\}/g)].map(([, name, body]) => ({ name: name!, body: body! }));
+    expect(frames.length).toBeGreaterThan(5);
+    for (const { name, body } of frames) {
+      for (const [, p] of body.matchAll(/(?:^|[{;])\s*([a-z-]+):/g)) expect(["transform", "opacity"], name).toContain(p);
+      for (const [, n] of body.matchAll(/opacity:([\d.]+)/g)) expect(Number(n), name).toBeGreaterThanOrEqual(0.35);
+      for (const [, px] of body.matchAll(/translateY\((\d+)px\)/g)) expect(Number(px), name).toBeLessThanOrEqual(16);
+      // What comes in starts and ends at the finished state: below the window, in a picture of the whole page and on paper it is all there.
+      if (name === "h-sink" || name === "h-settle") continue;
+      const [, first, last] = /^0%,44%\{([^}]*)\}.*,to\{([^}]*)\}$/.exec(body)!;
+      expect(first, name).toBe(last);
+    }
+    // Movement is asked for in one place only, behind the three questions: can the browser, is it a screen, does the visitor want it.
+    const gate = HOME_CSS.indexOf("@supports (animation-timeline:view())");
+    expect(HOME_CSS.slice(gate)).toMatch(/^@supports[^{]*\{@media screen and \(prefers-reduced-motion:no-preference\)\{/);
+    expect(HOME_CSS.slice(0, gate)).not.toMatch(/animation|opacity:|visibility:|scripting:/);
+    expect(HOME_CSS).not.toMatch(/position:(sticky|fixed)/);
+    // The words of the first screen never fade.
+    expect(RISE).not.toMatch(/h-door|h-say|h-start/);
+  });
+  it("moves the same parts where a script has to do it", () => {
+    const js = readFileSync(join(process.cwd(), "public/front/home.js"), "utf8");
+    expect(/const RISE = "([^"]+)"/.exec(js)![1]).toBe(RISE);
+  });
+  it("gives the four tiles of the blue bar one inner edge and one height at every width", () => {
+    expect(HOME_CSS).toMatch(/\.h-start ul\{[^}]*grid-auto-rows:1fr/);
+    expect(HOME_CSS).not.toMatch(/\.h-start li:[a-z-]+(\([^)]*\))? (a|\.i)\{/);
+  });
+  it("shows the page links in the top on a computer, as every other page does", () => {
+    expect(HOME_CSS).not.toMatch(/\.s-(words|topMenu)\{display/);
+    expect(HOME_CSS).toMatch(/\.s-top:not\(\.s-white\) \.s-words a[^{]*\{color:#fff\}/);
+  });
+  it("leaves air between words and arrows, and a long address of a mail never pushes a page wider", () => {
+    expect(SITE_CSS).toMatch(/\.s-next \.in\{[^}]*column-gap:16px/);
+    expect(SITE_CSS).toMatch(/\.p-us>div\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
+    expect(SITE_CSS).toMatch(/\.p-us a\{[^}]*max-width:100%/);
   });
   it("old addresses such as /#faculty still lead to a place", async () => {
     const d = await draw();
@@ -296,5 +325,18 @@ describe("pictures", () => {
   });
   it("say what happens and never who", () => {
     for (const p of Object.values(PHOTOS)) expect(p.alt).not.toMatch(/\bDr\b|Sarthak|Kavya|psychiatrist\b|college|\bour students/i);
+  });
+});
+
+describe("Ask for a call", () => {
+  it("shows the form before any picture, and the phone bar is away while the form is on screen", async () => {
+    const d = doc(await pageHtml("/waitlist", facts, NOW));
+    const form = d.querySelector("#call form")!;
+    for (const img of d.querySelectorAll("main img")) expect(form.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(SITE_CSS).toMatch(/html\[data-form=here\] \.s-bar,html\[data-path="\/waitlist"\]:not\(\[data-form\]\) \.s-bar\{[^}]*visibility:hidden/);
+    expect(readFileSync(join(process.cwd(), "public/front/site.js"), "utf8")).toContain("root.dataset.form = x.isIntersecting");
+  });
+  it("has one name on every page", async () => {
+    for (const p of ["/waitlist", "/fees", "/questions"] as const) expect(text(doc(await pageHtml(p, facts, NOW)))).not.toMatch(/request an invitation|ask to join|sign in\b/i);
   });
 });

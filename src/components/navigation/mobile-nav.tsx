@@ -71,7 +71,7 @@ export function MobileNav({
           <SheetTitle className="flex items-center gap-3 text-brand-foreground">
             <Avatar email={email} />
             <span className="min-w-0">
-              <MiddleTruncate text={email ?? "Signed in"} className="text-sm font-bold" />
+              <MiddleTruncate text={email ?? "Logged in"} className="text-sm font-bold" />
               <span className="block text-caption font-medium capitalize opacity-85">{role}</span>
             </span>
           </SheetTitle>

@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 export const maxDuration = 300;
 
 /** POST /api/app/v1/admin/forms/:id/email/send-waiting: this form's waiting emails, up to today's allowance (super admin only). */
-export const POST = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ user, params, limitWrite }): Promise<FormSendWaitingResult> => {
+export const POST = appRoute<{ id: string }>({ auth: "superAdmin", once: true }, async ({ user, params, limitWrite }): Promise<FormSendWaitingResult> => {
   if (!z.string().uuid().safeParse(params.id).success) throw new ApiFail("not_found");
   await limitWrite(`app:sendwaiting:${user.profile.id}`, 5);
   const r = await sendWaitingFormEmails(params.id);

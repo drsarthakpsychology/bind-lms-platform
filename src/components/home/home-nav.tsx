@@ -86,7 +86,7 @@ export function HomeNav() {
             Login
           </Link>
           <Link href={LINKS.apply} data-funnel="home-nav" className={`${s.btn} ${s.btnLime} ${s.btnSm}`}>
-            <span className={s.ctaLong}>Request an invitation</span>
+            <span className={s.ctaLong}>Ask for a call</span>
             <span className={s.ctaShort}>Apply</span>
           </Link>
           <button
@@ -125,7 +125,7 @@ export function HomeNav() {
         </nav>
         <div className={s.menuActions}>
           <Link href={LINKS.apply} data-funnel="home-nav" className={`${s.btn} ${s.btnLime}`} onClick={() => setOpen(false)}>
-            Request an invitation
+            Ask for a call
           </Link>
           <Link href={LINKS.login} className={`${s.btn} ${s.btnGhost}`} onClick={() => setOpen(false)}>
             Student login

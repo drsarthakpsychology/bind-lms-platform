@@ -187,7 +187,7 @@ export async function decideRequest(db: Db, body: ClinicRequestDecideBody, actor
   return body.decision === "take_back"
     ? { ok: true, status: "waiting", message: more ? `It is waiting again.${more}` : "Taken back. It is waiting again.", ...extra }
     : body.decision === "approve"
-      ? { ok: true, status: "approved", message: `Approved. The student is told.${more}`, ...extra }
+      ? { ok: true, status: "approved", message: `Accepted. The student is told.${more}`, ...extra }
       : { ok: true, status: "declined", message: "Declined. The student is told." };
 }
 

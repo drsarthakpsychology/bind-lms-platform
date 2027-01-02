@@ -4,8 +4,9 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import type { LessonTaskKind, LessonTaskQuestion, LessonTaskSetup, TaskDefaultSetup } from "@/admin/contract";
 import { addOption, blankQuestion, drafts, formatDueIST, fromIst, istParts, MAX_OPTIONS, PART_LABELS, pickDefaultKind, pickKind, removeOption, RESUBMIT_LABELS, RESUBMIT_RULES, sameSetup, takesWords, TASK_PARTS, taskCalls, taskProblem, togglePart, useLessonTask, useTaskDefault } from "@/admin/task-editor";
-import { Beside, Button, Card, Counter, DateField, Field, goBack, Group, later, Load, Notice, Picker, Quiet, Row, Screen, Segmented, Skeleton, Stack, T, Tick, TimeField, Toggle, todayIn } from "@/next/kit";
+import { Beside, Button, Card, confirmed, Counter, DateField, Field, goBack, Group, Load, Notice, Picker, Quiet, Row, Screen, Segmented, Skeleton, Stack, T, Tick, TimeField, Toggle, todayIn } from "@/next/kit";
 import { useMay } from "./shared";
+import { isConflict } from "@/next/undo";
 import { useOneLecture } from "./lecture";
 import { plural } from "./words";
 
@@ -37,16 +38,19 @@ function LectureTask({ id }: { id: string }) {
         {d === "missing" ? <Notice tone="careful">This opens after the next update of the server.</Notice> : <Load q={q} skeleton={<Skeleton kind="rows" n={5} />} what="the task">{() => null}</Load>}
       </Screen>
     );
-  return <TaskForm key={id} id={id} name={lecture?.title ?? ""} first={d.setup} locked={d.hasHandIns} open={d.lectureOpen} />;
+  return <TaskForm key={id} id={id} name={lecture?.title ?? ""} first={d.setup} locked={d.hasHandIns} open={d.lectureOpen} rev={d.rev} />;
 }
 
-function TaskForm({ id, name, first, locked, open }: { id: string; name: string; first: LessonTaskSetup; locked: boolean; open: boolean }) {
+function TaskForm({ id, name, first, locked, open, rev }: { id: string; name: string; first: LessonTaskSetup; locked: boolean; open: boolean; rev?: string }) {
   const qc = useQueryClient();
   const { may, line } = useMay();
   const [v, setV] = React.useState(first);
   const [more, setMore] = React.useState(false);
   const [tried, setTried] = React.useState(false);
   const [kept, setKept] = React.useState(false);
+  // As it stood when he opened it. Somebody else may save meanwhile: then nothing is written over.
+  const [seen, setSeen] = React.useState(rev);
+  const [other, setOther] = React.useState(false);
   // What was typed and not saved comes back, also after a call or a closed app.
   React.useEffect(() => {
     let live = true;
@@ -68,22 +72,24 @@ function TaskForm({ id, name, first, locked, open }: { id: string; name: string;
   const fault = taskProblem(v);
   const due = v.dueMoved ? (v.dueAt ? `due ${formatDueIST(v.dueAt)}` : "no last day") : dueWords(v.dueHours);
   const title = !v.on ? "No task" : `${v.kind === "quiz" ? `Quiz, ${plural(v.quiz.length, "question")}` : kindName(v.kind)}, ${due}`;
-  const save = () => {
+  const save = async () => {
     setTried(true);
-    if (fault) return;
+    if (fault) return false;
     const key = ["admin", "lesson-task", id];
-    goBack(`/admin/lecture/${id}`);
-    later({
+    const ok = await confirmed({
+      policy: "task.save",
+      button: true,
       word: v.on ? "The task is saved" : "No task any more",
       note: v.on && open ? "Students see it" : undefined,
       run: async () => {
-        await taskCalls.save(id, v);
+        await taskCalls.save(id, v, seen).catch((e: unknown) => (setOther(isConflict(e)), Promise.reject(e)));
         await drafts.clear(id);
       },
-      back: () => void drafts.write(id, { base: first, setup: v, at: Date.now() }),
       changes: "lecture.change",
       then: () => void qc.invalidateQueries({ queryKey: key }),
     });
+    if (ok) goBack(`/admin/lecture/${id}`);
+    return ok;
   };
   const at = istParts(v.dueAt);
   return (
@@ -101,6 +107,7 @@ function TaskForm({ id, name, first, locked, open }: { id: string; name: string;
       }
     >
       {line}
+      {other ? <Notice tone="careful" word="Load again" onPress={() => (setV(first), setSeen(rev), setOther(false), setKept(false), void drafts.clear(id))} testID="task-again">Changed by someone else just now. Yours is not saved.</Notice> : null}
       {kept ? <Notice word="Start again" onPress={() => (setV(first), setKept(false), void drafts.clear(id))}>This is what you typed last time.</Notice> : null}
       {tried && fault ? <Notice tone="problem">{say(fault)}</Notice> : null}
       {locked ? <Notice icon="lock">The kind cannot change now. Students sent work.</Notice> : <Picker label="What they send" value={v.on ? v.kind : "none"} options={KINDS} onChange={(k) => set(pickKind(v, k as LessonTaskKind | "none"))} testID="task-kind" />}
@@ -211,10 +218,10 @@ function UsualForm({ first }: { first: TaskDefaultSetup }) {
   const { may, line } = useMay();
   const [v, setV] = React.useState(first);
   const set = (x: Partial<TaskDefaultSetup>) => setV({ ...v, ...x });
-  const save = () => {
-    const fresh = () => void qc.invalidateQueries({ queryKey: ["admin", "task-default"] });
-    goBack("/admin/lectures");
-    later({ word: "The usual task is saved", run: () => taskCalls.saveDefault(v), undo: () => taskCalls.saveDefault(first).then(fresh), changes: "lecture.change", then: fresh });
+  const save = async () => {
+    const ok = await confirmed({ policy: "task.save", button: true, word: "The usual task is saved", run: () => taskCalls.saveDefault(v), changes: "lecture.change", then: () => void qc.invalidateQueries({ queryKey: ["admin", "task-default"] }) });
+    if (ok) goBack("/admin/lectures");
+    return ok;
   };
   return (
     <Screen title="Every new lecture starts with this" over="Lectures" under="You can still change it for one lecture. Lectures that are there already stay as they are." back="/admin/lectures" dock={may ? <Button icon="check" off={sameSetup(v, first) ? "Nothing is different" : v.on && v.kind === "custom" && !v.parts.length ? "Tick what they can send" : false} onPress={save}>Save</Button> : undefined} testID="task-usual">

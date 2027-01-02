@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import { Download, Smartphone } from "lucide-react";
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
-import { buttonVariants } from "@/components/ui/button";
+import { Head, Part, Steps } from "@/components/front/parts";
+import { PlainPage, siteView } from "@/components/front/plain-page";
 import { sizeText } from "@/lib/app-download/android";
 import { storeUrls } from "@/lib/app-api/config";
 import { readPublishedApk } from "@/lib/app-download/r2-store";
-import { cn } from "@/lib/utils";
 
 // The newest version is read from storage at most every 5 minutes.
 export const revalidate = 300;
@@ -27,81 +24,34 @@ export default async function AppPage() {
   // Set once the iPhone app is live (APPLE_APP_ID on Vercel).
   const iphone = storeUrls().ios;
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
-      <SiteHeader />
-      <main className="rail w-full flex-1 py-10 sm:py-16">
-        <header className="max-w-2xl">
-          <p className="flex items-center gap-2 text-eyebrow text-link">
-            <span aria-hidden className="size-2 rounded-full border border-foreground bg-primary" />
-            The app
-          </p>
-          <h1 className="mt-3 text-display text-foreground">Get the VIBHA app on Android</h1>
-        </header>
-
-        <section aria-label="Download" className="mt-8 max-w-2xl rounded-xl border-2 border-foreground bg-card p-5 hard-shadow-sm sm:p-6">
-          {apk ? (
-            <>
-              <a href="/app/android" className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}>
-                <Download aria-hidden />
-                Download for Android
-              </a>
-              <p className="mt-3 text-small text-muted-foreground">
-                Version {apk.versionName} ({apk.versionCode}), {sizeText(apk.size)}
-              </p>
-            </>
-          ) : (
-            <p className="text-body font-semibold text-foreground">The Android app will be here soon.</p>
-          )}
-        </section>
-
-        <div className="mt-12 max-w-2xl space-y-8">
-          <section aria-labelledby="install">
-            <h2 id="install" className="text-h3 text-foreground">
-              Install it
-            </h2>
-            <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-body text-foreground">
-              <li>
-                Tap <strong>Download for Android</strong> on your phone.
-              </li>
-              <li>When your phone asks, allow installs from this browser.</li>
-              <li>Open the file when it has downloaded.</li>
-              <li>
-                Tap <strong>Install</strong>, then <strong>Open</strong>.
-              </li>
-              <li>Sign in with the email you were invited with.</li>
-            </ol>
-            <p className="mt-3 text-small text-muted-foreground">
-              Your phone may say the app is not from the Play Store. That is expected for now.
-            </p>
-          </section>
-
-          <section aria-labelledby="update">
-            <h2 id="update" className="text-h3 text-foreground">
-              Update it
-            </h2>
-            <p className="mt-2 text-body text-muted-foreground">
-              Download it again from this page and tap <strong>Install</strong>. Your progress stays saved.
-            </p>
-          </section>
-
-          <section aria-labelledby="iphone" className="flex items-start gap-3">
-            <Smartphone aria-hidden className="mt-1 size-5 shrink-0 text-foreground" />
-            <div>
-              <h2 id="iphone" className="text-h3 text-foreground">
-                iPhone
-              </h2>
-              {iphone ? (
-                <a href={iphone} className={cn(buttonVariants({ variant: "outline" }), "mt-3")}>
-                  Get it on the App Store
-                </a>
-              ) : (
-                <p className="mt-2 text-body text-muted-foreground">Coming soon on the App Store.</p>
-              )}
-            </div>
-          </section>
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
+    <PlainPage v={await siteView()} path="/app">
+      <Head path="/app" word="The app" title="Get the VIBHA app on Android" />
+      <Part title="Download">
+        {apk ? (
+          <>
+            <a href="/app/android" className="btn btn-blue f-go">Download for Android</a>
+            <p className="soft">Version {apk.versionName} ({apk.versionCode}), {sizeText(apk.size)}</p>
+          </>
+        ) : (
+          <p className="f-big">The Android app will be here soon.</p>
+        )}
+      </Part>
+      <Part title="Install it">
+        <Steps items={[
+          { title: "Tap Download for Android on your phone." },
+          { title: "When your phone asks, allow installs from this browser." },
+          { title: "Open the file when it has downloaded." },
+          { title: "Tap Install, then Open." },
+          { title: "Log in with the email you were invited with." },
+        ]} />
+        <p className="soft">Your phone may say the app is not from the Play Store. That is expected for now.</p>
+      </Part>
+      <Part title="Update it">
+        <p>Download it again from this page and tap Install. Your progress stays saved.</p>
+      </Part>
+      <Part title="iPhone">
+        {iphone ? <a href={iphone} className="btn btn-line f-go">Get it on the App Store</a> : <p>Coming soon on the App Store.</p>}
+      </Part>
+    </PlainPage>
   );
 }

@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
 
 import type * as W from "@/api/contract";
+import type { ClinicPaperDecision } from "@/api/contract";
+import { api } from "@/auth";
 import { cohortStore } from "@/clinic/api";
 import { liveWorks, useLive } from "@/lib/live";
 import { chooseBatch } from "./focus";
@@ -35,6 +37,8 @@ export type Visit = {
   cases: number | null;
   mark: Mark;
   reached: string | null;
+  /** An admin said it, not the student. */
+  reachedByAdmin?: boolean;
   /** Moment, and whether it was said later, in the evening. */
   left: { at: string; later: boolean } | null;
   late: { time: string; reason: string | null } | null;
@@ -65,6 +69,8 @@ export type Session = Slot & {
   end: string;
   seats: number;
   cancelled: boolean;
+  /** "Has reached" cannot be marked by an admin yet (the server says so). */
+  reachedOff?: boolean;
   /** Why it was cancelled, or a note to the students. */
   note: string | null;
   /** Also bring, for this day only. */
@@ -72,6 +78,8 @@ export type Session = Slot & {
   /** He finished "Who did not come?". */
   marked: boolean;
   visits: Visit[];
+  /** Who was planned for this day and is not on it any more. `to`: the new day, when there is one. */
+  gone?: { userId: string; name: string; to: { date: string; half: Half | null } | null }[];
   /** After a cancel: who read it, and who still has no new day. */
   told: { read: number; of: number; needDay: { userId: string; name: string }[] } | null;
   /** An extra day he opened: who said "I can come". */
@@ -106,6 +114,8 @@ export type Seats = { sessions: (Slot & { id: string | null; seats: number; peop
 
 export type Overview = {
   batches: { id: string; name: string }[];
+  /** Ended or hidden batches: their OPD days can be looked at. */
+  older?: { id: string; name: string }[];
   /** Null: all of them. */
   batchId: string | null;
   canWrite: boolean;
@@ -145,6 +155,8 @@ export type CaseRow = {
   reflection: Reflection;
   /** The same PDF came before: "The same file as on 3 December". */
   same?: string;
+  /** Decisions before the one that stands. */
+  earlier?: ClinicPaperDecision[];
 };
 
 /* ----------------------------------------------------------- requests */
@@ -271,6 +283,8 @@ export type OpdPort = {
   markOne(sessionId: string, visitId: string, as: "came" | "absent" | "open", takeCases?: boolean): Promise<Done>;
   /** Was there, saw no patient. */
   zeroCases(visitId: string, paperId: string | null): Promise<Done>;
+  /** He says that a student is there, today only. Information, never attendance. */
+  markReached(userId: string, date: string): Promise<Done>;
   undoTap(userId: string, date: string, what: "reached" | "left" | "late"): Promise<Done>;
   cancel(session: Session, reason: string, newDays: Record<string, Slot | null>): Promise<Done>;
   putBack(session: Session): Promise<Done>;
@@ -283,6 +297,8 @@ export type OpdPort = {
 
   remindPapers(rows: CaseRow[]): Promise<Done>;
   moreTime(row: CaseRow, days: number): Promise<Done>;
+  /** Undo the decision on the papers of this day: they wait again. */
+  takeBackPaper(row: CaseRow): Promise<Done>;
   addOutside(userId: string, count: number, note: string, seen: boolean): Promise<Done>;
 
   answer(ask: Ask, yes: boolean, o: { note?: string; both?: boolean }): Promise<Done>;
@@ -353,6 +369,16 @@ export const useDay = (date: string, live: boolean) => {
   // A server without the number is asked for the whole day instead.
   return useQuery({ queryKey: [...day, "day", b, date], queryFn: () => opd.day(date), refetchInterval: () => (!live || !front ? false : liveWorks() ? 60_000 : 10_000) });
 };
+/** Every OPD day of one batch, also an old one. Only to look at, and beside the batch he works with: nothing else changes to it. */
+export const useAllDays = (batch: string | null) =>
+  useQuery({
+    queryKey: [...day, "all", batch],
+    enabled: !!batch,
+    queryFn: async (): Promise<W.ClinicOpdDayRow[]> => {
+      const r = await api.get<Partial<W.ClinicOpdDays> | null>("/clinic/admin/opd/all-days", { query: { cohort: batch ?? undefined } });
+      return (Array.isArray(r?.days) ? r.days : []).filter((d) => !!d?.date).map((d) => ({ ...d, people: Array.isArray(d.people) ? d.people : [] }));
+    },
+  });
 export const useSeats = (on = true) => {
   const b = useBatchId();
   return useQuery({ queryKey: ["next", "seats", b], queryFn: () => opd.seats(), enabled: on });

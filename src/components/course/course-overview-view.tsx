@@ -104,7 +104,7 @@ export function ContinueCard({ model }: { model: OverviewModel }) {
         <span className="text-sm text-muted-foreground">
           Week {model.next.week}
           {model.next.number ? ` · Lecture ${model.next.number}` : ""}
-          {model.next.kind === "assignment" ? " · Assignment" : ""}
+          {model.next.kind === "assignment" ? " · Task" : ""}
         </span>
         <span className="mt-2 inline-flex h-11 w-fit items-center gap-2 rounded-full border-2 border-foreground bg-primary px-5 text-sm font-bold text-primary-foreground transition-colors duration-fast group-hover/thumb:bg-foreground group-hover/thumb:text-primary dark:group-hover/thumb:text-primary-foreground">
           <Play className="size-4 fill-current" aria-hidden />

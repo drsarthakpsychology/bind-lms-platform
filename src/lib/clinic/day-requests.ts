@@ -167,6 +167,6 @@ export async function decideDayRequest(db: Db, id: string, body: ClinicDayDecisi
     days = keys.length ? ` ${nextDaysLine(keys, timesOf(settings))}` : "";
   }
   await notifyClinic({ userIds: [row.user_id], title: changing ? "OPD day request changed" : "OPD day request approved", text: `${what}: ${word}approved.${note}${days}`, sentBy: actor, link: "/opd" });
-  if (!synced) throw new ApiFail("conflict", "Approved. The schedule did not update. Press Update schedule.", { approved: true, scheduleUpdated: false });
+  if (!synced) throw new ApiFail("conflict", "Accepted. The schedule did not update. Press Update schedule.", { approved: true, scheduleUpdated: false });
   return toDayRequest(done);
 }

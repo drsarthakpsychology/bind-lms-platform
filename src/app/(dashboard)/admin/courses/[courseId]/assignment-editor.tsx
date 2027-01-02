@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Pencil, Trash2, X } from "lucide-react";
 import { PendingRing, SavedMark, SaveError, useSaveState } from "@/components/ds/save";
 import { deleteAssignment, loadLessonTask, saveLessonTask, type LessonTaskLoaded } from "./assignment-actions";
+import { mergeSeen, mergedWords } from "@/lib/ops/merge";
 import { TaskBlock } from "./task-block";
 import { TASK_KIND_LABELS } from "@/lib/course/task";
 import { formatDueIST, type TaskSetup } from "@/lib/course/task-default";
@@ -28,7 +29,7 @@ export type EditableAssignment = {
   submissionCount: number;
 };
 
-type Loaded = Omit<LessonTaskLoaded, "setup" | "error"> & { setup: TaskSetup };
+type Loaded = Omit<LessonTaskLoaded, "setup" | "error"> & { setup: TaskSetup; /** As it was read: what the save is checked against. */ seen: TaskSetup };
 
 /**
  * The lecture page's task card for a Super Admin. It uses the same "Task for
@@ -50,6 +51,7 @@ export function AssignmentEditor({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [merged, setMerged] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   // Save task closes the editor at once and shows the new task; a failure opens it again with every edit kept and says why.
@@ -65,7 +67,7 @@ export function AssignmentEditor({
       try {
         const r = await loadLessonTask(lessonId);
         if (r.error || !r.setup) setLoadError(r.error ?? "Could not open the task. Try again.");
-        else setLoaded({ ...r, setup: r.setup });
+        else setLoaded({ ...r, setup: r.setup, seen: r.setup });
       } catch {
         setLoadError("Could not open the task. Check your internet and try again.");
       }
@@ -79,7 +81,7 @@ export function AssignmentEditor({
       .then((r) => {
         if (gone) return;
         if (r.error || !r.setup) setLoadError(r.error ?? "Could not open the task. Try again.");
-        else setLoaded({ ...r, setup: r.setup });
+        else setLoaded({ ...r, setup: r.setup, seen: r.setup });
       })
       .catch(() => {
         if (!gone) setLoadError("Could not open the task. Check your internet and try again.");
@@ -93,12 +95,23 @@ export function AssignmentEditor({
     if (!loaded || saving) return;
     setError(null);
     setNotice(null);
+    setMerged(null);
     setSaved(false);
     setEditing(false);
     const setup = loaded.setup;
     const got: { r?: Awaited<ReturnType<typeof saveLessonTask>> } = {};
-    const ok = await saveState.run(async () => (got.r = await saveLessonTask(courseId, lessonId, "", setup)));
+    const ok = await saveState.run(async () => (got.r = await saveLessonTask(courseId, lessonId, "", setup, loaded.rev)));
     if (!ok) {
+      const now = got.r?.now;
+      if (now?.setup) {
+        const at = { ...now, setup: now.setup, seen: now.setup };
+        if (got.r?.changed) {
+          const m = mergeSeen(loaded.seen, setup, now.setup);
+          setLoaded({ ...at, setup: m.value });
+          setMerged(mergedWords(m.both.length ? ["the same parts as you"] : []));
+          saveState.reset();
+        } else setLoaded({ ...at, setup });
+      }
       setEditing(true);
       return;
     }
@@ -177,12 +190,13 @@ export function AssignmentEditor({
             needsDbStep={Boolean(loaded.needsDbStep)}
               lectureOpen={loaded.lectureOpen ?? null}
           />
+          <SaveError message={merged} />
           <SaveError message={saveState.error ? `Not saved. Your edits are still here. ${saveState.error}` : null} />
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" size="sm" onClick={save} disabled={saving}>
               Save task
             </Button>
-            <Button type="button" variant="outline" size="sm" onClick={() => { setEditing(false); setError(null); read(); }} disabled={saving}>
+            <Button type="button" variant="outline" size="sm" onClick={() => { setEditing(false); setError(null); setMerged(null); read(); }} disabled={saving}>
               <X className="size-3.5" aria-hidden />
               Cancel
             </Button>

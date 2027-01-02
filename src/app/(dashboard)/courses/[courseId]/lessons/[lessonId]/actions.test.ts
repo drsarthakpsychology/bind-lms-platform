@@ -42,6 +42,7 @@ vi.mock("@/lib/supabase/server", () => {
   return { createClient: async () => client(), createAdminClient: () => client() };
 });
 
+import { submissionView, type SubRow } from "@/lib/course/assignment";
 import { markLessonComplete, submitLinkAssignment, submitQuizAssignment, submitTextAssignment, submitWithFiles, unsubmitAssignment } from "./actions";
 
 const LESSON = "11111111-1111-4111-8111-111111111111";
@@ -674,5 +675,46 @@ describe("lecture tasks (r12)", () => {
         expect((await submitWithFiles(A, "", [f("a.pdf")])).error).toBeNull();
       });
     });
+  });
+});
+
+describe("after Do it again", () => {
+  const OLD = "2026-12-01T10:00:00Z";
+  const REDO = "2026-12-02T10:00:00Z";
+  const NEW = "2026-12-03T10:00:00Z";
+  const files = () => h.db.tables.submission_files;
+  beforeEach(() => {
+    h.db.tables.assignments[0].submission_type = "file";
+    subs().push({ id: "sub1", assignment_id: A, user_id: "s1", status: "redo", redo_count: 1, reviewed_at: REDO, feedback: "Add the slides." });
+    files().push({ id: "f1", submission_id: "sub1", storage_path: `${A}/s1/1-old.pdf`, original_name: "old.pdf", created_at: OLD });
+  });
+  it("the new file is the new try, the old one stays as the earlier try", async () => {
+    expect((await submitWithFiles(A, "", [{ path: `${A}/s1/2-new.pdf`, name: "new.pdf" }])).error).toBeNull();
+    files()[1].created_at = NEW;
+    expect(files().map((f) => f.original_name)).toEqual(["old.pdf", "new.pdf"]);
+    const v = submissionView({ ...(subs()[0] as never as SubRow), submission_files: files() as never });
+    expect([v.files.map((f) => f.name), v.earlierFiles.map((f) => f.name)]).toEqual([["new.pdf"], ["old.pdf"]]);
+    // Once it is decided, the history still tells the tries apart.
+    const done = submissionView({ ...(subs()[0] as never as SubRow), status: "approved", reviewed_at: "2026-12-04T10:00:00Z", submission_files: files() as never, decisions: [{ at: "2026-12-04T10:00:00Z", decision: "accepted", note: null }, { at: REDO, decision: "redo", note: "Add the slides." }] });
+    expect(done.files.map((f) => f.name)).toEqual(["new.pdf"]);
+    expect(done.earlier).toEqual([{ at: REDO, decision: "redo", note: "Add the slides." }]);
+  });
+  it("sending nothing new is not a new try", async () => {
+    expect((await submitWithFiles(A, "", [])).error).toBe("Add a file before you send.");
+    expect(subs()[0].status).toBe("redo");
+  });
+  it("taking the new try back keeps the earlier one, with the note", async () => {
+    subs()[0].status = "pending_review";
+    files().push({ id: "f2", submission_id: "sub1", storage_path: `${A}/s1/2-new.pdf`, original_name: "new.pdf", created_at: NEW });
+    expect(await unsubmitAssignment(A)).toEqual({ error: null });
+    expect(subs()[0]).toMatchObject({ status: "redo", feedback: "Add the slides." });
+    expect(files().map((f) => f.id)).toEqual(["f1"]);
+    expect(h.removed).toEqual([[`${A}/s1/2-new.pdf`]]);
+  });
+  it("changing the new try never takes a file of the earlier one", async () => {
+    subs()[0].status = "pending_review";
+    files().push({ id: "f2", submission_id: "sub1", storage_path: `${A}/s1/2-new.pdf`, original_name: "new.pdf", created_at: NEW });
+    expect((await submitWithFiles(A, "", [{ path: `${A}/s1/3-better.pdf`, name: "better.pdf" }], { keep: [] })).error).toBeNull();
+    expect(files().map((f) => f.original_name)).toEqual(["old.pdf", "better.pdf"]);
   });
 });

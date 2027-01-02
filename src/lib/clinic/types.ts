@@ -214,6 +214,8 @@ export type SessionRow = {
   note: string | null;
   moved_from: string | null;
   sort?: ClinicSort | null;
+  /** From 2027_01_02_session_recording.sql; not there before it runs. */
+  recording_lesson_id?: string | null;
 };
 
 export type DayNoteRow = { id: string; cohort_id: string; date: string; note: string };
@@ -294,6 +296,8 @@ export type AssignmentRow = {
   state: "draft" | "published";
   source: "kept" | "new" | "moved";
   published_at: string | null;
+  /** When the admin last reminded the student about this day's cases. Absent before 2026_12_29_opd_remind_once.sql. */
+  reminded_at?: string | null;
   /** 'extra' for a voluntary extra day; absent on older rows (read as 'regular'). */
   kind?: "regular" | "extra";
   /** The extra opportunity this day came from (only when kind is 'extra'). */

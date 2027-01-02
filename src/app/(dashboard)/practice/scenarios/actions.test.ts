@@ -60,7 +60,7 @@ describe("What would you do on the server", () => {
 
   it("refuses a signed-out player", async () => {
     h.user = null;
-    expect(await dealScenarioRound()).toEqual({ ok: false, error: "Please sign in again." });
+    expect(await dealScenarioRound()).toEqual({ ok: false, error: "Please log in again." });
   });
 
   it("grades a step, keeps the first answer, and pays and records once at the case's end", async () => {

@@ -2,18 +2,17 @@ import * as React from "react";
 import { Share, View } from "react-native";
 
 import { waitsForInternet } from "@/api/online";
-import { recentList } from "@/lib/recent";
-import { focusBatch } from "../api/focus";
+import { cohortStore } from "@/clinic/api";
+import { chooseBatch as chooseForAll, focusBatch } from "../api/focus";
 import type * as S from "../api/students";
-import { has, patchStudents, studentsApi, useBatchList, useCanWrite, useStudentList } from "../api/students";
-import { Beside, Button, Chips, Confirm, dayWords, Empty, FilterButton, Group, Icon, later, Load, Notice, open, Options, Panel, Press, Quiet, Round, Row, Rows, say, Screen, Search, Showing, T, useBack, useLook, type IconName } from "../kit";
+import { has, studentsApi, useBatchList, useCanWrite, useStudentList } from "../api/students";
+import { Beside, Button, Chips, Confirm, confirmed, dayWords, Empty, FilterButton, Group, Icon, Load, Notice, open, Options, Panel, Press, Quiet, Round, Row, Rows, say, Screen, Search, Showing, T, useBack, useLook, type IconName } from "../kit";
+import { ENDED_UNCHECKED } from "../api/students-join";
+import { BatchesPanel } from "../settings/more";
 import { BatchForm } from "./batch";
-import { facts, filterCount, filterWords, FIX, firstOf, listTitle, many, NO_FILTER, ORDER, pickStudents, SHOW, WHY, type Filter, type Show } from "./logic";
+import { facts, filterCount, filterWords, findHidden, FIX, firstOf, hiddenLine, listNews, many, NO_FILTER, ORDER, pickStudents, SHOW, WHY, type Filter, type Show } from "./logic";
 import { act, BatchField, LookOnly, messageTo, pause, remind, sendLink, StudentRow, studentAt, useParam } from "./parts";
 import { call, write } from "./open";
-
-/** The batch he looked at last, kept on this phone. */
-const lastBatch = recentList("students-batch", 1);
 
 /** S1. Find the right people and act on them. */
 export default function StudentsPage() {
@@ -21,12 +20,17 @@ export default function StudentsPage() {
   const may = useCanWrite();
   const wish = useParam("show");
   const wishBatch = useParam("batch");
-  // Undefined: nothing chosen yet, so the batch of last time stands.
+  // One choice for all his pages. Only an ended or hidden batch, or the one an address names, is a look of this page alone.
+  const shared = cohortStore.use((s) => s.id);
   const [own, setBatch] = React.useState<string | null | undefined>(undefined);
-  const kept = lastBatch.use()[0];
+  const [was, setWas] = React.useState(shared);
+  if (was !== shared) {
+    setWas(shared);
+    setBatch(undefined);
+  }
   const [filter, setFilter] = React.useState<Filter>(NO_FILTER);
   const [find, setFind] = React.useState("");
-  const [panel, setPanel] = React.useState<"filter" | "batch" | "more" | null>(null);
+  const [panel, setPanel] = React.useState<"filter" | "batch" | "more" | "see" | null>(null);
   const [one, setOne] = React.useState<S.Student | null>(null);
   const [picked, setPicked] = React.useState<string[] | null>(null);
   // An address can ask for a batch or a filter, also while this page is already open behind another.
@@ -42,11 +46,11 @@ export default function StudentsPage() {
   const data = q.data;
   const batches = React.useMemo(() => data?.batches ?? [], [data]);
   const live = React.useMemo(() => new Set(batches.filter((b) => b.state !== "ended" && !b.hidden).map((b) => b.id)), [batches]);
-  const batch = own !== undefined ? own : kept && live.has(kept) ? kept : null;
+  const batch = own !== undefined ? own : shared && live.has(shared) ? shared : null;
   const chooseBatch = (id: string | null) => {
-    setBatch(id);
-    if (id) lastBatch.add(id);
-    else if (kept) lastBatch.remove(kept);
+    if (id && !live.has(id)) return setBatch(id);
+    setBatch(undefined);
+    chooseForAll(id);
   };
   const all = React.useMemo(() => pickStudents(data?.students ?? [], { batch, filter: NO_FILTER, q: "", live }), [data, batch, live]);
   const shown = React.useMemo(() => pickStudents(data?.students ?? [], { batch, filter, q: late, live }), [data, batch, filter, late, live]);
@@ -62,15 +66,18 @@ export default function StudentsPage() {
   const noNumber = all.filter((s) => s.state === "active" && s.login === "in" && s.fixes.includes("mobile")).length;
   const shareList = (list: S.Student[]) => void Share.share({ message: list.map((s) => `${s.name}${s.roll ? ` (${s.roll})` : ""}: ${facts(s)}`).join("\n") }).catch(() => undefined);
 
+  const hidden = data?.hidden?.batches.length ? data.hidden : null;
+  const everyone = hidden ? "Batches you see" : "All batches";
   const first = !data && !q.isError && !waitsForInternet(q);
-  const title = picking ? (picked.length ? `${picked.length} picked` : "Pick students") : data ? listTitle(all, shown, filter) : "Students";
+  const title = picking ? (picked.length ? `${picked.length} picked` : "Pick students") : "Students";
+  const news = data && !picking && all.length ? listNews(all, shown, filter, data.helpKnown !== false) : undefined;
   const head = (
     <View style={{ gap: 12 }}>
       <LookOnly />
       {data ? (
         <>
           {picking && chosen.length ? <Chips items={chosen.map((s) => ({ id: s.id, title: s.name }))} onRemove={pick} testID="picked" /> : null}
-          <Search value={find} onChange={setFind} hint="Name, number or mobile" side={<FilterButton on={on} onPress={() => setPanel("filter")} />} />
+          <Search value={find} onChange={setFind} hint="Name or number" side={<SideBySide><FilterButton on={on} onPress={() => setPanel("filter")} />{picking ? null : <Round icon="more" label="More" onPress={() => setPanel("more")} testID="more-list" />}</SideBySide>} />
           {picking ? (
             <Beside min={8}>
               <Quiet icon="check" onPress={() => setPicked(shown.every((s) => picked.includes(s.id)) ? [] : shown.map((s) => s.id))} testID="pick-all">
@@ -80,24 +87,14 @@ export default function StudentsPage() {
                 Stop picking
               </Quiet>
             </Beside>
-          ) : may && all.length ? (
-            <Beside min={5.2}>
-              <Quiet icon="plus" onPress={() => open(`/admin/students/add${batch ? `?batch=${batch}` : ""}`)} testID="add">
-                Add
-              </Quiet>
-              <Quiet icon="check" onPress={() => setPicked([])} testID="select">
-                Pick
-              </Quiet>
-              <Quiet icon="more" onPress={() => setPanel("more")} testID="more-list">
-                More
-              </Quiet>
-            </Beside>
           ) : null}
           {on ? <Showing onClear={() => setFilter(NO_FILTER)}>{filterWords(filter, name)}</Showing> : null}
-          {!on && !find && !picking && online ? <Row icon="eye" title={`${online} on VIBHA now`} sub="And how the week went, in names" to="/admin/week" testID="week" /> : null}
-          {!on && !find && !picking && noNumber ? <Row icon="phone" title={`${noNumber} without a mobile number`} sub="VIBHA asks them at the next opening" onPress={() => setFilter({ ...NO_FILTER, fix: "mobile" })} testID="no-number" /> : null}
-          {!on && !find && !picking && unseen ? <T v="small" testID="number-unseen">{`${many(unseen, "student")} ${unseen === 1 ? "has" : "have"} not seen the page about the number yet, so the team does not see it.`}</T> : null}
-          {data.unchecked.map((u) => (
+          {hidden && !batch && !picking && !find ? (
+            <Notice onPress={() => setPanel("see")} word="Show" testID="hidden-batches">
+              {hiddenLine(hidden)}
+            </Notice>
+          ) : null}
+          {data.unchecked.filter((u) => u !== ENDED_UNCHECKED || filter.show === "ended").map((u) => (
             <Notice key={u} tone="careful" onPress={() => void q.refetch()} word="Try again">{`Could not check ${u} just now. The rest is right.`}</Notice>
           ))}
           {q.isError ? (
@@ -111,10 +108,17 @@ export default function StudentsPage() {
   );
   // He looks for somebody of another batch: one tap, not the way over the list of batches.
   const elsewhere = batch && find.trim() && !shown.length ? pickStudents(data?.students ?? [], { batch: null, filter: NO_FILTER, q: find, live }).length : 0;
+  const shut = data && !shown.length && !elsewhere ? findHidden(hidden, find) : [];
   const empty = !data ? null : !data.students.length ? (
     <Empty title="No students yet" button={may ? "Add students" : undefined} icon="plus" onPress={() => open("/admin/students/add")} pose="hello">
       Add the first ones by email.
     </Empty>
+  ) : shut.length ? (
+    <Empty title={shut.length === 1 ? `${shut[0]!.name} is in a hidden batch` : `${many(shut.length, "student")} in hidden batches`} button="Show" onPress={() => setPanel("see")} testID="found-hidden">
+      {shut.length === 1 ? `${shut[0]!.batch} is hidden from your lists.` : "These batches are hidden from your lists."}
+    </Empty>
+  ) : filter.show === "help" && !find && data.helpKnown === false ? (
+    <Empty title={data.unchecked.includes("who needs help") ? "Could not check who needs help" : "Checking who needs help"}>The other students are all in the list.</Empty>
   ) : filter.show === "help" && !find ? (
     <Empty title="Nobody here. That is good." pose="win">
       Whoever falls quiet or behind comes here by itself.
@@ -128,19 +132,24 @@ export default function StudentsPage() {
   const panels = (
     <>
       {panel === "filter" ? <FilterPanel key="filter" value={filter} onClose={() => setPanel(null)} onShow={setFilter} count={(f) => pickStudents(data?.students ?? [], { batch, filter: f, q: "", live }).length} /> : null}
-      <BatchPanel open={panel === "batch"} onClose={() => setPanel(null)} batches={batches} on={batch} onPick={chooseBatch} may={may} all={data?.students ?? []} />
+      <BatchPanel open={panel === "batch"} onClose={() => setPanel(null)} batches={batches} on={batch} onPick={chooseBatch} may={may} all={data?.students ?? []} everyone={everyone} />
+      <BatchesPanel open={panel === "see"} onClose={() => setPanel(null)} />
       <Panel open={panel === "more"} onClose={() => setPanel(null)} title="Students">
         <Options
           items={(
             [
-              ["eye", "This week", "Who came, who did not, who is here now", () => open("/admin/week")],
+              ...(may ? [["plus", "Add students", "One by one, or a whole list", () => open(`/admin/students/add${batch ? `?batch=${batch}` : ""}`)]] : []),
+              ...(may && all.length ? [["check", "Pick several", "Message or change many at once", () => setPicked([])]] : []),
+              ["eye", "This week", online ? `${online} on VIBHA now` : "Who came, who did not", () => open("/admin/week")],
               ["certificate", "Certificates and letters", "What is asked, being made, and given", () => open("/admin/certificates")],
               ["warn", "Who needs help", "Quiet or behind", () => setFilter({ ...NO_FILTER, show: "help" })],
               ["key", "Not signed in yet", "Send them a new login link", () => setFilter({ ...NO_FILTER, show: "notIn" })],
+              ...(noNumber ? [["phone", "No mobile number", `${many(noNumber, "student")}. VIBHA asks them at the next opening`, () => setFilter({ ...NO_FILTER, fix: "mobile" })]] : []),
               ["share", "Share this list", `${many(shown.length, "name")} with their two facts`, () => shareList(shown)],
             ] as [IconName, string, string, () => void][]
           ).map(([icon, t, sub, run]) => ({ icon, title: t, sub, onPress: () => (setPanel(null), run()) }))}
         />
+        {unseen ? <T v="small" testID="number-unseen">{`${many(unseen, "number")} not shared yet`}</T> : null}
       </Panel>
       <OneMore s={one} onClose={() => setOne(null)} may={may} />
     </>
@@ -150,7 +159,8 @@ export default function StudentsPage() {
       {data ? (
         <Screen
           title={title}
-          over={picking ? undefined : (name ?? "All running batches")}
+          under={news}
+          over={picking ? undefined : (name ?? everyone)}
           onOver={() => setPanel("batch")}
           onRefresh={q.refetch}
           dock={foot ?? undefined}
@@ -248,20 +258,23 @@ export function MovePanel({ open: on, onClose, students, batches, onDone }: { op
   const from = students[0]?.batches[0]?.id ?? null;
   const target = batches.find((b) => b.id === to);
   const who = students.length === 1 ? firstOf(students[0]!.name) : many(students.length, "student");
-  const run = () => {
-    if (!target) return;
+  const run = async () => {
+    if (!target) return false;
     const ids = students.map((s) => s.id);
-    let back = () => {};
-    onClose();
-    onDone?.();
-    later({
+    const ok = await confirmed({
+      policy: "student.moveBatch",
+      asked: true,
+      button: true,
       word: `${who} moved to ${target.name}`,
-      note: "Told in 10 seconds",
-      show: () => (back = patchStudents(ids, { batches: [{ id: target.id, name: target.name }] })),
-      back: () => back(),
+      note: students.length === 1 ? "They are told" : "All of them are told",
       run: () => studentsApi.move(ids, target.id, from),
       changes: "student.batch",
     });
+    if (ok) {
+      onClose();
+      onDone?.();
+    }
+    return ok;
   };
   return (
     <Panel open={on} onClose={onClose} title={`Move ${who}`} foot={<Button off={target ? false : "Choose a batch"} onPress={run} icon="people">{`Move to ${target?.name ?? "it"}`}</Button>}>
@@ -278,8 +291,9 @@ function OneMore({ s, onClose, may }: { s: S.Student | null; onClose: () => void
   const p = s ?? last;
   if (!p) return null;
   const items: [IconName, string, string, () => void][] = [
+    ...((p.mobile ? [["phone", "Call", p.mobile, () => call(p.mobile!)]] : []) as [IconName, string, string, () => void][]),
     ["message", "Message", "", () => messageTo([p.id])],
-    ...((p.mobile ? [["phone", "Call", p.mobile, () => call(p.mobile!)], ["send", "WhatsApp", "", () => write(p.mobile!)]] : []) as [IconName, string, string, () => void][]),
+    ...((p.mobile ? [["send", "WhatsApp", "", () => write(p.mobile!)]] : []) as [IconName, string, string, () => void][]),
     ...((may && p.state === "active" ? [["bell", "Remind", "Papers or a hello, ready written", () => remind([p.id], p.reasons.some((r) => r.key === "cases") ? "papers" : "quiet", firstOf(p.name))], ["pause", "Pause sign in", "", () => pause([p], true)]] : []) as [IconName, string, string, () => void][]),
     ...((may && p.state === "paused" ? [["play", "Resume sign in", "", () => pause([p], false)]] : []) as [IconName, string, string, () => void][]),
     ...((may && p.state !== "ended" ? [["key", "Send login link", "An older link stops working", () => void sendLink(p)]] : []) as [IconName, string, string, () => void][]),
@@ -292,10 +306,14 @@ function OneMore({ s, onClose, may }: { s: S.Student | null; onClose: () => void
   );
 }
 
+/** Most used first. The others stay behind one word, unless one of them is on. */
+const USED: [keyof Filter, string, string][] = [["show", "help", "Needs help"], ["show", "notIn", "Not signed in yet"], ["show", "noOpd", "Not doing OPD"], ["why", "cases", "OPD cases behind"], ["fix", "opdDay", "No OPD day"], ["show", "ended", "Ended"]];
 /** One choice in each group, then Show 7 students. */
 function FilterPanel({ value, onClose, onShow, count }: { value: Filter; onClose: () => void; onShow: (f: Filter) => void; count: (f: Filter) => number }) {
   const [f, setF] = React.useState(value);
   const n = count(f);
+  const has6 = (k: keyof Filter) => f[k] === NO_FILTER[k] || USED.some(([uk, id]) => uk === k && id === f[k]);
+  const [all, setAll] = React.useState(() => !(["show", "why", "fix", "order"] as const).every(has6));
   const group = <K extends keyof Filter>(title: string, key: K, list: [NonNullable<Filter[K]>, string][], none: Filter[K]) => (
     <Group title={title}>
       <ChoiceWrap items={list.map(([id, t]) => ({ id: String(id), title: t }))} on={f[key] as string | null} onPick={(id) => setF({ ...f, [key]: f[key] === id ? none : id })} />
@@ -314,19 +332,32 @@ function FilterPanel({ value, onClose, onShow, count }: { value: Filter; onClose
         </Beside>
       }
     >
-      {group("Show", "show", SHOW, "all")}
-      {group("Needs help because", "why", WHY, null)}
-      {group("For you to fix", "fix", FIX, null)}
-      {group("Order", "order", ORDER, "name")}
+      {all ? (
+        <>
+          {group("Show", "show", SHOW, "all")}
+          {group("Needs help because", "why", WHY, null)}
+          {group("For you to fix", "fix", FIX, null)}
+          {group("Order", "order", ORDER, "name")}
+        </>
+      ) : (
+        <>
+          <ChoiceWrap items={USED.map(([k, id, t]) => ({ id: `${k}:${id}`, title: t }))} on={USED.map(([k, id]) => `${k}:${id}`).filter((x) => `${x.split(":")[0]}` in f && f[x.split(":")[0] as keyof Filter] === x.split(":")[1])} onPick={(x) => { const [k, id] = x.split(":") as [keyof Filter, string]; setF({ ...NO_FILTER, order: f.order, ...(f[k] === id ? null : { [k]: id }) }); }} />
+          <Quiet end="down" onPress={() => setAll(true)} testID="filter-more">
+            More choices, and the order
+          </Quiet>
+        </>
+      )}
     </Panel>
   );
 }
+/** The filter and the three dots at the right of the search. */
+const SideBySide = ({ children }: { children: React.ReactNode }) => <View style={{ flexDirection: "row", alignItems: "center" }}>{children}</View>;
 /** Short choices beside each other, going down when they do not fit. */
-export function ChoiceWrap({ items, on, onPick }: { items: { id: string; title: string }[]; on: string | null; onPick: (id: string) => void }) {
+export function ChoiceWrap({ items, on, onPick }: { items: { id: string; title: string }[]; on: string | readonly string[] | null; onPick: (id: string) => void }) {
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
       {items.map((x) => (
-        <Pill key={x.id} on={x.id === on} title={x.title} onPress={() => onPick(x.id)} />
+        <Pill key={x.id} on={Array.isArray(on) ? on.includes(x.id) : x.id === on} title={x.title} onPress={() => onPick(x.id)} />
       ))}
     </View>
   );
@@ -334,7 +365,7 @@ export function ChoiceWrap({ items, on, onPick }: { items: { id: string; title: 
 function Pill({ on, title, onPress }: { on: boolean; title: string; onPress: () => void }) {
   const { c } = useLook();
   return (
-    <Press onPress={onPress} role="radio" label={title} state={{ checked: on }} style={{ flexDirection: "row", alignItems: "center", gap: 7, minHeight: 44, maxWidth: "100%", paddingVertical: 8, paddingHorizontal: 13, borderRadius: 8, backgroundColor: on ? c.blue : c.card, boxShadow: c.shadow }}>
+    <Press onPress={onPress} role="radio" label={title} state={{ checked: on }} style={{ flexDirection: "row", alignItems: "center", gap: 7, minHeight: 48, maxWidth: "100%", paddingVertical: 8, paddingHorizontal: 13, borderRadius: 8, backgroundColor: on ? c.blue : c.card, boxShadow: c.shadow }}>
       {on ? <Icon name="check" size="small" colour="#ffffff" /> : null}
       <T v="bold" tone={on ? "white" : "ink"} style={{ flexShrink: 1 }}>
         {title}
@@ -344,7 +375,7 @@ function Pill({ on, title, onPress }: { on: boolean; title: string; onPress: () 
 }
 
 /** The batches: pick one for the list, or open its page with the arrow. */
-function BatchPanel({ open: on, onClose, batches, on: value, onPick, may, all }: { open: boolean; onClose: () => void; batches: S.BatchInfo[]; on: string | null; onPick: (id: string | null) => void; may: boolean; all: S.Student[] }) {
+function BatchPanel({ open: on, onClose, batches, on: value, onPick, may, all, everyone }: { open: boolean; onClose: () => void; batches: S.BatchInfo[]; on: string | null; onPick: (id: string | null) => void; may: boolean; all: S.Student[]; everyone: string }) {
   const [old, setOld] = React.useState(false);
   const run = batches.filter((b) => b.state !== "ended" && !b.hidden);
   const rest = batches.filter((b) => b.state === "ended" || b.hidden);
@@ -363,7 +394,7 @@ function BatchPanel({ open: on, onClose, batches, on: value, onPick, may, all }:
   );
   return (
     <Panel open={on} onClose={onClose} title="Which batch?">
-      <Row icon="people" title="All running batches" sub={many(all.filter((s) => s.state !== "ended").length, "student")} picked={value === null ? true : undefined} onPress={() => take(null)} testID="batch-all" />
+      <Row icon="people" title={everyone} sub={many(all.filter((s) => s.state !== "ended").length, "student")} picked={value === null ? true : undefined} onPress={() => take(null)} testID="batch-all" />
       {run.map(line)}
       {rest.length ? old ? <Group title="Ended or hidden">{rest.map(line)}</Group> : <Quiet end="down" onPress={() => setOld(true)}>{`Ended or hidden (${rest.length})`}</Quiet> : null}
       {may ? (
@@ -392,7 +423,7 @@ export function BatchesPage() {
   const row = (b: S.BatchInfo) => <Row key={b.id} icon="people" title={b.name} sub={`${batchLine(b)}${b.hidden ? ". Hidden from your lists" : ""}`} to={`/admin/batch/${b.id}`} />;
   return (
     <>
-      <Screen title={q.data ? `${many(run.length, "batch", "batches")} now` : "Batches"} back="/admin/more" onRefresh={q.refetch} dock={may ? <Button icon="plus" onPress={() => setOn(true)}>Make a batch</Button> : undefined}>
+      <Screen title="Batches" under={q.data ? `${many(run.length, "batch runs", "batches run")} now` : undefined} back="/admin/more" onRefresh={q.refetch} dock={may ? <Button icon="plus" onPress={() => setOn(true)}>Make a batch</Button> : undefined}>
         <LookOnly />
         <Load q={q} what="the batches" empty={<Empty title="No batches yet">Make the first one, then add students to it.</Empty>}>
           {() => (

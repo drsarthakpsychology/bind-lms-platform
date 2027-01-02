@@ -79,23 +79,23 @@ describe("checking one hand-in on a full page", () => {
     expect(screen.getByRole("spinbutton", { name: "Marks" })).toHaveValue(8);
   });
 
-  it("Do it again without a note sends nothing and says what to write", async () => {
+  it("Send back without a note sends nothing and says what to write", async () => {
     render(<ReviewOne {...base} />);
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Do it again" })));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send back" })));
     expect(actions.askRedo).not.toHaveBeenCalled();
     expect(screen.getByRole("alert").textContent).toBe("Write what to change first. The student sees this note.");
     fireEvent.click(screen.getByRole("button", { name: "This post is not about this lecture." }));
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Do it again" })));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send back" })));
     expect(actions.askRedo).toHaveBeenCalledWith("s1", "This post is not about this lecture.");
   });
 
-  it("Not accepted is final, so it alone asks once inside the bar", async () => {
+  it("Not accepted closes the task, so it alone asks once inside the bar", async () => {
     render(<ReviewOne {...base} />);
     fireEvent.change(note(), { target: { value: "Copied from another student." } });
     fireEvent.pointerDown(screen.getByRole("button", { name: "More answers" }), { button: 0, ctrlKey: false, pointerType: "mouse" });
     await act(async () => fireEvent.click(screen.getByRole("menuitem", { name: /Not accepted/ })));
     expect(actions.rejectSubmission).not.toHaveBeenCalled();
-    expect(screen.getByText("Not accepted is final. The student cannot send it again.")).toBeInTheDocument();
+    expect(screen.getByText("The student is told and cannot send it again, unless you open it again.")).toBeInTheDocument();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Yes, not accepted" })));
     expect(actions.rejectSubmission).toHaveBeenCalledWith("s1", "Copied from another student.");
   });
@@ -114,7 +114,7 @@ describe("checking one hand-in on a full page", () => {
       render(<ReviewOne {...base} canWrite={false} files={[{ id: "f1", name: "case.pdf", path: "u/case.pdf", format: "pdf" }]} />);
     });
     expect(screen.getByTitle("case.pdf")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Accept|Do it again|More answers/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Accept|Send back|More answers/ })).toBeNull();
     expect(screen.getByText("View only. A Super Admin checks work.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Next/ }).getAttribute("href")).toBe("/admin/submissions/review/s2?status=pending");
   });

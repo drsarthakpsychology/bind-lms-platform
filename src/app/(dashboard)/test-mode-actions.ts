@@ -68,7 +68,7 @@ export async function openAsTestStudent(): Promise<R> {
   const {
     data: { session },
   } = await supabase.auth.getSession();
-  if (!session?.refresh_token) return { error: "Please sign in again." };
+  if (!session?.refresh_token) return { error: "Please log in again." };
   const t = await testStudentTokenHash(me);
   if (!t.ok) return { error: t.error };
   const store = await cookies();

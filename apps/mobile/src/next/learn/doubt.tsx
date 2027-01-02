@@ -88,11 +88,12 @@ export function Doubt() {
               </T>
               {x.body ? <T v="read">{x.body}</T> : null}
               <T v="small">{[x.mine ? "You asked" : x.author, ago(x.createdAt).replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase()), x.topic].filter(Boolean).join(", ")}</T>
-              {x.status === "solved" ? <Badge tone="good">Solved</Badge> : null}
+              {x.status === "solved" ? <Badge tone="good">{x.closed ? "Closed" : "Solved"}</Badge> : null}
+              {x.closed ? <T tone="soft">{`${x.closed.reason ? `${x.closed.reason} ` : ""}Kavya read your message and closed it. Write here again at any time.`}</T> : null}
             </View>
             {x.place?.path ? <Row icon={x.place.at === "lecture" ? "play" : "book"} title="Asked from here" sub={[x.place.page, x.place.part].filter(Boolean).join(", ")} onPress={() => open(placeHref(x.place!.path))} /> : null}
             <Group title={answers(x.replies.length)} gap={10}>
-              {x.replies.length ? null : (
+              {x.replies.length || x.closed ? null : (
                 <Empty title="No answer yet" pose="think">
                   {x.mine ? "Kavya replies between 11 and 5, sometimes later. You get a notice." : "Do you know it? Helping others counts for your weekly points."}
                 </Empty>

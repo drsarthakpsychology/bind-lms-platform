@@ -58,7 +58,7 @@ describe("Ask us to call you", () => {
   });
   it("answers a browser without a script with a page, and tells the truth when saving fails", async () => {
     const page = await send(good, { accept: "text/html" });
-    expect(await page.text()).toContain("Thank you. Kavya will call you.");
+    expect(await page.text()).toContain("Thank you. Kavya will call you on a working day, 11 am to 5 pm.");
     saved.how = "away";
     const r = await send(good, { accept: "text/html" });
     expect(r.status).toBe(503);

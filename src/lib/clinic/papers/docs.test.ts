@@ -5,6 +5,7 @@ vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null })
 
 import { makeTestDb } from "@/lib/app-api/test-db";
 import { abandon, finishUpload, listMyCases, looksLikePdf, myPaperFile, oldPapers, removableFrom, removeOldPapers, startUpload, sweepStuckUploads } from "./docs";
+import { toSendOf } from "../case-count";
 import { assertPaperKey, type PaperStore } from "./storage";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
@@ -238,14 +239,11 @@ describe("patient details inside the PDF", () => {
   }
   const facts = (d: ReturnType<typeof db>) => (d.tables.clinic_opd_events as { action: string; facts?: unknown }[]).filter((e) => e.action === "paper_uploaded").map((e) => e.facts);
 
-  it("refuses with the kind, keeps the upload, and false alarm hands the same file in with a mark", async () => {
+  it("never stops or warns the student: it goes in at once, with a mark only the admin sees", async () => {
     const d = db();
     const s = fakeStore();
     const up = await upload(d, s, await typed("A long enough line about the case.", "Call 98765 43210"));
-    await expect(finishUpload(d, s.store, STUDENT, up.paperId, NOW)).rejects.toMatchObject({ code: "bad_request", message: "Take out a phone number. Patients must not be named in your work.", details: { patientDetails: ["phone"] } });
-    expect(d.tables.clinic_case_papers[0]).toMatchObject({ status: "uploading" });
-    expect(s.files.size).toBe(1);
-    expect((await finishUpload(d, s.store, STUDENT, up.paperId, NOW, true)).paper.status).toBe("submitted");
+    expect((await finishUpload(d, s.store, STUDENT, up.paperId, NOW)).paper.status).toBe("submitted");
     expect(facts(d)).toEqual([{ check: { found: ["phone"], scan: false } }]);
   });
 
@@ -255,5 +253,21 @@ describe("patient details inside the PDF", () => {
     const up = await upload(d, s, await typed());
     expect((await finishUpload(d, s.store, STUDENT, up.paperId, NOW)).paper.status).toBe("submitted");
     expect(facts(d)).toEqual([{ check: { found: [], scan: true } }]);
+  });
+});
+
+describe("a case added as checked", () => {
+  it("is accepted without a PDF, also an older row with a last day; one may be added; sent back it asks", async () => {
+    const d = db();
+    Object.assign(d.tables.clinic_case_records[0]!, { source: "offline", completion: "verified", assignment_id: null, paper_due_on: "2026-01-01" });
+    const mine = async () => (await listMyCases(d, STUDENT, COHORT, NOW)).cases.find((c) => c.source === "offline")!;
+    expect(await mine()).toMatchObject({ paperDueOn: null, papers: [{ state: "approved", current: null }] });
+    const row = (over = {}) => ({ id: "r", source: "offline", completion: "verified", paper_due_on: "2026-01-01", ...over });
+    const owes = (records: ReturnType<typeof row>[], papers: { case_id: string; kind: string; status: string }[] = []) => toSendOf({ visits: [], records, papers, today: "2026-11-16" }).total;
+    expect([owes([row()]), owes([row({ completion: "completed" })]), owes([row()], [{ case_id: "r", kind: "case", status: "changes_requested" }])]).toEqual([0, 1, 1]);
+    const s = fakeStore();
+    const up = await upload(d, s, PDF);
+    await finishUpload(d, s.store, STUDENT, up.paperId, NOW);
+    expect(await mine()).toMatchObject({ papers: [{ state: "submitted", current: { late: false } }] });
   });
 });

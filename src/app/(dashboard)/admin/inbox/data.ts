@@ -1,4 +1,5 @@
 import "server-only";
+import { loadStudentHiddenIds } from "@/lib/people/hidden-ids";
 import { adminSight } from "@/lib/people/sight";
 import { createAdminClient } from "@/lib/supabase/server";
 import { displayName } from "@/lib/learn/leaderboard";
@@ -41,8 +42,9 @@ async function waitingThreads(opts: { userId?: string } = {}) {
   });
   if (error) return { ready: false as const, waiting: [] as { row: ThreadRow; need: NeedsReply; replies: ReplyRow[] }[] };
   // One student's own page shows their threads whatever batch they are in.
-  const sight = opts.userId ? null : await adminSight();
-  const rows = ((doubts ?? []) as ThreadRow[]).filter((r) => !sight?.hiddenPeople.has(r.user_id));
+  // A private concern is never left out for its batch, only when the person is removed or a test account.
+  const [sight, gone] = opts.userId ? [null, null] : await Promise.all([adminSight(), loadStudentHiddenIds()]);
+  const rows = ((doubts ?? []) as ThreadRow[]).filter((r) => (r.kind === "complaint" ? !gone?.has(r.user_id) : !sight?.hiddenPeople.has(r.user_id)));
   if (!rows.length) return { ready: true as const, waiting: [] };
   const [{ data: replies }, ids] = await Promise.all([
     allRowsIn(rows.map((r) => r.id), (c) => admin.from("doubt_replies").select("doubt_id, user_id, hidden, created_at").in("doubt_id", c).order("created_at").order("id")),

@@ -12,6 +12,7 @@ import { rateLimitWrite } from "@/lib/rate-limit";
 import type { ClinicActionResult } from "./actions";
 import { clinicDb } from "./db";
 import { idOrNull, isUuid } from "./schemas";
+import { recordingSchema, sessionRecording, writeSessionRecording } from "./session-recording";
 import * as T from "./tracking-admin";
 import { bulkMarkSchema, checkOutAllSchema, onTimeAllSchema, trackingSchema } from "./tracking-schemas";
 
@@ -64,4 +65,10 @@ export async function clinicCheckOutAll(sessionId: string, input: unknown) {
 }
 export async function clinicGiveFullAttendance(sessionId: string, input: unknown) {
   return run(true, (me) => T.giveFullAttendance(clinicDb(), id(sessionId), parse(onTimeAllSchema, input), me, Date.now()));
+}
+export async function clinicSessionRecording(sessionId: string) {
+  return run(false, () => sessionRecording(clinicDb(), id(sessionId), false, Date.now()));
+}
+export async function clinicSetRecording(sessionId: string, input: unknown) {
+  return run(true, () => writeSessionRecording(clinicDb(), id(sessionId), parse(recordingSchema, input).lessonId, Date.now()));
 }

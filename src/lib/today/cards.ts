@@ -85,7 +85,7 @@ export function visitCard(c: Ctx, v: ClinicAdminVisitCase, progress: { done: num
     who: person(v),
     since: v.sentAt,
     readFirst: files.map((f) => ({ path: `/clinic/admin/opd/papers/${f.paperId}/file`, name: f.name, caseNo: f.caseNo ?? null })),
-    actions: [hold("accept", send("accept", { cases: v.cases ?? 0 }), main), hold("sendBack", send("send_back"), { asks: ["note"] }), hold("askAgain", send("ask_again"), { asks: ["note"] })],
+    actions: [hold("accept", send("accept", { cases: v.cases ?? 0, papers: files.map((f) => f.paperId) }), main), hold("sendBack", send("send_back"), { asks: ["note"] }), hold("askAgain", send("ask_again"), { asks: ["note"] })],
     about: { source: "visit", date: v.date, batch: v.batch, sessionId: v.sessionId ?? null, sentAt: v.sentAt, cases: v.cases ?? 0, progress, check: v.check ?? null, reached },
   });
 }

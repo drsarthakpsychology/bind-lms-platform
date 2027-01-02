@@ -80,3 +80,16 @@ export function waDigits(phone: string | null | undefined): string | null {
   if (d.length >= 11 && d.length <= 15) return d;
   return null;
 }
+
+/** To ring the number. Null when it is unusable. */
+export function telLink(phone: string | null | undefined): string | null {
+  const n = waDigits(phone);
+  return n ? `tel:+${n}` : null;
+}
+
+/** How to show a mobile number: "+91 9876543210" for an Indian number, "+<country code and digits>" for any other. */
+export function mobileDisplay(phone: string | null | undefined): string | null {
+  const n = waDigits(phone);
+  if (!n) return null;
+  return n.length === 12 && n.startsWith("91") ? `+91 ${n.slice(2)}` : `+${n}`;
+}

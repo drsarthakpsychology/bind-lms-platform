@@ -172,7 +172,7 @@ async function tellAdmins(db: Db, userId: string, kind: CourseRequest["kind"], i
     const to = ((admins.data ?? []) as { id: string }[]).map((a) => a.id);
     if (who.data?.is_test || !to.length) return;
     const name = String(who.data?.name ?? "").trim() || "A student";
-    await sendNotifications({ userIds: to, title: `${name} asked: ${KIND_TITLE[kind].replace("my", "their")}`, html: `<p>Open Letters, certificates, data to answer.</p><p><a href="${appUrl()}/admin/credentials/requests">Open it</a></p>`, sentBy: null, batchId: batchIdFor(`course-request:${id}:new`) });
+    await sendNotifications({ userIds: to, title: `${name} asked: ${KIND_TITLE[kind].replace("my", "their")}`, html: `<p>Open Letters, certificates, data to answer.</p><p><a href="${appUrl()}/admin/credentials/requests">Open it</a></p>`, sentBy: null, batchId: batchIdFor(`course-request:${id}:new`), link: "/admin/credentials/requests" });
   } catch (e) {
     console.error("course request admin notice failed:", e instanceof Error ? e.message : e);
   }
@@ -335,6 +335,7 @@ export async function decideRequest(db: Db, body: CourseRequestDecideBody, admin
         sentBy: admin.id,
         alsoEmail: tell.email,
         batchId: batchIdFor(`course-request:${row.id}:${to.status}:${to.step ?? ""}:${at}`),
+        link: "/me/requests",
       });
       if (sent.error) console.error("course request notice:", sent.error);
     } catch (e) {

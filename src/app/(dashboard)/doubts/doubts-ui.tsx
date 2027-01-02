@@ -238,7 +238,7 @@ export function DoubtThreadView({ thread, cohortId, viewerId }: { thread: DoubtT
       <article className="rounded-2xl border-2 border-foreground bg-card p-5">
         <div className="flex flex-wrap items-center gap-2">
           {thread.kind === "complaint" ? <span className="rounded-full border-2 border-foreground bg-muted px-2.5 py-0.5 text-xs font-bold">Private concern · only you and VIBHA</span> : null}
-          {thread.status === "solved" ? <span className="rounded-full border-2 border-foreground bg-status-success-bg px-2.5 py-0.5 text-xs font-bold text-status-success-fg">Solved</span> : null}
+          {thread.status === "solved" ? <span className="rounded-full border-2 border-foreground bg-status-success-bg px-2.5 py-0.5 text-xs font-bold text-status-success-fg">{thread.closed ? "Closed" : "Solved"}</span> : null}
         </div>
         <h1 className="mt-2 text-h2 break-words">{thread.title}</h1>
         {thread.body ? <p className="mt-2 whitespace-pre-line break-words text-[1.0625rem] leading-relaxed">{thread.body}</p> : null}
@@ -278,7 +278,7 @@ export function DoubtThreadView({ thread, cohortId, viewerId }: { thread: DoubtT
       </section>
 
       {thread.kind !== "doubt" ? (
-        <p className="rounded-2xl border-2 border-foreground bg-muted p-4 text-sm">The VIBHA team can see this and will get back to you. Other students can&apos;t see it.</p>
+        <p className="rounded-2xl border-2 border-foreground bg-muted p-4 text-sm">{thread.closed ? `${thread.closed.reason ? `${thread.closed.reason} ` : ""}VIBHA read your message and closed it. Write here again at any time.` : "The VIBHA team can see this and will get back to you. Other students can't see it."}</p>
       ) : null}
       {canReply ? (
         <section aria-label="Your answer" className="space-y-2 rounded-2xl border-2 border-foreground bg-card p-4">

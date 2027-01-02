@@ -39,7 +39,7 @@ import { giveNav, goBack, open, openTab } from "@/next/nav/open";
 import { openTarget } from "@/next/nav/target";
 import { CodePage } from "@/next/teaching/code";
 import { TeachingHome } from "@/next/teaching/home";
-import { LiveDeck } from "@/next/today/live";
+import { LiveRows } from "@/next/today/live";
 // After the pages: it brings its own stand-in for the movements, which the kit cannot use.
 import { renderRouter } from "expo-router/testing-library";
 
@@ -73,7 +73,7 @@ const APP = {
       ))}
     </Tabs>
   ),
-  "(admin)/(tabs)/admin/home": () => <LiveDeck d={data} />,
+  "(admin)/(tabs)/admin/home": () => <LiveRows d={data} />,
   "(admin)/(tabs)/admin/opd": Page,
   "(admin)/(tabs)/admin/teaching": TeachingHome,
   "(admin)/(tabs)/admin/messages": Page,
@@ -139,7 +139,7 @@ it("Close on the code goes back to the page of the press", async () => {
 });
 it("the running OPD on Today opens the OPD page, and Back is Today", async () => {
   const r = await start("/admin/home");
-  await go(() => fireEvent.press(r.getByText("See who is here")));
+  await go(() => fireEvent.press(r.getByTestId("live-o1")));
   expect(r.getPathnameWithParams()).toMatch(/^\/admin\/opd\?/);
   await go(() => goBack("/admin/home"));
   expect(at(r)).toBe("/admin/home");

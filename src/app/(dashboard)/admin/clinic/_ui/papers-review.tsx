@@ -16,7 +16,9 @@ import type { ClinicMyOpdCases, ClinicOpdAdminPaper, ClinicOpdAdminPapers, Clini
 import type { FilterProps } from "@/components/filters/filter-button";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Facts, Notice, Status, btn, control } from "../../_v2/kit";
+import { DECIDE } from "@/lib/admin/decision-words";
 import { failText, type PapersActions } from "./board-actions";
+import { PaperReasons } from "./paper-reasons";
 import { whenText } from "./board-logic";
 import { useCalm } from "./use-calm";
 import { OfflineCases } from "./board-student";
@@ -152,14 +154,18 @@ export function PaperReview({ paper, list, filters, query, write, actions: given
     };
   }, [actions, paper.id]);
 
-  async function decide(decision: "approve" | "changes" | "reject") {
-    if (noteNeeded(decision) && !note.trim()) return setErr(decision === "changes" ? "Write what the student should change." : "Write why the paper is not accepted.");
+  async function decide(decision: "approve" | "changes" | "reject" | "take_back") {
+    if (decision !== "take_back" && noteNeeded(decision) && !note.trim()) return setErr(decision === "changes" ? "Write what the student has to fix." : "Write why the paper is not accepted.");
     setErr(null);
     setBusy(decision);
-    const r = await actions.review(paper.id, { decision, ...(note.trim() ? { note: note.trim() } : {}) });
+    const r = await actions.review(paper.id, { decision, ...(note.trim() && decision !== "take_back" ? { note: note.trim() } : {}) });
     setBusy(null);
     if (!r.ok) return setErr(failText(r));
-    toast.success(decision === "approve" ? `Accepted. ${paper.name ?? "The student"} was told.` : decision === "changes" ? `Sent back for changes. ${paper.name ?? "The student"} was told.` : `Marked not accepted. ${paper.name ?? "The student"} was told.`);
+    if (decision === "take_back") {
+      toast.success("Taken back. The paper waits again.");
+      return router.refresh();
+    }
+    toast.success(decision === "approve" ? `Accepted. ${paper.name ?? "The student"} was told.` : decision === "changes" ? `Sent back. ${paper.name ?? "The student"} was told.` : `Marked not accepted. ${paper.name ?? "The student"} was told.`);
     // The next one takes this one's place, so Back is always the list. After the last one: the list.
     if (next) router.replace(next);
     else goUp(back);
@@ -222,6 +228,12 @@ export function PaperReview({ paper, list, filters, query, write, actions: given
             ]}
           />
           {paper.reviewNote && paper.status !== "submitted" && paper.status !== "under_review" ? <p className="type-small [overflow-wrap:anywhere]">Note sent: {paper.reviewNote}</p> : null}
+          {write && decidable(paper) ? (
+            <div className="flex min-w-0 flex-col gap-2">
+              <p className="type-small font-semibold">To send back, tap what is wrong</p>
+              <PaperReasons date={paper.caseDate} note={note} disabled={busy !== null} onNote={(t) => { setErr(null); setNote(t); }} />
+            </div>
+          ) : null}
           {write ? <Relink paper={paper} cohortId={filters.cohort} actions={actions} /> : null}
           {write ? <OfflineCases userId={paper.userId} cohortId={filters.cohort} actions={actions} after={() => router.refresh()} /> : null}
         </div>
@@ -243,18 +255,23 @@ export function PaperReview({ paper, list, filters, query, write, actions: given
       >
         {write && decidable(paper) ? (
           <>
+            {paper.status !== "submitted" && paper.status !== "under_review" ? (
+              <button type="button" className={btn.quiet} disabled={busy !== null} onClick={() => void decide("take_back")}>
+                {busy === "take_back" ? "Taking back" : "Take back the decision"}
+              </button>
+            ) : null}
             <label className="sr-only" htmlFor="paper-note">
               Note for the student
             </label>
             <input id="paper-note" type="text" value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} placeholder="Note for the student" className={cn(control, "w-full sm:w-72")} />
             <button type="button" className={btn.primary} disabled={busy !== null} onClick={() => void decide("approve")}>
-              {busy === "approve" ? "Accepting" : "Accept"}
+              {busy === "approve" ? "Accepting" : DECIDE.accept}
             </button>
             <button type="button" className={btn.quiet} disabled={busy !== null} onClick={() => void decide("changes")}>
-              {busy === "changes" ? "Sending" : "Ask for changes"}
+              {busy === "changes" ? "Sending back" : DECIDE.sendBack}
             </button>
             <button type="button" className={btn.danger} disabled={busy !== null} onClick={() => void decide("reject")}>
-              {busy === "reject" ? "Saving" : "Not accepted"}
+              {busy === "reject" ? "Saving" : DECIDE.refuse}
             </button>
           </>
         ) : null}

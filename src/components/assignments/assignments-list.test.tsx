@@ -42,7 +42,7 @@ describe("the Assignments block", () => {
     const four = [item("Shut", { closed: true }), item("A"), item("B"), item("C"), item("Sent", { group: "sent" }), item("New mark", { group: "checked" }), item("Old mark", { group: "checked" })];
     const { container, unmount } = render(<AssignmentsList items={four} tasks={{}} viewerId="u" />);
     expect([...container.querySelectorAll("li")].map((l) => l.textContent)).toEqual([expect.stringContaining("A"), expect.stringContaining("B"), expect.stringContaining("New mark")]);
-    expect(screen.getByRole("link", { name: "4 more assignments" }).getAttribute("href")).toBe("/assignments");
+    expect(screen.getByRole("link", { name: "4 more tasks" }).getAttribute("href")).toBe("/assignments");
     unmount();
     expect(render(<AssignmentsList items={[item("Sent", { group: "sent" })]} tasks={{}} viewerId="u" />).container).toBeEmptyDOMElement();
   });

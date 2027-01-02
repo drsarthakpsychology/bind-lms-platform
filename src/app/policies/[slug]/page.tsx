@@ -8,7 +8,7 @@ import remarkGfm from "remark-gfm";
 import { getPolicies, getPolicy } from "@/lib/policies";
 import { PolicyLayout } from "@/components/policies/policy-layout";
 import { policyMdxComponents } from "@/components/policies/policy-mdx";
-import { SiteFooter } from "@/components/site/site-footer";
+import { PlainPage, siteView } from "@/components/front/plain-page";
 import { LEGAL } from "@/lib/legal-constants";
 
 export const revalidate = 3600;
@@ -42,7 +42,7 @@ export default async function PolicyPage({
   if (!policy) notFound();
 
   return (
-    <div className="flex min-h-dvh flex-col bg-surface-1">
+    <PlainPage v={await siteView()} path="/policies">
       <JsonLd
         nodes={[
           webPageNode({
@@ -64,7 +64,6 @@ export default async function PolicyPage({
           options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
         />
       </PolicyLayout>
-      <SiteFooter />
-    </div>
+    </PlainPage>
   );
 }

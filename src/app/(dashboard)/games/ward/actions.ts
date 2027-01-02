@@ -32,7 +32,7 @@ function soloOut(t: WardToken, c: Campaign, st: WardState): Extract<WardSolo, { 
 export async function startWardSolo(campaign: string): Promise<WardSolo> {
   const user = await currentUser();
   const c = id.safeParse(campaign).success ? campaignById(campaign) : undefined;
-  if (!user) return { ok: false, error: "Please sign in again." };
+  if (!user) return { ok: false, error: "Please log in again." };
   if (!c) return { ok: false, error: FAIL };
   return soloOut({ u: user.id, run: newRun(), c: c.id, ch: [] }, c, startState(c));
 }
@@ -44,7 +44,7 @@ export async function startWardSolo(campaign: string): Promise<WardSolo> {
  */
 export async function resumeWardSolo(input: { token?: string; campaign?: string; choices?: string[] }): Promise<WardSolo> {
   const user = await currentUser();
-  if (!user) return { ok: false, error: "Please sign in again." };
+  if (!user) return { ok: false, error: "Please log in again." };
   if (typeof input?.token === "string") {
     const t = verify<WardToken>(input.token);
     const s = soloState(t, user.id);
@@ -66,7 +66,7 @@ export async function resumeWardSolo(input: { token?: string; campaign?: string;
 export async function pickWardSolo(input: { token: string; option: string }): Promise<WardSolo> {
   const parsed = z.object({ token: z.string().min(10).max(3000), option: z.string().min(1).max(4) }).safeParse(input);
   const user = await currentUser();
-  if (!user) return { ok: false, error: "Please sign in again." };
+  if (!user) return { ok: false, error: "Please log in again." };
   const t = parsed.success ? verify<WardToken>(parsed.data.token) : null;
   const s = soloState(t, user.id);
   if (!parsed.success || !t || !s || s.st.done) return { ok: false, error: FAIL };
@@ -207,14 +207,14 @@ export async function wardTeamView(teamId: string): Promise<WardTeamView | null>
 export async function createWardTeam(campaign: string): Promise<{ ok: true; teamId: string } | { ok: false; reason: string }> {
   const user = await currentUser();
   const c = campaignById(campaign);
-  if (!user || !c) return { ok: false, reason: "Sign in again, then try." };
+  if (!user || !c) return { ok: false, reason: "Log in again, then try." };
   const t = await createTeam("ward", c.id, user.id, startState(c) as unknown as Record<string, unknown>);
   return t ? { ok: true, teamId: t.id } : { ok: false, reason: "Team play isn't switched on yet. Play solo for now." };
 }
 
 export async function joinWardTeam(code: string) {
   const user = await currentUser();
-  if (!user) return { ok: false as const, reason: "Sign in again, then try." };
+  if (!user) return { ok: false as const, reason: "Log in again, then try." };
   return joinTeam("ward", normaliseCode(code), user.id);
 }
 

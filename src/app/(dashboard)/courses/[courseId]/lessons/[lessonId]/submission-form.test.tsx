@@ -67,15 +67,15 @@ describe("SubmissionForm, changing sent work", () => {
   });
 });
 
-describe("SubmissionForm, signed out while writing", () => {
+describe("SubmissionForm, logged out while writing", () => {
   it("says so plainly and keeps the typed note and the picked file", async () => {
-    prepare.mockResolvedValueOnce({ ok: false, error: "You were signed out. Copy your answer, then sign in again." });
+    prepare.mockResolvedValueOnce({ ok: false, error: "You were logged out. Copy your answer, then log in again." });
     const { container } = render(<SubmissionForm viewerId="u1" assignmentId="a1" dueAt={null} allowLate maxFiles={3} maxFileMb={25} existing={null} />);
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(["x"], "answer.pdf", { type: "application/pdf" })] } });
     fireEvent.change(screen.getByLabelText(/Add a note/), { target: { value: "My long answer" } });
-    fireEvent.click(screen.getByRole("button", { name: /Submit assignment/ }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("You were signed out. Copy your answer");
+    fireEvent.click(screen.getByRole("button", { name: /Submit/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("You were logged out. Copy your answer");
     expect(screen.getByLabelText(/Add a note/)).toHaveValue("My long answer");
     expect(screen.getByText("answer.pdf")).toBeInTheDocument();
     expect(submitFiles).not.toHaveBeenCalled();

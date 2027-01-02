@@ -15,6 +15,7 @@ import { quietUserIds } from "@/lib/cohorts/joining";
  *   task-due:<assignmentId>                 due now
  *   task-redo:<submissionId>:<redo_count>   "Do it again", with the note
  *   task-ok:<submissionId>                  accepted
+ *   task-no:<submissionId>:<redo_count>     not accepted, with the reason
  *   task-nudge:<lessonId>:<day>             "remind those who have not sent", once a day
  * The automatic ones (a task went live, due tomorrow, due now) skip students
  * whose every batch is marked ended. Notices a person causes (a review, the
@@ -112,9 +113,9 @@ async function stillRunning(userIds: string[]): Promise<string[]> {
   return quiet.size ? userIds.filter((u) => !quiet.has(u)) : userIds;
 }
 
-async function send(key: string, userIds: string[], title: string, html: string, sentBy: string | null = null): Promise<TaskNoticeResult> {
+async function send(key: string, userIds: string[], title: string, html: string, link: string, sentBy: string | null = null): Promise<TaskNoticeResult> {
   if (!userIds.length) return { sent: 0, skipped: "nobody to tell" };
-  const res = await sendNotifications({ userIds, title, html, type: "message", sentBy, batchId: batchIdFor(key) });
+  const res = await sendNotifications({ userIds, title, html, type: "message", sentBy, batchId: batchIdFor(key), link });
   if (res.error) return { sent: res.created, error: res.error };
   return { sent: res.created, ...(res.alreadySent ? { skipped: "already sent" } : {}) };
 }
@@ -134,7 +135,7 @@ export async function notifyTaskLive(assignmentId: string): Promise<TaskNoticeRe
     const lecture = (await readLectures([task.lessonId])).get(task.lessonId);
     if (!lecture?.open) return { sent: 0, skipped: "lecture is not open to students" };
     const roster = await loadTaskRosterAll(task.lessonId);
-    return await send(`task-new:${task.id}`, await stillRunning(roster.map((s) => s.id)), `New task for ${lecture.title}`, body(`There is a new task for ${lecture.title}.`, lecture));
+    return await send(`task-new:${task.id}`, await stillRunning(roster.map((s) => s.id)), `New task for ${lecture.title}`, body(`There is a new task for ${lecture.title}.`, lecture), taskLink(lecture));
   } catch (e) {
     return fail(e);
   }
@@ -157,6 +158,22 @@ async function lectureOfSubmission(sub: SubmissionRow): Promise<Lecture | null> 
   return (await readLectures([tasks[0].lessonId])).get(tasks[0].lessonId) ?? null;
 }
 
+/** A hand-in was not accepted: tell the student kindly, with the reason. Once (again only when it was opened again in between). */
+export async function notifyTaskRejected(submissionId: string): Promise<TaskNoticeResult> {
+  try {
+    const sub = await readSubmission(submissionId);
+    if (!sub) return { sent: 0, skipped: "no such hand-in" };
+    if (sub.status !== "rejected") return { sent: 0, skipped: "not turned down" };
+    const lecture = await lectureOfSubmission(sub);
+    if (!lecture) return { sent: 0, skipped: "no such task" };
+    const note = sub.feedback?.trim();
+    const html = `<p>${esc(`Thank you for your work on ${lecture.title}. This time we could not accept it.`)}</p>${note ? `<p>${esc(note.slice(0, 1000))}</p>` : ""}<p>Is something not clear? Write to us, we are glad to help.</p><p><a href="${taskLink(lecture)}">Open your task</a></p>`;
+    return await send(`task-no:${sub.id}:${sub.redo_count}`, [sub.user_id], `About your task for ${lecture.title}`, html, taskLink(lecture));
+  } catch (e) {
+    return fail(e);
+  }
+}
+
 /** A reviewer asked this student to do it again (status redo): tell them, with the note. Once per redo. */
 export async function notifyTaskRedo(submissionId: string): Promise<TaskNoticeResult> {
   try {
@@ -167,7 +184,7 @@ export async function notifyTaskRedo(submissionId: string): Promise<TaskNoticeRe
     if (!lecture) return { sent: 0, skipped: "no such task" };
     const note = sub.feedback?.trim();
     const html = `<p>${esc(`Please do your task for ${lecture.title} again.`)}</p>${note ? `<p>${esc(note.slice(0, 1000))}</p>` : ""}<p><a href="${taskLink(lecture)}">Open your task</a></p>`;
-    return await send(`task-redo:${sub.id}:${sub.redo_count}`, [sub.user_id], `Please do your task for ${lecture.title} again`, html);
+    return await send(`task-redo:${sub.id}:${sub.redo_count}`, [sub.user_id], `Please do your task for ${lecture.title} again`, html, taskLink(lecture));
   } catch (e) {
     return fail(e);
   }
@@ -181,7 +198,7 @@ export async function notifyTaskAccepted(submissionId: string): Promise<TaskNoti
     if (sub.status !== "approved") return { sent: 0, skipped: "not accepted" };
     const lecture = await lectureOfSubmission(sub);
     if (!lecture) return { sent: 0, skipped: "no such task" };
-    return await send(`task-ok:${sub.id}`, [sub.user_id], `Your task for ${lecture.title} is accepted`, body(`Your task for ${lecture.title} is accepted. Well done.`, lecture, "See your task"));
+    return await send(`task-ok:${sub.id}`, [sub.user_id], `Your task for ${lecture.title} is accepted`, body(`Your task for ${lecture.title} is accepted. Well done.`, lecture, "See your task"), taskLink(lecture));
   } catch (e) {
     return fail(e);
   }
@@ -198,7 +215,7 @@ export async function remindNotSent(lessonId: string, sentBy: string | null = nu
     if (!lecture?.open) return { sent: 0, skipped: "lecture is not open to students" };
     const [roster, sent] = await Promise.all([loadTaskRosterAll(lessonId), sentIds(task.id)]);
     const todo = roster.filter((s) => !sent.has(s.id)).map((s) => s.id);
-    return await send(`task-nudge:${lessonId}:${istDay(now)}`, todo, `Your task for ${lecture.title} is waiting`, body(`You have not sent your task for ${lecture.title} yet.`, lecture), sentBy);
+    return await send(`task-nudge:${lessonId}:${istDay(now)}`, todo, `Your task for ${lecture.title} is waiting`, body(`You have not sent your task for ${lecture.title} yet.`, lecture), taskLink(lecture), sentBy);
   } catch (e) {
     return fail(e);
   }
@@ -236,8 +253,8 @@ export async function runTaskReminders(now: Date = new Date()): Promise<TaskRemi
       const todo = await stillRunning(roster.filter((s) => !sent.has(s.id)).map((s) => s.id));
       const res =
         window === "soon"
-          ? await send(`task-soon:${t.id}`, todo, `Your task for ${lecture.title} is due tomorrow`, body(`Your task for ${lecture.title} is due tomorrow.`, lecture))
-          : await send(`task-due:${t.id}`, todo, `Your task for ${lecture.title} is due now`, body(`Your task for ${lecture.title} is due now.`, lecture));
+          ? await send(`task-soon:${t.id}`, todo, `Your task for ${lecture.title} is due tomorrow`, body(`Your task for ${lecture.title} is due tomorrow.`, lecture), taskLink(lecture))
+          : await send(`task-due:${t.id}`, todo, `Your task for ${lecture.title} is due now`, body(`Your task for ${lecture.title} is due now.`, lecture), taskLink(lecture));
       if (res.error) report.errors.push(`${t.id}: ${res.error}`);
       report.sent += res.sent;
       report[window] += res.sent ? 1 : 0;

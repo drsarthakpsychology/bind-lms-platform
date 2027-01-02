@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
 import { isAdminLike } from "@/lib/auth/guards";
 import { loadMyCohorts } from "@/lib/cohorts/access";
 import { loadDoubt } from "@/lib/doubts/data";
+import { doubtsClosed } from "@/lib/doubts/gate";
 import { DoubtThreadView } from "../doubts-ui";
 import { backLinkClass } from "@/components/design-system/back-link";
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
@@ -25,6 +26,7 @@ export default async function DoubtPage({ params }: { params: Promise<{ id: stri
   if (session.status !== "ok") return leaveWithoutSession(session);
   // Same rule as the board (../page.tsx): a View Admin reads every thread the board lists.
   const isAdmin = isAdminLike(session.profile);
+  if (!isAdmin && (await doubtsClosed(session.profile, id))) redirect("/dashboard?off=1");
   const cohorts = await loadMyCohorts(session.profile.id);
   const thread = await loadDoubt(id, { userId: session.profile.id, isAdmin, cohortIds: cohorts.map((c) => c.id) });
   if (!thread) notFound();

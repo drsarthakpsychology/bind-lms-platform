@@ -9,6 +9,7 @@ import { withTries, type Picked } from "@/lecture/handin";
 import { putPaper } from "./paper-road";
 import { dateLabel } from "./logic";
 import { noDash } from "./plan";
+import { readEarlier } from "./requests";
 
 /**
  * OPD case papers: one PDF per case (and an MMCQ paper when the cohort asks
@@ -74,6 +75,7 @@ export function readCase(v: unknown): W.ClinicOpdCase | null {
     history: arr(r.history)
       .map(readPaper)
       .filter((x): x is W.ClinicOpdPaper => !!x),
+    ...readEarlier(r.earlier),
   };
 }
 

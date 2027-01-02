@@ -24,7 +24,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
   const ov = await loadOverview(cohort);
   if (!ov.ok || !ov.data.cohortId) {
     return (
-      <AdminPage title="Sessions">
+      <AdminPage title="Teaching">
         {ov.ok ? <p className="type-small text-muted-foreground">Make a batch first.</p> : <ClinicLoadError res={ov} what="the timetable" href="/admin/clinic/timetable" />}
       </AdminPage>
     );
@@ -35,7 +35,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
   const actions = { saveSlot, deleteSlot, apply: applyTimetable, preview: previewTimetable, addSession, patchSession, saveNote: saveDayNote, removeSession, stopRepeating };
   const tabHref = (v: string) => `/admin/clinic/timetable?cohort=${cohortId}&view=${v}&from=${from}`;
   return (
-    <AdminPage title="Sessions" actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/timetable?cohort=${id}&view=${view}`} />}>
+    <AdminPage title="Teaching" actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/timetable?cohort=${id}&view=${view}`} />}>
       <ViewTabs
         label="Timetable views"
         current={view}

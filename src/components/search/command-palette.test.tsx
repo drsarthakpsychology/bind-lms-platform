@@ -41,6 +41,16 @@ describe("CommandPalette", () => {
     expect(push).toHaveBeenCalledWith("/p6");
   });
 
+  it("has a Call link, with the number, beside a student who has one", () => {
+    const student = (id: string, mobile?: string): PaletteEntry => ({ id, label: `Student ${id}`, href: `/admin/students/${id}`, group: "Students", ...(mobile ? { mobile } : {}) });
+    render(<CommandPalette admin entries={[student("one", "9000000001"), student("two")]} />);
+    act(() => void window.dispatchEvent(new Event("plms:open-search")));
+    fireEvent.change(screen.getByRole("combobox", { name: "Search" }), { target: { value: "student" } });
+    expect(screen.getAllByRole("option")).toHaveLength(2);
+    const calls = screen.getAllByRole("link", { name: /^Call/ });
+    expect(calls.map((c) => [c.getAttribute("href"), c.textContent?.trim()])).toEqual([["tel:+919000000001", "+91 9000000001"]]);
+  });
+
   it("adds the server's lectures after typing stops, and remembers the search", async () => {
     vi.useFakeTimers();
     try {

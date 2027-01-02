@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 const schema = z.object({ stage: z.string().max(30) });
 
 /** POST /api/app/v1/admin/people/:key/stage: move to a pipeline stage (the website's setStage; super admin only). */
-export const POST = appRoute<{ key: string }>({ auth: "superAdmin" }, async ({ user, params, body, limitWrite }): Promise<PersonSaved> => {
+export const POST = appRoute<{ key: string }>({ auth: "superAdmin", once: true }, async ({ user, params, body, limitWrite }): Promise<PersonSaved> => {
   const email = emailOfKey(params.key);
   const { stage } = await body(schema, 512);
   await limitWrite(`app:people:${user.profile.id}`, 120);

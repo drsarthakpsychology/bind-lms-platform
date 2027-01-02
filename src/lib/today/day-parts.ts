@@ -26,7 +26,7 @@ type Did = { message: string; undo: DayUndo };
 type Door<K extends TodayDecideBody["door"]> = Extract<TodayDecideBody, { door: K }>;
 
 export async function giveSeat(db: Db, b: Door<"seat">, actor: string, now: number): Promise<Did> {
-  const r = await giveFreeSeat(db, { cohortId: b.cohortId, date: b.date, batch: b.batch, userIds: [b.userId], ...(b.instead ? { instead: { [b.userId]: b.instead } } : {}) }, actor, now);
+  const r = await giveFreeSeat(db, { cohortId: b.cohortId, date: b.date, batch: b.batch, userIds: [b.userId, ...(b.others ?? [])], ...(b.instead || b.swaps ? { instead: { ...(b.instead ? { [b.userId]: b.instead } : {}), ...b.swaps } } : {}) }, actor, now);
   return { message: r.message, undo: { door: "day", part: "seat", cohortId: b.cohortId, undo: r.undo } };
 }
 

@@ -8,7 +8,8 @@ import { findPatientDetails, patientDetailsMessage } from "@/lib/privacy/patient
 import { stripMarkup } from "@/lib/sanitize";
 import { minutesPresent } from "./attendance";
 import { assertSandbox, must, type Db } from "./data";
-import { opdPeople } from "./day-life";
+import { canMarkReached, opdPeople } from "./day-life";
+import { goneFrom } from "./opd-days";
 import { earlyLeaveMap } from "./leave";
 import { keepBack, wasTakenBack } from "./leave-backs";
 import { LEAVE_UNDO_MS, leaveUndoUntil } from "./leave-undo";
@@ -18,7 +19,7 @@ import { isOpdKind } from "./scannable";
 import { clockAt } from "./scan-flow";
 import { batchOfKind, toSession } from "./timetable";
 import { scanGate, sessionTimes, trackingOf } from "./tracking";
-import { instant } from "./time";
+import { instant, localDate } from "./time";
 import type { LeaveRow, SessionRow } from "./types";
 
 /**
@@ -233,8 +234,11 @@ export async function liveDay(db: Db, live: ClinicLiveAttendance, now: number): 
   const s = live.session;
   const batch = batchOfKind(s.kind);
   if (batch) {
-    const [o, on] = await Promise.all([opdPeople(db, s.cohortIds, s.date, batch), papersFirstOn(db, s.cohortIds)]);
-    return { dayReady: o.ready, papersFirst: on.size > 0, people: o.people };
+    const [o, on, mark] = await Promise.all([opdPeople(db, s.cohortIds, s.date, batch), papersFirstOn(db, s.cohortIds), s.date === localDate(now) ? canMarkReached(db).catch(() => true) : true]);
+    const gone = s.date <= localDate(now) || s.status === "cancelled" ? await goneFrom(db, s.cohortIds, s.date, s.date).catch(() => []) : [];
+    const still = new Set(live.rows.map((r) => r.userId));
+    const left = gone.filter((g) => g.batch === batch && !still.has(g.userId)).map(({ userId, name, to }) => ({ userId, name, to }));
+    return { dayReady: o.ready, papersFirst: on.size > 0, people: o.people, ...(mark ? {} : { reachedOff: true as const }), ...(left.length ? { gone: left } : {}) };
   }
   const r = (await db.from("clinic_session_leaves").select("*").eq("session_id", s.id)) as Res<LeavingRow[]>;
   if (r.error && tableMissing(r.error)) return { dayReady: false, papersFirst: false, people: {} };

@@ -2,17 +2,19 @@ import { useIsFocused } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
-import type { TodayDone, TodayKind } from "@/api/contract-today";
+import type { TodayKind } from "@/api/contract-today";
 import { messageOf } from "@/api/errors";
 import { matchesPerson } from "@/admin/find";
+import { useDone } from "@/next/api/records";
 import { useOtherTalks } from "@/next/messages/waits";
-import { bringBack, takeBackDone, useTodayNow, type Card, type TodayData } from "@/next/api/today";
-import { Badge, Confirm, Empty, FilterButton, Group, Load, Notice, open, Options, Panel, Picker, Quiet, Row, say, Screen, Search, Showing, Skeleton, SwipeRow, T, Tabs } from "@/next/kit";
+import { bringBack, useTodayNow, type Card, type TodayData } from "@/next/api/today";
+import { Badge, Empty, FilterButton, Group, Load, Notice, open, Options, Panel, Picker, Quiet, Row, say, Screen, Search, Showing, Skeleton, SwipeRow, T, Tabs } from "@/next/kit";
 import { timeWords } from "@/next/kit/date";
 import { LaterRows, paperId } from "./decide";
 import { Grouped } from "./groups";
 import { placeStore } from "./place";
-import { cap, clockOf, dayOf, firstName, KIND, KINDS, kindTitle, lineOf, missingLine, near, plural } from "./words";
+import { RecordRow } from "./record";
+import { cap, clockOf, dayOf, firstName, groupOf, KIND, KINDS, kindTitle, lineOf, missingLine, near, plural } from "./words";
 
 export type Tab = "waiting" | "later" | "done";
 /** Shorter lists are read, not searched. */
@@ -25,23 +27,23 @@ const MANY: Partial<Record<TodayKind, { title: string; sub: string; to: string }
 };
 
 /**
- * The list of all that waits, most urgent first, with what he put off and what he answered today. A press opens exactly
+ * The list of all that waits, most urgent first, with what he put off and, for 30 days, what was decided. A press opens exactly
  * that one; after the answer he is here again, at the same place. `kind` and `top` belong to the page (queue.tsx).
  */
-export function WaitList({ kind, setKind, tab: first, top }: { kind: TodayKind | null; setKind: (k: TodayKind | null) => void; tab: Tab; top: React.ReactNode }) {
+export function WaitList({ kind, setKind, tab: first, top, batch: picked }: { /** From a notice: this batch is picked. */ batch?: string; kind: TodayKind | null; setKind: (k: TodayKind | null) => void; tab: Tab; top: React.ReactNode }) {
   const q = useTodayNow();
   const [tab, setTab] = React.useState<Tab>(first);
   const [text, setText] = React.useState("");
-  const [batch, setBatch] = React.useState<string | null>(null);
+  const [wish, setBatch] = React.useState<string | null>(picked ?? null);
   const [pick, setPick] = React.useState(false);
   const [more, setMore] = React.useState<Card | null>(null);
-  const [back, setBack] = React.useState<TodayDone | null>(null);
   const talks = useOtherTalks();
   const front = useIsFocused();
   // He chooses from the list now: no "4 left" over the other tabs.
   React.useEffect(() => {
     if (front) placeStore.set({ kind: null, key: null, inside: false });
   }, [front]);
+  const past = useDone(tab === "done");
   const d = q.data;
   if (!d)
     return (
@@ -51,6 +53,8 @@ export function WaitList({ kind, setKind, tab: first, top }: { kind: TodayKind |
         </Load>
       </Screen>
     );
+  // A notice can name a batch that is not on this list any more: then all stand here.
+  const batch = wish && d.batches.some((b) => b.id === wish) ? wish : null;
   const find = text.trim().toLowerCase();
   const fits = (who: { name: string | null; roll: string | null } | null, words: string) => !find || matchesPerson({ name: who?.name, roll: who?.roll }, text) || words.toLowerCase().includes(find);
   const here = (tab === "later" ? d.later : d.cards).filter((c) => (!kind || c.kind === kind) && (!batch || c.batch?.id === batch));
@@ -59,13 +63,14 @@ export function WaitList({ kind, setKind, tab: first, top }: { kind: TodayKind |
     const l = lineOf(c, d);
     return fits(c.who, `${l.title} ${l.kind} ${l.words}`);
   });
-  const done = d.done.items.filter((x) => (!kind || x.kind === kind) && fits(x.who, kindTitle(x.kind)));
+  const answered = past.data ?? [];
+  const done = answered.filter((x) => (!kind || x.kind === kind) && fits(x.who, `${x.title} ${x.what ?? ""} ${x.word} ${x.line ?? ""}`));
   const n = d.counts.waiting;
   const on = Number(!!kind) + Number(!!batch);
   const batchName = d.batches.find((b) => b.id === batch)?.name ?? "";
   const clear = () => (setKind(null), setBatch(null));
   const many = kind && tab === "waiting" && cards.length > 1 ? MANY[kind] : undefined;
-  const all = tab === "done" ? d.done.items.length : tab === "later" ? d.later.length : d.cards.length;
+  const all = tab === "done" ? answered.length : tab === "later" ? d.later.length : d.cards.length;
   const head = (
     <View style={{ gap: 12 }}>
       {tab === "waiting" && n > 1 ? top : null}
@@ -73,7 +78,7 @@ export function WaitList({ kind, setKind, tab: first, top }: { kind: TodayKind |
         items={[
           { id: "waiting", title: "Waiting", count: n || undefined },
           { id: "later", title: "Put off", count: d.later.length || undefined },
-          { id: "done", title: "Done today", count: d.done.count || undefined },
+          { id: "done", title: "Done" },
         ]}
         on={tab}
         onChange={(t) => setTab(t as Tab)}
@@ -103,17 +108,23 @@ export function WaitList({ kind, setKind, tab: first, top }: { kind: TodayKind |
   ) : tab === "later" ? (
     <Empty title="Nothing is put off">What you put off with Later stands here until it comes back.</Empty>
   ) : tab === "done" ? (
-    <Empty title="Nothing answered yet today">Your answers stand here, and you can take one back.</Empty>
+    <Empty title="Nothing decided yet">What you decide stands here for 30 days.</Empty>
   ) : (
     <Empty title="Nothing waits for you">Papers, leaves and calls come here by themselves.</Empty>
   );
   const canLater = (c: Card) => d.laterReady && c.actions.length > 0 && c.later.length > 0;
   return (
     <>
-      <Screen testID="all-waiting" title={n === 1 ? "1 thing waits" : n ? `${n} things wait` : "Nothing waits"} back="/admin/home" onRefresh={() => q.refetch()}>
+      <Screen testID="all-waiting" title="All that waits" back="/admin/home" onRefresh={() => (tab === "done" ? past.refetch() : q.refetch())}>
         {head}
         {tab === "done" ? (
-          done.length ? <Grouped key="done" data={done} keyOf={(x) => `${x.key}${x.at}`} row={(x) => <DoneRow x={x} onBack={() => setBack(x)} />} /> : nothing
+          past.data ? (
+            done.length ? <Grouped key="done" data={done} keyOf={(x) => x.key} group={(x) => groupOf(x.at ?? x.askedAt, d.today)} row={(x) => <RecordRow r={x} by />} /> : nothing
+          ) : (
+            <Load q={past} what="what is done" skeleton={<Skeleton kind="rows" n={6} />}>
+              {() => null}
+            </Load>
+          )
         ) : cards.length ? (
           <Grouped
             key={tab}
@@ -136,13 +147,13 @@ export function WaitList({ kind, setKind, tab: first, top }: { kind: TodayKind |
         {tab === "waiting" && d.cut && !on && !find ? <T tone="soft">{`${d.cut} more come here when these are answered.`}</T> : null}
         {tab === "waiting" && !on && !find && talks ? (
           <Group title="In Messages">
-            <Row icon="message" title={plural(talks, "more waits for an answer", "more wait for an answer")} sub="Doubts, emails and team messages" to="/admin/messages?show=all" testID="to-messages" />
+            <Row icon="message" title="Questions to answer" sub="Doubts, emails and team messages" to="/admin/messages?show=all" testID="to-messages" />
           </Group>
         ) : null}
       </Screen>
       <Panel open={pick} onClose={() => setPick(false)} title="Show only" testID="kind-panel">
         <Options
-          items={KINDS.filter((k) => (tab === "waiting" ? d.counts.byKind[k] : (tab === "later" ? d.later : d.done.items).some((c) => c.kind === k))).map((k) => ({
+          items={KINDS.filter((k) => (tab === "waiting" ? d.counts.byKind[k] : (tab === "later" ? d.later : answered).some((c) => c.kind === k))).map((k) => ({
             icon: k === kind ? "check" : KIND[k].icon,
             title: kindTitle(k),
             sub: tab === "waiting" ? plural(d.counts.byKind[k]!, "waits", "wait") : undefined,
@@ -156,25 +167,6 @@ export function WaitList({ kind, setKind, tab: first, top }: { kind: TodayKind |
         {d.batches.length > 1 && !d.cohortId && tab !== "done" ? <Picker label="Batch" value={batch ?? "all"} options={[{ id: "all", title: "All batches" }, ...d.batches.map((b) => ({ id: b.id, title: b.name }))]} onChange={(id) => (setBatch(id === "all" ? null : id), setPick(false))} testID="wait-batch" /> : null}
       </Panel>
       <MoreOf c={more} d={d} canLater={more ? canLater(more) : false} onClose={() => setMore(null)} />
-      <Confirm
-        open={!!back}
-        onClose={() => setBack(null)}
-        title="Take this back?"
-        yes="Take it back"
-        onYes={() =>
-          back
-            ? takeBackDone(back).then(
-                () => say("Taken back. It waits for you again."),
-                (e: unknown) => {
-                  say(messageOf(e));
-                  throw e;
-                },
-              )
-            : undefined
-        }
-      >
-        {back?.takeBack?.tells ? `${firstName(back.who?.name)} knows your answer already and is told that it changed.` : "Nobody is told. It waits for you again."}
-      </Confirm>
     </>
   );
 }
@@ -232,23 +224,5 @@ function MoreOf({ c, d, canLater, onClose }: { c: Card | null; d: TodayData; can
       {canLater ? <LaterRows c={x} today={d.today} onDone={onClose} /> : null}
       {who ? <Row icon="me" title={`Open ${firstName(who.name)}’s page`} grow={false} onPress={() => (onClose(), open(`/admin/student/${encodeURIComponent(who.userId)}`))} testID="line-student" /> : null}
     </Panel>
-  );
-}
-
-function DoneRow({ x, onBack }: { x: TodayDone; onBack: () => void }) {
-  return (
-    <Row
-      icon={x.yes ? "check" : "undo"}
-      tone={x.yes ? "good" : "soft"}
-      title={x.who?.name ?? cap(KIND[x.kind].one)}
-      sub={`${cap(KIND[x.kind].one)}, ${x.yes ? "yes" : "no"} at ${timeWords(clockOf(x.at))}`}
-      end={
-        x.takeBack ? (
-          <Quiet needsNet onPress={onBack} label={`Take back: ${x.who?.name ?? KIND[x.kind].one}`}>
-            Take back
-          </Quiet>
-        ) : undefined
-      }
-    />
   );
 }

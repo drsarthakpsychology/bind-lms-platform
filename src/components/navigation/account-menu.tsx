@@ -82,7 +82,7 @@ export function AccountMenu({
         <div className="flex items-center gap-3 pb-3">
           <Avatar email={email} />
           <span className="min-w-0">
-            <MiddleTruncate text={email ?? "Signed in"} className="text-sm font-bold" />
+            <MiddleTruncate text={email ?? "Logged in"} className="text-sm font-bold" />
             <span className="block text-caption capitalize text-muted-foreground">{role}</span>
           </span>
         </div>
@@ -125,7 +125,7 @@ export function AccountMenu({
           <DropdownMenuLabel className="flex items-center gap-3 px-2 py-2">
             <Avatar email={email} />
             <span className="min-w-0">
-              <MiddleTruncate text={email ?? "Signed in"} className="text-sm font-bold" />
+              <MiddleTruncate text={email ?? "Logged in"} className="text-sm font-bold" />
               <span className="block text-caption capitalize text-muted-foreground">{role}</span>
             </span>
           </DropdownMenuLabel>

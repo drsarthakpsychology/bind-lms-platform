@@ -11,6 +11,8 @@ import { NumberDecision } from "@/components/profile-number/number-decision";
 import { numberAskIn } from "@/lib/profile-number/store";
 import { createAdminClient } from "@/lib/supabase/server";
 import { AdminPage, Status, Tag, link } from "../../_v2/kit";
+import { concernNotes } from "@/lib/doubts/notes";
+import { ConcernTools } from "../concern-tools";
 import { DoubtAnswer } from "../doubt-answer";
 
 export const metadata: Metadata = { title: "Doubt" };
@@ -51,6 +53,7 @@ export default async function AdminDoubtPage({ params, searchParams }: { params:
   const href = (x: string | null) => (x ? `/admin/doubts/${x}${keep}` : null);
   const cohortName = thread.cohortId ? (((await createAdminClient().from("cohorts").select("name").eq("id", thread.cohortId).maybeSingle()).data?.name as string | undefined) ?? "Batch") : null;
   const concern = thread.kind === "complaint";
+  const [asksNumber, notes] = concern ? await Promise.all([isSuperAdmin(me) ? numberAskIn(id) : null, concernNotes(id, isSuperAdmin(me)).catch(() => null)]) : [null, null];
 
   return (
     <AdminPage
@@ -65,7 +68,7 @@ export default async function AdminDoubtPage({ params, searchParams }: { params:
             {thread.author}
             {cohortName ? ` · ${cohortName}` : ""} · {agoLabel(thread.createdAt)}
           </span>
-          <Status tone={thread.status === "solved" ? "ok" : thread.replies.length ? "quiet" : "warn"}>{thread.status === "solved" ? "Solved" : thread.status === "hidden" ? "Hidden" : thread.replies.length ? "Open" : "No answer yet"}</Status>
+          <Status tone={thread.status === "solved" ? "ok" : thread.replies.length ? "quiet" : "warn"}>{thread.closed ? "Closed" : thread.status === "solved" ? "Solved" : thread.status === "hidden" ? "Hidden" : thread.replies.length ? "Open" : "No answer yet"}</Status>
         </span>
       }
       actions={
@@ -74,7 +77,7 @@ export default async function AdminDoubtPage({ params, searchParams }: { params:
         </Link>
       }
     >
-      {concern && isSuperAdmin(me) && (await numberAskIn(id)) ? <NumberDecision doubtId={id} name={thread.author.split(/\s+/)[0] || "them"} /> : null}
+      {asksNumber ? <NumberDecision doubtId={id} name={thread.author.split(/\s+/)[0] || "them"} /> : null}
       <DoubtAnswer
         key={id}
         id={id}
@@ -86,6 +89,7 @@ export default async function AdminDoubtPage({ params, searchParams }: { params:
         replies={thread.replies.map((r) => ({ id: r.id, author: r.author, body: r.body, when: agoLabel(r.createdAt), solution: r.isSolution }))}
         canWrite={isSuperAdmin(me)}
         listHref={`/admin/doubts${keep}`}
+        tools={concern ? <ConcernTools key={id} id={id} viewerId={me.id} notes={notes?.ready ? { ...notes, notes: notes.notes.map((n) => ({ ...n, when: agoLabel(n.createdAt) })) } : null} canClose={isSuperAdmin(me) && thread.status === "open" && !asksNumber} listHref={`/admin/doubts${keep}`} /> : undefined}
         all={sp.all === "1"}
         others={byStudent(others).flat().map((d) => ({ id: d.id, canJoin: !concern && d.kind === "doubt", title: rowTitle(d), when: agoLabel(d.waitingSince ?? d.createdAt), href: href(d.id)! }))}
         author={thread.author}

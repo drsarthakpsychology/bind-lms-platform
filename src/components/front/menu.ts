@@ -37,5 +37,10 @@ const WHO_TO_SEE: Item = { href: "/free/help", word: "Who to see", ask: "Psychol
 const CHECK_IN: Item = { href: "/free", word: "Free self-checks", ask: "Check in with yourself. Then breathe.", line: "", next: "/free/help" };
 export const nextOf = (href: string): Item | undefined => (href === "/free/help" ? CHECK_IN : /^\/free(\/|$)/.test(href) ? WHO_TO_SEE : page(page(href)?.next ?? (href === "/waitlist" ? "/fees" : "")));
 
+/** Pages with one job of their own: whoever writes from there asks for help, not for a seat. */
+const CANNOT = "Hi VIBHA, I cannot log in. Please send me a link. My name is ";
+const HELP: Record<string, string> = { "/login": CANNOT, "/forgot-password": CANNOT, "/setup": CANNOT, "/set-password": CANNOT };
+const PLAIN = /^\/(verify|delete-account|policies|app|not-found)$/;
+
 /** What the WhatsApp button of a page writes. On /fees public/front/fee.js puts the chosen things in. */
-export const messageOf = (href: string, v: FrontView): string => page(href)?.wa ?? (href === "/fees" ? feeText(v.batch, [-1, -1, -1]) : seatText(v.batch));
+export const messageOf = (href: string, v: FrontView): string => page(href)?.wa ?? HELP[href] ?? (PLAIN.test(href) ? "Hi VIBHA, my question is: " : href === "/fees" ? feeText(v.batch, [-1, -1, -1]) : seatText(v.batch));

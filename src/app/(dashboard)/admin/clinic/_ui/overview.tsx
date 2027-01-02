@@ -6,8 +6,9 @@ import { KIND_LABEL, dayLong, timeRange } from "@/components/clinic/format";
 import type { ClinicAdminOverview, ClinicCohortRef, ClinicSession } from "@/lib/clinic/types";
 import { isOpdKind } from "@/lib/clinic/scannable";
 import { cn } from "@/lib/utils";
-import { Block, Empty, Rows, RowItem, Status, btn, nameLink, More } from "../../_v2/kit";
+import { Block, Empty, Rows, RowItem, Status, btn, nameLink } from "../../_v2/kit";
 import { StartButton, type ToolsApi } from "./attendance-tools";
+import { SessionRow } from "./session-row";
 import { StartBanner } from "./start-banner";
 import { DayControl, SessionActions, type SessionDayActions } from "./session-day";
 import { SessionQuickEdit, UndoProvider } from "./session-calendar";
@@ -78,7 +79,7 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
           </span>
         )} />
         {month ? <CalendarButton {...month} open={calendar?.open} /> : null}
-        {data.canWrite && actions && data.cohortId ? <AddSessionButton cohortId={data.cohortId} date={day >= data.today ? day : data.today} today={data.today} last={data.lastSession ?? null} add={actions.addSession} /> : null}
+        {data.canWrite && actions && data.cohortId ? <AddSessionButton cohortId={data.cohortId} date={day >= data.today ? day : data.today} today={data.today} last={data.lastSession ?? null} add={actions.addSession} quiet={Boolean(cur)} /> : null}
         {/* Blocks: OPD, requests and attendance are the tabs right above. */}
         <Link href={`/admin/clinic/opd-board${q}`} data-in-tabs className={btn.quiet}>
           OPD
@@ -97,7 +98,7 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
         <label htmlFor="clinic-find" className="sr-only">
           Find a student by name or roll number
         </label>
-        <input id="clinic-find" name="q" type="search" autoComplete="off" placeholder="Find a student: name or roll number" className="min-h-11 min-w-0 flex-1 rounded-md border border-[var(--ds-hairline)] bg-background px-3 type-body outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+        <input id="clinic-find" name="q" type="search" autoComplete="off" placeholder="Name or number" className="min-h-11 min-w-0 flex-1 rounded-md border border-[var(--ds-hairline)] bg-background px-3 type-body outline-none focus-visible:ring-2 focus-visible:ring-ring" />
         <button type="submit" className={btn.quiet}>
           Find
         </button>
@@ -136,11 +137,22 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
               const c = s.counts;
               const onItsDay = s.date === data.today;
               return (
-                <RowItem key={s.id}>
+                <SessionRow
+                  key={s.id}
+                  name={`${s.title || KIND_LABEL[s.kind]}, ${timeRange(s.start, s.end)}`}
+                  change={
+                    write ? (
+                      <>
+                        {calendar ? <SessionQuickEdit s={s} cohorts={data.cohorts} patch={write.patchSession} series={write.changeSeries} dayBase={base} /> : null}
+                        <SessionActions s={s} removable={s.removable} removeKeeps={s.removeKeeps ?? null} api={write} hideCancel={Boolean(calendar)} />
+                      </>
+                    ) : undefined
+                  }
+                >
                   <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <span className="flex min-w-0 flex-col gap-0.5">
                       <Link href={`/admin/clinic/session/${s.id}${q}`} className={cn(nameLink, "inline-flex min-h-11 items-center type-body lg:pointer-fine:min-h-0", off && "text-muted-foreground line-through")}>
-                        <span className="type-num">{timeRange(s.start, s.end)}</span>, {s.title || KIND_LABEL[s.kind]}
+                        <span><span className="type-num">{timeRange(s.start, s.end)}</span>, {s.title || KIND_LABEL[s.kind]}</span>
                       </Link>
                       <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{[KIND_LABEL[s.kind], s.place, s.onlineLink ? "Online" : null, repeatTag(s)].filter(Boolean).join(", ")}{cohortWords(s, data.cohorts)}</span>
                       {off ? (
@@ -161,7 +173,8 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
                         {!onItsDay || s.tracking?.state === "ended" ? null : s.tracking?.ready && s.tracking.state === "not_started" ? (
                           data.canWrite && track && s.tracking.canStart ? <StartButton sessionId={s.id} track={track} /> : null
                         ) : !isOpdKind(s.kind) ? (
-                          <Link href={`/admin/clinic/session/${s.id}/code${q}`} className={btn.ink}>
+                          /* Below 1280px the blue tile above opens this code already. */
+                          <Link href={`/admin/clinic/session/${s.id}/code${q}`} {...(s.id === cur?.id && curHref?.endsWith(`/code${q}`) ? { "data-on-tile": "" } : {})} className={btn.ink}>
                             <QrCode aria-hidden /> Show code
                           </Link>
                         ) : null}
@@ -171,13 +184,7 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
                       </span>
                     ) : null}
                   </div>
-                  {write ? (
-                    <ChangeSession>
-                      {calendar ? <SessionQuickEdit s={s} cohorts={data.cohorts} patch={write.patchSession} series={write.changeSeries} dayBase={base} /> : null}
-                      <SessionActions s={s} removable={s.removable} removeKeeps={s.removeKeeps ?? null} api={write} hideCancel={Boolean(calendar)} />
-                    </ChangeSession>
-                  ) : null}
-                </RowItem>
+                </SessionRow>
               );
             })}
           </Rows>
@@ -193,7 +200,7 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
             {next.map((s) => (
               <RowItem key={s.id}>
                 <Link href={`/admin/clinic/session/${s.id}${q}`} className={cn(nameLink, "inline-flex min-h-11 items-center gap-1 type-small lg:pointer-fine:min-h-0")}>
-                  <span className="type-num">{dayLong(s.date)}, {timeRange(s.start, s.end)}</span>, {s.title || KIND_LABEL[s.kind]}
+                  <span><span className="type-num">{dayLong(s.date)}, {timeRange(s.start, s.end)}</span>, {s.title || KIND_LABEL[s.kind]}</span>
                 </Link>
               </RowItem>
             ))}
@@ -205,12 +212,6 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
     </div>
     </UndoProvider>
   );
-}
-
-/** Edit, cancel and remove. Blocks: behind one line, so today's list shows who came and nothing is removed by a slip. */
-function ChangeSession({ children }: { children: React.ReactNode }) {
-  const body = <div className="flex min-w-0 flex-col gap-2">{children}</div>;
-  return <BlocksSwitch next={<More summary="Change this session" className="border-t-0 pt-0">{body}</More>} old={<div className="mt-3">{body}</div>} />;
 }
 
 /** How many came late across the day's sessions that are on. */

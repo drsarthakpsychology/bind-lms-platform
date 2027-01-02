@@ -235,14 +235,15 @@ export async function notifyCertificate(admin: SupabaseClient, input: { userId: 
 }
 
 /** Emails sent since the provider's day began (sent or delivered). */
-export async function emailsSentToday(admin: SupabaseClient, now = new Date()): Promise<number> {
-  const { count } = await admin
+export async function emailsSentToday(admin: SupabaseClient, now = new Date(), /** Only these. */ subject?: string): Promise<number> {
+  const all = admin
     .from("email_sends")
     .select("id", { count: "exact", head: true })
     // "sending" = claimed by a run right now: it counts against the day already.
     .in("status", ["sent", "delivered", "sending"])
     // A queued email that went out today was created earlier: count it by when it was sent.
     .or(`created_at.gte.${startOfEmailDay(now)},sent_at.gte.${startOfEmailDay(now)}`);
+  const { count } = await (subject ? all.eq("subject", subject) : all);
   return count ?? 0;
 }
 

@@ -5,7 +5,7 @@ import { clearedFilters, filterLine, type FilterGroup, type FilterValues } from 
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Download, KeyRound, Loader2, MessageSquare, MoreHorizontal, Search, UserPlus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, KeyRound, Loader2, MessageSquare, MoreHorizontal, Phone, Search, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { PersonPhoto } from "@/components/person/person-photo";
@@ -16,12 +16,17 @@ import type { ParentGap } from "@/lib/parent-yes/rules";
 import type { Presence } from "@/lib/people/presence";
 import { setAccountStatus } from "../students/actions";
 import { sendLoginLink } from "../cohorts/actions";
-import { LoginQuick } from "../students/login-quick";
+import { AskSendLogin } from "../students/ask-send-login";
+import { copyLoginDetails } from "../students/copy-login";
 import type { StudentRowLite } from "../students/student-table";
 import { cn } from "@/lib/utils";
 import { csvCell } from "@/lib/forms/csv";
-import { mobileDisplay, waNumber } from "@/lib/crm/views";
-import { Empty, Meter, Status, Tag, btn, control, link, table, toneOf, type Tone } from "./kit";
+import { telOf } from "@/components/admin/phone-links";
+import { findHidden, type HiddenBatches } from "@/lib/people/hidden-batches-words";
+import { Ask } from "./ask";
+import { MoreMenu } from "./more-menu";
+import { FoundHidden } from "./hidden-batches";
+import { Empty, Meter, Status, Tag, btn, control, table, toneOf, type Tone } from "./kit";
 import { someFailed, useRowPatches } from "@/components/admin/optimistic";
 import { formatDateIST } from "@/lib/format";
 import { AddToBatch } from "./add-to-batch";
@@ -68,6 +73,15 @@ export function csv(rows: StudentRowLite[]): string {
     .join("\n");
 }
 
+function saveList(list: StudentRowLite[]) {
+  const blob = new Blob([csv(list)], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `vibha-students-${localDate(Date.now())}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 /**
  * Students list (v2). Same filters, sorting, bulk actions and download as the
  * old list (students/student-table.tsx); only the composition is new:
@@ -77,7 +91,7 @@ export function csv(rows: StudentRowLite[]): string {
  *            student's page
  * One action bar appears at the bottom only while students are ticked.
  */
-export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", initialFilter = "", initial = {}, parentGaps = null }: { /** Student id to what is missing about a parent's yes. Null: not switched on, or not for this admin. */ parentGaps?: Record<string, ParentGap> | null; rows: StudentRowLite[]; cohorts: { id: string; name: string }[]; canWrite: boolean; initialCohort?: string; initialFilter?: string; /** The rest of what the address held. */ initial?: { q?: string; account?: string; activity?: string; sort?: string; turn?: string } }) {
+export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", initialFilter = "", initial = {}, parentGaps = null, hidden = null }: { /** Students of hidden batches, so an empty search can say where they are. */ hidden?: HiddenBatches | null; /** Student id to what is missing about a parent's yes. Null: not switched on, or not for this admin. */ parentGaps?: Record<string, ParentGap> | null; rows: StudentRowLite[]; cohorts: { id: string; name: string }[]; canWrite: boolean; initialCohort?: string; initialFilter?: string; /** The rest of what the address held. */ initial?: { q?: string; account?: string; activity?: string; sort?: string; turn?: string } }) {
   const router = useRouter();
   const [q, setQ] = React.useState((initial.q ?? "").slice(0, 80));
   const [cohort, setCohort] = React.useState(initialCohort);
@@ -97,6 +111,10 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
   const [picked, setPicked] = React.useState<Set<string>>(new Set());
   const [busy, setBusy] = React.useState<string | null>(null);
   const [adding, setAdding] = React.useState(false);
+  const [pausing, setPausing] = React.useState(false);
+  const [linksAsk, setLinksAsk] = React.useState(false);
+  /** Whose login link is asked about. */
+  const [linkFor, setLinkFor] = React.useState<StudentRowLite | null>(null);
   const lockPatch = useRowPatches<"locked" | "unlocked">(rows);
 
   const needle = q.trim().toLowerCase().replace(/\s+/g, " ");
@@ -114,6 +132,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
     return inOrder(list, sort, flip);
   }, [rows, cohort, account, activity, attention, detailsOnly, numberOnly, parent, parentGaps, needle, sort, flip]);
 
+  const onNow = rows.filter((r) => r.presence === "now").length;
   const pickedRows = rows.filter((r) => picked.has(r.id));
   const allShownPicked = shown.length > 0 && shown.every((r) => picked.has(r.id));
   const gapCount = (g: ParentGap) => rows.filter((r) => parentGaps?.[r.id] === g).length;
@@ -169,7 +188,6 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
 
   async function bulk(kind: "lock" | "unlock" | "links") {
     if (busy || !pickedRows.length) return;
-    if (kind === "lock" && !window.confirm(`Pause ${pickedRows.length} student${pickedRows.length === 1 ? "" : "s"}? They cannot sign in until you press Resume.`)) return;
     setBusy(kind);
     const ids = pickedRows.map((r) => r.id);
     // The rows show the new state at once; one that fails goes back.
@@ -191,14 +209,17 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
     router.refresh();
   }
 
+  async function sendLink(r: StudentRowLite) {
+    setLinkFor(null);
+    const res = await sendLoginLink(r.email).catch(() => ({ error: "The email did not send. Check your internet, then try again." }));
+    if (res.error) return void toast.error(res.error);
+    toast.success(`Login link emailed to ${r.email}.`);
+    router.refresh();
+  }
+
   function download() {
     const list = pickedRows.length ? pickedRows : shown;
-    const blob = new Blob([csv(list)], { type: "text/csv;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `vibha-students-${localDate(Date.now())}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    saveList(list);
   }
 
   const heading = (col: Sort, label: string, className?: string) => {
@@ -213,7 +234,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
       </th>
     );
   };
-  const cols = canWrite ? 8 : 7;
+  const cols = 7;
   const check = "size-4 accent-[var(--link)]";
   /** A 44px tap area around a small checkbox. */
   const checkWrap = "grid size-11 shrink-0 cursor-pointer place-items-center lg:pointer-fine:size-8";
@@ -230,22 +251,25 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
               value={q}
               onChange={(e) => setQ(e.target.value)}
               type="search"
-              placeholder="Name, email, roll number or mobile"
-              className={cn(control, "w-full pl-9 text-base md:text-sm")}
+              placeholder="Name or number"
+              className={cn(control, "w-full pr-1 pl-9 text-base placeholder:tracking-tight md:text-sm")}
             />
           </label>
           <FilterButton groups={groups} values={values} onApply={apply} />
+          <MoreMenu
+            label="More for this list"
+            items={[
+              { label: allShownPicked ? "Select nobody" : "Select everyone shown", onSelect: toggleAll },
+              { label: "Download this list", onSelect: download },
+            ]}
+          />
         </div>
       </div>
 
-      {/* Count line: what is shown, clear, select all (phones), download */}
-      <div className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-4 gap-y-1 lg:pointer-fine:min-h-9">
-        <label className="flex min-h-11 min-w-11 cursor-pointer items-center gap-2 type-small font-semibold md:hidden">
-          <input type="checkbox" className={check} checked={allShownPicked} onChange={toggleAll} />
-          All
-        </label>
+      {/* Count line: what is shown, clear */}
+      <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
         <p className="type-small text-muted-foreground type-num" aria-live="polite">
-          {shown.length === rows.length ? `${rows.length} students` : `${shown.length} of ${rows.length}`}
+          {shown.length === rows.length ? `${rows.length} students${onNow ? `, ${onNow} on VIBHA now` : ""}` : `${shown.length} of ${rows.length}`}
         </p>
         {words ? <span className="min-w-0 type-small font-semibold [overflow-wrap:anywhere]">{words}</span> : null}
         {filtersOn ? (
@@ -253,14 +277,11 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
             <X aria-hidden /> Clear
           </button>
         ) : null}
-        <button type="button" onClick={download} className={cn(btn.ghost, "ml-auto -mr-2", picked.size && "invisible")}>
-          <Download aria-hidden /> Download list
-        </button>
       </div>
 
       {shown.length === 0 ? (
         <Empty>
-          {rows.length ? "No students match these filters." : "No students yet. Add students to start."}
+          {needle && findHidden(hidden, needle).length ? <FoundHidden hidden={hidden} q={needle} /> : rows.length ? "No students match these filters." : "No students yet. Add students to start."}
         </Empty>
       ) : (
         <>
@@ -279,7 +300,6 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                 <th scope="col" className={table.th}>Account</th>
                 {heading("active", "Last active")}
                 {heading("lectures", "Lectures", "w-36")}
-                {canWrite ? <th scope="col" className={cn(table.th, "hidden lg:table-cell")}>Login</th> : null}
                 <th scope="col" className={cn(table.th, "w-10")}><span className="sr-only">Details</span></th>
               </tr>
             </thead>
@@ -318,7 +338,6 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                         <Status tone={PRESENCE_TONE[r.presence]}>{r.presence === "now" ? "On now" : ago(r.lastSeen)}</Status>
                       </td>
                       <td className={cell}><Meter pct={pct} label={`${r.lecturesDone}/${r.lecturesAvailable}`} /></td>
-                      {canWrite ? <td className={cn(cell, "hidden lg:table-cell")}><LoginQuick compact email={r.email} name={r.name} /></td> : null}
                       <td className={cell}>
                         <button
                           type="button"
@@ -335,17 +354,34 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                       <tr>
                         <td colSpan={cols + 1} className="border-b border-[var(--ds-hairline)] pt-1 pb-4 pl-11 lg:pl-8">
                           <dl className="flex flex-wrap gap-x-10 gap-y-2 type-small">
-                            <div><dt className="type-caption text-muted-foreground">Mobile</dt><dd className="font-semibold">{r.mobile ? <a className={link} href={`https://wa.me/${waNumber(r.mobile)}`} target="_blank" rel="noopener noreferrer">{mobileDisplay(r.mobile)}</a> : "Not given"}</dd></div>
+                            <div><dt className="type-caption text-muted-foreground">Mobile</dt><dd className="font-semibold">{telOf(r.mobile)?.words ?? (r.mobile || "Not given")}</dd></div>
                             <div><dt className="type-caption text-muted-foreground">Access</dt><dd className="font-semibold">{r.scope === "full" ? "Full platform" : "Lectures only"}</dd></div>
                             <div><dt className="type-caption text-muted-foreground">Last 7 days</dt><dd className="font-semibold type-num">{r.min7} min on VIBHA</dd></div>
                             <div><dt className="type-caption text-muted-foreground">Access ends</dt><dd className="font-semibold">{r.expiresAt ? accessEndDay(r.expiresAt) : "No end date"}</dd></div>
                           </dl>
                           <div className="mt-3 flex flex-wrap items-center gap-2">
                             <Link href={`/admin/students/${r.id}`} className={btn.ink}>Open profile</Link>
-                            <Link href={`/admin/students/${r.id}?tab=access`} className={btn.quiet}>Access & login</Link>
-                            <Link href={`/admin/students/${r.id}?tab=activity`} className={btn.quiet}>Activity</Link>
-                            <Link href={`/admin/students/${r.id}?tab=credentials`} className={btn.quiet}>Certificates</Link>
-                            {canWrite ? <LoginQuick email={r.email} name={r.name} /> : null}
+                            {telOf(r.mobile) ? (
+                              <a href={telOf(r.mobile)!.tel} className={btn.quiet} aria-label={`Call ${r.name}, ${telOf(r.mobile)!.words}`}>
+                                <Phone aria-hidden /> Call
+                              </a>
+                            ) : null}
+                            {canWrite ? (
+                              <Link href={`/admin/emails?folder=notify&to=${encodeURIComponent(r.email)}`} className={btn.quiet} aria-label={`Message ${r.name}`}>
+                                <MessageSquare aria-hidden /> Message
+                              </Link>
+                            ) : null}
+                            <MoreMenu
+                              label={`More for ${r.name}`}
+                              items={[
+                                telOf(r.mobile) && { label: "WhatsApp", onSelect: () => void window.open(telOf(r.mobile)!.wa, "_blank", "noopener,noreferrer") },
+                                { label: "Access and login", onSelect: () => router.push(`/admin/students/${r.id}?tab=access`) },
+                                { label: "Activity", onSelect: () => router.push(`/admin/students/${r.id}?tab=activity`) },
+                                { label: "Certificates", onSelect: () => router.push(`/admin/students/${r.id}?tab=credentials`) },
+                                canWrite && { label: "Send login link", meta: "Asks first", onSelect: () => setLinkFor(r) },
+                                canWrite && { label: "Copy login details", meta: "To paste into WhatsApp. Older links stop working", onSelect: () => void copyLoginDetails(r.name, r.email) },
+                              ]}
+                            />
                           </div>
                         </td>
                       </tr>
@@ -400,7 +436,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
           <span className="px-2 type-small font-bold type-num">{picked.size} selected</span>
           {canWrite ? (
             <>
-              <button type="button" className={btn.quiet} disabled={Boolean(busy)} onClick={() => bulk("links")}>
+              <button type="button" className={btn.quiet} disabled={Boolean(busy)} onClick={() => setLinksAsk(true)}>
                 {busy === "links" ? <Loader2 className="animate-spin" aria-hidden /> : <KeyRound aria-hidden />} Send login link
               </button>
               <Link className={btn.quiet} href={`/admin/emails?folder=notify&to=${encodeURIComponent(pickedRows.map((r) => r.email).join(","))}`}>
@@ -429,13 +465,37 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                 <>
                   <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => void bulk("unlock")}>Resume sign in</DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem variant="destructive" className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => void bulk("lock")}>Pause sign in</DropdownMenuItem>
+                  <DropdownMenuItem variant="destructive" className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => setPausing(true)}>Pause sign in</DropdownMenuItem>
                 </>
               ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       ) : null}
+      <Ask
+        open={pausing}
+        title={`Pause ${pickedRows.length} ${pickedRows.length === 1 ? "student" : "students"}?`}
+        body="They cannot sign in until you press Resume."
+        confirm="Pause sign in"
+        danger
+        onConfirm={() => {
+          setPausing(false);
+          void bulk("lock");
+        }}
+        onClose={() => setPausing(false)}
+      />
+      <Ask
+        open={linksAsk}
+        title={`Email a login link to ${pickedRows.length} ${pickedRows.length === 1 ? "student" : "students"}?`}
+        body="Older links stop working. Passwords they already set stay."
+        confirm="Send the links"
+        onConfirm={() => {
+          setLinksAsk(false);
+          void bulk("links");
+        }}
+        onClose={() => setLinksAsk(false)}
+      />
+      <AskSendLogin open={linkFor !== null} name={linkFor?.name ?? ""} email={linkFor?.email ?? ""} onSend={() => linkFor && void sendLink(linkFor)} onClose={() => setLinkFor(null)} />
       {adding ? (
         <AddToBatch
           open

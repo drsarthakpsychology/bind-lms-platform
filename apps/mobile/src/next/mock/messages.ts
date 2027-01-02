@@ -12,6 +12,8 @@ const MIN = 60_000;
 const ago = (min: number) => new Date(Date.now() - min * MIN).toISOString();
 const H = 60;
 const D = 24 * H;
+/** Notes of the admins, by concern. */
+const NOTES: Record<string, { id: string; body: string; author: string; createdAt: string }[]> = {};
 const TEAM = "Kavya, VIBHA";
 
 type Doubt = { id: string; who: MockPerson; title: string; body: string; kind: "doubt" | "complaint"; topic: string | null; at: string; place?: DoubtPlace; status: "open" | "solved" | "hidden"; replies: DoubtReply[] };
@@ -212,6 +214,16 @@ function answer(ask: MockAsk) {
     if (!d) return null;
     const text = /affect/i.test(d.title) ? "They are two points on one scale. Blunted: the feelings show, but much less than you expect. Flat: almost nothing shows, the face and the voice stay the same whatever you talk about. Write what you saw, for example: she spoke about her father’s death in the same voice as about lunch." : d.kind === "complaint" ? `Dear ${d.who.first}, thank you for telling me. It stays between us. I will move you to another day and I will speak with him without your name.` : /lithium/i.test(d.title) ? "The senior was right. Painkillers like ibuprofen can make lithium build up in the body. She should ask the doctor before she takes any painkiller. Our part is to pass the question on, never to name a medicine ourselves." : `Good question, ${d.who.first}. Start from what you saw, then ask how long it lasts and what it stops the person from doing. Bring it to the next discussion too.`;
     return mockOk({ text });
+  }
+  if ((m = is("GET", "/admin/doubts/:id/notes")) || (m = is("POST", "/admin/doubts/:id/notes"))) {
+    const list = (NOTES[m[0]!] ??= []);
+    if (b.text) list.push({ id: `note-${list.length + 1}`, body: String(b.text), author: TEAM, createdAt: new Date().toISOString() });
+    return mockOk({ v: 1, ready: true, canWrite: true, notes: [...list] });
+  }
+  if ((m = is("POST", "/admin/doubts/:id/close"))) {
+    const d = s.doubts.find((x) => x.id === m![0]);
+    if (d) d.status = "solved";
+    return mockOk({ closed: true });
   }
   if ((m = is("POST", "/admin/doubts/:id/hide"))) {
     const d = s.doubts.find((x) => x.id === m![0]);

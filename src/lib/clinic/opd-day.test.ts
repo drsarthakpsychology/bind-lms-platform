@@ -36,7 +36,7 @@ describe("the OPD day", () => {
   });
   it("the steps, and the words", () => {
     expect(opdSteps("before")).toBeNull();
-    expect(opdSteps("waiting")?.map((s) => `${s.label} ${s.state}`)).toEqual(["Went to OPD done", "Cases sent done", "Waiting for approval now", "Present todo"]);
+    expect(opdSteps("waiting")?.map((s) => `${s.label} ${s.state}`)).toEqual(["Went to OPD done", "Cases sent done", "Kavya checks it now", "Present todo"]);
     expect(opdSteps("back")?.[1]).toEqual({ label: "Sent back", state: "now" });
     expect(opdSteps("present")?.every((s) => s.state === "done")).toBe(true);
     expect(travelWords(["Asha K", "Ravi"])).toBe("You travel with Asha K and Ravi");

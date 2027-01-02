@@ -247,6 +247,8 @@ export type RequestInvitationBody = {
   /** Must be true: the visitor ticked the policy box. */
   policyAccepted: true;
 };
+/** The same address, "Ask for a call": a name and a number, the email only if they like. No terms are accepted here. Older servers ask for the body above. */
+export type AskCallBody = { name: string; phone: string; email?: string };
 export type RequestInvitationResult = { received: true };
 
 /** GET /public/certificates/:certificateId */
@@ -597,6 +599,7 @@ export type SubmissionFile = {
 /** GET /submissions/files/:fileId: a short-lived address of the file (15 minutes). */
 export type SubmissionFileLink = { url: string; expiresIn: number };
 
+export type TaskDecision = { at: string; decision: "accepted" | "redo" | "rejected" | "returned" | "reopened" | "taken_back"; note: string | null };
 export type Submission = {
   id: string;
   status: SubmissionStatus;
@@ -605,7 +608,12 @@ export type Submission = {
   text: string | null;
   note: string | null;
   hasAudio: boolean;
+  /** The files of the newest try. */
   files: SubmissionFile[];
+  /** Files from before a "Do it again": to look at, not part of what is checked now. */
+  earlierFiles?: SubmissionFile[];
+  /** Decisions before the one that stands, newest first. */
+  earlier?: TaskDecision[];
   score: number | null;
   feedback: string | null;
   /** False once graded: the student can no longer change it. */
@@ -1178,6 +1186,8 @@ export type NotificationRow = {
   createdAt: string;
   readAt: string | null;
   target: AppTarget;
+  /** For an admin: what it is about and how that stands now. */
+  about?: import("./contract-today").NoticeAbout;
 };
 
 /** GET /notifications (paged) */
@@ -1252,7 +1262,7 @@ export type PushData = {
   id?: string | null;
 };
 /** The admin phone notices (GET/PUT /admin/push-preferences turns each on or off). The last two are grouped ("3 requests waiting"); their `id` is the batch. */
-export type AdminPushKind = "new_doubt" | "new_enquiry" | "falling_behind" | "requests_waiting" | "case_pdfs";
+export type AdminPushKind = "new_doubt" | "new_enquiry" | "falling_behind" | "requests_waiting" | "case_pdfs" | "work_sent";
 /** Admin phone notices with no switch of their own (a safety net, always sent): a session started and nobody pressed Start tracking; `id` is the session. */
 export type AdminAlertKind = "session_not_tracked";
 
@@ -1277,6 +1287,8 @@ export type DoubtRow = {
   place?: DoubtPlace;
   /** With ?spots=1: the answer, to show at the place it was asked. */
   answer?: { body: string; by: "student" | "faculty" | null };
+  /** The first words of my own private message, to tell one from another. Only in ?mine=1; missing on older servers. */
+  start?: string;
 };
 
 /**
@@ -1293,7 +1305,7 @@ export type DoubtList = Page<DoubtRow> & { cohorts: { id: string; name: string }
 export type DoubtReply = { id: string; author: string; mine: boolean; body: string; votes: number; youVoted: boolean; isSolution: boolean; createdAt: string };
 
 /** GET /doubts/:id */
-export type DoubtThread = Omit<DoubtRow, "replies"> & { body: string; replies: DoubtReply[]; /** For the admin only: a reason why the team should not have their number. Decide with POST /admin/doubts/:id/number { keep }. */ numberAsk?: true };
+export type DoubtThread = Omit<DoubtRow, "replies"> & { body: string; replies: DoubtReply[]; /** For the admin only: a reason why the team should not have their number. Decide with POST /admin/doubts/:id/number { keep }. */ numberAsk?: true; /** A private concern closed without a reply, with the line for the student. */ closed?: { reason: string | null; at: string } };
 
 /** Where a doubt was asked from (src/lib/doubts/place.ts). */
 export type DoubtPlace = {
@@ -1599,6 +1611,8 @@ export type ClinicSession = {
   /** The weekly slot that made it: null for a one day session (absent in older answers). */
   slotId?: string | null;
   sort?: ClinicSort;
+  /** The lecture that is the recording of this session, when one is linked. Absent otherwise and from older servers. */
+  recordingLessonId?: string;
 };
 
 /** A session as one student sees it. */
@@ -1848,6 +1862,8 @@ export type ClinicOpdToMark = { sessionId: string; date: string; batch: ClinicBa
 export type ClinicAdminOverview = {
   v: 1;
   cohorts: ClinicCohortRef[];
+  /** Batches that ended or are not among "Batches I see": their OPD days can be read (absent when there are none, and in older answers). */
+  older?: { id: string; name: string }[];
   cohortId: string | null;
   today: string;
   /** The day shown (absent in older answers: today). */
@@ -2095,7 +2111,7 @@ export type ClinicStudentDetail = {
   allowanceLog: { old: number | null; new: number; note: string | null; at: string }[];
 };
 /** POST /clinic/admin/opd/remind: a notice to everyone with a case log due. */
-export type ClinicRemindResult = { notified: number };
+export type ClinicRemindResult = { notified: number; /** Still owe cases, and were reminded about these days before: not told again. */ already?: number };
 
 /* ---------------------------------------- attendance tracking (12/2026) */
 /**
@@ -3051,6 +3067,8 @@ export type ClinicOpdCase = {
   papers: { kind: ClinicOpdPaperKind; state: ClinicOpdPaperState; current: ClinicOpdPaper | null }[];
   /** Every version, newest first. */
   history: ClinicOpdPaper[];
+  /** Decisions before the one that stands, newest first. */
+  earlier?: ClinicPaperDecision[];
 };
 /** GET /clinic/opd/cases?cohort= */
 export type ClinicMyOpdCases = { v: 1; cohortId: string | null; maxBytes: number; kinds: ClinicOpdPaperKind[]; cases: ClinicOpdCase[] };
@@ -3322,7 +3340,7 @@ export type ClinicOpdAdminPapers = {
   counts?: Record<ClinicOpdPaperFilter, number>;
 };
 /** POST /clinic/admin/opd/papers/:id/review (a note is needed for changes and reject). */
-export type ClinicOpdPaperReviewBody = { decision: "approve" | "changes" | "reject"; note?: string };
+export type ClinicOpdPaperReviewBody = { /** take_back: the decision is undone, the paper waits again. */ decision: "approve" | "changes" | "reject" | "take_back"; note?: string };
 /** POST /clinic/admin/opd/papers/:id/relink */
 export type ClinicOpdPaperRelinkBody = { caseId: string; reason?: string };
 /** GET|PUT /clinic/admin/opd/email-reminders?cohort= . Fields in subject and body: {name} {next_day} {cases_left} {link}. */
@@ -3487,7 +3505,7 @@ export type LessonCreateBody = { title: string; description?: string; week: numb
 export type CourseCohortChoices = { cohorts: { id: string; name: string }[]; choice: string | null; all: string | null };
 export type LessonCreateResult = { id: string; notice: string | null; status: "hidden" | "live" | "unlocked" | null; opensAt?: string };
 /** PUT /admin/lessons/:id/details. */
-export type LessonDetailsBody = { title: string; description: string; week: number };
+export type LessonDetailsBody = { title: string; description: string; week: number; /** What the page showed before the change: 409 when somebody saved in between. */ seen?: { title: string; description: string | null; week: number | null } };
 export type LessonDetailsResult = { id: string; notice: string | null };
 /** POST /admin/lessons/:id/video: put a newly uploaded video on the lecture (Replace video). */
 export type LessonVideoBody = { videoKey: string };
@@ -3527,9 +3545,9 @@ export type LessonTaskSetup = {
   quiz: LessonTaskQuestion[];
 };
 /** GET /admin/lessons/:id/task (Super Admin): the task editor's starting values, quiz answers included. `exists`: a task row is there (shown or hidden). `hasHandIns`: the kind is locked. `lectureOpen`: students can watch the lecture now (the due clock runs from then). */
-export type LessonTaskEditor = { id: string; setup: LessonTaskSetup; exists: boolean; live: boolean; hasHandIns: boolean; needsDbStep: boolean; lectureOpen: boolean };
+export type LessonTaskEditor = { id: string; setup: LessonTaskSetup; exists: boolean; live: boolean; hasHandIns: boolean; needsDbStep: boolean; lectureOpen: boolean; /** Sent back with a save: 409 when somebody saved in between. */ rev?: string };
 /** PUT /admin/lessons/:id/task (Super Admin): save the block, as the website's lecture page does (saveLessonTask). */
-export type LessonTaskSaveBody = { setup: LessonTaskSetup };
+export type LessonTaskSaveBody = { setup: LessonTaskSetup; rev?: string };
 /** `notice`: one plain line when something saved only in part. `task`: the task as it now stands, null when it could not be read again. */
 export type LessonTaskSaveResult = { id: string; notice: string | null; needsDbStep: boolean; wentLive: boolean; task: LessonTaskEditor | null };
 /** The "Default task" every new lecture starts with (a quiz cannot be the default). Lectures already uploaded do not change. */
@@ -3687,9 +3705,13 @@ export type ClinicVisitCase = {
   lastDate?: string;
   /** One PDF for each case, case 1 first (absent from older servers). */
   files?: ClinicCaseFile[];
+  /** Decisions before the one that stands, newest first. */
+  earlier?: ClinicPaperDecision[];
 };
 /** One case's PDF. `caseNo`: which case of the day it is. */
-export type ClinicCaseFile = { paperId: string; name: string | null; caseNo?: number | null };
+export type ClinicCaseFile = { paperId: string; name: string | null; caseNo?: number | null; /** On a day that was sent back: this is a PDF to change, with the reason. `fix` false: this one was fine. Missing from older servers. */ fix?: boolean; note?: string | null };
+/** One decision about a case paper that no longer stands. `caseNos`: the cases of that day it was about. */
+export type ClinicPaperDecision = { at: string; decision: "accepted" | "sent_back" | "not_accepted" | "taken_back" | "asked_again"; reason: string | null; caseNos?: number[] };
 /** GET /clinic/opd/visits */
 export type ClinicMyVisitCases = { v: 1; ready: boolean; cohortId: string | null; maxBytes: number; visits: ClinicVisitCase[] };
 /** POST /clinic/opd/visits/:assignmentId/upload: a place for the PDF (then PUT the file, then send). */
@@ -3731,7 +3753,7 @@ export type ClinicAdminVisitCases = {
 /** POST /clinic/admin/opd/visits/:paperId */
 /** `cases`: the number on the admin's screen. Accept needs it, and is refused when the student changed it since. */
 /** `present`: the admin marked this student Absent and now approves anyway: the mark becomes Present. `absent`: takes approved cases back and marks the student Absent. */
-export type ClinicVisitDecideBody = { /** ask_again: the PDFs go and the student sends the day again (also after an approval). */ decision: "accept" | "send_back" | "take_back" | "absent" | "ask_again"; note?: string; cases?: number; present?: true };
+export type ClinicVisitDecideBody = { /** ask_again: the PDFs go and the student sends the day again (also after an approval). */ decision: "accept" | "send_back" | "take_back" | "absent" | "ask_again"; note?: string; cases?: number; present?: true; /** Send back: only these PDFs have to be changed, and the note is about them. Missing: all of them. */ wrong?: string[]; /** Accept: the PDFs on the screen. Refused when the student changed one since. */ papers?: string[] };
 export type ClinicVisitDecideResult = { state: ClinicVisitCaseState; message: string };
 
 /* ------------------------------------------------------------ OPD team: numbers and lead updates */
@@ -3938,7 +3960,13 @@ export type ClinicOpdDayTapBody = { date: string; clientId: string; tappedAt?: s
 /** POST /clinic/opd/day/left-when: a time ("19:30") or "I did not go". */
 export type ClinicLeftWhenBody = { date: string; clientId: string; tappedAt?: string } & ({ leftAt: string } | { notThere: true });
 /** One student's OPD day for the admin. Never a present mark. */
-export type ClinicAdminDayTaps = { reached: { at: string; arrivedAt: string } | null; left: { at: string; arrivedAt: string; later: boolean } | null; notThere: boolean; late: { minutes: 10 | 20 | 30 | null; newTime: string; reason: string | null; at: string } | null };
+export type ClinicAdminDayTaps = { reached: { at: string; arrivedAt: string; /** An admin marked it, not the student. Absent otherwise, and before the database step. */ byAdmin?: true } | null; left: { at: string; arrivedAt: string; later: boolean } | null; notThere: boolean; late: { minutes: 10 | 20 | 30 | null; newTime: string; reason: string | null; at: string } | null };
+/** One OPD session with everybody on it, one word each: Coming, Reached 9:10 am, Came, Did not come, On leave, Moved, Cancelled, Not marked. */
+export type ClinicOpdDayRow = { sessionId: string | null; date: string; batch: ClinicBatch; start: string; end: string; cancelled: boolean; note: string | null; people: { userId: string; name: string | null; kind: "coming" | "reached" | "came" | "absent" | "leave" | "moved" | "cancelled" | "open"; word: string; /** The times, or the new day. */ line: string | null }[] };
+/** GET /clinic/admin/opd/all-days?cohort=: every OPD day of a batch, also an ended or hidden one. Reading only. */
+export type ClinicOpdDays = { cohortId: string; today: string; days: ClinicOpdDayRow[] };
+/** POST /clinic/admin/opd/day/reached: an admin says that a student is there, on the day itself. Never attendance. Take it back with /day/undo. */
+export type ClinicAdminDayReachedBody = { cohortId: string; userId: string; date: string };
 /** POST /clinic/admin/opd/day/undo: takes a tap back at any time. */
 export type ClinicAdminDayUndoBody = { cohortId: string; userId: string; date: string; what: "reached" | "left" | "late" };
 export type ClinicAdminDayUndoResult = { day: ClinicAdminDayTaps };
@@ -3957,7 +3985,7 @@ export type ClinicLeaving = { at: string; arrivedAt: string; early: boolean; rea
 export type ClinicLeavingDecisionBody = { userId: string; decision: ClinicLeavingDecision; note?: string };
 export type ClinicLeavingDecisionResult = { leaving: ClinicLeaving; message: string };
 /** Extra on GET /clinic/admin/sessions/:id/attendance: each row's OPD day (OPD) or leaving (class). `papersFirst`: OPD present needs accepted papers or 0 cases. */
-export type ClinicLiveDayFields = { dayReady: boolean; papersFirst: boolean; people: Record<string, { assignmentId?: string; day?: ClinicAdminDayTaps; leaving?: ClinicLeaving }> };
+export type ClinicLiveDayFields = { dayReady: boolean; papersFirst: boolean; /** An admin cannot mark "has reached" yet: its database step is missing. */ reachedOff?: true; people: Record<string, { assignmentId?: string; day?: ClinicAdminDayTaps; leaving?: ClinicLeaving }>; /** OPD of today, past or cancelled: who was planned and is not on it any more. `to`: the new day. */ gone?: { userId: string; name: string | null; to: { date: string; batch: ClinicBatch | null } | null }[] };
 /** GET ?cohort= and PUT /clinic/admin/opd/papers-first. Off until turned on. `ready` false: not switched on yet. */
 export type ClinicPapersFirst = { cohortId: string; ready: boolean; on: boolean };
 

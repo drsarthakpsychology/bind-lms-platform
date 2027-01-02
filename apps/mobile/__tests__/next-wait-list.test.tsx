@@ -50,7 +50,7 @@ it("shows two requests of one student as two lines, says what is urgent and tell
   mockParams = {};
   const r = await show(true);
   await settle();
-  expect(r.getByText("4 things wait")).toBeTruthy();
+  expect(r.getByText("All that waits")).toBeTruthy();
   expect(r.getByText("Online, today. Bus strike today")).toBeTruthy();
   expect(r.getByText("Online, today. Fever since last night")).toBeTruthy();
   expect(r.getByText("Before 5 pm")).toBeTruthy();

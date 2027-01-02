@@ -443,7 +443,7 @@ function PickBox({ checked, onChange, label }: { checked: boolean; onChange: () 
 
 type Dlg = null | "note" | "stage" | "paid" | "unpaid" | "invite";
 
-/** WhatsApp, email, and (Super Admin) note, stage, invite, paid: one person at a time. */
+/** Call, email, WhatsApp, and (Super Admin) note, stage, invite, paid: one person at a time. */
 export function QuickActions({
   p,
   canWrite,
@@ -506,6 +506,16 @@ export function QuickActions({
   return (
     <div className={cn("flex items-center justify-end gap-1", compact && "flex-col items-end")}>
       <div className="flex items-center gap-1">
+        {noEmail && tel && !hideContact ? (
+          <a href={tel} className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label={`Call ${p.name}`}>
+            <Phone aria-hidden />
+          </a>
+        ) : null}
+        {canWrite && !hideContact && !compact && !noEmail ? (
+          <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label={`Email ${p.name}`} onClick={onEmail}>
+            <Mail aria-hidden />
+          </button>
+        ) : null}
         {link && !hideContact && !compact ? (
           <a
             href={link}
@@ -520,16 +530,6 @@ export function QuickActions({
             <MessageCircle aria-hidden />
           </a>
         ) : null}
-        {noEmail && tel && !hideContact ? (
-          <a href={tel} className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label={`Call ${p.name}`}>
-            <Phone aria-hidden />
-          </a>
-        ) : null}
-        {canWrite && !hideContact && !compact && !noEmail ? (
-          <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label={`Email ${p.name}`} onClick={onEmail}>
-            <Mail aria-hidden />
-          </button>
-        ) : null}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label={`More for ${p.name}`} disabled={busy}>
@@ -542,11 +542,9 @@ export function QuickActions({
                 <Link href={`/admin/people/${p.key}`}>Open record</Link>
               </DropdownMenuItem>
             )}
-            {compact && link ? (
+            {p.phone && !hideContact ? (
               <DropdownMenuItem asChild className="min-h-11 lg:pointer-fine:min-h-9">
-                <a href={link} target="_blank" rel="noopener noreferrer" onClick={() => canWrite && void logWhatsApp([p.email], "Opened WhatsApp")}>
-                  WhatsApp
-                </a>
+                <a href={tel}>Call</a>
               </DropdownMenuItem>
             ) : null}
             {compact && canWrite ? (
@@ -554,9 +552,11 @@ export function QuickActions({
                 {noEmail ? ASK_EMAIL : "Email"}
               </DropdownMenuItem>
             ) : null}
-            {p.phone && !hideContact ? (
+            {compact && link ? (
               <DropdownMenuItem asChild className="min-h-11 lg:pointer-fine:min-h-9">
-                <a href={tel}>Call</a>
+                <a href={link} target="_blank" rel="noopener noreferrer" onClick={() => canWrite && void logWhatsApp([p.email], "Opened WhatsApp")}>
+                  WhatsApp
+                </a>
               </DropdownMenuItem>
             ) : null}
             {canWrite ? (
@@ -604,7 +604,7 @@ export function QuickActions({
                       ? "The amount and note are optional."
                       : "Paste 2026_11_15_people_payment.sql in Supabase first; until then this cannot be saved."
                     : dlg === "unpaid"
-                    ? `${p.paidAt ? `Paid ${fmt(p.paidAt)}${p.paidAmount != null ? `, ₹${p.paidAmount.toLocaleString("en-IN")}` : ""}. ` : ""}The date, amount and payment note are removed. This cannot be undone.`
+                    ? `${p.paidAt ? `Paid ${fmt(p.paidAt)}${p.paidAmount != null ? `, ₹${p.paidAmount.toLocaleString("en-IN")}` : ""}. ` : ""}They stay in the history.`
                     : p.isStudent
                       ? `An email with a link to set up their login goes to ${p.email}.`
                       : `A student account is made for ${p.email}, then the login link is emailed.`}

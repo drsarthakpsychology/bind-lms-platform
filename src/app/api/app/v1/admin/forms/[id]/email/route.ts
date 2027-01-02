@@ -17,7 +17,7 @@ const schema = z.object({
 });
 
 /** POST /api/app/v1/admin/forms/:id/email: email everyone, a few, or one who answered (the website's emailFormRespondents; super admin only). */
-export const POST = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ user, params, body, limitWrite }): Promise<PersonalEmailReport> => {
+export const POST = appRoute<{ id: string }>({ auth: "superAdmin", once: true }, async ({ user, params, body, limitWrite }): Promise<PersonalEmailReport> => {
   if (!uuid.safeParse(params.id).success) throw new ApiFail("not_found");
   const input = await body(schema, 64 * 1024);
   await limitWrite(`app:formemail:${user.profile.id}`, 10);

@@ -65,12 +65,12 @@ export function CalendarOnPage(props: CalendarProps) {
 }
 
 /** Clinic home's Add session: a short form in a dialog. One day by default; weekly only when picked under More options. */
-export function AddSessionButton({ cohortId, date, today, last, add }: { cohortId: string; date: string; today: string; last: ClinicSession | null; add: SessionDayActions["addSession"] }) {
+export function AddSessionButton({ cohortId, date, today, last, add, quiet = false }: { /** A session is on or comes today: its own button is the main one. */ quiet?: boolean; cohortId: string; date: string; today: string; last: ClinicSession | null; add: SessionDayActions["addSession"] }) {
   const [open, setOpen] = React.useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button type="button" className={cn(btn.primary)} data-testid="clinic-add-session">
+        <button type="button" className={quiet ? btn.quiet : btn.primary} data-testid="clinic-add-session">
           <Plus aria-hidden /> Add session
         </button>
       </DialogTrigger>

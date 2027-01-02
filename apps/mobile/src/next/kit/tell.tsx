@@ -156,17 +156,19 @@ export function Empty({ title, children, button, icon, onPress, pose = "rest", t
 /** Could not load. Nothing is lost. Try again. */
 export function ErrorBox({ what = "this", onRetry, error, testID = "error" }: { what?: string; onRetry?: () => unknown; error?: unknown; testID?: string }) {
   const closed = isClosed(error);
+  // Deleted or gone: trying again brings nothing.
+  const gone = error instanceof ApiFailure && error.code === "not_found";
   const own = error instanceof ApiFailure && error.code !== "network" && error.code !== "server_error" ? messageOf(error) : null;
   return (
     <Card testID={testID} gap={10}>
       <View style={{ flexDirection: "row", gap: 12, alignItems: "flex-start" }}>
-        <Icon name={closed ? "lock" : "warn"} tone={closed ? "soft" : "problem"} />
+        <Icon name={closed ? "lock" : gone ? "info" : "warn"} tone={closed || gone ? "soft" : "problem"} />
         <View style={{ flex: 1, gap: 3 }} accessibilityLiveRegion="polite">
-          <T v="bold">{closed ? "Not open for you" : `Could not load ${what}`}</T>
-          <T tone="soft">{own ?? "Nothing is lost."}</T>
+          <T v="bold">{closed ? "Not open for you" : gone ? "This is not here any more" : `Could not load ${what}`}</T>
+          <T tone="soft">{gone && (!own || /^not found\.?$/i.test(own)) ? "It was deleted, or it is finished." : (own ?? "Nothing is lost.")}</T>
         </View>
       </View>
-      {onRetry && !closed ? (
+      {onRetry && !closed && !gone ? (
         <Quiet icon="refresh" onPress={() => void onRetry()} testID="retry">
           Try again
         </Quiet>

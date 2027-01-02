@@ -109,10 +109,15 @@ a.p-keep{padding:10px 0;margin:-10px 0;min-height:44px}
 .s-bar .btn+.btn{min-width:74px}
 .s-long{white-space:pre}
 @media(max-width:374px){.s-long{display:none}}
+/* while the form "Ask for a call" is on screen the bar is away: one button at a time (public/front/site.js). On /waitlist the form is there from the start. */
+.s-bar{transition:translate .2s var(--out),visibility .2s}
+html[data-form=here] .s-bar,html[data-path="/waitlist"]:not([data-form]) .s-bar{translate:0 100%;visibility:hidden}
+/* no phone bar: the menu stands in the top, and the page ends with its bottom */
+.s-quiet .s-topMenu,html[data-path="/waitlist"] .s-topMenu{display:flex;padding-left:20px}
 
 /* next and bottom */
-.s-next a{display:block;background:var(--blue);color:#fff;text-decoration:none;margin-top:72px}
-.s-next .in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding-top:20px;padding-bottom:24px}
+.s-next a{display:block;background:var(--blue);color:#fff;text-decoration:none;margin-top:44px}
+.s-next .in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px;padding-top:20px;padding-bottom:24px}
 .s-next small{grid-column:1/-1;font-size:15px}
 .s-next b{font:750 28px/1.08 var(--title);font-stretch:84%;letter-spacing:-.012em}
 .s-next .i{width:26px;height:26px}
@@ -135,11 +140,11 @@ a.p-keep{padding:10px 0;margin:-10px 0;min-height:44px}
   .s-top{position:sticky;top:0;border-bottom:1px solid var(--rule)}
   .s-topIn{min-height:72px;gap:0 clamp(14px,1.4vw,20px)}
   .s-brand{font-size:27px}
-  .s-topMenu,.s-topGo{display:flex}.s-topMenu{min-width:44px;justify-content:center}
+  .s-topMenu,.s-topGo{display:flex}.s-topMenu{min-width:44px;justify-content:center}html .s-top .s-topMenu{padding-left:0}
   .s-topGo{min-height:48px;padding:0 18px;font-size:16px;white-space:nowrap}
   .s-login{padding:0}
   html[data-path="/fees"] .s-topGo{background:none;box-shadow:inset 0 0 0 1.5px var(--ink)}
-  .s-next a{margin-top:104px}
+  .s-next a{margin-top:72px}
   .s-next .in{padding-top:32px;padding-bottom:40px}
   .s-next small{font-size:17px}.s-next b{font-size:44px}.s-next .i{width:44px;height:44px}
   .s-foot{padding:44px 0 56px;font-size:17px}
@@ -153,7 +158,7 @@ a.p-keep{padding:10px 0;margin:-10px 0;min-height:44px}
 }
 /* from 1240 the words; the last two wait in the menu until there is room for all */
 @media(min-width:1240px) and (max-width:1439px){.s-words a:nth-child(n+9){display:none}}
-@media(min-width:1440px){.s-topMenu{display:none}}
+@media(min-width:1440px){html .s-top .s-topMenu{display:none}}
 @media(hover:hover) and (pointer:fine){.s-words a:hover,.s-login:hover,.s-topMenu:hover{color:var(--blue)}.s-foot nav a:hover{text-decoration:underline}.s-next a:hover{background:var(--deep)}}
 @media print{.s-bar,.s-top,.s-next,.s-menu{display:none!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -173,7 +178,7 @@ const PARTS = String.raw`
 .p-intro .p-lead{max-width:36em}
 
 .p-part{padding:44px var(--side) 0}
-.p-part+.p-part,.p-wide+.p-part{padding-top:72px}
+.p-part+.p-part,.p-wide+.p-part{padding-top:60px}
 .p-part>h2{margin-bottom:16px}
 .p-body{display:grid;gap:16px;min-width:0}
 .p-body>*{min-width:0}
@@ -247,10 +252,11 @@ const PARTS = String.raw`
 .p-us{--w:144px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
 .p-us .p-photo{flex:0 0 min(var(--w),36vw)}
 .p-us img{aspect-ratio:4/5}
-.p-us>div{flex:1 1 9rem;min-width:0;display:grid;gap:4px;line-height:1.4}
+.p-us>div{flex:1 1 9rem;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;line-height:1.4}
 .p-us h3{font:750 24px/1.12 var(--title);font-stretch:84%;letter-spacing:-.012em}
 .p-us p{margin:0!important}
-.p-us a{display:block;min-height:44px;padding:10px 0;font-weight:600;width:fit-content}
+@media(max-width:340px){.p-us{--w:84px;gap:12px 14px}}
+.p-us a{display:block;max-width:100%;min-height:44px;padding:10px 0;font-weight:600;width:fit-content}
 @media(min-width:1000px){.p-us{--w:220px}}
 .p-names{border-top:1.5px solid var(--deep)}
 .p-names li{padding:12px 0 13px;border-bottom:1px solid var(--rule)}
@@ -279,12 +285,12 @@ const PARTS = String.raw`
 .p-asks>.s-find{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0}
 .p-askTo{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:0 16px;border-top:1.5px solid var(--deep)}
 .p-askTo a{justify-content:start;min-height:46px;padding:0;background:none;border-radius:0;border-bottom:1px solid var(--rule);color:var(--blue);text-align:left}
-.p-askPart{padding-top:72px}.p-askPart:first-child{padding-top:44px}
+.p-askPart{padding-top:60px}.p-askPart:first-child{padding-top:44px}
 .p-askPart>h2{margin-bottom:12px}
 .p-askPart>div{border-top:1.5px solid var(--deep)}
 html[data-path="/questions"]{scroll-padding-top:76px}
 /* here one comes to type: a lower picture, so that the field stands on the first screen of a small phone */
-@media(max-width:699px){html[data-path="/questions"] .p-head .p-photo img,html[data-path="/waitlist"] .p-head .p-photo img{aspect-ratio:2}.p-asks{padding-top:8px}
+@media(max-width:699px){html[data-path="/questions"] .p-head .p-photo img{aspect-ratio:2}.p-asks{padding-top:8px}
 /* here one comes to choose: the first choices stand above the phone bar */
 html[data-path="/fees"] .p-head .p-photo img{aspect-ratio:9/4}
 /* the whole group: nobody is cut away */
@@ -298,7 +304,7 @@ html[data-path="/parents"] .p-head .p-photo img{aspect-ratio:1600/710}}
 /* a phone held sideways: picture and question on one screen */
 @media(max-width:999px) and (max-height:500px){.p-head .p-photo img{aspect-ratio:auto!important;height:40svh}}
 /* one wide picture between two parts */
-.p-wide{margin-top:72px}
+.p-wide{margin-top:60px}
 .p-wide img{aspect-ratio:4/3;object-position:var(--wide)}
 
 @media(min-width:700px) and (max-width:999px){.s-bar{justify-content:center;padding-left:var(--gut);padding-right:var(--gut)}.s-bar .btn:first-child{flex:0 1 360px}}
@@ -326,7 +332,7 @@ html[data-path="/parents"] .p-head .p-photo img{aspect-ratio:1600/710}}
   .p-pic .p-intro>*{grid-column:2}
   /* under its picture, in the left column beside the first words */
   .p-head .p-photo figcaption{position:absolute;top:100%;left:0;padding-top:19px;max-width:calc(316px + var(--side))}
-  .p-part,.p-part+.p-part,.p-wide+.p-part{padding-top:104px}
+  .p-part,.p-part+.p-part,.p-wide+.p-part{padding-top:88px}
   .p-head+.p-part{padding-top:88px}
   .p-part>h2{grid-column:1;margin:-6px 0 0}
   .p-body{grid-column:2;gap:24px}
@@ -344,13 +350,13 @@ html[data-path="/parents"] .p-head .p-photo img{aspect-ratio:1600/710}}
   .p-table th,.p-table td{padding:14px 16px 14px 0}
   .q>summary,.p-fold>summary{font-size:19px;min-height:60px}
   .p-photo figcaption{font-size:16px}
-  .p-wide{margin-top:104px}.p-wide img{aspect-ratio:16/9;height:auto;max-height:88vh}
+  .p-wide{margin-top:88px}.p-wide img{aspect-ratio:16/9;height:auto;max-height:88vh}
   /* topics at the left stay in sight, the answers stand where the text of every page stands */
   .p-asks>.s-find{top:73px;margin-left:344px;max-width:680px;padding:16px 0 12px}
   .p-asks>[data-rest]{display:grid;grid-template-columns:316px minmax(0,680px);column-gap:28px;align-items:start}
   .p-askTo{display:grid;gap:0;margin:32px 0 0;position:sticky;top:120px;max-width:236px;border-top:1.5px solid var(--deep)}
   .p-askTo a{justify-content:start;min-height:46px;padding:0;background:none;border-radius:0;border-bottom:1px solid var(--rule);color:var(--blue);text-align:left}
-  .p-askPart{padding-top:104px}.p-askPart:first-child{padding-top:32px}
+  .p-askPart{padding-top:88px}.p-askPart:first-child{padding-top:32px}
   html[data-path="/questions"]{scroll-padding-top:160px}
 }
 @media(min-width:1000px) and (max-width:1239px){.p-pic .p-intro,.p-part{grid-template-columns:minmax(0,1fr) 260px}.p-part>h2{grid-column:1/-1;margin-bottom:24px}.p-body,.p-pic .p-intro>*{grid-column:1}.p-pic .p-intro{padding-top:56px}.p-note{grid-column:2}.p-pic .p-intro>.p-caption{grid-column:2}.p-wideBody .p-body{grid-column:1/-1}.p-asks>.s-find{margin-left:0}.p-asks>[data-rest]{grid-template-columns:220px minmax(0,1fr)}}

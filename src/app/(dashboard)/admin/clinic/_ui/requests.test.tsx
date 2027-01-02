@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PATIENT_DETAILS } from "@/components/clinic/format";
+import { PAPER_REASONS, paperSentence } from "@/lib/admin/decision-words";
 import type { ClinicAdminVisitCase, ClinicAdminVisitCases, ClinicRequestItem, ClinicRequests } from "@/lib/app-api/contract";
 import { Requests, leavesLine } from "./requests";
 import { VisitCases } from "./visit-cases";
@@ -24,15 +25,15 @@ describe("Requests page", () => {
   });
 
   it("three parts; Approve acts at once and Undo takes it back", async () => {
-    const decide = vi.fn(async (b: { decision: string }) => ({ ok: true as const, data: { ok: true as const, status: b.decision === "approve" ? ("approved" as const) : ("waiting" as const), message: "Approved. The student is told." } }));
+    const decide = vi.fn(async (b: { decision: string }) => ({ ok: true as const, data: { ok: true as const, status: b.decision === "approve" ? ("approved" as const) : ("waiting" as const), message: "Accepted. The student is told." } }));
     render(<Requests data={data({ leave: { waiting: [item({})], decided: [] } })} decide={decide} />);
     expect(screen.getByText("More than allowed")).toBeTruthy();
     expect(screen.getByText("No OPD leave waiting.")).toBeTruthy();
     expect(screen.getByText("No online requests waiting.")).toBeTruthy();
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: /^Approve/ })));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /^Accept/ })));
     expect(decide).toHaveBeenCalledWith({ source: "leave", id: "l1", decision: "approve" });
     const undo = toastMock.success.mock.calls.at(-1)![1].action;
-    expect(undo.label).toBe("Undo");
+    expect(undo.label).toBe("Take it back");
     await act(async () => undo.onClick());
     expect(decide).toHaveBeenLastCalledWith({ source: "leave", id: "l1", decision: "take_back" });
   });
@@ -49,7 +50,7 @@ describe("Requests page", () => {
     expect(decide).toHaveBeenLastCalledWith({ source: "online", id: "o2", decision: "take_back" });
     unmount();
     render(<Requests data={data(d, false)} decide={decide} />);
-    expect(screen.queryByRole("button", { name: /Approve|Decline/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Accept|Decline/ })).toBeNull();
     expect(screen.queryByText("Take back")).toBeNull();
   });
 });
@@ -58,11 +59,11 @@ describe("Requests page, OPD days", () => {
   const change = (o: Partial<ClinicRequestItem> = {}) => item({ id: "c1", section: "opd", source: "change", what: "Move to the evening", leaves: null, partners: { names: "Ravi", note: "Ravi asked for the morning." }, ...o });
 
   it("travel partners: one Approve that moves them together, and it says who", async () => {
-    const decide = vi.fn(async () => ({ ok: true as const, data: { ok: true as const, status: "approved" as const, message: "Approved. The student is told." } }));
+    const decide = vi.fn(async () => ({ ok: true as const, data: { ok: true as const, status: "approved" as const, message: "Accepted. The student is told." } }));
     render(<Requests data={data({ opd: { waiting: [change()], decided: [] } })} decide={decide} />);
     expect(screen.getByText("Travels with Ravi, so they move together. Ravi asked for the morning.")).toBeTruthy();
-    expect(screen.getAllByRole("button", { name: /^Approve/ })).toHaveLength(1);
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: /^Approve/ })));
+    expect(screen.getAllByRole("button", { name: /^Accept/ })).toHaveLength(1);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /^Accept/ })));
     expect(decide).toHaveBeenCalledWith({ source: "change", id: "c1", decision: "approve", partners: "together" });
   });
 
@@ -109,14 +110,18 @@ describe("Case PDFs", () => {
     expect(decide).toHaveBeenLastCalledWith("p1", { decision: "send_back", note: "Page 2 is missing" });
   });
 
-  it("patient details showing is one tap in Send back", async () => {
+  it("the app's ready reasons write the sentence; words of his own are left alone", async () => {
     const decide = vi.fn(async () => ({ ok: true as const, data: { state: "sent_back" as const, message: "Sent back." } }));
     render(<VisitCases data={list({ waiting: [v] })} actions={{ decide, link: vi.fn() }} write />);
     expect(screen.getByText(PATIENT_DETAILS.check)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Send back" }));
-    fireEvent.click(screen.getByRole("button", { name: PATIENT_DETAILS.reason }));
+    fireEvent.click(screen.getByRole("button", { name: "Patient name is visible" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pages are missing" }));
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send back" })));
-    expect(decide).toHaveBeenCalledWith("p1", { decision: "send_back", note: PATIENT_DETAILS.note });
+    expect(decide).toHaveBeenCalledWith("p1", { decision: "send_back", note: paperSentence([PAPER_REASONS[1]!, PAPER_REASONS[2]!], v.date) });
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "My own words" } });
+    expect(screen.getByRole("button", { name: "Wrong case" })).toBeDisabled();
+    expect(screen.getByRole("textbox")).toHaveValue("My own words");
   });
 
   it("without the permission: Open PDF only", () => {

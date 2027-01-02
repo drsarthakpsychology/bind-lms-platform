@@ -1,4 +1,5 @@
 import { cache, Suspense } from "react";
+import Link from "next/link";
 import { Award, Bell, ShieldAlert, ShieldCheck } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -14,6 +15,14 @@ import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 import { uiV2Role } from "@/lib/ui/v2-server";
 import { NotificationsListV2, NotificationsUnreadRow, NotificationsV2Bones, NotificationsV2Frame, type NoteRow } from "./notifications-v2";
 import { reportTitle } from "./report-title";
+import { isAdminLike } from "@/lib/auth/guards";
+import { clinicDb } from "@/lib/clinic/db";
+import { adminSight } from "@/lib/people/sight";
+import { doneRecords } from "@/lib/today/done";
+import { aboutOf, noticeRecords, type NoticeRow } from "@/lib/today/record";
+import { EmptyLine, fieldClass, PageFrame, textButton } from "@/components/ds";
+import { RecordList } from "./record-view";
+import { dayTitle } from "./record-words";
 
 /**
  * /notifications: persisted achievement and
@@ -41,6 +50,17 @@ const loadFeed = cache(async (userId: string, role: string) => {
 /** New design: one list, newest first (the same rows, not grouped by kind). */
 async function NotesListData({ userId, role }: { userId: string; role: string }) {
   const { notes, unread, reports } = await loadFeed(userId, role);
+  // For an admin: what each is about and how that stands now. The list never fails because of it.
+  const records = (role === "admin" || role === "view_admin") && notes?.length ? await noticeRecords(clinicDb(), { id: userId, role }, notes as NoticeRow[]).catch(() => null) : null;
+  const standing = (id: string): Partial<NoteRow> => {
+    const mine = records?.get(id);
+    if (!mine?.length) return {};
+    const about = aboutOf(mine);
+    const [one, second] = mine;
+    const answer = role === "admin" && one && !second && one.state === "waiting" && /^(leave|range|online):/.test(one.key) ? { key: one.key, name: one.who?.name ?? null } : null;
+    const word = one && !second ? (one.state === "waiting" ? null : one.word) : mine.every((r) => r.state !== "waiting") ? "Done" : null;
+    return { ...(about.title ? { title: about.title, body: about.sub } : {}), word, answer };
+  };
     const rows: (NoteRow & { at: string })[] = [
       ...(notes ?? []).map((n) => ({
         key: `n${n.id}`,
@@ -51,6 +71,7 @@ async function NotesListData({ userId, role }: { userId: string; role: string })
         when: formatRelativeTime(n.created_at),
         unread: !n.read_at,
         at: String(n.created_at),
+        ...standing(String(n.id)),
       })),
       ...reports.map((r) => ({
         key: `w${r.id}`,
@@ -63,6 +84,7 @@ async function NotesListData({ userId, role }: { userId: string; role: string })
         at: String(r.created_at),
       })),
     ].sort((a, b) => b.at.localeCompare(a.at));
+  for (const r of rows) r.group = dayTitle(r.at);
   return (
     <>
       <NotificationsUnreadRow unread={unread} markAll={markAllNotificationsRead} />
@@ -71,16 +93,53 @@ async function NotesListData({ userId, role }: { userId: string; role: string })
   );
 }
 
-export default async function NotificationsPage() {
+/** Done: what was decided in the last 30 days and by whom, found by a name. */
+async function DoneData({ userId, role, q }: { userId: string; role: string; q: string }) {
+  const sight = await adminSight();
+  const all = await doneRecords(clinicDb(), { id: userId, role }, (u) => !sight.hiddenPeople.has(u));
+  const find = q.trim().toLowerCase();
+  const rows = find ? all.filter((r) => [r.who?.name, r.who?.roll, r.title].some((x) => x?.toLowerCase().includes(find))) : all;
+  return (
+    <>
+      {all.length > 6 ? (
+        <form action="/notifications" role="search">
+          <input type="hidden" name="done" value="1" />
+          <input type="search" name="q" defaultValue={q} placeholder="Name or roll number" aria-label="Find by name or roll number" className={fieldClass} />
+        </form>
+      ) : null}
+      {rows.length ? <RecordList records={rows} grouped label="Done" /> : <EmptyLine title={find ? `Nothing for “${q.trim()}”` : "Nothing decided yet"}>{find ? "Try a part of the name." : "What you decide stands here for 30 days."}</EmptyLine>}
+    </>
+  );
+}
+
+export default async function NotificationsPage({ searchParams }: { searchParams?: Promise<{ done?: string; q?: string }> } = {}) {
   const session = await getSession();
   if (session.status !== "ok") return leaveWithoutSession(session);
 
   const { id: userId, role } = session.profile;
 
+  const asked = (await searchParams) ?? {};
+  if (isAdminLike(session.profile) && asked.done)
+    return (
+      <PageFrame title="Done" back={{ href: "/notifications", label: "Notifications" }}>
+        <Suspense fallback={<NotificationsV2Bones />}>
+          <DoneData userId={userId} role={role} q={typeof asked.q === "string" ? asked.q : ""} />
+        </Suspense>
+      </PageFrame>
+    );
+
   if (await uiV2Role(role)) {
     // The title shows at once; the unread line, Mark all read and the list stream in under it.
     return (
-      <NotificationsV2Frame>
+      <NotificationsV2Frame
+        actions={
+          isAdminLike(session.profile) ? (
+            <Link href="/notifications?done=1" className={textButton}>
+              Done
+            </Link>
+          ) : undefined
+        }
+      >
         <Suspense fallback={<NotificationsV2Bones />}>
           <NotesListData userId={userId} role={role} />
         </Suspense>

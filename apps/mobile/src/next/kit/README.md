@@ -233,7 +233,7 @@ Right says yes, left opens more. A round button with three dots stands on the ro
 iPhone: on a page with a `SwipeRow` or `Slider` the swipe back starts only at the left edge. They arrange it themselves; your own sideways gesture calls `useEdgeBack()`.
 
 ### `SwipeDeck` cards side by side
-`<SwipeDeck items={cards} keyOf={(c) => c.id} row={(c, front) => <BlueCard fill … />} say={(i) => "1 of 2 today"} start={0} />`
+`<SwipeDeck items={cards} keyOf={(c) => c.id} row={(c, front) => <BlueCard fill … />} say={(i) => "1 of 2 today"} start={0} />` `edge={(c) => "Session tomorrow"}` shows a plain edge with that name instead of half of the next card.
 Only where missing a card does no harm. The edge of the next card is seen, small blocks can be tapped, arrow keys work. `onAt(i)`.
 
 ### `Panel` slides up from below
@@ -257,7 +257,8 @@ Only where missing a card does no harm. The edge of the next card is seen, small
 | Part | When |
 | --- | --- |
 | `say("Saved")` | one short line that goes away by itself. Not for something that can be undone |
-| `later({ … })` from `src/next/undo.ts` | does it, waits 10 seconds, offers Undo. The bar shows by itself above the bar or the main button and covers neither |
+| `later({ … })` from `src/next/undo.ts` | does it and changes the screen at once. `policy` names its line in `src/next/action-policy.ts`: sent at once, or 10 seconds of Undo. The bar shows by itself above the bar or the main button and covers neither |
+| `confirmed({ … })` from `src/next/undo.ts` | asks one question when the policy says so, waits for the server, then says what happened. True when it worked |
 | `<Notice tone="careful" onPress={…}>1 message did not arrive</Notice>` | a line that stays, in the page |
 | `<Waiting />` | on a thing that is not sent yet: "Not sent yet" |
 | `<Updated at={ms} />` | "Updated 11:40", and "No internet. You see 11:40." The frame shows the offline line by itself |

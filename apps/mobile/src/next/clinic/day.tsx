@@ -5,6 +5,7 @@ import { useMyTravel } from "@/clinic/travel";
 import { openLink } from "@/lib/open";
 import { Button, dayWords, Empty, ErrorBox, KeyValue, Notice, open, Quiet, Row, Screen, Skeleton, Stack, Card } from "@/next/kit";
 import { clockOf, relDay } from "@/clinic/logic";
+import { MissedButton } from "@/next/day/missed";
 import { useDays, useEnded, useToday } from "./data";
 import type { Thing } from "./logic";
 import { ThingCard } from "./parts";
@@ -68,6 +69,7 @@ function Actions({ t, today, main }: { t: Thing; today: string; main: boolean })
         </Button>
       );
   }
+  if (t.kind !== "opd" && t.state === "missed") return <MissedButton recording={t.recording} />;
   if (past || t.state === "leave" || ended) return null;
   return (
     <>

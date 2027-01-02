@@ -57,7 +57,7 @@ async function authorizeMaterial(
 
   const profile = await requireSession();
   if (!profile) {
-    return NextResponse.json({ error: "Not signed in." }, { status: 401 });
+    return NextResponse.json({ error: "Not logged in." }, { status: 401 });
   }
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";

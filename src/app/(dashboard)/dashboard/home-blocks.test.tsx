@@ -65,7 +65,7 @@ describe("Today, Blocks", () => {
   it("while cases are owed, Send is the lime button on the right day and the lesson steps back", () => {
     render(<HomeBlocks {...base} clinic={{ ...clinic, logsDue: 1, day: { ...day, date: "2026-12-23", isToday: true, moment: "send", travel: [], who: [] } }} />);
     expect(screen.getByRole("link", { name: "Send cases and ask for attendance" })).toHaveAttribute("href", "/opd?view=papers&day=a1");
-    expect(screen.getByText("Waiting for approval")).toBeTruthy();
+    expect(screen.getByText("Kavya checks it")).toBeTruthy();
     expect(cells("lime")).toHaveLength(0);
     expect(screen.getByRole("link", { name: /My cases/ })).toHaveAttribute("href", "/opd?view=papers");
     expect(screen.getByText("1 OPD day to send")).toBeTruthy();

@@ -38,7 +38,7 @@ export const PREP_REFUSAL: Record<PrepRefusal["error"], string> = {
   in_mock: "This question is in your mock. Submit the mock to see the answers.",
   limited: "Too many tries just now. Wait a minute.",
   blocked: "Prep isn't open for your account.",
-  signin: "Please sign in again.",
+  signin: "Please log in again.",
 };
 export const refusal = (error: PrepRefusal["error"]): PrepRefusal => ({ error, message: PREP_REFUSAL[error] });
 export const isPrepRefusal = (x: unknown): x is PrepRefusal => !!x && typeof x === "object" && typeof (x as PrepRefusal).message === "string" && typeof (x as PrepRefusal).error === "string" && !("answer" in x);

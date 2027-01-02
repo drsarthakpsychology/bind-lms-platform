@@ -85,7 +85,8 @@ export function materialView(m: { id: string; title: string | null; kind: string
 }
 
 export function submissionOut(s: SubmissionView): Submission {
-  return { ...s, files: s.files.map((f) => ({ ...f, filePath: submissionFilePath(f.id) })) };
+  const out = (f: SubmissionView["files"][number]) => ({ ...f, filePath: submissionFilePath(f.id) });
+  return { ...s, files: s.files.map(out), earlierFiles: (s.earlierFiles ?? []).map(out) };
 }
 
 export function assignmentOut(a: AssignmentView): Assignment {

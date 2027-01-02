@@ -23,6 +23,15 @@ export function casesOnDay(log: CountedLog | null | undefined): number {
 /** A case an admin entered by hand: it counts at once. */
 export const isOfflineCase = (r: CountedRecord): boolean => r.source !== "opd" && r.completion !== "void";
 
+/**
+ * A case an admin added as checked is accepted as it is (owner, 2 Jan 2027): no PDF is asked for, whatever
+ * last day an older row still carries. The student may add one all the same.
+ */
+export const isCheckedCase = (r: CountedRecord): boolean => isOfflineCase(r) && r.completion === "verified";
+
+/** The last day for the PDF of a case, or null when none is asked for. Every reader asks here. */
+export const paperDueOf = (r: CountedRecord & { paper_due_on?: string | null }): string | null => (isCheckedCase(r) ? null : (r.paper_due_on ?? null));
+
 /** Cases done of one student: pass only their rows. */
 export function casesDoneOf(logs: readonly CountedLog[], records: readonly CountedRecord[]): number {
   return logs.reduce((n, l) => n + casesOnDay(l), 0) + records.filter(isOfflineCase).length;
@@ -46,9 +55,12 @@ export function toSendOf(i: { visits: readonly Pick<ClinicVisit, "state" | "sent
   const days = i.visits.filter(owesCases).length;
   const out = { days, due: days, overdue: 0, changes: 0 };
   for (const r of i.records) {
-    if (!isOfflineCase(r) || !r.paper_due_on) continue;
+    const checked = isCheckedCase(r);
+    if (!isOfflineCase(r) || (!r.paper_due_on && !checked)) continue;
     const mine = i.papers.filter((p) => p.case_id === r.id && p.kind === "case").map((p) => ({ status: p.status as PaperStatus, version: p.version ?? 1 }));
-    const state = paperState(mine, r.paper_due_on, i.today);
+    const state = paperState(mine, paperDueOf(r), i.today);
+    // Checked: only a PDF the admin sent back is still to send.
+    if (checked && (state === "pending" || state === "overdue")) continue;
     if (state === "pending") out.due++;
     else if (state === "overdue") out.overdue++;
     else if (state === "changes_requested" || state === "rejected") out.changes++;
