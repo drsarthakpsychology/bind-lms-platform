@@ -25,7 +25,7 @@ export function CasesPage() {
   const done = list.filter((x) => !todo.includes(x) && x.state === "accepted");
   const say = casesLine(list, my.today);
   return (
-    <Screen title={c?.total ? `${c.done} of ${c.total} cases done` : "My cases"} under={todo.length ? undefined : say.text || undefined} back="/clinic" onRefresh={my.refetch} testID="clinic-cases" aside={<Extra />}>
+    <Screen title="My cases" under={c?.total ? [`${c.done} of ${c.total} cases done`, todo.length ? null : say.text].filter(Boolean).join(". ") : undefined} back="/clinic" onRefresh={my.refetch} testID="clinic-cases" aside={<Extra />}>
       <Load q={my.q} skeleton="rows" n={8} what="your cases" isEmpty={() => !c?.total} empty={<Empty title="Your cases show here">After your first OPD you send your case papers, and Kavya reads them. Then the case counts.</Empty>}>
         {() =>
           c ? (

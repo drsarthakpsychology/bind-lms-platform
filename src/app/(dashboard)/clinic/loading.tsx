@@ -11,15 +11,15 @@ export default function Loading() {
           <p aria-hidden className="type-h1">
             Clinic
           </p>
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:gap-10">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-3">
           <TileBones sizes={[1, 1]} />
-          <div aria-hidden className="mt-14 grid max-w-xl grid-cols-7 content-start gap-1 min-[380px]:gap-1.5">
+          <div aria-hidden className="mt-14 grid max-w-xl lg:col-start-2 lg:row-span-2 lg:row-start-1 grid-cols-7 content-start gap-1 min-[380px]:gap-1.5">
             {Array.from({ length: 14 }, (_, i) => (
               <span key={i} className="ds-day" />
             ))}
           </div>
+          <TileBones sizes={[1, 1, 1, 1]} />
           </div>
-          <TileBones sizes={[1, 1, 1, 1, 2]} />
         </div>
       }
       old={

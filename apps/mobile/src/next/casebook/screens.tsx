@@ -47,9 +47,8 @@ export function CasebookScreen() {
   const list = sorted.filter((c) => (kind === "all" ? c.id !== next?.id : c.format === kind));
   return (
     <Screen
-      title={tried ? `${tried} of ${sorted.length} tried` : `${sorted.length} short cases`}
-      over="Casebook"
-      under="For practice. Not your OPD cases."
+      title="Casebook"
+      under={`${tried ? `${tried} of ${sorted.length} tried.` : "For practice."} Not your OPD cases.`}
       back="/learn"
       onRefresh={() => q.refetch()}
       testID="casebook"

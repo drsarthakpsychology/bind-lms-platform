@@ -410,7 +410,7 @@ describe("stretches of OPD days away", () => {
     expect(back.error?.message).toMatch(/Ask the admin/);
   });
 
-  it("board rows carry each student's stretches for admins (counted, waiting, not approved; removed ones left out)", async () => {
+  it("board rows carry each student's stretches for admins (counted, waiting, declined; removed ones left out)", async () => {
     const short = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2026-12-16", to: "2026-12-31" });
     const long = await send(rangeAdd as Fn, "/clinic/opd/away-ranges", T.student, { from: "2027-01-04", to: "2027-02-10" });
     const other = await send(adminRangeAdd as Fn, "/clinic/admin/opd/away-ranges", T.admin, { cohortId: COHORT, userId: STUDENT_ID, from: "2027-03-01", to: "2027-03-05" });

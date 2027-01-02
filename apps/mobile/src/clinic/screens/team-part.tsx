@@ -24,7 +24,7 @@ import { PersonPhoto } from "@/person/photos";
 const REQ_WORD: Record<W.ClinicDayRequestStatus, { text: string; tone: "ok" | "warn" | "alert" | "quiet" }> = {
   pending: { text: "Waiting", tone: "warn" },
   approved: { text: "Approved", tone: "ok" },
-  rejected: { text: "Not approved", tone: "alert" },
+  rejected: { text: "Declined", tone: "alert" },
   withdrawn: { text: "Withdrawn", tone: "quiet" },
 };
 

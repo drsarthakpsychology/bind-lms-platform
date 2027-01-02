@@ -170,6 +170,21 @@ export function said(c: Card, d: Pick<TodayData, "now" | "today">): Said {
     case "paper": {
       const a = c.about;
       const r = a.reached;
+      if (a.noCase)
+        return {
+          ...base,
+          icon: "clinic",
+          kind: "Went, got no case",
+          title: `${who} got no case`,
+          sub: `${cap(a.batch ?? "")} OPD, ${dayWords(a.date, true, today)}`.trim(),
+          ...(a.noCase.note ? { quote: a.noCase.note } : {}),
+          facts: [
+            r?.reachedAt ? { icon: "pin" as const, text: `Reached ${short(r.reachedAt)}${r.leftAt ? `, left ${short(r.leftAt)}` : ""}` } : { icon: "pin" as const, text: "Did not tap “I have reached”" },
+            ...(a.progress ? [{ icon: "list" as const, text: `Has ${a.progress.done} of ${a.progress.total} cases. That stays` }] : []),
+            ...(c.batch?.ended ? [{ icon: "info" as const, text: `${c.batch.name} has ended` }] : []),
+            ...(a.sentAt ? [{ icon: "clock" as const, text: `Sent ${ago(a.sentAt, now)}` }] : []),
+          ],
+        };
       return {
         ...base,
         kind: "Case papers",
@@ -230,7 +245,7 @@ export function brief(c: Card, d: Pick<TodayData, "now" | "today">): { title: st
     const date = c.kind === "dayChange" ? c.about.from?.date : c.about.date;
     return { title: nameOf(c), sub: `${s.kind}${date ? `, ${near(date, d.today, "")}` : ""}`, icon: s.icon };
   }
-  if (c.kind === "paper") return { title: nameOf(c), sub: `${plural(c.about.cases, "case")}, sent ${c.about.sentAt ? ago(c.about.sentAt, d.now) : "before"}`, icon: s.icon };
+  if (c.kind === "paper") return { title: nameOf(c), sub: `${c.about.noCase ? "No case" : plural(c.about.cases, "case")}, sent ${c.about.sentAt ? ago(c.about.sentAt, d.now) : "before"}`, icon: s.icon };
   return { title: s.title, sub: s.sub, icon: s.icon };
 }
 
@@ -264,6 +279,7 @@ export function lineOf(c: Card, d: Pick<TodayData, "now" | "today">): Line {
       return line(nameOf(c), `${s.kind}${date ? `, ${near(date, d.today, "")}` : ""}`, c.about.reason);
     }
     case "paper":
+      if (c.about.noCase) return line(nameOf(c), "Went, got no case", c.about.noCase.note ?? `${cap(c.about.batch ?? "")} OPD, ${dayWords(c.about.date, true, d.today)}`.trim());
       return line(nameOf(c), `${plural(c.about.cases, "case")} to read`, `${c.about.source === "offline" ? "Done outside the OPD" : `${cap(c.about.batch ?? "")} OPD`.trim()}, ${dayWords(c.about.date, true, d.today)}`);
     case "task":
       return line(nameOf(c), "Task", [c.about.task, c.about.text].filter(Boolean).join(": "));
@@ -308,7 +324,7 @@ export function buttonWord(c: Card, a: CardAction, day: TodayDay | null, today: 
     case "otherDay":
       return "Another day";
     case "accept":
-      return c.kind === "paper" ? `Accept ${plural(c.about.cases, "case")}` : "Accept";
+      return c.kind === "paper" && !c.about.noCase ? `Accept ${plural(c.about.cases, "case")}` : "Accept";
     case "delete":
       return "Delete";
     case "confirm":
@@ -357,7 +373,7 @@ export function doneWords(c: Card, a: CardAction): { word: string; note: string 
     case "decline":
       return { word: "Declined", note: hears };
     case "accept":
-      return { word: "Accepted", note: c.kind === "paper" ? `${plural(c.about.cases, "case")} count${c.about.cases === 1 ? "s" : ""}. ${hears}` : hears };
+      return { word: "Accepted", note: c.kind === "paper" && c.about.noCase ? `Present, with 0 cases. ${hears}` : c.kind === "paper" ? `${plural(c.about.cases, "case")} count${c.about.cases === 1 ? "s" : ""}. ${hears}` : hears };
     case "sendBack":
       return { word: "Sent back", note: hears };
     case "confirm":
@@ -416,6 +432,7 @@ const r = (word: string, say: string): Reason => ({ id: word, word, say });
 export function askOf(c: Card, a: CardAction, today: string): Ask {
   const first = firstName(c.who?.name);
   const one = (title: string, reasons: Reason[], start: string, button = buttonWord(c, a, null, today)): Ask => ({ title, button, reasons, many: false, max: 200, sentence: (p) => (p.length ? `${start}${p.map((x) => x.say).join(" ")}` : "") });
+  if (a.key === "sendBack" && c.kind === "paper" && c.about.noCase) return one(`Why does it go back to ${first}?`, [r("There was a patient", "You did see a patient. Please send that case PDF."), r("Say what happened", "Please write what happened."), r("Not at the OPD", "You were not at the OPD on that day. If you were, please write to me.")], "", "Send back");
   if (a.key === "sendBack" && c.kind === "paper") {
     const day = dayWords(c.about.date, false, today);
     return {

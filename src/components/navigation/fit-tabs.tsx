@@ -9,9 +9,15 @@ import { cn } from "@/lib/utils";
 
 export type FitTab = { key: string; href: string; label: React.ReactNode; count?: number | null; current: boolean; /** Used now and then: always under the dots, unless it is the open one. */ rare?: boolean };
 
-const wide = (cb: () => void) => {
+/** Calls when the row or one of its tabs changes its size: a side panel opens, the dots come, a number grows. */
+const sized = (row: HTMLElement | null, cb: () => void) => {
   window.addEventListener("resize", cb);
-  return () => window.removeEventListener("resize", cb);
+  const eye = row && typeof ResizeObserver !== "undefined" ? new ResizeObserver(cb) : null;
+  if (row) for (const e of [row, ...row.children]) eye?.observe(e);
+  return () => {
+    window.removeEventListener("resize", cb);
+    eye?.disconnect();
+  };
 };
 
 /**
@@ -36,7 +42,7 @@ export function FitTabs({ label, tabs, navClassName, rowClassName, tabClassName,
       if (open && fell.includes(open)) setLead(true);
     };
     read();
-    const stop = wide(read);
+    const stop = sized(row.current, read);
     void document.fonts?.ready.then(() => row.current && read());
     return stop;
   }, [list, open, off]);

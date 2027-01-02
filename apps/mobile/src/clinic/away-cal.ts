@@ -197,7 +197,7 @@ export const AWAY_WORDS = {
   next: "Next month",
   today: "today",
   pending: "Waiting for the admin's OK",
-  declined: "Not approved",
+  declined: "Declined",
   /** How a picked day and an open day read to a screen reader. */
   marked: "away",
   unmarked: "can come",

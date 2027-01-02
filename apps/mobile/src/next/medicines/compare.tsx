@@ -36,7 +36,7 @@ export function CompareScreen() {
   const set = (next: { a?: string; b?: string }) => router.setParams({ a: next.a ?? a, b: next.b ?? b });
   const failed = (a && qa.isError && !xa) || (b && qb.isError && !xb);
   return (
-    <Screen title={xa && xb ? "Beside each other" : "Compare two medicines"} back="/medicines" testID="compare">
+    <Screen title="Compare two medicines" back="/medicines" testID="compare">
       <Beside min={9.5}>
         <Side x={xa} word="First" onPress={() => setPicking("a")} testID="side-a" />
         <Side x={xb} word="Second" onPress={() => setPicking("b")} testID="side-b" />

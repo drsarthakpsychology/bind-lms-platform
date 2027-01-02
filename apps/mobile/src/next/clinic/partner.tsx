@@ -31,7 +31,7 @@ export function PartnerPage() {
   const days = Object.keys(partners).filter((d) => d >= today && partners[d]!.length).sort();
   const phone = (name: string) => team.data?.members.find((m) => m.name === name && !m.me)?.phone ?? null;
   return (
-    <Screen title={names.length ? `You come with ${andList(names.map(firstName))}` : "My travel partner"} back="/clinic/team" onRefresh={() => Promise.all([travel.refetch(), team.refetch(), ask.refetch()])} testID="clinic-partner">
+    <Screen title="My travel partner" back="/clinic/team" onRefresh={() => Promise.all([travel.refetch(), team.refetch(), ask.refetch()])} testID="clinic-partner">
       {now && now.id !== said?.q.id ? <Question q={now} today={today} onSaid={setSaid} /> : said ? <Said s={said} today={today} /> : null}
       <Load q={travel} skeleton="card" what="your partner" isEmpty={(d) => !d.linked?.length} empty={<Empty title="You come alone">When Kavya puts you together with another student for the way, their name and number show here.</Empty>}>
         {() => (

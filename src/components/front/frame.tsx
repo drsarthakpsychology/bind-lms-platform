@@ -3,7 +3,7 @@ import type { FrontView } from "@/lib/front/facts";
 import { trial } from "@/lib/front/live";
 import { LEGAL } from "@/lib/legal-constants";
 import { Arrow, Lens } from "./icons";
-import { ALSO, MENU, messageOf, nextOf } from "./menu";
+import { ALSO, MENU, messageOf, nextOf, POLICIES } from "./menu";
 import type { Question } from "./questions";
 
 /**
@@ -67,7 +67,7 @@ export function Menu({ v, path, live = true }: V & Way & { path: string }) {
         </ul>
         <p className="s-also">
           <a href={trial(HOME, live)} aria-current={here("/", path)}>Home</a>
-          {ALSO.map((x) => <a key={x.href} href={trial(x.href, live)} aria-current={here(x.href, path)}>{x.word}</a>)}
+          {[...ALSO, POLICIES].map((x) => <a key={x.href} href={trial(x.href, live)} aria-current={here(x.href, path)}>{x.word}</a>)}
           <a href="/login">Log in</a>
         </p>
       </div>
@@ -102,10 +102,15 @@ function Bottom({ v, path, live = true }: V & Way & { path: string }) {
         <address>
           <b>{v.name}</b>
           {v.address ? <span>{v.address}</span> : null}
-          <a href={v.phone.href}>{v.phone.text}</a>
-          <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a>
-          <a data-chat="" target="_blank" rel="noopener" href={withText(v.whatsapp, messageOf(path, v))}>Write on WhatsApp</a>
-          {path === "/waitlist" ? null : <a href={trial("/waitlist", live)}>Ask for a call</a>}
+          <p>
+            <a href={v.phone.href}>{v.phone.text}</a>
+            <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a>
+          </p>
+          <p>
+            <a data-chat="" target="_blank" rel="noopener" href={withText(v.whatsapp, messageOf(path, v))}>Write on WhatsApp</a>
+            {path === "/waitlist" ? null : <a href={trial("/waitlist", live)}>Ask for a call</a>}
+            <a href={trial(POLICIES.href, live)} aria-current={here(POLICIES.href, path)}>{POLICIES.word}</a>
+          </p>
         </address>
       </div>
     </footer>

@@ -1,6 +1,8 @@
 import "server-only";
 import { after } from "next/server";
 import { queueAdminPush } from "@/lib/app-api/admin-push";
+import { waitingNoCases } from "@/lib/clinic/no-case-read";
+import { NO_CASE_WORDS } from "@/lib/clinic/opd-day";
 import { can } from "@/lib/clinic/perm";
 import { waitingRequests } from "@/lib/clinic/requests-count";
 import type { Db } from "@/lib/clinic/data";
@@ -25,7 +27,7 @@ const STALE_MS = 14 * 24 * 60 * 60_000;
 
 const PLACE: Record<WaitingKind, { link: string; label: string; many: (n: number) => string; one: (who: string, what: string) => string }> = {
   requests_waiting: { link: "/admin/clinic/requests", label: "Open the requests", many: (n) => `${n} requests waiting`, one: (who, what) => `${who} asked: ${what}` },
-  case_pdfs: { link: "/admin/clinic/opd-board/papers", label: "Open the case PDFs", many: (n) => `${n} case PDFs to accept`, one: (who) => `${who} sent a case PDF` },
+  case_pdfs: { link: "/admin/clinic/opd-board/papers", label: "Open the case PDFs", many: (n) => `${n} case papers to accept`, one: (who, what) => (what === NO_CASE_WORDS.admin ? `${who} went to the OPD and got no case` : `${who} sent a case PDF`) },
   tasks_sent: { link: "/admin/submissions", label: "Open the work", many: (n) => `${n} tasks to check`, one: (who) => `${who} sent a task` },
   written_sent: { link: "/admin/submissions/written", label: "Open the answers", many: (n) => `${n} written answers to mark`, one: (who) => `${who} sent a written answer` },
   // Who reported it is not said, here or anywhere.
@@ -59,7 +61,7 @@ async function countOf(db: Db, kind: WaitingKind, cohortId: string, sender: stri
   if (kind === "posts_reported") return ((await db.from("wall_reports").select("id").eq("status", "open").limit(1000)) as { data: unknown[] | null }).data?.length ?? 0;
   if (kind === "requests_waiting") return waitingRequests(db, cohortId);
   const r = (await db.from("clinic_case_papers").select("id").eq("cohort_id", cohortId).eq("kind", "case").in("status", ["submitted", "under_review"]).limit(1000)) as { data: unknown[] | null };
-  return r.data?.length ?? 0;
+  return (r.data?.length ?? 0) + (await waitingNoCases(db, [cohortId]).catch(() => [])).length;
 }
 
 type Unread = { id: string; user_id: string; body_html: string | null; created_at: string };

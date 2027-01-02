@@ -7,7 +7,7 @@ import { addDays, todayIST } from "@/clinic/logic";
 import { journal, journalOpen } from "@/journal/store";
 import { useSunday, can } from "@/next/api/me";
 import { useUpdateNotice } from "@/next/frame/update";
-import { Beside, BlueCard, ErrorBox, Group, Notice, open, Round, Row, Screen, Skeleton, Waiting, type Fact } from "@/next/kit";
+import { Beside, BlueCard, ErrorBox, Group, Notice, open, Round, Row, Screen, Skeleton, Stack, Waiting, type Fact } from "@/next/kit";
 import { MyFace } from "./character";
 import { letterLine, roadTitle } from "./journey";
 import { Door } from "./parts";
@@ -76,14 +76,16 @@ export function MePage() {
           Your last day. Kavya wrote you a line
         </Notice>
       ) : null}
-      <WordsAsk />
       {fresh ? (
         <Row icon="mail" title="Your Sunday note" sub="What you did, and what is next" to="/sunday" testID="me-sunday" />
       ) : null}
-      <Beside min={8.4} gap={10}>
-        {writes ? <Door icon="pen" title="Journal" sub="Only for you" to="/journal" testID="me-journal" /> : null}
-        <Door icon="heart" tone="good" title="Care" sub="Breathe, check in" to="/care" testID="me-care" />
-      </Beside>
+      <Stack>
+        <WordsAsk />
+        <Beside min={8.4} gap={10}>
+          {writes ? <Door icon="pen" title="Journal" sub="Only for you" to="/journal" testID="me-journal" /> : null}
+          <Door icon="heart" tone="good" title="Care" sub="Breathe, check in" to="/care" testID="me-care" />
+        </Beside>
+      </Stack>
       {unsent ? <Waiting>{`${many(unsent, "journal entry", "journal entries")} waiting for internet`}</Waiting> : null}
       <Group title="From VIBHA">
         {showCerts ? <Row icon="certificate" title="Certificates and badges" sub={certs || badges ? [certs ? many(certs, "certificate") : null, badges ? many(badges, "badge") : null].filter(Boolean).join(", ") : "The first one comes sooner than you think"} to="/certificates" testID="me-certificates" /> : null}

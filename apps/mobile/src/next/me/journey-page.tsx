@@ -32,7 +32,7 @@ export function JourneyPage() {
   const lectures = learned?.lectures.reduce((a, x) => a + x.completed, 0) ?? 0;
   const day = road?.from ? daysBetween(road.from, todayIST()) + 1 : 0;
   return (
-    <Screen title={road ? roadTitle(road) : "My journey"} back="/me" under={road?.from && !road.finished && day > 0 ? `Day ${day} since ${dayMonth(road.from)}` : undefined} onRefresh={() => Promise.all([refresh(), tasks.refetch()])} testID="journey">
+    <Screen title="My journey" back="/me" under={road ? [roadTitle(road), road.from && !road.finished && day > 0 ? `day ${day}` : null].filter(Boolean).join(", ") : undefined} onRefresh={() => Promise.all([refresh(), tasks.refetch()])} testID="journey">
       <Load q={q} skeleton="card" what="your journey">
         {() => {
           if (!road) return null;

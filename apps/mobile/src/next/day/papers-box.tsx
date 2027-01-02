@@ -4,11 +4,14 @@ import { View } from "react-native";
 
 import { useOffline } from "@/api/online";
 import type { ClinicVisitCase } from "@/api/contract";
+import { messageOf } from "@/api/errors";
 import { DEFAULT_MAX_BYTES } from "@/clinic/papers";
+import { takeBackNoCase } from "@/clinic/visit-upload";
 import { FALSE_ALARM, patientDetailsMessage } from "@/lib/patient-details";
-import { Blocks, Block, Button, Facts, Notice, OnGround, open, Quiet, Round, Row, T, useGround, Waiting, Won } from "@/next/kit";
-import { casesNow, dueWord, reflectionHref, type OpdThing } from "./logic";
-import { choosePdf, freshen, holdPack, loadPapers, MAX_CASES, openPack, paperStore, seenArrived, sendPack, takeOut, type Pack } from "./send";
+import { Beside, Blocks, Block, Button, changed, Facts, Notice, OnGround, open, Quiet, Round, Row, say, T, useGround, Waiting, Won } from "@/next/kit";
+import { NO_CASE_WORDS } from "@/clinic/opd-day";
+import { casesNow, dueWord, noCaseHref, reflectionHref, type OpdThing } from "./logic";
+import { choosePdf, dropPack, freshen, holdPack, loadPapers, MAX_CASES, openPack, paperStore, seenArrived, sendPack, takeOut, type Pack } from "./send";
 import type { Day } from "./use-day";
 
 const mb = (n: number | null): string => (n ? `${Math.max(0.1, n / 1_048_576).toFixed(1)} MB` : "");
@@ -112,8 +115,21 @@ export function PapersBox({ t, p }: { t: OpdThing; p: Papers }) {
   );
 }
 
-/** The one button under it. */
+/** The one button, and under it the quiet second way for a day without a patient. */
 export function PapersButton({ t, p }: { t: OpdThing; p: Papers }) {
+  const empty = t.sent?.canNoCase && !p.pack?.files.length && p.pack?.state !== "sending" && p.pack?.state !== "wait";
+  if (!empty) return <SendButton t={t} p={p} />;
+  return (
+    <View style={{ gap: 8 }}>
+      <SendButton t={t} p={p} />
+      <Quiet onPress={() => open(noCaseHref(t.id))} testID="no-case">
+        {NO_CASE_WORDS.link}
+      </Quiet>
+    </View>
+  );
+}
+
+function SendButton({ t, p }: { t: OpdThing; p: Papers }) {
   const { pack, choose } = p;
   const offline = useOffline();
   const n = pack?.files.length ?? 0;
@@ -132,9 +148,44 @@ export function PapersButton({ t, p }: { t: OpdThing; p: Papers }) {
   );
 }
 
+/** "I didn't get a case" waits for Kavya: a case PDF may still take its place, or it is taken back. */
+export function NoCaseActs({ t, p }: { t: OpdThing; p: Papers }) {
+  const [busy, setBusy] = React.useState(false);
+  if (!t.sent?.noCase || t.sent.state !== "waiting") return null;
+  const send = async () => {
+    await p.choose();
+    // Nothing was chosen: the day stands as it was.
+    const now = paperStore.get().packs[t.id];
+    if (now && !now.files.length) dropPack(t.id);
+  };
+  const back = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await takeBackNoCase(t.id);
+      changed("papers.send");
+      say("Taken back");
+    } catch (e) {
+      say(messageOf(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Beside min={8}>
+      <Quiet icon="undo" onPress={() => void back()} needsNet testID="no-case-back">
+        {NO_CASE_WORDS.back}
+      </Quiet>
+      <Quiet icon="paper" onPress={() => void send()} testID="no-case-pdf">
+        Send a case PDF
+      </Quiet>
+    </Beside>
+  );
+}
+
 /** For papers that Kavya has not accepted yet: another file in the place of the first. */
 export function ChangeFile({ t }: { t: OpdThing }) {
-  if (t.sent?.state !== "waiting" || !t.sent.canSend) return null;
+  if (t.sent?.state !== "waiting" || !t.sent.canSend || t.sent.noCase) return null;
   return (
     <Quiet icon="paper" onPress={() => openPack(t.sent!, true)} testID="paper-change">
       Change the file

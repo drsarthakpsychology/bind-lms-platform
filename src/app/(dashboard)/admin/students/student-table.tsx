@@ -13,6 +13,8 @@ import { FLAG_LABEL, type AttentionFlag } from "@/lib/people/attention";
 import type { Presence } from "@/lib/people/presence";
 import { setAccountStatus } from "./actions";
 import { sendLoginLink } from "../cohorts/actions";
+import { Ask } from "../_v2/ask";
+import { AskSendLogin } from "./ask-send-login";
 import { LoginQuick } from "./login-quick";
 import { mobileDisplay, waNumber } from "@/lib/crm/views";
 import { cn } from "@/lib/utils";
@@ -92,6 +94,7 @@ export function StudentTable({ rows, cohorts, canWrite, initialCohort = "", init
   const [open, setOpen] = React.useState<string | null>(null);
   const [picked, setPicked] = React.useState<Set<string>>(new Set());
   const [busy, setBusy] = React.useState<string | null>(null);
+  const [linksAsk, setLinksAsk] = React.useState(false);
 
   const needle = q.trim().toLowerCase().replace(/\s+/g, " ");
   const shown = React.useMemo(() => {
@@ -242,7 +245,7 @@ export function StudentTable({ rows, cohorts, canWrite, initialCohort = "", init
         </label>
         {canWrite ? (
           <>
-            <Button size="sm" variant="outline" disabled={!picked.size || Boolean(busy)} onClick={() => bulk("links")}>
+            <Button size="sm" variant="outline" disabled={!picked.size || Boolean(busy)} onClick={() => setLinksAsk(true)}>
               {busy === "links" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <KeyRound className="size-4" aria-hidden />} Send login link
             </Button>
             <Button size="sm" variant="outline" disabled={!picked.size || Boolean(busy)} onClick={() => bulk("lock")}>
@@ -268,6 +271,12 @@ export function StudentTable({ rows, cohorts, canWrite, initialCohort = "", init
           <Download className="size-4" aria-hidden /> {picked.size ? "Download ticked" : "Download list"}
         </Button>
       </div>
+
+      {pickedRows.length === 1 ? (
+        <AskSendLogin open={linksAsk} name={pickedRows[0]!.name} email={pickedRows[0]!.email} onSend={() => { setLinksAsk(false); void bulk("links"); }} onClose={() => setLinksAsk(false)} />
+      ) : (
+        <Ask open={linksAsk} title={`Email a login link to ${pickedRows.length} students?`} body="Older links stop working. Passwords they already set stay." confirm="Send the links" onConfirm={() => { setLinksAsk(false); void bulk("links"); }} onClose={() => setLinksAsk(false)} />
+      )}
 
       {shown.length === 0 ? (
         <p className="rounded-2xl border-2 border-dashed border-foreground/30 p-6 text-center text-sm text-muted-foreground">No students match these filters.</p>

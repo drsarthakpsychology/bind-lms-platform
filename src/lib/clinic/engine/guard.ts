@@ -84,7 +84,7 @@ export async function refuseInEngineMode(db: Db, cohortId: string): Promise<void
 
 /**
  * Of these OPD day ids, the ones an older tool may still delete: never a day
- * with a case log or a counted case (deleting it would take the student's
+ * with a case log, a counted case or something sent for it (deleting it would take the student's
  * record with it).
  */
 export async function withoutLogged(db: Db, ids: readonly string[]): Promise<string[]> {
@@ -95,6 +95,9 @@ export async function withoutLogged(db: Db, ids: readonly string[]): Promise<str
     const recs = softOpd(await db.from("clinic_case_records").select("assignment_id, completion").in("assignment_id", part), [] as { assignment_id: string | null; completion: string }[]);
     for (const r of recs ?? []) if (r.assignment_id && r.completion !== "void") keep.add(r.assignment_id);
   }
+  // "I didn't get a case" that the admin still has to answer, or sent back, keeps its day too.
+  const { noCasesOn } = await import("../no-case-read");
+  for (const c of (await noCasesOn(db, ids)).values()) if (c.state !== "gone") keep.add(c.assignmentId);
   return ids.filter((id) => !keep.has(id));
 }
 

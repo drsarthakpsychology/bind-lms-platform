@@ -1,11 +1,14 @@
 import Link from "next/link";
-import { ScanLine } from "lucide-react";
+import { Play, ScanLine } from "lucide-react";
 
 import type { ClinicTodayRoundFields } from "@/lib/app-api/contract";
 import type { ClinicDay, ClinicMySession, ClinicToday } from "@/lib/clinic/types";
+import { quietButton } from "@/components/ds/parts";
+import { Row, RowList } from "@/components/ds";
+import { catchUp, isMissed } from "@/lib/clinic/missed";
 import { isOpdKind } from "@/lib/clinic/scannable";
 import { cn } from "@/lib/utils";
-import { BATCH_LABEL, KIND_LABEL, STATUS_LABEL, STATUS_TONE, dayLong, dayShort, duration, instantClock, timeRange, type StatusTone } from "./format";
+import { BATCH_LABEL, KIND_LABEL, clock, STATUS_LABEL, STATUS_TONE, addDays, dayLong, dayShort, duration, instantClock, timeRange, type StatusTone } from "./format";
 import { IndiaTail } from "./pref-form";
 import { nextOpdLine, prefCard, teamWord } from "./round-format";
 import { UndoLeave } from "./undo-leave";
@@ -103,7 +106,35 @@ export function SessionRow({ s, showScan = false }: { s: ClinicMySession; showSc
           </Link>
         ) : null}
       </span>
+      {isMissed(s) ? <Missed s={s} /> : null}
     </li>
+  );
+}
+
+/** A missed class: catch up, or say that the mark is wrong. */
+function Missed({ s }: { s: ClinicMySession }) {
+  const go = catchUp(s);
+  const what = `${s.title || KIND_LABEL[s.kind]}, ${dayShort(s.date)} at ${clock(s.start)}`;
+  return (
+    <span className="col-start-2 flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 pt-1 @lg:col-end-4">
+      <Link href={go.href} className={quietButton}>
+        <Play aria-hidden /> {go.word}
+      </Link>
+      <Link href={`/calls?open=problem&about=session&what=${encodeURIComponent(what)}`} prefetch={false} className="inline-flex min-h-11 min-w-0 flex-col justify-center type-small outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <span className="font-semibold text-link underline-offset-4 hover:underline">Were you there?</span>
+        <span className="text-muted-foreground">Tell Kavya, he can correct it</span>
+      </Link>
+    </span>
+  );
+}
+
+/** Today: the newest class they missed this week, one row that opens its day. */
+export function MissedRow({ s, today, href = `/schedule?start=${s.date}` }: { s: ClinicMySession; today: string; href?: string }) {
+  const day = s.date === today ? "Today" : s.date === addDays(today, -1) ? "Yesterday" : dayShort(s.date);
+  return (
+    <RowList label="Missed">
+      <Row href={href} icon={<Play />} title={`You missed ${s.title || KIND_LABEL[s.kind]}`} meta={`${day}. Catch up, or say that you were there`} />
+    </RowList>
   );
 }
 

@@ -15,7 +15,7 @@ export const GO = { home: "/", refund: "/policies/refund", certificate: "/polici
  * The start of a topic page: the picture with the blue sign at its edge. The
  * sign says the menu word, the question (or `title`) and the short answer, once.
  * `answer`: two lines on a phone. `lead` and `children` stand under it on white.
- * Without a picture sign and text close up and stand side by side on a laptop.
+ * Without a picture the sign is as wide as the page.
  */
 export function Head({ path, word, photo, title, answer, lead, caption, children }: {
   path: string;
@@ -48,10 +48,10 @@ export function Head({ path, word, photo, title, answer, lead, caption, children
   );
 }
 
-/** One section. `note`: the margin box for limits and warnings, one on a page. */
-export function Part({ id, title, note, wide, children }: { id?: string; title: string; note?: React.ReactNode; /** On a laptop as wide as text and margin together. Not with a note. */ wide?: boolean; children: React.ReactNode }) {
+/** One section. `note`: the margin box for limits and warnings, one on a page. Without it the text goes on to the right edge. */
+export function Part({ id, title, note, children }: { id?: string; title: string; note?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section id={id} className={`p-part${note ? " p-noted" : ""}${wide ? " p-wideBody" : ""}`}>
+    <section id={id} className={`p-part${note ? " p-noted" : ""}`}>
       <h2>{title}</h2>
       <div className="p-body">{children}</div>
       {note ? <aside className="p-note" aria-label="Good to know first">{note}</aside> : null}

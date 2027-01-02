@@ -28,7 +28,7 @@ export function BoardScreen() {
     }
   };
   return (
-    <Screen title={d?.me.place ? `You are ${nth(d.me.place)}` : "Leaderboard"} under={d ? [d.batch, d.weekLine].filter(Boolean).join(". ") : undefined} back="/practise" testID="leaderboard" onRefresh={q.refetch}>
+    <Screen title="Leaderboard" under={d ? [d.me.place ? `You are ${nth(d.me.place)}` : null, d.batch, d.weekLine].filter(Boolean).join(". ") : undefined} back="/practise" testID="leaderboard" onRefresh={q.refetch}>
       <Load q={q} what="the leaderboard" skeleton="blue">
         {(b) => (
           <Stack gap={12}>

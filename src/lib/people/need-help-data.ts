@@ -2,6 +2,7 @@ import "server-only";
 import { waitingOf } from "@/lib/cohorts/joining";
 import type { AdminNeedHelp, AdminNeedHelpStudent, NeedHelpReason } from "@/lib/app-api/contract-practise-admin";
 import { loadBundle, mySessions, myVisits, opdTaking, quotaFor, summaryOf, todayOf, type Db } from "@/lib/clinic/data";
+import { waitingNoCases } from "@/lib/clinic/no-case-read";
 import { softAll } from "@/lib/clinic/papers/records";
 import { endedCohortIds } from "@/lib/cohorts/ended";
 import { taskDb, readTaskSettings } from "@/lib/course/assignment";
@@ -132,10 +133,11 @@ export async function byClinicBatch(db: Db, students: readonly RosterRow[], memb
 /** OPD days whose case paper is sent and waiting for the admin: the student has done their part. Quiet before that database step. */
 async function casesWaiting(db: Db, cohortId: string): Promise<Set<string>> {
   const papers = await softAll<{ case_id: string }>(() => db.from("clinic_case_papers").select("id, case_id").eq("cohort_id", cohortId).in("status", ["submitted", "under_review"]).order("id"));
-  if (!papers?.length) return new Set();
+  const empty = (await waitingNoCases(db, [cohortId]).catch(() => [])).map((c) => c.assignmentId);
+  if (!papers?.length) return new Set(empty);
   const want = new Set(papers.map((p) => p.case_id));
   const records = await softAll<{ id: string; assignment_id: string | null }>(() => db.from("clinic_case_records").select("id, assignment_id").eq("cohort_id", cohortId).eq("source", "opd").order("id"));
-  return new Set((records ?? []).filter((r) => want.has(r.id) && r.assignment_id).map((r) => r.assignment_id as string));
+  return new Set([...empty, ...(records ?? []).filter((r) => want.has(r.id) && r.assignment_id).map((r) => r.assignment_id as string)]);
 }
 
 /** How many must-do assignments each student is late with. */

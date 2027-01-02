@@ -78,7 +78,7 @@ export function Doubt() {
   const d = q.data;
   const sorted = d ? [...d.replies].sort((a, b) => Number(b.isSolution) - Number(a.isSolution)) : [];
   return (
-    <Screen title={d ? (d.mine ? "Your doubt" : "Doubt") : "Doubt"} back="/doubts" testID="doubt" onRefresh={q.refetch}>
+    <Screen title="Doubt" back="/doubts" testID="doubt" onRefresh={q.refetch}>
       <Load q={q} skeleton="text" what="this doubt">
         {(x) => (
           <View style={{ gap: 14 }}>

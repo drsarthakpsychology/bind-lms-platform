@@ -13,6 +13,8 @@ import { notifyClinic } from "@/lib/notify/clinic";
 import { adminCohort, assertSandbox, namesOf, type Db } from "../data";
 import { isCheckedCase, paperDueOf } from "../case-count";
 import { paperState } from "../opd-store";
+import { noCasePageLink } from "../no-case-page";
+import { noCaseOn } from "../no-case-read";
 import { isDate, localDate } from "../time";
 import { signedPaperLink, toPaper } from "./docs";
 import {
@@ -176,6 +178,12 @@ async function loadPaper(db: Db, paperId: string): Promise<CasePaperRow> {
 
 /** GET /clinic/admin/opd/papers/:id/file: a reviewer opens or downloads. A new paper becomes "under review" and is closed for the student for a while. */
 export async function reviewerFile(db: Db, store: PaperStore, who: Staff, paperId: string, download: boolean, now: number): Promise<ClinicOpdFileLink> {
+  // "I got no case" has no PDF. Apps from before it open one all the same: they get a page with the student's words.
+  const empty = await noCaseOn(db, paperId);
+  if (empty) {
+    await requireStaff(db, who, "opd.papers.review", empty.cohortId);
+    return noCasePageLink(paperId, now);
+  }
   const p = await loadPaper(db, paperId);
   await requireStaff(db, who, "opd.papers.review", p.cohort_id);
   const link = await signedPaperLink(db, store, p, who.id, download, now);

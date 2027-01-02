@@ -11,17 +11,22 @@ const h = vi.hoisted(() => ({
   markPaid: vi.fn(async () => ({ error: null })),
   log: vi.fn(async () => ({ error: null })),
   archive: vi.fn(async () => ({ error: null as string | null })),
+  link: vi.fn(async () => ({ error: null as string | null })),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("sonner", () => ({ toast: h.toast }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }), usePathname: () => "/admin/people", useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/components/navigation/way-back", () => ({ useGoUp: () => h.goUp }));
 vi.mock("@/app/(dashboard)/admin/people/actions", () => ({ convertToStudent: h.convert, markPaid: h.markPaid, logActivity: h.log, logWhatsApp: vi.fn(), emailPeople: vi.fn(), sendInvite: vi.fn(), setStage: vi.fn(), setFollowUp: vi.fn() }));
+vi.mock("@/app/(dashboard)/admin/cohorts/actions", () => ({ sendLoginLink: h.link }));
+vi.mock("./students/actions", () => ({ setAccountStatus: vi.fn(async () => ({ error: null })) }));
 vi.mock("./emails/mail-actions", () => ({ setArchived: h.archive, clearFailed: vi.fn(), markRead: vi.fn(async () => {}), replyToInbound: vi.fn() }));
 
 import { InboundControls } from "./emails/mail-client";
 import { PersonActions } from "./people/[id]/person-actions";
 import { QuickActions } from "./people/pipeline-v2";
+import { StudentTable, type StudentRowLite } from "./students/student-table";
+import { MemberActions } from "@/components/admin/cohorts-ui";
 
 const tap = (name: string | RegExp) => act(async () => void fireEvent.click(screen.getByRole("button", { name })));
 const open = async (name: string) => {
@@ -68,6 +73,47 @@ describe("The menu of a person", () => {
     await open("More for Riya");
     await pick("Enquiry dealt with");
     expect(h.log).toHaveBeenCalledWith("riya@x.co", "note", "Enquiry dealt with");
+  });
+});
+
+describe("Call in the row of a person", () => {
+  const names = () => [...document.querySelectorAll("a[aria-label],button[aria-label]")].map((e) => e.getAttribute("aria-label"));
+  it("stands first whenever there is a number, in both sizes, and only once", async () => {
+    const { rerender } = render(<QuickActions p={person({ phone: "+919000000001" })} canWrite paymentReady onEmail={() => {}} />);
+    expect(names()).toEqual(["Call Riya", "Email Riya", "WhatsApp Riya", "More for Riya"]);
+    rerender(<QuickActions p={person({ phone: "+919000000001" })} canWrite paymentReady onEmail={() => {}} compact />);
+    expect(names()).toEqual(["Call Riya", "More for Riya"]);
+    await open("More for Riya");
+    expect(screen.queryByRole("menuitem", { name: "Call" })).toBeNull();
+    expect(screen.getByRole("menuitem", { name: "WhatsApp" })).toBeTruthy();
+  });
+  it("without a number there is no Call", () => {
+    render(<QuickActions p={person()} canWrite paymentReady onEmail={() => {}} />);
+    expect(names()).toEqual(["Email Riya", "More for Riya"]);
+  });
+});
+
+describe("A login link", () => {
+  const row = (id: string, name: string): StudentRowLite => ({ id, name, email: `${id}@x.co`, roll: null, mobile: null, account: "active" as StudentRowLite["account"], presence: "today", lastSeen: null, cohorts: [], min7: 0, lecturesDone: 0, lecturesAvailable: 0, scope: "full", expiresAt: null, flags: [] });
+  it("from a batch: asks first, Cancel sends nothing", async () => {
+    render(<MemberActions cohortId="c" userId="u" email="asha@x.co" setUp={false} />);
+    await tap(/Send link/);
+    expect(h.link).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toHaveTextContent("asha@x.co");
+    await tap("Cancel");
+    expect(h.link).not.toHaveBeenCalled();
+    await tap(/Send link/);
+    await tap("Send the link");
+    expect(h.link).toHaveBeenCalledExactlyOnceWith("asha@x.co");
+  });
+  it("from the list, for several: one question with the number", async () => {
+    render(<StudentTable rows={[row("a", "Asha"), row("b", "Bela")]} cohorts={[]} canWrite />);
+    await act(async () => void fireEvent.click(screen.getByRole("checkbox", { name: "Tick everyone shown" })));
+    await tap("Send login link");
+    expect(h.link).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toHaveTextContent("Email a login link to 2 students?");
+    await tap("Send the links");
+    await waitFor(() => expect(h.link.mock.calls).toEqual([["a@x.co"], ["b@x.co"]]));
   });
 });
 

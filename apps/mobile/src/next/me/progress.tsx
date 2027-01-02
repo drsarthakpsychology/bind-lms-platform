@@ -54,11 +54,8 @@ export function ProgressPage() {
   const q = useProgress();
   const me = useMe().data;
   const lectures = !!me?.access?.lecturesOnly;
-  const d = q.data;
-  const done = d?.lectures.reduce((a, x) => a + x.completed, 0) ?? 0;
-  const of = d?.lectures.reduce((a, x) => a + x.total, 0) ?? 0;
   return (
-    <Screen title={d && of ? `${done} of ${of} watched` : "What I learned"} back={lectures ? "/lo/me" : "/journey"} onRefresh={() => q.refetch()} testID="progress">
+    <Screen title="What I learned" back={lectures ? "/lo/me" : "/journey"} onRefresh={() => q.refetch()} testID="progress">
       <Load q={q} skeleton="card" what="what you learned" isEmpty={(p) => !p.lectures.length && !p.study} empty={<Empty title="Nothing yet" button="See the lectures" onPress={() => open("/lectures")}>Watch your first lecture and it shows here.</Empty>}>
         {(p) => {
           const st = p.strengths?.hasData ? p.strengths : null;

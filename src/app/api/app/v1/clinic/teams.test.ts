@@ -402,7 +402,7 @@ describe("OPD teams: fixed weekday requests", () => {
     expect(assigned(STUDENT_ID)).toEqual(before);
   });
 
-  it("a decision can be changed: approved to not approved gives the team's days back; and back again", async () => {
+  it("a decision can be changed: approved to declined gives the team's days back; and back again", async () => {
     await build([STUDENT_ID, sid(6)]);
     const before = assigned(STUDENT_ID);
     await send(askDay, "/clinic/opd/day-request", T.student, { weekday: 4, reason: "College on other days" });
@@ -422,7 +422,7 @@ describe("OPD teams: fixed weekday requests", () => {
     expect(assigned(STUDENT_ID)).toEqual(before);
     const added = (G.db.tables.notifications as Record<string, unknown>[]).slice(n0);
     expect(added).toHaveLength(1);
-    expect(JSON.stringify(added[0])).toContain("changed to not approved. Thursdays are full. You come with your team again.");
+    expect(JSON.stringify(added[0])).toContain("changed to declined. Thursdays are full. You come with your team again.");
     const on = await go({ decision: "approve", change: true });
     expect(on.data.status).toBe("approved");
     expect(assigned(STUDENT_ID)).toEqual(thursdays);
@@ -447,7 +447,7 @@ describe("OPD teams: fixed weekday requests", () => {
     const added = (G.db.tables.notifications as Record<string, unknown>[]).slice(n0);
     expect(added).toHaveLength(1);
     const text = JSON.stringify(added[0]);
-    expect(text).toContain("approved");
+    expect(text).toContain("accepted");
     expect(text).toContain("Thu, 26 Nov, 11 am to 2 pm");
   });
 

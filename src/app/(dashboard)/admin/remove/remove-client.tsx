@@ -97,7 +97,7 @@ function RequestRow({ r, canWrite }: { r: RemovalRequest; canWrite: boolean }) {
         </form>
       ) : canWrite && r.status === "open" ? (
         <div className="flex flex-wrap gap-2">
-          {r.accountGone ? null : <EndButton target={{ kind: "student", id: r.userId, name: r.name, confirmWord: r.confirmWord, ended: false, requestId: r.id }} start="delete" label="Approve and delete" />}
+          {r.accountGone ? null : <EndButton target={{ kind: "student", id: r.userId, name: r.name, confirmWord: r.confirmWord, ended: false, requestId: r.id }} start="delete" label="Accept and delete" />}
           <button type="button" className={btn.quiet} onClick={() => setDeclining(true)} aria-label={`Decline ${r.name}`}>
             Decline
           </button>

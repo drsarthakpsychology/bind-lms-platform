@@ -77,6 +77,7 @@ export const HOME_CSS = CALL_CSS + String.raw`
 /* an announcement above takes its line from the picture */
 .s-news~main .h-door{min-height:calc(100svh - 56px - var(--bar) - 46px)}
 @media(max-width:379px){.h-start b{font-size:18px}.h-start span{font-size:14px}}
+@media(max-width:359px){.h-start b{font-size:16px!important}.h-start a{padding-right:34px}.h-start .i{right:8px}}
 @media(max-width:340px){.h-start b{font-size:17px}.h-start span{display:none}.h-start a{min-height:56px}}
 /* no picture: the lit doorway holds the first facts */
 .h-lit{display:grid;align-content:center;margin:20px var(--side);background:#fff;color:var(--ink);padding:4px 20px;max-width:720px}
@@ -182,12 +183,16 @@ export const HOME_CSS = CALL_CSS + String.raw`
 .h-comeGo a{display:flex;align-items:center;min-height:48px;color:#fff;font-weight:650}
 
 /* the bottom: small and calm; the address stands right above it */
-.s-foot{background:var(--wall);color:#d9d4ca;font-size:15px;padding:0 0 20px}
-.s-foot nav{grid-template-columns:repeat(auto-fit,minmax(6rem,1fr));gap:0 12px;border-top:1px solid rgb(255 255 255/.2);padding-top:8px}
+/* the ground goes on behind the phone bar: while the bar is away (the form is on screen) no white strip is left */
+.s-foot{background:var(--wall);color:#d9d4ca;font-size:15px;padding:0 0 20px;box-shadow:0 var(--bar) 0 var(--wall)}
+.s-foot nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;border-top:1px solid rgb(255 255 255/.2);padding-top:8px}
 .s-foot nav a,.s-foot address a{color:#d9d4ca;font-weight:400;line-height:1.2}
-.s-foot address{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin:8px 0 0}
-.s-foot address b{font-size:15px;flex:1 0 100%}
+.s-foot address{margin:8px 0 0}
+.s-foot address b{font-size:15px}
 .s-foot address span{display:none}
+
+/* twelve links: 2, 3, 4 or 6 in a row, every row full */
+@media(min-width:341px) and (max-width:699px){.s-foot nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* the phone bar is the one of every page; here without its third button */
 .s-bar .btn-line[href="/fees"]{display:none}
@@ -209,10 +214,10 @@ export const HOME_CSS = CALL_CSS + String.raw`
   .h-app ul{grid-template-columns:repeat(3,200px);justify-content:center;gap:40px}
   .h-app img{border-width:5px;border-radius:24px}
   .h-callSay .p-us{--w:144px}
-  .s-foot nav{grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr))}
+  .s-foot nav{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 /* four in one row only where "Fees and dates" stays on one line; a phone held sideways has smaller letters */
-@media(min-width:880px),(min-width:700px) and (orientation:landscape) and (max-height:500px){.h-start ul{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:880px),(min-width:560px) and (orientation:landscape) and (max-height:500px){.h-start ul{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1000px){
   :root{--gap:54px}
   .s-top.s-white{background:#fff;box-shadow:0 1px 0 var(--rule)}
@@ -252,7 +257,7 @@ export const HOME_CSS = CALL_CSS + String.raw`
   .h-app{display:grid;grid-template-columns:2fr 3fr;gap:64px;align-items:center}.h-app ul{margin:0;grid-template-columns:repeat(3,minmax(0,220px));justify-content:end}.h-app>div p{font-size:21px}.h-app h3{font-size:19px}
   .h-call{grid-template-columns:1.1fr 1fr;gap:64px;align-items:start}
   .h-callSay h2{margin-bottom:28px}
-  .h-callSay .p-us{--w:260px;gap:28px;align-items:end;flex-wrap:nowrap}
+  .h-callSay .p-us{--w:150px;gap:20px;flex-wrap:nowrap}
   .h-come{display:grid;grid-template-columns:3fr 2fr;align-items:center;padding:0}
   .h-come .p-photo{height:100%}.h-come img{height:100%;aspect-ratio:16/9}
   .h-come>div{padding:40px var(--side) 40px 64px}.h-come>div:first-child{grid-column:1/-1;padding-left:var(--side)}
@@ -265,8 +270,10 @@ export const HOME_CSS = CALL_CSS + String.raw`
   .h-door{--w:56vw;grid-template-columns:44% 1fr;grid-template-rows:1fr auto}
   .h-say h1{font-size:36px}.h-say p{font-size:16px;margin-top:8px}
   .h-pic{grid-column:2;overflow:clip}.h-pic img{left:0;top:calc(var(--h)*-.3);mask-image:linear-gradient(90deg,#0000,#000 24%)}
-  .h-start{grid-column:1/-1}.h-start a{min-height:56px}.h-start span{display:none}.h-start b{font-size:18px}
+  .h-start{grid-column:1/-1}.h-start a{min-height:56px;padding-right:34px}.h-start .i{right:8px}.h-start span{display:none}.h-start b{font-size:17px}
 }
+@media(min-width:1240px){.h-callSay .p-us{--w:260px;gap:28px}}
+@media(min-width:1440px){.s-foot nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(min-width:1500px){:root{--side:max(var(--gut),calc((100% - 1600px)/2))}}
 @media(hover:hover) and (pointer:fine){.h-start a:hover{background:#1f2bd0}.h-learn a:hover,.h-short li a:hover h3,.h-ways a:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}}
 ${MOVES}`;

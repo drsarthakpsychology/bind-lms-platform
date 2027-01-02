@@ -26,12 +26,13 @@ import {
   type CaseRecordRow,
   type Staff,
 } from "./papers/records";
+import { addStep, claimOn, noCaseOn, noCasesOf, noCasesOn, type NoCase } from "./no-case-read";
 import { paperChecks } from "./papers/look-inside";
 import { sameFiles, withSame } from "./papers/same-file";
 import type { PaperStore } from "./papers/storage";
 import { withDaysLock } from "./schedule-lock";
 import { timesOf } from "./teams";
-import { addDays } from "./time";
+import { addDays, instant } from "./time";
 import { sessionTimes, trackingOf } from "./tracking";
 import { toSession } from "./timetable";
 import type { AssignmentRow, AttendanceRow, SessionRow } from "./types";
@@ -54,20 +55,20 @@ import type { AssignmentRow, AttendanceRow, SessionRow } from "./types";
  */
 
 type Res<T> = { data: T | null; error: { code?: string; message?: string } | null };
-type Notify = (input: { userIds: readonly string[]; title: string; text: string; sentBy: string | null; link?: string }) => Promise<number>;
+export type Notify = (input: { userIds: readonly string[]; title: string; text: string; sentBy: string | null; link?: string }) => Promise<number>;
 
 export const MAX_CASES = 20;
 export const visitUploadSchema = z.object({ clientId: uploadIdSchema, bytes: z.number().int().min(1).max(20 * 1024 * 1024), name: z.string().trim().max(200).optional(), caseNo: z.number().int().min(1).max(MAX_CASES).optional() }).strict();
 /** `paperIds`: the PDF of case 1, case 2 and so on. `paperId` alone comes from app versions made for one PDF a day: fine for one case. */
 export const visitSendSchema = z.object({ paperId: z.string().uuid().optional(), paperIds: z.array(z.string().uuid()).min(1).max(MAX_CASES).optional(), cases: z.number().int().min(1).max(MAX_CASES), detailsRemoved: z.literal(true), falseAlarm: z.literal(true).optional() }).strict();
-export const visitDecideSchema = z.object({ decision: z.enum(["accept", "send_back", "take_back", "absent", "ask_again"]), note: z.string().trim().max(500).optional(), cases: z.number().int().min(0).max(60).optional(), present: z.literal(true).optional(), wrong: z.array(z.string().uuid()).min(1).max(MAX_CASES).optional(), papers: z.array(z.string().uuid()).min(1).max(MAX_CASES).optional() }).strict();
+export const visitDecideSchema = z.object({ decision: z.enum(["accept", "send_back", "take_back", "absent", "ask_again"]), note: z.string().trim().max(500).optional(), cases: z.number().int().min(0).max(60).optional(), present: z.literal(true).optional(), wrong: z.array(z.string().uuid()).min(1).max(MAX_CASES).optional(), papers: z.array(z.string().uuid()).max(MAX_CASES).optional() }).strict();
 
 const SENT: readonly CasePaperRow["status"][] = ["submitted", "under_review", "approved", "changes_requested", "rejected"];
 const ACCEPTED = "visit_accepted";
 const SHOWN = "visit_number_shown";
 const SHOWN_MS = 30 * 60_000;
-const fmtDay = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-const casesWord = (n: number) => `${n} ${n === 1 ? "case" : "cases"}`;
+export const fmtDay = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+export const casesWord = (n: number) => `${n} ${n === 1 ? "case" : "cases"}`;
 
 /* ------------------------------------------------------------ views */
 
@@ -140,9 +141,12 @@ function dayNote(files: readonly Pick<ClinicCaseFile, "caseNo" | "note">[]): str
 }
 
 type Decisions = Map<string, ClinicPaperDecision[]>;
-function visitView(v: ClinicVisit, sent: Sent | undefined, today: string, now: number, graceDays?: number, decisions?: Decisions): ClinicVisitCase {
+function visitView(v: ClinicVisit, sent: Sent | undefined, today: string, now: number, graceDays?: number, decisions?: Decisions, claims?: ReadonlyMap<string, NoCase>): ClinicVisitCase {
   const p = sent?.paper ?? null;
   const counted = Boolean(v.log && !v.log.absent);
+  // A PDF of that day, or a count the admin wrote since, takes the place of "I got no case".
+  const claim = p ? undefined : claimOn(claims, { id: v.assignmentId, date: v.date });
+  if (claim && (claim.state === "accepted" ? counted && v.log!.cases === 0 : !counted)) return noCaseView(v, claim, today, now, graceDays, decisions, sent);
   const files = filesOf(sent);
   const state: ClinicVisitCase["state"] = counted && (!p || p.status === "approved") ? "accepted" : !p ? "to_send" : p.status === "approved" ? "accepted" : p.status === "changes_requested" || p.status === "rejected" ? "sent_back" : "waiting";
   return {
@@ -158,15 +162,51 @@ function visitView(v: ClinicVisit, sent: Sent | undefined, today: string, now: n
     sentAt: p?.uploaded_at ?? null,
     note: state === "sent_back" ? dayNote(files) : null,
     files,
-    ...(decisions ? { earlier: earlierOf(decisions, sent?.every ?? [], state === "accepted" || state === "sent_back" ? state : null) } : {}),
+    ...(decisions ? { earlier: earlierOf(decisions, [...(sent?.every ?? []), v.assignmentId], state === "accepted" || state === "sent_back" ? state : null) } : {}),
     ...(graceDays === undefined ? {} : { lastDate: addDays(v.date, graceDays) }),
+    ...((state === "to_send" || state === "sent_back") && mayBeEmpty(v, today, now) ? { canNoCase: true as const } : {}),
     canSend: v.date <= today && v.state !== "on_leave" && (state === "to_send" || state === "sent_back" || (state === "waiting" && !sent?.files.some((f) => isBeingRead(f, now)))),
   };
 }
 
+/** A day "I didn't get a case" can be sent for: it has begun, no leave, not absent or cancelled, and not counted (no-case.ts says no in words). */
+const mayBeEmpty = (v: ClinicVisit, today: string, now: number): boolean => !v.log && !v.cancelled && (v.state === "due" || (v.state === "today" && (!v.start || now >= instant(v.date, v.start)))) && v.date <= today;
+
+/** "I got no case" on the lists of the day's cases: no PDF, 0 cases, and the same four states. */
+function noCaseView(v: ClinicVisit, c: NoCase, today: string, now: number, graceDays: number | undefined, decisions: Decisions | undefined, sent: Sent | undefined): ClinicVisitCase {
+  const state: ClinicVisitCase["state"] = c.state === "accepted" ? "accepted" : c.state === "back" ? "sent_back" : "waiting";
+  return {
+    assignmentId: v.assignmentId,
+    date: v.date,
+    batch: v.batch,
+    start: v.start,
+    end: v.end,
+    state,
+    cases: 0,
+    paperId: null,
+    fileName: null,
+    sentAt: c.sentAt,
+    note: c.backNote,
+    files: [],
+    noCase: { note: c.note },
+    ...(state === "sent_back" && mayBeEmpty(v, today, now) ? { canNoCase: true as const } : {}),
+    ...(decisions ? { earlier: earlierOf(decisions, [...(sent?.every ?? []), v.assignmentId], state === "waiting" ? null : state) } : {}),
+    ...(graceDays === undefined ? {} : { lastDate: addDays(v.date, graceDays) }),
+    // A case PDF may still come: it takes the place of this.
+    canSend: v.date <= today && v.state !== "on_leave" && state !== "accepted",
+  };
+}
+
+/**
+ * For the admin it is answered through the same door as a PDF, so it needs something in the place of one: the id of the
+ * OPD day (decideVisit knows it). Older apps then show it as the day's paper, and opening it answers a page with the words.
+ */
+const forAdmin = <T extends ClinicVisitCase>(v: T): T => (v.noCase ? { ...v, paperId: v.assignmentId, fileName: "Went, got no case" } : v);
+
 /** Of these OPD days, the ones whose PDF the admin really sent back, with the reason. (A day can also still wait for a PDF an older app never sent.) */
 export async function sentBackNotes(db: Db, userId: string, assignmentIds: readonly string[]): Promise<Map<string, string | null>> {
   const out = new Map<string, string | null>();
+  for (const c of (await noCasesOn(db, assignmentIds)).values()) if (c.state === "back") out.set(c.assignmentId, c.backNote);
   const records = must((await db.from("clinic_case_records").select("id, assignment_id, slot").eq("user_id", userId).in("assignment_id", [...assignmentIds])) as Res<{ id: string; assignment_id: string; slot?: number | null }[]>, []);
   if (!records.length) return out;
   const day = new Map(records.map((r) => [r.id, r]));
@@ -197,15 +237,15 @@ function dayMark(files: readonly ClinicCaseFile[], same: Map<string, string>): s
 /** What each student of one OPD session sent for it, by user id. Null before the papers step. `b` holds the session's students, days and logs. */
 export async function sessionVisits(db: Db, b: Bundle, date: string, batch: ClinicBatch, now: number): Promise<Map<string, ClinicSessionVisit> | null> {
   const days = b.assignments.filter((a) => a.date === date && a.batch === batch);
-  const sent = await sentOn(db, days.map((a) => a.id));
+  const [sent, claims] = await Promise.all([sentOn(db, days.map((a) => a.id)), noCasesOn(db, days.map((a) => a.id))]);
   if (!sent) return null;
   const today = todayOf(now);
   const out = new Map<string, ClinicSessionVisit>();
   for (const a of days) {
     const v = myVisits(b, a.user_id, today).find((x) => x.assignmentId === a.id);
     if (!v) continue;
-    const { state, cases, paperId, sentAt, note } = visitView(v, sent.get(a.id), today, now);
-    out.set(a.user_id, { state, cases, paperId, sentAt, note, files: filesOf(sent.get(a.id)) });
+    const { state, cases, paperId, sentAt, note, noCase } = forAdmin(visitView(v, sent.get(a.id), today, now, undefined, undefined, claims));
+    out.set(a.user_id, { state, cases, paperId, sentAt, note, files: noCase ? [] : filesOf(sent.get(a.id)), ...(noCase ? { noCase } : {}) });
   }
   const same = await sameFiles(db, [...out.values()].flatMap((v) => v.files.map((f) => f.paperId)));
   for (const v of out.values()) {
@@ -224,32 +264,32 @@ export async function myVisitCases(db: Db, userId: string, cohort: string | null
   const sent = await sentByDay(db, c.cohortId, userId);
   if (!sent) return { v: 1, ready: false, cohortId: c.cohortId, maxBytes: rules.maxBytes, visits: [] };
   const b = await loadBundle(db, c.cohortId, userId, { now });
-  const decisions = await paperDecisions(db, c.cohortId, userId);
+  const [decisions, claims] = await Promise.all([paperDecisions(db, c.cohortId, userId), noCasesOf(db, [c.cohortId], userId)]);
   const visits = myVisits(b, userId, today)
     .filter((v) => v.date <= today && (v.state !== "on_leave" || sent.get(v.assignmentId)?.paper))
-    .map((v) => visitView(v, sent.get(v.assignmentId), today, now, rules.graceDays, decisions))
+    .map((v) => visitView(v, sent.get(v.assignmentId), today, now, rules.graceDays, decisions, claims))
     .reverse();
   return { v: 1, ready: true, cohortId: c.cohortId, maxBytes: rules.maxBytes, visits };
 }
 
 /* ---------------------------------------------------------- student */
 
-async function myDay(db: Db, userId: string, assignmentId: string, now: number): Promise<AssignmentRow> {
+export async function myDay(db: Db, userId: string, assignmentId: string, now: number, early = "Send your cases on the OPD day or after it."): Promise<AssignmentRow> {
   const a = must(await db.from("clinic_opd_assignments").select("*").eq("id", assignmentId).eq("user_id", userId).eq("state", "published").maybeSingle(), null as AssignmentRow | null);
   if (!a) throw new ApiFail("not_found", "That OPD day was not found. Reload the page.");
-  if (a.date > todayOf(now)) throw new ApiFail("bad_request", "Send your cases on the OPD day or after it.");
+  if (a.date > todayOf(now)) throw new ApiFail("bad_request", early);
   await assertCohortOpen(db, a.cohort_id, true);
   return a;
 }
 
-async function syncOf(db: Db, assignmentId: string) {
+export async function syncOf(db: Db, assignmentId: string) {
   const sync = await loadRecordSync(db, assignmentId);
   if (!sync) throw new ApiFail("unavailable", PAPERS_NOT_READY);
   return sync;
 }
 
 /** The day's records match the count. The papers come with the count, so none is due on its own. */
-async function setCount(db: Db, a: AssignmentRow, n: number, actor: string, now: number, keep?: readonly string[]): Promise<void> {
+export async function setCount(db: Db, a: AssignmentRow, n: number, actor: string, now: number, keep?: readonly string[]): Promise<void> {
   const sync = await syncOf(db, a.id);
   if (keep) sync.papered = await stillPapered(db, sync, keep, now);
   const plan = planRecordSync(sync.records, sync.papered, n);
@@ -268,12 +308,22 @@ async function stillPapered(db: Db, sync: { records: CaseRecordRow[]; papered: R
   return new Set(all.filter((p) => keep.includes(p.id) || p.kind !== "case" || !(replaced.includes(p.status) || (p.status === "under_review" && !isBeingRead(p, now)))).map((p) => p.case_id));
 }
 
+/** What the student sent in place of PDFs, if anything. Refused once the admin accepted the day with 0 cases. */
+async function notAcceptedEmpty(db: Db, assignmentId: string): Promise<NoCase | null> {
+  const c = await noCaseOn(db, assignmentId);
+  if (c?.state !== "accepted") return c;
+  const log = must(await db.from("clinic_case_logs").select("*").eq("assignment_id", assignmentId).maybeSingle(), null as { cases: number; absent: boolean } | null);
+  if (log && !log.absent && log.cases === 0) throw new ApiFail("conflict", ACCEPTED_DAY);
+  return c;
+}
+
 const ACCEPTED_DAY = "The admin already accepted this day.";
 const ONE_EACH = "Send one PDF for each case. Open vibhapsychology.com, or update the app.";
 
 /** POST /clinic/opd/visits/:assignmentId/upload: a private place for the PDF of one case (`caseNo`, else the first). The same clientId again gives the same place. */
 export async function startVisitUpload(db: Db, store: PaperStore, userId: string, assignmentId: string, body: z.infer<typeof visitUploadSchema>, now: number): Promise<ClinicOpdPaperUpload> {
   const a = await myDay(db, userId, assignmentId, now);
+  await notAcceptedEmpty(db, a.id);
   const { caseNo = 1, ...file } = body;
   const find = async () => {
     const { records } = await syncOf(db, a.id);
@@ -304,6 +354,7 @@ export async function startVisitUpload(db: Db, store: PaperStore, userId: string
 /** POST /clinic/opd/visits/:assignmentId/send: the count and one uploaded PDF for each case, together. All or none: every file is looked at before the first is handed in. Sending the same again is safe. */
 export async function sendVisit(db: Db, store: PaperStore, userId: string, assignmentId: string, body: z.infer<typeof visitSendSchema>, now: number): Promise<ClinicVisitCase> {
   const a = await myDay(db, userId, assignmentId, now);
+  const claim = await notAcceptedEmpty(db, a.id);
   const ids = body.paperIds ?? (body.paperId ? [body.paperId] : []);
   if (ids.length !== body.cases || new Set(ids).size !== ids.length) throw new ApiFail("bad_request", body.paperIds ? "Add one PDF for each case." : ONE_EACH);
   const sync = await syncOf(db, a.id);
@@ -353,6 +404,8 @@ export async function sendVisit(db: Db, store: PaperStore, userId: string, assig
     if (older.length) needStep(await db.from("clinic_case_papers").update({ status: "superseded", updated_at: at }).in("id", older.map((x) => x.id)), null);
     await setCount(db, a, body.cases, userId, now, ids);
     await keepAccepted(db, a, userId, now);
+    // The PDFs take the place of "I got no case".
+    if (claim && claim.state !== "gone") await addStep(db, claim, "no_case_gone", userId, {}, now);
   }
   const mine = await myVisitCases(db, userId, a.cohort_id, now);
   return mine.visits.find((v) => v.assignmentId === a.id)!;
@@ -378,14 +431,14 @@ async function casePapers(db: Db, records: readonly Pick<CaseRecordRow, "id">[])
 }
 
 /** The cases of a day as they were handed in, and the ones whose upload never finished. */
-async function dayCases(db: Db, assignmentId: string): Promise<{ in: CaseRecordRow[]; unfinished: CaseRecordRow[] }> {
+export async function dayCases(db: Db, assignmentId: string): Promise<{ in: CaseRecordRow[]; unfinished: CaseRecordRow[] }> {
   const live = (await syncOf(db, assignmentId)).records.filter((r) => r.completion !== "void");
   const is = handedIn(live, await casePapers(db, live));
   return { in: is, unfinished: live.filter((r) => !is.includes(r)) };
 }
 
 /** The case PDFs of a day that arrived, newest first. */
-async function dayPapers(db: Db, records: readonly Pick<CaseRecordRow, "id">[]): Promise<CasePaperRow[]> {
+export async function dayPapers(db: Db, records: readonly Pick<CaseRecordRow, "id">[]): Promise<CasePaperRow[]> {
   const all = await casePapers(db, records);
   return all.filter((p) => SENT.includes(p.status)).map((p) => ({ ...p })).sort((x, y) => String(y.uploaded_at ?? "").localeCompare(String(x.uploaded_at ?? "")));
 }
@@ -404,7 +457,7 @@ export async function fixedCount(db: Db, log: { cases: number; source?: string |
  * keeps what was accepted, and the student is told. A count nobody accepted goes: the new number is
  * the student's claim and waits for the admin. True when such an old count was taken off.
  */
-async function keepAccepted(db: Db, a: AssignmentRow, userId: string, now: number, again = true): Promise<boolean> {
+export async function keepAccepted(db: Db, a: AssignmentRow, userId: string, now: number, again = true): Promise<boolean> {
   const log = must(await db.from("clinic_case_logs").select("*").eq("assignment_id", a.id).maybeSingle(), null as { id: string; cases: number; absent: boolean; source?: string | null; updated_at?: string } | null);
   if (!log || log.absent) return false;
   const sync = await syncOf(db, a.id);
@@ -462,16 +515,18 @@ export async function adminVisitCases(db: Db, who: Staff, cohort: string | null,
   if (!sent) return { ...empty, ready: false };
   const today = todayOf(now);
   const b = await loadBundle(db, cohortId, undefined, { now });
-  const decisions = earlier ? await paperDecisions(db, cohortId) : undefined;
+  // Today needs only what waits, and the batch is read with that. The papers page also shows the accepted ones.
+  const [decisions, claims] = earlier ? await Promise.all([paperDecisions(db, cohortId), noCasesOf(db, [cohortId])]) : [undefined, b.noCases];
   const out: ClinicAdminVisitCases = { ...empty, ready: true, waiting: [], sentBack: [], accepted: [], notSent: [] };
   const lines = new Map<string, ClinicOpdSessionLine>();
   for (const p of await cohortStudents(db, cohortId)) {
     for (const v of myVisits(b, p.userId, today)) {
       if (v.date > today) continue;
       const s = sent.get(v.assignmentId);
-      const item: ClinicAdminVisitCase = { ...visitView(v, s, today, now, undefined, decisions), userId: p.userId, name: p.name, roll: p.roll, attendance: attendanceOf(b, p.userId, v), files: filesOf(s), sessionId: v.sessionId };
+      const view = forAdmin(visitView(v, s, today, now, undefined, decisions, claims));
+      const item: ClinicAdminVisitCase = { ...view, userId: p.userId, name: p.name, roll: p.roll, attendance: attendanceOf(b, p.userId, v), files: view.noCase ? [] : filesOf(s), sessionId: v.sessionId };
       addToLine(lines, v, item);
-      if (!s?.paper) {
+      if (!s?.paper && !item.noCase) {
         if (item.attendance === "present" && item.state === "to_send") out.notSent.push(item);
       } else if (item.state === "waiting") out.waiting.push(item);
       else if (item.state === "sent_back") out.sentBack.push(item);
@@ -515,9 +570,9 @@ type AttMemory =
   /** The admin's Absent, turned into present because they approved it anyway. */
   | { did: "turned"; id: string; stamp: string; note: string | null; by: string | null; /** The late rule's columns as they were, when the table has them. */ late?: LateRule }
   | { did: "kept"; why: "present" | "absent" | "no_session" };
-type LogLite = { id: string; cases: number; absent: boolean; note: string | null; updated_at?: string };
+export type LogLite = { id: string; cases: number; absent: boolean; note: string | null; updated_at?: string; source?: string };
 type Before = { id: string } & ReturnType<typeof asBefore>;
-type Memory = {
+export type Memory = {
   cases: number;
   log: LogLite | null;
   logId: string;
@@ -532,7 +587,7 @@ type Memory = {
 };
 
 /** The OPD session of that day (made when the timetable has none, like Publish does). Null when it was cancelled. */
-async function daySession(db: Db, a: AssignmentRow, actor: string): Promise<{ row: SessionRow | null; made: boolean }> {
+export async function daySession(db: Db, a: AssignmentRow, actor: string): Promise<{ row: SessionRow | null; made: boolean }> {
   return ensureOpdSession(db, a.cohort_id, a.date, a.batch, timesOf(await loadSettings(db, a.cohort_id)), actor);
 }
 
@@ -590,7 +645,7 @@ async function takePresentBack(db: Db, m: AttMemory, now: number): Promise<boole
 /** The case log as it was before. `seen`: when it was read; false (and nothing changes) when an admin corrected it since. */
 async function putLogBack(db: Db, logId: string, before: LogLite | null, seen?: string): Promise<boolean> {
   if (before) {
-    const q = db.from("clinic_case_logs").update({ cases: before.cases, absent: before.absent, note: before.note, ...(before.updated_at ? { updated_at: before.updated_at } : {}) }).eq("id", logId);
+    const q = db.from("clinic_case_logs").update({ cases: before.cases, absent: before.absent, note: before.note, ...(before.source ? { source: before.source } : {}), ...(before.updated_at ? { updated_at: before.updated_at } : {}) }).eq("id", logId);
     return must(await (seen ? q.eq("updated_at", seen) : q).select("id"), [] as { id: string }[]).length > 0;
   }
   const q = db.from("clinic_case_logs").delete().eq("id", logId);
@@ -627,6 +682,66 @@ async function lockedPaper<T>(db: Db, paperId: string, work: () => Promise<T>): 
   return p ? withDaysLock(db, p.cohort_id, work) : work();
 }
 
+/** How Accept went with the attendance, for the admin. */
+export function presentWords(m: Memory): { kept: "present" | "absent" | "no_session" | null; word: string } {
+  const kept = m.attendance.did === "kept" ? m.attendance.why : null;
+  return { kept, word: kept === "absent" ? " You marked them absent that day, so the attendance stays." : kept === "no_session" ? " That OPD session was cancelled, so no attendance was given." : " Marked present." };
+}
+
+/**
+ * What Accept does to an OPD day, for case PDFs and for "I got no case" (0 cases) alike: the student is present, the
+ * count is written, and the schedule looks again. All of it or nothing, and what it changed is answered so it can be undone.
+ * `chosen`: the number is the admin's own decision, without a PDF behind it.
+ */
+export async function countDay(db: Db, a: AssignmentRow, o: { cases: number; actor: string; present: boolean; chosen?: true; note?: string }, now: number): Promise<Memory> {
+  const stamp = new Date(now).toISOString();
+  let attendance: AttMemory | null = null;
+  let log: { id: string; before: LogLite | null } | null = null;
+  let madeSession: string | null = null;
+  try {
+    const session = await daySession(db, a, o.actor);
+    if (session.made) madeSession = session.row?.id ?? null;
+    attendance = await givePresent(db, a, session.row, o.actor, stamp, o.present, o.note);
+    const old = must(await db.from("clinic_case_logs").select("*").eq("assignment_id", a.id).maybeSingle(), null as (LogLite & { source?: string | null }) | null);
+    if (old?.absent && old.source === "admin" && !o.present) throw new ApiFail("conflict", "An admin marked this student absent for the cases of this day, so that stays. Correct the count on the student's page first.");
+    const before = old ? { id: old.id, cases: old.cases, absent: old.absent, note: old.note, updated_at: old.updated_at, ...(o.chosen && old.source ? { source: old.source } : {}) } : null;
+    const row = must(await db.from("clinic_case_logs").upsert({ assignment_id: a.id, user_id: a.user_id, cohort_id: a.cohort_id, date: a.date, cases: o.cases, absent: false, note: before?.note ?? null, updated_at: stamp, ...(o.chosen ? { source: "admin" } : {}) }, { onConflict: "assignment_id" }).select("id").maybeSingle(), null as { id: string } | null)!;
+    log = { id: row.id, before };
+    // Enough cases can take later OPD days off (the schedule repairs itself): remembered for Take back.
+    const days = await rememberDays(db, a.cohort_id, a.user_id, () => markOpdDirty(db, a.cohort_id, "case_log", now));
+    return { cases: o.cases, log: before, logId: row.id, attendance, days, stamp, madeSession };
+  } catch (e) {
+    if (log) await putLogBack(db, log.id, log.before).catch(() => undefined);
+    if (attendance) await takePresentBack(db, attendance, now).catch(() => undefined);
+    if (madeSession) await dropUnusedSession(db, madeSession).catch(() => false);
+    throw e;
+  }
+}
+
+/** Back to how it was, when a later step of the same Accept failed. */
+export async function undoCount(db: Db, a: AssignmentRow, m: Memory, now: number): Promise<void> {
+  await giveBackDays(db, a.cohort_id, a.user_id, m.days, now).catch(() => undefined);
+  await putLogBack(db, m.logId, m.log).catch(() => undefined);
+  await takePresentBack(db, m.attendance, now).catch(() => undefined);
+  if (m.madeSession) await dropUnusedSession(db, m.madeSession).catch(() => false);
+}
+
+/** Takes an Accept off the day, after its OPD days were given back. `staying`: a count an admin corrected by hand since is theirs and stays. */
+export async function uncountDay(db: Db, a: AssignmentRow, m: Memory, now: number): Promise<{ staying: number | null; clean: boolean }> {
+  const readLog = async () => must(await db.from("clinic_case_logs").select("*").eq("id", m.logId).maybeSingle(), null as LogLite | null);
+  let log = await readLog();
+  let byHand = Boolean(log && (log.cases !== m.cases || log.absent || (m.stamp && log.updated_at && Date.parse(log.updated_at) !== Date.parse(m.stamp))));
+  if (!byHand && log && !(await putLogBack(db, m.logId, m.log, log.updated_at))) {
+    // Corrected in this very moment.
+    log = await readLog();
+    byHand = Boolean(log);
+  }
+  const clean = await takePresentBack(db, m.attendance, now);
+  if (m.madeSession) await dropUnusedSession(db, m.madeSession).catch(() => false);
+  await markOpdDirty(db, a.cohort_id, "case_log", now);
+  return { staying: byHand ? (log?.cases ?? 0) : null, clean };
+}
+
 /** Accept, in one tap: the cases count and the student is present that day. `seen`: the number of cases on the admin's screen. */
 export async function acceptVisit(db: Db, who: Staff, paperId: string, now: number, notify: Notify = notifyClinic, seen?: number, present = false, shown?: readonly string[]): Promise<ClinicVisitDecideResult> {
   return lockedPaper(db, paperId, () => acceptIn(db, who, paperId, now, notify, seen, present, shown));
@@ -649,42 +764,26 @@ async function acceptIn(db: Db, who: Staff, paperId: string, now: number, notify
   if (day.some((x) => (shown ? !shown.includes(x.id) : arrivedAfter(x, p.uploaded_at)))) throw new ApiFail("conflict", NEWER);
   const others: Before[] = day.filter((x) => x.id !== p.id && (x.status === "submitted" || x.status === "under_review")).map((x) => ({ id: x.id, ...asBefore(x) }));
   await claim(db, p, { status: "approved", reviewer_id: who.id, reviewed_at: stamp, review_note: null }, now);
-  let attendance: AttMemory | null = null;
-  let log: { id: string; before: LogLite | null } | null = null;
-  let days: DayMemory | null = null;
-  let madeSession: string | null = null;
+  let counted: Memory | null = null;
   try {
     // Changed in the same moment: nothing is accepted that the admin did not see.
     const still = (await count()).length;
     if (still !== n) throw differs(still);
     if (others.length) needStep(await db.from("clinic_case_papers").update({ status: "approved", reviewer_id: who.id, reviewed_at: stamp, review_note: null, updated_at: stamp }).in("id", others.map((x) => x.id)), null);
-    const session = await daySession(db, a, who.id);
-    if (session.made) madeSession = session.row?.id ?? null;
-    attendance = await givePresent(db, a, session.row, who.id, stamp, present);
-    const old = must(await db.from("clinic_case_logs").select("*").eq("assignment_id", a.id).maybeSingle(), null as (LogLite & { source?: string | null }) | null);
-    if (old?.absent && old.source === "admin" && !present) throw new ApiFail("conflict", "An admin marked this student absent for the cases of this day, so that stays. Correct the count on the student's page first.");
-    const before = old ? { id: old.id, cases: old.cases, absent: old.absent, note: old.note, updated_at: old.updated_at } : null;
-    const row = must(await db.from("clinic_case_logs").upsert({ assignment_id: a.id, user_id: a.user_id, cohort_id: a.cohort_id, date: a.date, cases: n, absent: false, note: before?.note ?? null, updated_at: stamp }, { onConflict: "assignment_id" }).select("id").maybeSingle(), null as { id: string } | null)!;
-    log = { id: row.id, before };
-    // Enough cases can take later OPD days off (the schedule repairs itself): remembered for Take back.
-    days = await rememberDays(db, a.cohort_id, a.user_id, () => markOpdDirty(db, a.cohort_id, "case_log", now));
-    const facts: Memory = { cases: n, log: before, logId: row.id, attendance, days, stamp, others, madeSession };
+    counted = await countDay(db, a, { cases: n, actor: who.id, present }, now);
+    const facts: Memory = { ...counted, others };
     await keepMemory(db, { cohortId: a.cohort_id, userId: a.user_id, entity: "paper", entityId: p.id, action: ACCEPTED, actor: who.id, facts }, now);
     // A case that was only begun goes, so the day's cases are the ones that count. Quiet: the count itself stands.
     const { unfinished } = await dayCases(db, a.id);
     if (unfinished.length) await applyRecordSync(db, { insert: [], restore: [], void: unfinished.map((r) => r.id), blocked: [] }, { cohortId: a.cohort_id, userId: a.user_id, assignmentId: a.id, logId: null, date: a.date, dueOn: null, actor: who.id }, now).catch(() => undefined);
   } catch (e) {
     // All or nothing: back to how it was, and the PDF waits again.
-    if (days) await giveBackDays(db, a.cohort_id, a.user_id, days, now).catch(() => undefined);
-    if (log) await putLogBack(db, log.id, log.before).catch(() => undefined);
-    if (attendance) await takePresentBack(db, attendance, now).catch(() => undefined);
-    if (madeSession) await dropUnusedSession(db, madeSession).catch(() => false);
+    if (counted) await undoCount(db, a, counted, now);
     await putPapersBack(db, others).catch(() => undefined);
     await db.from("clinic_case_papers").update(asBefore(p)).eq("id", p.id).eq("status", "approved");
     throw e;
   }
-  const kept = attendance.did === "kept" ? attendance.why : null;
-  const word = kept === "absent" ? " You marked them absent that day, so the attendance stays." : kept === "no_session" ? " That OPD session was cancelled, so no attendance was given." : " Marked present.";
+  const { kept, word } = presentWords(counted);
   await notify({ userIds: [a.user_id], title: "Your OPD cases are accepted", text: `${casesWord(n)} counted for ${fmtDay(a.date)}.${kept === "absent" || kept === "no_session" ? "" : " You are marked present."}`, sentBy: who.id, link: "/opd" }).catch(() => 0);
   return { state: "accepted", message: `Accepted. ${casesWord(n)} counted.${word}` };
 }
@@ -791,22 +890,10 @@ async function takeBackIn(db: Db, who: Staff, paperId: string, now: number, noti
     throw e;
   }
   await putPapersBack(db, (m.others ?? []).filter((x) => x.id !== p.id));
-  // A count an admin corrected by hand since is theirs: it stays.
-  const readLog = async () => must(await db.from("clinic_case_logs").select("*").eq("id", m.logId).maybeSingle(), null as LogLite | null);
-  let log = await readLog();
-  let byHand = Boolean(log && (log.cases !== m.cases || log.absent || (m.stamp && log.updated_at && Date.parse(log.updated_at) !== Date.parse(m.stamp))));
-  if (!byHand && log && !(await putLogBack(db, m.logId, m.log, log.updated_at))) {
-    // Corrected in this very moment.
-    log = await readLog();
-    byHand = Boolean(log);
-  }
-  const staying = log?.cases ?? 0;
-  const clean = await takePresentBack(db, m.attendance, now);
-  if (m.madeSession) await dropUnusedSession(db, m.madeSession).catch(() => false);
-  await markOpdDirty(db, a.cohort_id, "case_log", now);
+  const { staying, clean } = await uncountDay(db, a, m, now);
   await keepMemory(db, { cohortId: a.cohort_id, userId: a.user_id, entity: "paper", entityId: p.id, action: "visit_taken_back", actor: who.id, facts: { cases: m.cases } }, now).catch(() => undefined);
   await notify({ userIds: [a.user_id], title: "Your OPD cases are waiting again", text: `${fmtDay(a.date)}: the admin took back the acceptance. Your PDF is waiting again.`, sentBy: who.id, link: "/opd" }).catch(() => 0);
-  return { state: "waiting", message: `${takenBackLine(byHand ? staying : null, clean)}${keptLine(kept)}` };
+  return { state: "waiting", message: `${takenBackLine(staying, clean)}${keptLine(kept)}` };
 }
 
 type Tell = (n: { userIds: string[]; title: string; html: string; type: "message"; sentBy: string; alsoEmail: true }) => Promise<unknown>;
@@ -836,7 +923,7 @@ export async function askAgain(db: Db, who: Staff, paperId: string, noteIn: stri
   return { state: "to_send", message: "Removed. The student is asked to send again, in the app and by email." };
 }
 
-const NOT_THERE = "The admin marked you absent for this day. If you came, tell the admin.";
+export const NOT_THERE = "The admin marked you absent for this day. If you came, tell the admin.";
 
 /** "Absent" after Approve, when the admin says the cases go too: the approval is taken back, the PDF goes back with the reason, and the student is absent. */
 async function absentWithCases(db: Db, who: Staff, paperId: string, now: number, notify: Notify): Promise<ClinicVisitDecideResult> {
@@ -861,6 +948,8 @@ export async function presentWithCount(db: Db, a: AssignmentRow, actor: string, 
 export async function decideVisit(db: Db, who: Staff, paperId: string, body: z.infer<typeof visitDecideSchema>, now: number, notify: Notify = notifyClinic): Promise<ClinicVisitDecideResult> {
   // Changing an Absent, or marking one, is the Super Admin's, as with every mark by hand. Staff who may only review PDFs approve and send back.
   if ((body.present || body.decision === "absent") && who.role !== "admin") throw new ApiFail("forbidden", "Only the Super Admin can change an Absent mark.");
+  // "I got no case" has no PDF: the OPD day's own id stands in its place.
+  if (await noCaseOn(db, paperId)) return (await import("./no-case")).decideNoCase(db, who, paperId, body, now, notify);
   if (body.decision === "accept") {
     if (body.cases === undefined) throw new ApiFail("bad_request", "Reload the list, check the number of cases, then accept.", { fields: ["cases"] });
     return acceptVisit(db, who, paperId, now, notify, body.cases, body.present, body.papers);

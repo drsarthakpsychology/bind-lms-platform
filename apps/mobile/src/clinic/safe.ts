@@ -79,6 +79,7 @@ export function session(v: unknown): C.ClinicSession {
     link: strOr(r.onlineLink) ?? strOr(r.link),
     ...(strOr(r.recordingLessonId) ? { recording: strOr(r.recordingLessonId)! } : {}),
     compulsory: bool(r.compulsory, !isOpdKind(kind)),
+    ...(my && typeof r.required === "boolean" ? { required: r.required } : {}),
     status: cancelled ? "cancelled" : strOr(r.movedFrom) ? "moved" : "scheduled",
     note: strOr(r.note),
     cohortIds: arr<string>(r.cohortIds).map(String),
@@ -262,7 +263,7 @@ export function attendance(v: unknown): C.MyAttendance {
   const rows = sortT(arr(r.sessions).filter(mineOnly).map(session))
     .filter((x) => x.mine && (x.mine.state !== "upcoming" || x.mine.notMarked || x.mine.casesSent) && x.mine.state !== "open" && x.status !== "cancelled")
     .reverse()
-    .map((x) => ({ sessionId: x.id, date: x.date, start: x.start, end: x.end, title: x.title || "Session", kind: x.kind, state: x.mine!.state, inAt: x.mine!.inAt, outAt: x.mine!.outAt, late: x.mine!.late, missedOpd: x.mine!.missedOpd, ...(x.mine!.notMarked ? { notMarked: true } : {}), ...(x.mine!.casesSent ? { casesSent: true } : {}), ...(x.mine!.online ? { online: true } : {}), ...(x.mine!.onlineHeld ? { onlineHeld: true } : {}), ...(x.recording ? { recording: x.recording } : {}) }));
+    .map((x) => ({ sessionId: x.id, date: x.date, start: x.start, end: x.end, title: x.title || "Session", kind: x.kind, state: x.mine!.state, inAt: x.mine!.inAt, outAt: x.mine!.outAt, late: x.mine!.late, missedOpd: x.mine!.missedOpd, ...(x.mine!.notMarked ? { notMarked: true } : {}), ...(x.mine!.casesSent ? { casesSent: true } : {}), ...(x.mine!.online ? { online: true } : {}), ...(x.mine!.onlineHeld ? { onlineHeld: true } : {}), ...(x.recording ? { recording: x.recording } : {}), ...(x.required === undefined ? {} : { required: x.required }) }));
   // Every number comes from the server's one shared count. An older server sends no `counted`: fall back to its own numbers.
   const late = num(s.late);
   const leftEarly = num(s.leftEarly);
@@ -362,7 +363,7 @@ export function sessionDetail(v: unknown): C.AdminSessionDetail {
 function sessionVisit(v: unknown): C.SessionVisit | null {
   if (!v || typeof v !== "object") return null;
   const r = obj(v);
-  return { state: oneOf(r.state, ["to_send", "waiting", "sent_back", "accepted"] as const, "to_send"), cases: numOr(r.cases), paperId: strOr(r.paperId), note: strOr(r.note), files: arr(r.files).map((f) => ({ paperId: str(obj(f).paperId), name: strOr(obj(f).name), caseNo: numOr(obj(f).caseNo) })).filter((f) => f.paperId), ...(str(r.same) ? { same: str(r.same) } : {}) };
+  return { state: oneOf(r.state, ["to_send", "waiting", "sent_back", "accepted"] as const, "to_send"), cases: numOr(r.cases), paperId: strOr(r.paperId), note: strOr(r.note), files: arr(r.files).map((f) => ({ paperId: str(obj(f).paperId), name: strOr(obj(f).name), caseNo: numOr(obj(f).caseNo) })).filter((f) => f.paperId), ...(str(r.same) ? { same: str(r.same) } : {}), ...(r.noCase && typeof r.noCase === "object" ? { noCase: { note: strOr(obj(r.noCase).note) } } : {}) };
 }
 
 /**

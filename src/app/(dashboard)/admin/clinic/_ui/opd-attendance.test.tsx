@@ -120,6 +120,30 @@ describe("OPD attendance (admin): one session, one place", () => {
     expect(d.decide).toHaveBeenLastCalledWith("p3", { decision: "take_back" });
   });
 
+  it("the next one opens by itself and takes no Accept at first; one opened with a tap does at once", async () => {
+    const clock = vi.spyOn(Date, "now");
+    let now = Date.now();
+    clock.mockImplementation(() => now);
+    try {
+      const rows = [r("1", "Asha", sent(1)), r("2", "Bela", sent(2)), r("3", "Chitra", sent(3)), r("4", "Dev", sent(4))];
+      const d = desk(rows);
+      render(<OpdAttendance first={live(rows)} sessionId="s" canWrite bulk={server(rows)} csv={csv} {...d} />);
+      await press(screen.getByRole("button", { name: "Accept Asha" }));
+      now += 300;
+      await press(screen.getByRole("button", { name: "Accept Bela" }));
+      expect(d.decide.mock.calls.map((c) => c[0])).toEqual(["p1"]);
+      now += 600;
+      await press(screen.getByRole("button", { name: "Accept Bela" }));
+      expect(d.decide.mock.calls.map((c) => c[0])).toEqual(["p1", "p2"]);
+      // Chitra opened by itself; Dev is opened by hand.
+      await press(screen.getByRole("button", { name: /^Dev/ }));
+      await press(screen.getByRole("button", { name: "Accept Dev" }));
+      expect(d.decide.mock.calls.map((c) => c[0])).toEqual(["p1", "p2", "p4"]);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
   it("Accept all takes the ones who sent, never one marked Absent; that one asks first", async () => {
     const rows = [r("1", "Asha", sent(1)), r("2", "Dev", sent(2)), r("3", "Zoya", { ...sent(4), markedAbsent: true, status: "absent" })];
     const d = desk(rows);
@@ -130,7 +154,10 @@ describe("OPD attendance (admin): one session, one place", () => {
     expect(screen.getByRole("button", { name: /^Accept/ }).getAttribute("aria-label")).toBe("Accept Dev");
     await menu("More for this session", "Accept all 2");
     expect(d.decide.mock.calls.map((c) => c[0])).toEqual(["p1", "p2"]);
+    // Zoya opened by itself: her Accept works after a moment.
+    const later = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 1000);
     await press(screen.getByRole("button", { name: "Accept Zoya" }));
+    later.mockRestore();
     expect(d.decide).toHaveBeenCalledTimes(2);
     await press(within(screen.getByRole("dialog")).getByRole("button", { name: "Accept" }));
     expect(d.decide).toHaveBeenLastCalledWith("p4", { decision: "accept", cases: 4, present: true });

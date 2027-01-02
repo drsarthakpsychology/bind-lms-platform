@@ -51,7 +51,7 @@ describe("admin Today on the website: the app's queue in rows", () => {
     expect(queueRows({ ...d, cards: d.cards.map((c) => ({ ...c, actions: c.actions.filter((a) => a.method === "GET") })) }).every((r) => r.act === null)).toBe(true);
   });
 
-  it("a day change without a free day is opened, not approved blind", () => {
+  it("a day change without a free day is opened, not accepted blind", () => {
     const cards = d.cards.map((c) => (c.key === "change:r2" && c.kind === "dayChange" ? { ...c, swipe: false, about: { ...c.about, free: [] } } : c));
     expect(queueRows({ ...d, cards }).find((r) => r.key === "change:r2")!.act).toBeNull();
   });

@@ -168,9 +168,10 @@ describe("questions to the database for one page", () => {
     if (process.env.SHOW_READS) process.stdout.write(`${JSON.stringify(out, null, 1)}\n`);
     // 28 Dec 2026, before: 223, 42 and 171, with 5 bundles on Today and 6 on Clinic.
     // 135 since the OPD team sees the mobile numbers (two reads more).
-    expect(out.today.all).toBeLessThanOrEqual(135);
+    // 136 since "I didn't get a case": one read more here and on Clinic, only when an OPD day has come and is not counted yet.
+    expect(out.today.all).toBeLessThanOrEqual(136);
     expect(out.learn.all).toBeLessThanOrEqual(39);
-    expect(out.clinic.all).toBeLessThanOrEqual(77);
+    expect(out.clinic.all).toBeLessThanOrEqual(78);
     expect([out.today.by[BUNDLE], out.clinic.by[BUNDLE]]).toEqual([1, 1]);
   });
 });

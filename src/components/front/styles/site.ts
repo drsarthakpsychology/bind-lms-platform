@@ -109,9 +109,11 @@ a.p-keep{padding:10px 0;margin:-10px 0;min-height:44px}
 .s-bar .btn+.btn{min-width:74px}
 .s-long{white-space:pre}
 @media(max-width:374px){.s-long{display:none}}
-/* while the form "Ask for a call" is on screen the bar is away: one button at a time (public/front/site.js). On /waitlist the form is there from the start. */
-.s-bar{transition:translate .2s var(--out),visibility .2s}
-html[data-form=here] .s-bar,html[data-path="/waitlist"]:not([data-form]) .s-bar{translate:0 100%;visibility:hidden}
+/* the smallest phones: three buttons stay in one row */
+@media(max-width:340px){.s-bar{gap:6px}.s-bar .btn{padding:0 10px}.s-bar .btn+.btn{min-width:60px}}
+/* while the form "Ask for a call" is on screen the bar is away (it fades where it is: moved down, it would make the page longer): one button at a time (public/front/site.js). On /waitlist the form is there from the start. */
+.s-bar{transition:opacity .16s ease,visibility .16s}
+html[data-form=here] .s-bar,html[data-path="/waitlist"]:not([data-form]) .s-bar{opacity:0;visibility:hidden}
 /* no phone bar: the menu stands in the top, and the page ends with its bottom */
 .s-quiet .s-topMenu,html[data-path="/waitlist"] .s-topMenu{display:flex;padding-left:20px}
 
@@ -119,18 +121,21 @@ html[data-form=here] .s-bar,html[data-path="/waitlist"]:not([data-form]) .s-bar{
 .s-next a{display:block;background:var(--blue);color:#fff;text-decoration:none;margin-top:44px}
 .s-next .in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px;padding-top:20px;padding-bottom:24px}
 .s-next small{grid-column:1/-1;font-size:15px}
-.s-next b{font:750 28px/1.08 var(--title);font-stretch:84%;letter-spacing:-.012em}
+.s-next b{text-wrap:balance;font:750 28px/1.08 var(--title);font-stretch:84%;letter-spacing:-.012em}
 .s-next .i{width:26px;height:26px}
 .s-foot{padding:32px 0 32px;font-size:16px}
 .s-foot nav{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 .s-foot nav a{min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:none}
 .s-foot a[aria-current]{color:var(--ink)}
-.s-foot address{display:grid;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;justify-items:start;margin:20px 0 12px}
+.s-foot address{display:grid;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;margin:20px 0 12px}
+/* two lines: how to reach us, and where to go */
+.s-foot address p{display:flex;flex-wrap:wrap;gap:0 12px}
+@media(max-width:699px){.s-foot address a{font-size:15px}}
 .s-foot address b{font-size:17px}
-.s-foot address span{max-width:26em;margin-bottom:4px}
+.s-foot address span{margin-bottom:4px;text-wrap:balance}
 .s-foot address a{min-height:44px;display:flex;align-items:center;font-weight:600}
 
-@media(min-width:700px){:root{--gut:32px}.s-foot nav{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:700px){:root{--gut:32px}.s-foot address p{column-gap:24px}.s-foot nav{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1000px){
   :root{--gut:clamp(40px,4.45vw,64px)}
   html{scroll-padding:96px 0 24px}
@@ -149,7 +154,7 @@ html[data-form=here] .s-bar,html[data-path="/waitlist"]:not([data-form]) .s-bar{
   .s-next small{font-size:17px}.s-next b{font-size:44px}.s-next .i{width:44px;height:44px}
   .s-foot{padding:44px 0 56px;font-size:17px}
   .s-foot .in{display:grid;grid-template-columns:7fr 5fr;gap:0 32px}
-  .s-foot address{margin:0;grid-row:span 2}
+  .s-foot address{margin:0;grid-row:span 2;align-content:start}
 }
 @media(min-width:1240px){
   .s-words{display:flex;flex-wrap:nowrap;gap:0 clamp(12px,1.1vw,16px)}
@@ -255,7 +260,8 @@ const PARTS = String.raw`
 .p-us>div{flex:1 1 9rem;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;line-height:1.4}
 .p-us h3{font:750 24px/1.12 var(--title);font-stretch:84%;letter-spacing:-.012em}
 .p-us p{margin:0!important}
-@media(max-width:340px){.p-us{--w:84px;gap:12px 14px}}
+@media(max-width:379px){.p-us{--w:100px;gap:12px 14px}}
+@media(max-width:340px){.p-us{--w:84px}}
 .p-us a{display:block;max-width:100%;min-height:44px;padding:10px 0;font-weight:600;width:fit-content}
 @media(min-width:1000px){.p-us{--w:220px}}
 .p-names{border-top:1.5px solid var(--deep)}
@@ -283,7 +289,9 @@ const PARTS = String.raw`
 .p-alarm b{display:block}
 .p-asks{padding:24px var(--side) 0}
 .p-asks>.s-find{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0}
-.p-askTo{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:0 16px;border-top:1.5px solid var(--deep)}
+.p-askTo{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;border-top:1.5px solid var(--deep)}
+/* ten topics: 2 or 5 in a row, never one alone */
+@media(min-width:700px) and (max-width:999px){.p-askTo{grid-template-columns:repeat(5,minmax(0,1fr))}.p-chips.p-askTo a{font-size:16px;line-height:1.25;padding:6px 0}}
 .p-askTo a{justify-content:start;min-height:46px;padding:0;background:none;border-radius:0;border-bottom:1px solid var(--rule);color:var(--blue);text-align:left}
 .p-askPart{padding-top:60px}.p-askPart:first-child{padding-top:44px}
 .p-askPart>h2{margin-bottom:12px}
@@ -317,19 +325,19 @@ html[data-path="/parents"] .p-head .p-photo img{aspect-ratio:1600/710}}
   .p-sign h1{font-size:56px}
 }
 @media(min-width:1000px){
-  /* picture 7 of 12, sign 5, the same height; without a picture sign 7, words 5 */
-  .p-head{display:grid;grid-template-columns:7fr 5fr}
+  /* picture 7 of 12, sign 5, the same height; without a picture the sign is as wide as the page and the words stand under it, where the text of every part stands */
+  .p-pic{display:grid;grid-template-columns:7fr 5fr}
   .p-head .p-photo img{aspect-ratio:auto;height:100%;min-height:clamp(360px,33vw,640px);position:absolute;inset:0}
   .p-head .p-photo{position:relative;min-height:clamp(360px,33vw,640px)}
   .p-sign{padding:24px 32px 32px;padding-right:var(--gut);display:flex;flex-direction:column}
-  .p-head:not(.p-pic) .p-sign{padding-left:max(var(--gut),calc((100vw - 1312px)/2));min-height:300px}
+  .p-head:not(.p-pic) .p-sign{padding:20px var(--side) 32px;min-height:220px}
   .p-sign>p:first-child{font-size:17px;margin-bottom:auto;padding-bottom:16px}
   .p-sign h1{font-size:clamp(52px,5vw,72px);line-height:.98}
   .p-sign .p-answer{font-size:clamp(24px,2.1vw,30px);line-height:1.22;margin-top:16px}
-  .p-head:not(.p-pic) .p-intro{padding:32px var(--gut) 32px 44px;align-content:end}
-  .p-pic .p-intro{grid-column:1/-1;padding-top:16px}
-  .p-pic .p-intro,.p-part{display:grid;grid-template-columns:316px minmax(0,680px) minmax(0,260px);column-gap:28px;align-items:start;gap:0 28px}
-  .p-pic .p-intro>*{grid-column:2}
+  .p-intro{grid-column:1/-1;padding-top:16px}
+  .p-head:not(.p-pic) .p-intro{padding-top:32px}
+  .p-intro,.p-part{display:grid;grid-template-columns:316px minmax(0,680px) minmax(0,260px);column-gap:28px;align-items:start;gap:0 28px}
+  .p-intro>*{grid-column:2}
   /* under its picture, in the left column beside the first words */
   .p-head .p-photo figcaption{position:absolute;top:100%;left:0;padding-top:19px;max-width:calc(316px + var(--side))}
   .p-part,.p-part+.p-part,.p-wide+.p-part{padding-top:88px}
@@ -338,7 +346,15 @@ html[data-path="/parents"] .p-head .p-photo img{aspect-ratio:1600/710}}
   .p-body{grid-column:2;gap:24px}
   .p-note{grid-column:3;margin:0;padding:4px 18px}
   .p-note p{font-size:17px}
-  .p-wideBody .p-body{grid-column:2/-1}
+  /* a part without a note uses the place of the note: one right edge on the whole page */
+  .p-part:not(.p-noted)>.p-body{grid-column:2/-1}
+  .p-part:not(.p-noted) .p-steps li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 28px;align-items:baseline}
+  .p-part:not(.p-noted) .p-steps li>h3:only-child{grid-column:1/-1}
+  .p-part:not(.p-noted) .p-body>.p-ticks{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}
+  .p-part:not(.p-noted) .p-body>.p-ticks:has(>:last-child:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .p-body>p:not(.p-big){max-width:40em}
+  .p-letter{grid-template-columns:minmax(0,680px) minmax(0,1fr);gap:16px 28px;align-items:start}
+  .p-letter>*{grid-column:1}.p-letter>.p-letterActs{grid-column:2;display:grid;justify-items:stretch;justify-self:start}
   .p-say{font-size:28px;line-height:1.25}.p-big{font-size:52px}
   .p-facts>div{display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:baseline;padding:14px 0 15px}
   .p-facts dt{font-size:17px}
@@ -359,7 +375,7 @@ html[data-path="/parents"] .p-head .p-photo img{aspect-ratio:1600/710}}
   .p-askPart{padding-top:88px}.p-askPart:first-child{padding-top:32px}
   html[data-path="/questions"]{scroll-padding-top:160px}
 }
-@media(min-width:1000px) and (max-width:1239px){.p-pic .p-intro,.p-part{grid-template-columns:minmax(0,1fr) 260px}.p-part>h2{grid-column:1/-1;margin-bottom:24px}.p-body,.p-pic .p-intro>*{grid-column:1}.p-pic .p-intro{padding-top:56px}.p-note{grid-column:2}.p-pic .p-intro>.p-caption{grid-column:2}.p-wideBody .p-body{grid-column:1/-1}.p-asks>.s-find{margin-left:0}.p-asks>[data-rest]{grid-template-columns:220px minmax(0,1fr)}}
+@media(min-width:1000px) and (max-width:1239px){.p-intro,.p-part{grid-template-columns:minmax(0,1fr) 260px}.p-part>h2{grid-column:1/-1;margin-bottom:24px}.p-body,.p-intro>*{grid-column:1}.p-pic .p-intro{padding-top:56px}.p-note{grid-column:2}.p-pic .p-intro>.p-caption{grid-column:2}.p-part:not(.p-noted)>.p-body{grid-column:1/-1}.p-asks>.s-find{margin-left:0}.p-asks>[data-rest]{grid-template-columns:220px minmax(0,1fr)}}
 `;
 
 export const SITE_CSS = `${FONTS}:root{${TOKENS}}${MENU_CSS}${FRAME}${PARTS}`;

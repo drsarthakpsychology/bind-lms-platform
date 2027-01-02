@@ -38,7 +38,7 @@ export function CertificatesPage() {
   const mine = !!courseCertificate(q.data);
   const asked = asks?.items.find((r) => r.kind === "certificate" && (r.status === "waiting" || r.status === "preparing"));
   return (
-    <Screen title={certs.length ? many(certs.length, "certificate") : "Certificates"} back={me?.access?.lecturesOnly ? "/lo/me" : "/me"} onRefresh={() => q.refetch()} testID="certificates">
+    <Screen title="Certificates" back={me?.access?.lecturesOnly ? "/lo/me" : "/me"} onRefresh={() => q.refetch()} testID="certificates">
       <Load q={q} skeleton="card" what="your certificates">
         {(a) => {
           const cols = l.fit === "wide" ? (l.tablet ? 5 : 3) : 2;
@@ -135,7 +135,8 @@ export function CertificatePage() {
   const late = !!c?.expiresAt && c.expiresAt < new Date().toISOString();
   return (
     <Screen
-      title={c ? (off ? "This one was taken back" : "It is yours") : "Certificate"}
+      title="Certificate"
+      under={off ? "This one was taken back" : undefined}
       back="/certificates"
       onRefresh={() => q.refetch()}
       testID="certificate"

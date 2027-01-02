@@ -242,8 +242,9 @@ async function studentOf(db: Db, b: TodayDecideBody): Promise<string | null> {
         : b.door === "moreDays"
           ? ["clinic_opd_assignments", b.assignmentId]
           : [b.door === "course" ? "course_requests" : b.door === "task" ? "submissions" : b.door === "written" ? "answer_reviews" : { leave: "clinic_leave_requests", range: "clinic_opd_away_ranges", change: "clinic_day_requests", online: "clinic_online_requests" }[b.source], b.id];
-  const r = (await db.from(table).select("user_id").eq("id", id).maybeSingle()) as { data: { user_id: string } | null };
-  return r.data?.user_id ?? null;
+  const of = async (t: string) => ((await db.from(t).select("user_id").eq("id", id).maybeSingle()) as { data: { user_id: string } | null }).data?.user_id ?? null;
+  // "I got no case" stands under its OPD day.
+  return (await of(table!)) ?? (b.door === "paper" ? of("clinic_opd_assignments") : null);
 }
 
 /** Their OPD days now. Null when they cannot be read: the answer then names no new day. */

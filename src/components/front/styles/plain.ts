@@ -53,7 +53,7 @@ export const PLAIN_CSS = String.raw`
 .p-sign :focus-visible{outline-color:#fff}
 .p-answer small{font-size:16px}
 .l-body{margin-top:24px}
-.l-text{min-width:0}
+.l-text{min-width:0;max-width:44em}
 .l-text>*+*{margin-top:14px}
 .l-text h2{margin-top:44px;scroll-margin-top:96px;font-size:26px;line-height:1.12;text-wrap:balance}
 .l-text h3{margin-top:28px;scroll-margin-top:96px}

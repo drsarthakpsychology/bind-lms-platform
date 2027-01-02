@@ -16,7 +16,7 @@ export function RecordPage() {
   const total = kinds.reduce((a, k) => a + k[1], 0);
   return (
     <Screen
-      title={h ? `${many(total, "hour")} so far` : "My record"}
+      title="My record"
       back="/me"
       onRefresh={() => q.refetch()}
       testID="record"

@@ -17,6 +17,8 @@ import { Ask } from "../../_v2/ask";
 import { Empty, Field, Notice, Status, btn, control, link as linkClass, rowList } from "../../_v2/kit";
 import { AGAIN_REASONS } from "@/lib/admin/decision-words";
 import { PaperReasons } from "./paper-reasons";
+import { NoCaseLines } from "./no-case-lines";
+import { NO_CASE_WORDS } from "@/lib/clinic/opd-day";
 import { MoreMenu } from "../../_v2/more-menu";
 import { STAND_TONE, StandWord } from "./opd-stand";
 import { useNowMinute, usePress } from "./attendance-tools";
@@ -36,6 +38,10 @@ import { openFile } from "@/lib/open-file";
 
 /** The open row was pressed shut. */
 const SHUT = "-";
+/** A row that opened by itself takes no Accept for this long: a quick second tap was meant for the one before. */
+const JUST_OPENED_MS = 800;
+/** Read only in taps and effects, never while drawing. */
+const clockNow = (): number => Date.now();
 type Mark = "present" | "absent" | "none";
 export const markOfRow = (r: Pick<ClinicAttendanceRow, "inAt" | "markedAbsent">): Mark => (r.inAt ? "present" : r.markedAbsent ? "absent" : "none");
 
@@ -45,7 +51,7 @@ const leave = (r: ClinicAttendanceRow) => r.status === "on_leave" && !r.missedOp
 const away = (r: ClinicAttendanceRow) => leave(r) && markOfRow(r) === "none" && r.visit?.state !== "waiting";
 const waits = (r: ClinicAttendanceRow) => r.visit?.state === "waiting" && Boolean(r.visit.paperId);
 /** Cases the admin approved, that count now. */
-const approved = (r: ClinicAttendanceRow) => r.visit?.state === "accepted" && Boolean(r.visit.cases);
+const approved = (r: ClinicAttendanceRow) => r.visit?.state === "accepted" && Boolean(r.visit.cases || r.visit.noCase);
 
 /** "3 of 4 present. 1 to check. 1 not sent yet." */
 export function cameLine(rows: readonly ClinicAttendanceRow[]): string {
@@ -62,7 +68,7 @@ export const leaveLine = (n: number) => (n ? ` ${n} on approved leave ${n === 1 
 type Day = { /** The OPD has ended. */ over: boolean; cancelled?: boolean; taps?: ClinicAdminDayTaps | null };
 /** What a row says, in one or two words: a PDF that waits for the admin first, else where the student stands (opd-stand.ts). */
 export function standOf(r: ClinicAttendanceRow, day: Day): { text: string; tone: "ok" | "warn" | "alert" | "info" | "quiet" } {
-  if (waits(r)) return { text: "Cases sent", tone: "info" };
+  if (waits(r)) return { text: r.visit?.noCase ? "No case" : "Cases sent", tone: "info" };
   const m = markOfRow(r);
   if (m === "none" && !away(r) && !day.cancelled) {
     if (r.visit?.state === "sent_back") return { text: "Sent back", tone: "warn" };
@@ -118,6 +124,14 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
   // 1280px and up: the chosen student's PDF sits beside the names.
   const wide = useDeskWide() && Boolean(link);
   const [chosen, setChosen] = React.useState<string | null>(null);
+  /** The row the admin opened with a tap or a key, until it is open. */
+  const byTap = React.useRef<string | null>(null);
+  const choose = (id: string) => {
+    byTap.current = id;
+    setChosen(id);
+  };
+  /** The row that opened by itself, and since when it stands still. */
+  const alone = React.useRef<{ id: string; at: number } | null>(null);
   /** Students whose decision is being saved. On a computer only those rows lock. */
   const [saving, setSaving] = React.useState<ReadonlyMap<string, ClinicVisitDecideBody["decision"]>>(new Map());
   const savingNow = React.useRef(new Map<string, ClinicVisitDecideBody["decision"]>());
@@ -141,6 +155,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
     const now = savingNow.current;
     if (busy !== null || now.has(r.userId) || (!wide && now.size)) return;
     now.set(r.userId, body.decision);
+    byTap.current = null;
     setSaving(new Map(now));
     try {
       const x = await one(r, body);
@@ -152,13 +167,17 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
       toast.success(`${r.name ?? "Student"}: ${x.data.message}`, undo ? { duration: 8000, action: { label: "Take it back", onClick: () => act(r, { decision: "take_back" }, false) } } : undefined);
     } finally {
       now.delete(r.userId);
+      // On a phone the rows have just moved under the finger.
+      if (!wide && alone.current) alone.current.at = clockNow();
       setSaving(new Map(now));
     }
   }
-  const approve = (r: ClinicAttendanceRow) =>
-    markOfRow(r) === "absent"
-      ? setAsk({ title: `You marked ${r.name ?? "this student"} absent`, body: canWrite ? "Accept makes them present and counts the cases." : "Accept counts the cases. The Absent stays: only the Super Admin changes it.", confirm: "Accept", go: () => act(r, approveBody(r)) })
-      : act(r, approveBody(r));
+  const approve = (r: ClinicAttendanceRow) => {
+    if (alone.current?.id === r.userId && clockNow() - alone.current.at < JUST_OPENED_MS) return;
+    if (markOfRow(r) === "absent")
+      setAsk({ title: `You marked ${r.name ?? "this student"} absent`, body: canWrite ? "Accept makes them present and counts the cases." : "Accept counts the cases. The Absent stays: only the Super Admin changes it.", confirm: "Accept", go: () => act(r, approveBody(r)) });
+    else act(r, approveBody(r));
+  };
   const toApprove = rows.filter((r) => waits(r) && markOfRow(r) !== "absent");
   const several = async (list: ClinicAttendanceRow[], body: (r: ClinicAttendanceRow) => ClinicVisitDecideBody) => {
     const done: ClinicAttendanceRow[] = [];
@@ -189,14 +208,21 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
       if (failed.length) toast.error(failed.join(" "));
     });
   /** The student on the right: the one chosen, else the first who waits. */
-  const current = wide ? (rows.find((r) => r.userId === chosen && filesOf(r).length) ?? rows.find(waits) ?? null) : null;
+  const current = wide ? (rows.find((r) => r.userId === chosen && filesOf(r).length) ?? rows.find((r) => waits(r) && filesOf(r).length) ?? null) : null;
   const currentId = current?.userId ?? null;
   const late = (r: ClinicAttendanceRow) => write && over && !waits(r) && markOfRow(r) === "none" && !approved(r) && !away(r);
   /** The one open row: the one pressed, else the first who waits. */
   const openId = wide ? currentId : chosen === SHUT ? null : (rows.find((r) => r.userId === chosen && (waits(r) || late(r))) ?? rows.find(waits))?.userId ?? null;
+  const wasOpen = React.useRef(openId);
+  React.useLayoutEffect(() => {
+    if (openId === wasOpen.current) return;
+    wasOpen.current = openId;
+    alone.current = openId && byTap.current !== openId ? { id: openId, at: clockNow() } : null;
+    byTap.current = null;
+  }, [openId]);
   useDeskKeys(wide, (dir) => {
     const to = stepFrom(rows, currentId, dir);
-    if (to) setChosen(to);
+    if (to) choose(to);
   });
   const open = async (paperId: string | null | undefined) => {
     if (!paperId || !link) return;
@@ -244,6 +270,8 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
   const mayAsk = (go: () => void) => (Date.parse(`${s.date}T${s.start.slice(0, 5)}:00+05:30`) > clock ? setAsk({ title: `It starts at ${clock12(s.start)}. Mark now?`, body: "This OPD has not started yet. You can also mark it later.", confirm: "Mark now", go }) : go());
   const byHand = (r: ClinicAttendanceRow, to: "present" | "absent") => {
     const name = r.name ?? "Student";
+    // Accepted without a case: there are no cases to ask about, only the day to take back.
+    if (to === "absent" && approved(r) && r.visit?.noCase && canApprove) return act(r, { decision: "absent" }, false);
     if (to === "absent" && approved(r)) return setCut(r);
     mayAsk(() => mark([r], to, `${r.userId}:${to}`, `${name} is marked ${to}.`, leave(r)));
   };
@@ -295,7 +323,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
           />
         </span>
       </div>
-      {rows.some(waits) ? <p className="type-small text-muted-foreground">{PATIENT_DETAILS.check}</p> : null}
+      {rows.some((r) => waits(r) && !r.visit?.noCase) ? <p className="type-small text-muted-foreground">{PATIENT_DETAILS.check}</p> : null}
       <div className={cn("min-w-0", current && "xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] xl:items-start xl:gap-8")}>
       {rows.length ? (
         <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
@@ -314,9 +342,9 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
             return (
               <li key={r.userId} aria-current={here ? "true" : undefined} className={cn("flex min-w-0 flex-col gap-3 py-3", wide && "px-3", here && "bg-[var(--ds-tint)] shadow-[inset_3px_0_0_var(--link)]")}>
                 <div className="flex min-h-11 min-w-0 items-center justify-between gap-3">
-                  <RowName opens={opens} open={isOpen} onPress={() => setChosen(isOpen && !wide ? SHUT : r.userId)}>
+                  <RowName opens={opens} open={isOpen} onPress={() => choose(isOpen && !wide ? SHUT : r.userId)}>
                     <span className="type-body font-semibold [overflow-wrap:anywhere]">{name}</span>
-                    <span className="type-small text-muted-foreground type-num">{[r.roll, v?.cases ? sentWords(v.cases, files.length) : now === "present" && v?.state === "to_send" ? "Cases not sent" : null].filter(Boolean).join(", ")}</span>
+                    <span className="type-small text-muted-foreground type-num">{[r.roll, v?.noCase ? (r.roll ? NO_CASE_WORDS.admin.toLowerCase() : NO_CASE_WORDS.admin) : v?.cases ? sentWords(v.cases, files.length) : now === "present" && v?.state === "to_send" ? "Cases not sent" : null].filter(Boolean).join(", ")}</span>
                     {said && said !== stand.text ? <span className="type-small text-muted-foreground type-num">{said}</span> : null}
                   </RowName>
                   <span className="flex shrink-0 items-center gap-2">
@@ -328,10 +356,10 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
                       label={`More for ${name}`}
                       disabled={lock}
                       items={[
-                        ...(waits(r) ? [] : files.map((f, i) => ({ label: files.length > 1 ? `Case ${f.caseNo ?? i + 1}` : "Open PDF", onSelect: () => (wide ? setChosen(r.userId) : open(f.paperId)) })).slice(0, wide ? 1 : files.length)),
+                        ...(waits(r) ? [] : files.map((f, i) => ({ label: files.length > 1 ? `Case ${f.caseNo ?? i + 1}` : "Open PDF", onSelect: () => (wide ? choose(r.userId) : open(f.paperId)) })).slice(0, wide ? 1 : files.length)),
                         canApprove && v?.paperId && approved(r) && { label: "Take it back", meta: "It waits for you again", onSelect: () => act(r, { decision: "take_back" }, false) },
                         canApprove && v?.paperId && v.state === "sent_back" && { label: "Take back", meta: "It waits for you again", onSelect: () => act(r, { decision: "take_back" }, false) },
-                        canApprove && Boolean(v?.paperId) && { label: "Remove PDFs, ask again", meta: "The student is told, also by email", onSelect: () => setAgain(r) },
+                        canApprove && Boolean(v?.paperId) && !v?.noCase && { label: "Remove PDFs, ask again", meta: "The student is told, also by email", onSelect: () => setAgain(r) },
                         mayReach(r) && !d.life?.reachedOff && !tapsOf(r)?.reached && { label: "Has reached", meta: "Only information, never attendance", onSelect: () => reach(r, false) },
                         mayReach(r) && Boolean(tapsOf(r)?.reached) && { label: "Take back reached", onSelect: () => reach(r, true) },
                         write && now !== "present" && { label: "Present without a PDF", onSelect: () => byHand(r, "present") },
@@ -342,10 +370,11 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
                   </span>
                 </div>
                 {v?.same ? <Status tone="warn">{v.same}</Status> : null}
+                {v?.noCase && v.state !== "accepted" ? <NoCaseLines note={v.noCase.note} reachedAt={d.life?.dayReady && !tapsOf(r)?.reached ? null : undefined} /> : null}
                 {v?.state === "sent_back" && v.note ? <p className="type-small [overflow-wrap:anywhere]">To fix: {v.note}</p> : null}
-                {!isOpen ? null : waits(r) && !wide ? (
+                {!isOpen && !(waits(r) && v?.noCase) ? null : waits(r) && (!wide || v?.noCase) ? (
                   back === r.userId ? (
-                    <SendBack date={s.date} files={files} busy={lock} onCancel={() => setBack(null)} onSend={(note, wrong) => act(r, { decision: "send_back", note, ...wrongOf(wrong) })} />
+                    <SendBack plain={Boolean(v?.noCase)} date={s.date} files={files} busy={lock} onCancel={() => setBack(null)} onSend={(note, wrong) => act(r, { decision: "send_back", note, ...wrongOf(wrong) })} />
                   ) : (
                     <span className="flex flex-wrap gap-2">
                       {files.map((f, i) => (
@@ -358,7 +387,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
                           <button type="button" className={btn.primary} disabled={lock} aria-busy={saving.get(r.userId) === "accept"} aria-label={`Accept ${name}`} onClick={() => approve(r)}>
                             {saving.get(r.userId) === "accept" ? "Accepting" : "Accept"}
                           </button>
-                          <button type="button" className={btn.ghost} disabled={lock} aria-label={`Send back to ${name}`} onClick={() => { setChosen(r.userId); setBack(r.userId); }}>
+                          <button type="button" className={btn.ghost} disabled={lock} aria-label={`Send back to ${name}`} onClick={() => { choose(r.userId); setBack(r.userId); }}>
                             Send back
                           </button>
                         </>
@@ -398,7 +427,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
               <button type="button" className={btn.primary} disabled={rowLocked(current.userId)} aria-busy={saving.get(current.userId) === "accept"} onClick={() => approve(current)}>
                 {saving.get(current.userId) === "accept" ? "Accepting" : "Accept"}
               </button>
-              <button type="button" className={btn.quiet} disabled={rowLocked(current.userId)} onClick={() => { setChosen(current.userId); setBack(current.userId); }}>
+              <button type="button" className={btn.quiet} disabled={rowLocked(current.userId)} onClick={() => { choose(current.userId); setBack(current.userId); }}>
                 Send back
               </button>
             </span>
@@ -500,7 +529,7 @@ function RowName({ opens, open, onPress, children }: { opens: boolean; open: boo
 }
 
 const ASK_AGAIN = "Please send one clear PDF for each case.";
-function SendBack({ again = false, date, files = [], busy, onCancel, onSend }: { /** The OPD day, named in the sentence. */ date: string; files?: readonly ClinicCaseFile[]; /** Remove and ask again, instead of Send back. */ again?: boolean; busy: boolean; onCancel: () => void; onSend: (note: string, wrong: string[]) => void }) {
+function SendBack({ plain = false, again = false, date, files = [], busy, onCancel, onSend }: { /** No PDF was sent, so the ready reasons about one do not fit. */ plain?: boolean; /** The OPD day, named in the sentence. */ date: string; files?: readonly ClinicCaseFile[]; /** Remove and ask again, instead of Send back. */ again?: boolean; busy: boolean; onCancel: () => void; onSend: (note: string, wrong: string[]) => void }) {
   const [note, setNote] = React.useState(again ? ASK_AGAIN : "");
   const [wrong, setWrong] = React.useState<string[]>([]);
   const [err, setErr] = React.useState<string | null>(null);
@@ -521,10 +550,10 @@ function SendBack({ again = false, date, files = [], busy, onCancel, onSend }: {
             </button>
           ))}
         </div>
-      ) : (
+      ) : plain ? null : (
         <PaperReasons date={date} note={note} disabled={busy} onNote={(t) => { setErr(null); setNote(t); }} />
       )}
-      <Field label={again ? "Why? The student sees this" : "What to fix"}>
+      <Field label={again || plain ? "Why? The student sees this" : "What to fix"}>
         <input autoFocus value={note} maxLength={500} onChange={(e) => { setErr(null); setNote(e.target.value); }} className={control} />
       </Field>
       <WhichCases files={files} wrong={wrong} onChange={setWrong} />

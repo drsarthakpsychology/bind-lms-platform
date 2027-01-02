@@ -10,7 +10,7 @@ import { dateLabel, indiaDayOf, todayIST } from "@/clinic/logic";
 import { BlueCard, Button, Calendar, Card, changed, confirmed, dayWords, Empty, Field, forgetField, Group, KeyValue, Load, open, Quiet, Row, say, Screen, Stack, StepLine, T } from "@/next/kit";
 import { Words } from "./parts";
 import { useStepBack } from "./use-back";
-import { REPLIES, whenDue } from "./words";
+import { REPLIES } from "./words";
 
 /** Calls with Kavya: the one you booked, or the way to book one. */
 export function CallsPage() {
@@ -22,7 +22,7 @@ export function CallsPage() {
   };
   if (q.data?.ready && !next && q.data.open && q.data.days.length) return <Book d={q.data} />;
   return (
-    <Screen title={next ? `Your call ${whenDue(indiaDayOf(next.startsAt))}` : "A call with Kavya"} back="/help" onRefresh={() => q.refetch()} testID="calls">
+    <Screen title="A call with Kavya" back="/help" onRefresh={() => q.refetch()} testID="calls">
       <Load q={q} skeleton="blue" what="your calls">
         {(d) => (
           <>

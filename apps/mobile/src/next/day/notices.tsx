@@ -66,7 +66,7 @@ export function Notices() {
       },
     );
   };
-  const title = unread ? `${unread} new ${unread === 1 ? "notice" : "notices"}` : "Notices";
+  const news = unread ? `${unread} new` : undefined;
   const side = unread ? (
     <Press onPress={readAll} label="Read all" testID="read-all" style={{ justifyContent: "center", paddingHorizontal: 10 }}>
       <T v="bold" tone="word">
@@ -76,7 +76,7 @@ export function Notices() {
   ) : <Round icon="settings" label="Which notices I get" onPress={() => open("/notification-settings")} testID="notice-settings" />;
   if (!q.data?.items.length)
     return (
-      <Screen title={title} back side={side} onRefresh={q.refetch} testID="notices">
+      <Screen title="Notices" under={news} back side={side} onRefresh={q.refetch} testID="notices">
         <Load q={q} what="your notices" empty={<Empty title="Nothing new">Changes to your OPD, answers and messages from Kavya come here.</Empty>} isEmpty={(d) => !d.items.length}>
           {() => null}
         </Load>
@@ -84,7 +84,8 @@ export function Notices() {
     );
   return (
     <Screen
-      title={title}
+      title="Notices"
+      under={news}
       back
       side={side}
       onRefresh={q.refetch}

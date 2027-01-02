@@ -48,7 +48,7 @@ describe("this week", () => {
     const line = (k: string) => r.lines.find((x) => x.key === k)!;
     expect(r.lines.map((x) => x.key)).toEqual(["class", "opd", "cases", "work", "help", "waiting"]);
     expect(line("class")).toMatchObject({ value: "50%", was: "Week before: 100%", people: [{ name: "Bela", note: "Missed 1 class" }] });
-    expect(line("opd")).toMatchObject({ value: "1 of 2", people: [{ name: "Asha", note: "Not approved yet" }, { name: "Bela", note: "Absent" }] });
+    expect(line("opd")).toMatchObject({ value: "1 of 2", people: [{ name: "Asha", note: "Not accepted yet" }, { name: "Bela", note: "Absent" }] });
     expect(line("cases")).toMatchObject({ value: "3", people: [{ name: "Asha", note: "3 cases" }] });
     expect(line("work")).toMatchObject({ value: "1 of 2", people: [{ name: "Bela", note: "1 not sent" }] });
     expect(line("waiting").value).toBe("3"); // two doubts and one OPD day to mark

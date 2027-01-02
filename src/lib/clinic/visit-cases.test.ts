@@ -191,7 +191,7 @@ describe("one count and one PDF for an OPD day", () => {
     }
   });
 
-  it("without the decisions before, when nobody shows them: one read less", async () => {
+  it("without the decisions before, and what waits is read with the batch: two reads less", async () => {
     const w = world();
     await w.send(1);
     const read = vi.spyOn(w.db, "from");
@@ -202,7 +202,7 @@ describe("one count and one PDF for an OPD day", () => {
     };
     const [has, reads] = await asked(true);
     expect(has).toBe(true);
-    expect(await asked(false)).toEqual([false, Number(reads) - 1]);
+    expect(await asked(false)).toEqual([false, Number(reads) - 2]);
   });
 
   it("one bad file of three: it says which case, and the admin sees nothing yet", async () => {

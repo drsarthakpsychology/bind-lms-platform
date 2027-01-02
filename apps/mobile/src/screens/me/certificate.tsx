@@ -96,7 +96,7 @@ export function CertificateScreen() {
             return (
               <View style={{ gap: space[5] }} testID="cert-badge">
                 {x.description ? <T v="reading">{x.description}</T> : null}
-                {canShare(x) ? <SharePanel c={x} name={name} testID="cert-badge-share" /> : <T tone="muted">{withdrawn ? "This badge was withdrawn." : "This badge is waiting for approval."}</T>}
+                {canShare(x) ? <SharePanel c={x} name={name} testID="cert-badge-share" /> : <T tone="muted">{withdrawn ? "This badge was withdrawn." : "Kavya checks it."}</T>}
               </View>
             );
           }

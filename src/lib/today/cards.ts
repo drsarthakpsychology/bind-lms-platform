@@ -84,9 +84,10 @@ export function visitCard(c: Ctx, v: ClinicAdminVisitCase, progress: { done: num
     kind: "paper",
     who: person(v),
     since: v.sentAt,
+    // With no case there is nothing to read. Older apps ask for a page all the same: that address answers one with the words.
     readFirst: files.map((f) => ({ path: `/clinic/admin/opd/papers/${f.paperId}/file`, name: f.name, caseNo: f.caseNo ?? null })),
-    actions: [hold("accept", send("accept", { cases: v.cases ?? 0, papers: files.map((f) => f.paperId) }), main), hold("sendBack", send("send_back"), { asks: ["note"] }), hold("askAgain", send("ask_again"), { asks: ["note"] })],
-    about: { source: "visit", date: v.date, batch: v.batch, sessionId: v.sessionId ?? null, sentAt: v.sentAt, cases: v.cases ?? 0, progress, check: v.check ?? null, reached },
+    actions: [hold("accept", send("accept", { cases: v.cases ?? 0, ...(v.noCase ? {} : { papers: files.map((f) => f.paperId) }) }), main), hold("sendBack", send("send_back"), { asks: ["note"] }), ...(v.noCase ? [] : [hold("askAgain", send("ask_again"), { asks: ["note"] })])],
+    about: { ...(v.noCase ? { noCase: { note: v.noCase.note } } : {}), source: "visit", date: v.date, batch: v.batch, sessionId: v.sessionId ?? null, sentAt: v.sentAt, cases: v.cases ?? 0, progress, check: v.check ?? null, reached },
   });
 }
 

@@ -285,11 +285,15 @@
   margin-top: 8px;
 }
 .crisis a {
-  display: inline-block;
-  padding: 10px 0;
-  margin: -10px 0;
-  min-width: 44px;
+  position: relative;
+  white-space: nowrap;
   font-weight: 700;
+}
+/* as large as a thumb, without a hole beside a short number */
+.crisis a::after {
+  content: "";
+  position: absolute;
+  inset: -10px -8px;
 }
 .crisisUrgent a {
   color: #fff;

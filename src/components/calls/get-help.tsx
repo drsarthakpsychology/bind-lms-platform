@@ -31,7 +31,7 @@ const LOST = "Could not reach the server. Check your connection and send again."
 const formId = () => `call-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
-export function GetHelp({ data, today, open = null, actions, draftFor = null }: { data: MyCalls | null; today: string; /** Open straight on this form (from Today). */ open?: HelpView; actions: HelpActions; draftFor?: string | null }) {
+export function GetHelp({ data, today, open = null, wasThere = null, actions, draftFor = null }: { data: MyCalls | null; today: string; /** Open straight on this form (from Today). */ open?: HelpView; /** The class they say they were in ("Were you there?"): the problem starts with it. */ wasThere?: string | null; actions: HelpActions; draftFor?: string | null }) {
   const router = useRouter();
   const canBook = Boolean(data?.ready && data.open && !data.next && data.days.length);
   const [view, setView] = React.useState<HelpView>(() => (open === "problem" ? "problem" : open === "call" && canBook ? "call" : null));
@@ -78,7 +78,9 @@ export function GetHelp({ data, today, open = null, actions, draftFor = null }: 
         <KitForm
           fields={PROBLEM_FIELDS}
           how={{ topic: { names: TOPICS }, body: { max: 2000, check: reasonProblem } }}
-          draftKey={draftFor ? `problem:${draftFor}` : null}
+          initial={wasThere ? { topic: "attendance", body: `I was in this session: ${wasThere}. ` } : undefined}
+          // Its own draft, so an older unsent problem never takes the place of the class.
+          draftKey={draftFor ? `problem:${draftFor}${wasThere ? `:${wasThere}` : ""}` : null}
           sendLabel="Send"
           beforeSend={() => <p className="type-small text-muted-foreground">{HELP_WORDS.private}</p>}
           onClose={() => setView(null)}

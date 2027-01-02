@@ -28,7 +28,7 @@ export function DoctorsPage({ v }: V) {
         lead="Online, you get written feedback."
       />
 
-      <Part id="names" title="Who teaches" wide>
+      <Part id="names" title="Who teaches">
         {seen.length ? <ul className="p-faces">
           {seen.map((t) => (
             <li key={t.name}><Photo id={FACES[t.name]!} sizes="(min-width:1000px) 20vw, (min-width:700px) 33vw, 144px" alt={t.name} /><div><h3>{t.name}</h3><p>{t.role}</p></div></li>

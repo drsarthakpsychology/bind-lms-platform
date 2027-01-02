@@ -25,7 +25,6 @@ export function CallPage({ v }: V) {
           { title: "Take your time", text: "A short visit first is free." },
           { title: "Confirm your seat", text: "It is yours when you pay and we confirm it by email." },
         ]} />
-        <a className="p-go" href="/fees">Fees and dates</a>
       </Part>
     </Frame>
   );

@@ -7,6 +7,7 @@ import { readPairsOrNull } from "./pairs";
 export const AWAY_READ_FAILED = "The planner could not read the students' days away, so it planned nothing. Try again in a few minutes.";
 import { chunk, cohortStudents, fetchAll, must, namesOf, type Db } from "../data";
 import { buildEngineInput, type OpdAssignmentRow, type OpdAwayRow, type OpdBundle, type OpdCancelledRow, type OpdCaseLogRow, type OpdCaseRecordRow, type OpdEventRow, type OpdMemberRow, type OpdQuotaRow, type OpdSettingsRow, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
+import { claimOn, noCasesOf, type NoCase } from "../no-case-read";
 import { casesOnDay } from "../case-count";
 import { addDays, hhmm, localDate, localTime } from "../time";
 import { timesOf } from "../teams";
@@ -199,6 +200,11 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
     const day = keyRows.get(k);
     if (!day || day.some((s) => s.status !== "cancelled")) attended.add(a.id);
   }
+
+  // They went and say they saw no patient: the day stays where it is while that waits, also today. An admin's mark
+  // decides over it, and one that was sent back holds nothing.
+  const claims = await noCasesOf(db, [cohortId]).catch(() => new Map<string, NoCase>());
+  for (const a of assignments) if (!isLogged.has(a.id) && !marked.has(`${a.user_id}|${a.date}|${a.batch}`) && claimOn(claims, a)?.state === "waiting") attended.add(a.id);
 
   const bundle: OpdBundle = {
     cohortId,

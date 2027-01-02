@@ -130,7 +130,7 @@ export function BadgeSheet({ badge, onClose }: { badge: Credential | BadgeProgre
         {badge?.description ? <T tone="muted">{badge.description}</T> : null}
         {has ? (
           <T v="small" tone="muted">
-            {has.status === "revoked" ? "Withdrawn" : has.status === "issued" ? `Earned ${issued(has.issuedAt)}` : "Waiting for approval"}
+            {has.status === "revoked" ? "Withdrawn" : has.status === "issued" ? `Earned ${issued(has.issuedAt)}` : "Kavya checks it"}
           </T>
         ) : badge && "progress" in badge && badge.progress ? (
           <T v="small" tone="muted">

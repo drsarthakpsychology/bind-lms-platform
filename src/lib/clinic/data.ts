@@ -18,6 +18,7 @@ import { localDate } from "./time";
 import { isEnded } from "@/lib/cohorts/ended";
 import { countsFrom, currentFirst, pickedDay } from "@/lib/cohorts/joining";
 import { casesDoneOf } from "./case-count";
+import { claimOn, noCasesOf, type NoCase } from "./no-case-read";
 import { softAll } from "./papers/records";
 import { listTaking, type ListStudentRow } from "./round-list";
 import { batchOfKind, toSession } from "./timetable";
@@ -231,6 +232,8 @@ export type Bundle = {
   daysOff?: DaysOffRow[];
   /** OPD days whose case PDF waits for the admin ("waiting") or was sent back ("back"), by assignment id: not missed meanwhile. */
   sentVisits?: ReadonlyMap<string, "waiting" | "back">;
+  /** "I didn't get a case", by assignment id (no-case-read.ts). Empty when unreadable. */
+  noCases?: ReadonlyMap<string, NoCase>;
   /** The first day an admin picked for a student (src/lib/cohorts/joining.ts): nothing before it counts as missed. Someone with none picked is not in it. Empty when unreadable. */
   joined?: ReadonlyMap<string, string>;
   /** The switch "Attendance counts sessions only" is on: OPD days are left out of the percentage (they are counted in cases). */
@@ -270,14 +273,21 @@ async function readBundle(db: Db, cohortId: string, userId: string | undefined, 
   }
   // Online attendance: held marks whose class is over are written now, so every view counts them.
   // The others do not wait for it, or for each other.
-  const [online, daysOff, sentVisits, joined, sessionsOnly] = await Promise.all([
+  const [online, daysOff, sentVisits, noCases, joined, sessionsOnly] = await Promise.all([
     marksForBundle(db, cohortId, userId, sessionById, att, opts.now ?? Date.now()),
     approvedDaysOff(db, cohortId, userId),
     openSubmissions(db, cohortId, userId),
+    // Only a day that has come and is not counted can have one that matters: else nothing is asked.
+    (claimable(assignments, logs, todayOf(opts.now ?? Date.now())) ? noCasesOf(db, [cohortId], userId) : Promise.resolve(new Map<string, NoCase>())).catch(() => new Map<string, NoCase>()),
     joinDays(db, cohortId, userId),
     switchOn("attendance_sessions_only"),
   ]);
-  return { cohortId, settings, sessions, sessionById, att, leaves: leaves.filter((l) => l.kind !== "missed"), assignments, logs, allowances, quotas, extras, prefs, offline, online, daysOff, sentVisits, joined, ...(sessionsOnly ? { sessionsOnly } : {}) };
+  return { cohortId, settings, sessions, sessionById, att, leaves: leaves.filter((l) => l.kind !== "missed"), assignments, logs, allowances, quotas, extras, prefs, offline, online, daysOff, sentVisits, noCases, joined, ...(sessionsOnly ? { sessionsOnly } : {}) };
+}
+
+function claimable(days: readonly AssignmentRow[], logs: readonly { assignment_id: string }[], today: string): boolean {
+  const counted = new Set(logs.map((l) => l.assignment_id));
+  return days.some((d) => d.date <= today && !counted.has(d.id));
 }
 
 /** The picked first days in the batch. Never fails a read: unreadable means every day counts, as before. */
@@ -404,7 +414,7 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
         mark: markOf({ status: st.status, required, minutes: st.minutes, late: st.late, earlyLeaveAt }),
         missedOpd: false,
         ...(waitsForMark && required && st.status === "upcoming" && now > sessionTimes(s).endsAt ? { notMarked: true as const } : {}),
-        ...(waitsForMark && b.sentVisits?.get(visit!) === "waiting" ? { casesSent: true as const } : {}),
+        ...(waitsForMark && sentFor(b, { id: visit!, date: s.date }).sent === "waiting" ? { casesSent: true as const } : {}),
         // Online attendance: full present with a quiet label; a held mark waits for the class to end.
         ...(att?.mode === "online" && att.in_at ? { online: true } : {}),
         ...(held.has(s.id) && !att?.in_at && st.status !== "on_leave" && st.status !== "cancelled" ? { onlineHeld: true } : {}),
@@ -417,6 +427,14 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
 /** The summary for a list of my sessions: the one shared count. `sessionsOnly` (Bundle.sessionsOnly): discussions and classes count, an OPD day does not. */
 export function summaryOf(list: readonly ClinicMySession[], sessionsOnly = false) {
   return summarize((sessionsOnly ? list.filter((s) => !s.batch) : list).map((s) => ({ status: s.my.status, required: s.required, minutes: s.my.minutes, late: s.my.late, earlyLeaveAt: s.my.earlyLeaveAt, online: s.my.online })));
+}
+
+/** What was sent for an OPD day and is not accepted yet: PDFs, or that there was no case. */
+function sentFor(b: Bundle, a: Pick<AssignmentRow, "id" | "date">): { sent?: "waiting" | "back"; noCase?: true } {
+  const pdf = b.sentVisits?.get(a.id);
+  if (pdf) return { sent: pdf };
+  const c = claimOn(b.noCases, a);
+  return c?.state === "waiting" || c?.state === "back" ? { sent: c.state, noCase: true } : {};
 }
 
 /** One student's published OPD visits, with their state. */
@@ -432,7 +450,7 @@ export function myVisits(b: Bundle, userId: string, today: string): ClinicVisit[
   };
   return b.assignments
     // An OPD day before a picked first day is not theirs, unless something was already done on it (a case, a mark, a paper).
-    .filter((a) => a.user_id === userId && (countsFrom(from, a.date) || logs.has(a.id) || Boolean(b.sentVisits?.has(a.id)) || marked(a)))
+    .filter((a) => a.user_id === userId && (countsFrom(from, a.date) || logs.has(a.id) || Boolean(sentFor(b, a).sent) || marked(a)))
     .sort((x, y) => x.date.localeCompare(y.date))
     .map((a) => {
       const s = opdSessionOf(b, a.date, a.batch);
@@ -441,7 +459,7 @@ export function myVisits(b: Bundle, userId: string, today: string): ClinicVisit[
         today,
         log: logs.get(a.id) ?? null,
         attended: s ? attIn.has(s.id) : false,
-        sent: b.sentVisits?.get(a.id),
+        ...sentFor(b, a),
         markedAbsent: s ? absent.has(s.id) : false,
         onLeave: (s ? leaveMap.has(s.id) : false) || (!(s && attIn.has(s.id)) && !(logs.get(a.id) && !logs.get(a.id)!.absent) && daysOffCovers(b.daysOff, userId, a.date)),
         session: s ? { id: s.id, start: s.start_time.slice(0, 5), end: s.end_time.slice(0, 5), cancelled: s.status === "cancelled" } : null,

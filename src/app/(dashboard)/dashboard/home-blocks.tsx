@@ -47,6 +47,8 @@ export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" |
    * from there. Something that comes late keeps its own place free, or it would push the tiles down. It takes the place of the small Assignments tile.
    */
   assignments?: React.ReactNode;
+  /** The newest class they missed this week: one row (MissedRow), or nothing. */
+  missed?: React.ReactNode;
   /** Updates slot: a Tile (UpdateTile), or nothing. */
   updates?: React.ReactNode;
   /** My lead's newest message: a Tile (UpdateTile), or nothing. */
@@ -60,7 +62,7 @@ export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" |
 const UP_ICON = { lecture: Play, study: BookOpen, weak: Dumbbell, daily: Stethoscope } as const;
 const line = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(". ") || undefined;
 
-export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress, allDone, goal, upNext, tasksRow, sectionOff, clinic, assignments, updates, teamUpdate, help, ended = false, lecturesOnly = false }: HomeBlocksProps) {
+export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress, allDone, goal, upNext, tasksRow, sectionOff, clinic, missed, assignments, updates, teamUpdate, help, ended = false, lecturesOnly = false }: HomeBlocksProps) {
   const c = clinic && clinic !== "failed" ? clinic : null;
   const scanNow = Boolean(c?.scan?.open);
   const main = allDone
@@ -150,6 +152,8 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
           {pct ? <TileProgress pct={pct.pct} label={pct.label} /> : null}
         </Tile>
       </TileGrid>
+
+      {missed}
 
       {assignments}
 

@@ -27,6 +27,7 @@ import {
   type ReviewRow,
 } from "@/app/(dashboard)/admin/cohorts/actions";
 import { pasteCount } from "@/app/(dashboard)/admin/students/people-paste";
+import { AskSendLogin } from "@/app/(dashboard)/admin/students/ask-send-login";
 import type { NameMatch } from "@/app/(dashboard)/admin/students/people-paste";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -547,6 +548,7 @@ export function MemberActions({ cohortId, userId, email, setUp, firstDay }: { co
   const [pending, start] = React.useTransition();
   // Remove answers on the tap; if it fails the buttons come back with a line saying why.
   const [removed, setRemoved] = React.useState(false);
+  const [asking, setAsking] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
   const [day, setDay] = React.useState(firstDay ?? "");
   const saveDay = (next: string) => {
@@ -585,18 +587,26 @@ export function MemberActions({ cohortId, userId, email, setUp, firstDay }: { co
         <button
           type="button"
           disabled={pending}
-          onClick={() =>
-            start(async () => {
-              const r = await sendLoginLink(email);
-              if (r.error) toast.error(r.error);
-              else toast.success(`Login link sent to ${email}`);
-            })
-          }
+          onClick={() => setAsking(true)}
           className="inline-flex h-8 items-center gap-1 rounded-md border-2 border-foreground px-2.5 text-xs font-semibold"
         >
           <Mail className="size-3.5" aria-hidden /> Send link
         </button>
       ) : null}
+      <AskSendLogin
+        open={asking}
+        name=""
+        email={email}
+        onSend={() => {
+          setAsking(false);
+          start(async () => {
+            const r = await sendLoginLink(email).catch(() => ({ error: "Could not reach the server. Try again." }));
+            if (r.error) toast.error(r.error);
+            else toast.success(`Login link sent to ${email}`);
+          });
+        }}
+        onClose={() => setAsking(false)}
+      />
       <button
         type="button"
         disabled={pending}

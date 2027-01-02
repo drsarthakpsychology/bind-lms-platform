@@ -2,14 +2,14 @@ import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
 import { cancelLater, messagesQo, stuckCount, useSent, useStuck, type Inbox, type Sent, type SentLater } from "@/next/api/messages";
-import { Badge, BlueCard, Button, confirmed, Empty, FilterButton, Group, Load, Notice, open, Options, Panel, Quiet, Row, Rows, Screen, Search, Showing, SwipeRow, T, Tabs, Waiting } from "@/next/kit";
+import { Badge, BlueCard, Button, confirmed, Empty, FilterButton, Group, Link, Load, Notice, open, Options, Panel, Quiet, Row, Rows, Screen, Search, Showing, SwipeRow, T, Tabs, Waiting } from "@/next/kit";
 import { queryClient } from "@/api/queries";
 import { createStore } from "@/lib/store";
 import { chooseWay, wayOfPage, WaySwitch } from "@/next/today/view";
 import { archive, wayStore } from "./act";
 import { HidePanel } from "./hide-panel";
 import { KIND_ICON, Small, studentPage, useCanSend } from "./parts";
-import { ago, byStudent, first, kindWord, pick, since, SHOWS, titleWords, waiting, type Show, type Talk } from "./talks";
+import { ago, byStudent, elsewhere, first, kindWord, listWords, pick, since, SHOWS, waiting, type Show, type Talk } from "./talks";
 import { formsNews, useFormsList } from "./forms";
 import { PutOffPanel } from "./put-off";
 import { StudentRow, TalkRow, talkPage } from "./talk-row";
@@ -27,7 +27,7 @@ export function MessagesPage() {
   const write = useCanSend();
   const [filter, setFilter] = React.useState(false);
   const [which, setWhich] = React.useState(false);
-  const batch = listStore.use((s) => s.batch);
+  const { batch, show, q: find } = listStore.use((s) => s);
   const over = tab === "waiting" && (q.data?.batches.length ?? 0) > 1 ? (batch ?? "All batches") : undefined;
   // Old links and notices name the part they are about.
   const p = useLocalSearchParams<{ show?: string; view?: string }>();
@@ -37,9 +37,10 @@ export function MessagesPage() {
     else if (SHOWS.some((s) => s.id === asked)) listStore.set({ tab: "waiting", show: asked as Show });
   }, [asked]);
 
+  // The tab counts every batch; the line counts what the list shows.
   const due = waiting(talks);
   const forms = useFormsList(tab === "forms");
-  const news = tab === "sent" ? undefined : tab === "forms" ? formsNews(forms.q.data?.items) : q.data ? titleWords(due) : undefined;
+  const news = tab === "sent" ? undefined : tab === "forms" ? formsNews(forms.q.data?.items) : q.data ? listWords(pick(talks, show, batch, find), show, batch, find) : undefined;
   const head = (
     <Tabs
       testID="messages-tabs"
@@ -125,6 +126,7 @@ function WaitingList({ q, talks, head, write, filter, setFilter }: { q: ReturnTy
   );
   const what = SHOWS.find((s) => s.id === show)!;
   const clear = () => listStore.set({ show: "all", batch: null, q: "" });
+  const outside = q.data ? elsewhere(talks, batch) : null;
   const top = (
     <>
       {head}
@@ -141,7 +143,7 @@ function WaitingList({ q, talks, head, write, filter, setFilter }: { q: ReturnTy
                 New doubts, private concerns, calls and email replies come here.
               </Empty>
             ) : !rows.length ? (
-              <Empty title={find.trim() ? `Nothing found for ${find.trim()}` : `No ${what.words} now`} pose={null} button="Show all" onPress={clear} />
+              <Empty title={find.trim() ? `Nothing found for ${find.trim()}` : show === "all" && batch ? `Nobody waits in ${batch}` : `No ${what.words} now`} pose={null} button="Show all" onPress={clear} />
             ) : null}
           </>
         )}
@@ -154,6 +156,7 @@ function WaitingList({ q, talks, head, write, filter, setFilter }: { q: ReturnTy
         data={q.data ? rest : []}
         keyOf={(l) => l.key}
         head={top}
+        foot={outside ? <Link onPress={clear} testID="talks-elsewhere">{outside}</Link> : undefined}
         row={(l) => (l.list.length > 1 ? <StudentRow list={l.list} open={opened.includes(l.key)} onPress={() => setOpened(opened.includes(l.key) ? opened.filter((k) => k !== l.key) : [...opened, l.key])} row={one} /> : one(l.list[0]!))}
       />
       <Panel open={filter} onClose={() => setFilter(false)} title="What do you want to see?" testID="filter-panel">

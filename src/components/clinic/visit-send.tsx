@@ -10,13 +10,13 @@ import { clearDraft } from "@/lib/drafts/store";
 import type { PatientDetail } from "@/lib/privacy/patient-details";
 import { PdfPickField, SentScreen } from "@/components/forms/kit";
 import type { Answers, FormField } from "@/lib/forms/fields";
-import type { ClinicMyVisitCases, ClinicOpdFileLink, ClinicOpdPaperUpload, ClinicVisitCase, ClinicVisitSendBody, ClinicVisitUploadBody } from "@/lib/app-api/contract";
+import type { ClinicMyVisitCases, ClinicNoCaseBody, ClinicOpdFileLink, ClinicOpdPaperUpload, ClinicVisitCase, ClinicVisitSendBody, ClinicVisitUploadBody } from "@/lib/app-api/contract";
 import { openFile } from "@/lib/open-file";
 import { cn } from "@/lib/utils";
 import { newId } from "./case-papers";
 import { EarlierDecisions } from "./earlier-decisions";
 import { BATCH_LABEL, PATIENT_DETAILS, cases, dayLong } from "./format";
-import { SENT_WORDS } from "@/lib/clinic/opd-day";
+import { NO_CASE_WORDS, SENT_WORDS } from "@/lib/clinic/opd-day";
 import { PdfHowTo } from "./pdf-how-to";
 import { LOST, checkPdf, sendBytes, xhrPutWithHeaders, type PutFn } from "./paper-upload";
 
@@ -32,6 +32,9 @@ export type VisitSendActions = {
   start: (assignmentId: string, body: ClinicVisitUploadBody) => Promise<R<ClinicOpdPaperUpload>>;
   send: (assignmentId: string, body: ClinicVisitSendBody) => Promise<R<ClinicVisitCase>>;
   link: (paperId: string) => Promise<R<ClinicOpdFileLink>>;
+  /** "I didn't get a case", and taking it back while it waits. */
+  noCase?: (assignmentId: string, body: ClinicNoCaseBody) => Promise<R<ClinicVisitCase>>;
+  takeBackNoCase?: (assignmentId: string) => Promise<R<ClinicVisitCase>>;
 };
 
 const STATE = { to_send: { text: "To send", tone: "ink" }, waiting: { text: "Kavya checks it", tone: "quiet" }, sent_back: { text: "Sent back", tone: "alert" }, accepted: { text: "Present", tone: "good" } } as const;
@@ -42,6 +45,8 @@ export function VisitSend({ data, actions, put = xhrPutWithHeaders, day }: { dat
   // It stays the open one when the page loads afresh: picked PDFs live only here, and a newer day must not push them out.
   const [picked, setPicked] = React.useState(() => (todo.find((v) => v.assignmentId === day) ?? todo[0])?.assignmentId);
   const [sent, setSent] = React.useState<{ v: ClinicVisitCase; n: number } | null>(null);
+  // "I didn't get a case" is open for this day, in the place of the form.
+  const [empty, setEmpty] = React.useState<string | null>(null);
   const open = sent ? undefined : (todo.find((v) => v.assignmentId === picked) ?? todo[0]);
   const others = todo.filter((v) => v !== open && v.assignmentId !== sent?.v.assignmentId);
   const rest = data.visits.filter((v) => !todo.includes(v) && v.state !== "to_send");
@@ -49,7 +54,18 @@ export function VisitSend({ data, actions, put = xhrPutWithHeaders, day }: { dat
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
       {sent ? <SentDay v={sent.v} n={sent.n} /> : null}
-      {open ? <SendForm key={`${open.assignmentId}-${open.paperId ?? ""}`} v={open} maxBytes={data.maxBytes} actions={actions} put={put} onSent={(n) => setSent({ v: open, n })} /> : null}
+      {open && empty === open.assignmentId && actions.noCase ? (
+        <NoCaseForm v={open} send={actions.noCase} onClose={() => setEmpty(null)} onSent={() => { setEmpty(null); setSent({ v: open, n: 0 }); }} />
+      ) : open ? (
+        <div className="flex min-w-0 flex-col items-start gap-2">
+          <SendForm key={`${open.assignmentId}-${open.paperId ?? ""}`} v={open} maxBytes={data.maxBytes} actions={actions} put={put} onSent={(n) => setSent({ v: open, n })} />
+          {actions.noCase && open.canNoCase ? (
+            <button type="button" className={cn(textButton, "min-h-11")} onClick={() => setEmpty(open.assignmentId)}>
+              {NO_CASE_WORDS.link}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {others.length ? (
         <section aria-labelledby="visits-owed" className="flex min-w-0 flex-col gap-2">
           <h2 id="visits-owed" className="type-h3">
@@ -86,6 +102,8 @@ export function VisitSend({ data, actions, put = xhrPutWithHeaders, day }: { dat
 const dayLine = (v: ClinicVisitCase) => `${dayLong(v.date)}, ${BATCH_LABEL[v.batch].toLowerCase()}`;
 
 function SentRow({ v, maxBytes, actions, put }: { v: ClinicVisitCase; maxBytes: number; actions: VisitSendActions; put: PutFn }) {
+  const router = useRouter();
+  const [busy, setBusy] = React.useState(false);
   const [change, setChange] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
   const st = STATE[v.state];
@@ -103,7 +121,7 @@ function SentRow({ v, maxBytes, actions, put }: { v: ClinicVisitCase; maxBytes: 
         <StatusWord tone={st.tone}>{st.text}</StatusWord>
       </span>
       <span className="flex min-w-0 flex-wrap items-center gap-x-4 type-small text-muted-foreground">
-        {v.cases !== null ? <span className="type-num">{cases(v.cases)}</span> : null}
+        {v.noCase ? <span>{NO_CASE_WORDS.sent}</span> : v.cases !== null ? <span className="type-num">{cases(v.cases)}</span> : null}
         {pdfs(v).map((f, i, all) => (
           <button
             key={f.paperId}
@@ -123,10 +141,27 @@ function SentRow({ v, maxBytes, actions, put }: { v: ClinicVisitCase; maxBytes: 
         ))}
         {v.state === "waiting" && v.canSend ? (
           <button type="button" className={cn(textButton, "min-h-11")} onClick={() => setChange(true)}>
-            Change
+            {v.noCase ? "Send a case PDF" : "Change"}
+          </button>
+        ) : null}
+        {v.noCase && v.state === "waiting" && actions.takeBackNoCase ? (
+          <button
+            type="button"
+            disabled={busy}
+            className={cn(textButton, "min-h-11")}
+            onClick={async () => {
+              setBusy(true);
+              const r = await actions.takeBackNoCase!(v.assignmentId).catch(() => ({ ok: false as const, error: LOST }));
+              setBusy(false);
+              if (!r.ok) return setErr(r.error);
+              router.refresh();
+            }}
+          >
+            {NO_CASE_WORDS.back}
           </button>
         ) : null}
       </span>
+      {v.noCase?.note ? <p className="type-small [overflow-wrap:anywhere]">{v.noCase.note}</p> : null}
       <EarlierDecisions list={v.earlier} />
       {err ? (
         <p role="alert" className="type-small text-status-alert-fg">
@@ -140,8 +175,39 @@ function SentRow({ v, maxBytes, actions, put }: { v: ClinicVisitCase; maxBytes: 
 function SentDay({ v, n }: { v: ClinicVisitCase; n: number }) {
   return (
     <SentScreen title="Sent">
-      {cases(n)} for {dayLong(v.date)}. {SENT_WORDS}
+      {n ? `${cases(n)} for ${dayLong(v.date)}. ${SENT_WORDS}` : `${dayLong(v.date)}: ${NO_CASE_WORDS.sent.toLowerCase()}. Kavya checks it, then you are present.`}
     </SentScreen>
+  );
+}
+
+const NO_CASE_ASK: FormField[] = [{ key: "note", type: "long_text", label: NO_CASE_WORDS.ask, required: false }];
+
+/** One small page: what happened, if they want to say it, and Send. No PDF is asked for. */
+function NoCaseForm({ v, send, onClose, onSent }: { v: ClinicVisitCase; send: NonNullable<VisitSendActions["noCase"]>; onClose: () => void; onSent: () => void }) {
+  const router = useRouter();
+  return (
+    <section aria-label={NO_CASE_WORDS.link} className="flex w-full max-w-xl min-w-0 flex-col gap-5">
+      <div className="flex min-w-0 flex-col gap-1">
+        <h2 className="type-h3">{NO_CASE_WORDS.link}</h2>
+        <p className="type-small text-muted-foreground">{dayLine(v)}. {NO_CASE_WORDS.lead}</p>
+      </div>
+      <KitForm
+        fields={NO_CASE_ASK}
+        how={{ note: { max: 300 } }}
+        initial={{ note: v.noCase?.note ?? "" }}
+        draftKey={`no-case:${v.assignmentId}`}
+        review={false}
+        onClose={onClose}
+        onSend={async (a) => {
+          const note = typeof a.note === "string" ? a.note.trim() : "";
+          const r = await send(v.assignmentId, note ? { note } : {}).catch(() => ({ ok: false as const, error: LOST }));
+          if (!r.ok) return { ok: false, error: r.error };
+          onSent();
+          router.refresh();
+          return { ok: true };
+        }}
+      />
+    </section>
   );
 }
 
@@ -286,7 +352,7 @@ function SendForm({ v, maxBytes, actions, put, onClose, onSent }: { v: ClinicVis
         ) : null}
         <EarlierDecisions list={v.earlier} />
       </div>
-      <KitForm fields={ASK} how={how} initial={{ cases: String(v.cases ?? 2), pdf: kept.size ? "sent" : "" }} draftKey={draftKey} sendLabel={v.state === "sent_back" ? "Send again" : "Send cases and ask for attendance"} sendingLabel={`Sending ${pct}%`} onSend={(a) => send(a)} onClose={onClose} />
+      <KitForm fields={ASK} how={how} initial={{ cases: String(v.noCase ? 1 : (v.cases ?? 2)), pdf: kept.size ? "sent" : "" }} draftKey={draftKey} sendLabel={v.state === "sent_back" ? "Send again" : "Send cases and ask for attendance"} sendingLabel={`Sending ${pct}%`} onSend={(a) => send(a)} onClose={onClose} />
       {patient ? (
         <DetailsFound
           found={patient.found}

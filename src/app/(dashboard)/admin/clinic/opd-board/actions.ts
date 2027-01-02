@@ -36,6 +36,7 @@ import { addOfflineCases, caseCorrectSchema, correctCase, offlineCasesSchema, re
 import { listPapers, relinkPaper, relinkSchema, reviewPaper, reviewSchema, reviewerFile } from "@/lib/clinic/papers/review";
 import { paperStore } from "@/lib/clinic/papers/storage";
 import { idOrNull, isUuid } from "@/lib/clinic/schemas";
+import { withReached } from "@/lib/clinic/no-case-reached";
 import { adminVisitCases, decideVisit, visitDecideSchema } from "@/lib/clinic/visit-cases";
 import { rateLimitWrite } from "@/lib/rate-limit";
 
@@ -146,7 +147,7 @@ export async function opdReviewPaper(paperId: unknown, body: unknown) {
 
 /** Case PDFs, one per OPD day. */
 export async function opdVisitCases(cohortId?: string | null) {
-  return run((p) => adminVisitCases(clinicDb(), who(p), typeof cohortId === "string" ? idOrNull(cohortId) : null, Date.now()));
+  return run(async (p) => withReached(clinicDb(), await adminVisitCases(clinicDb(), who(p), typeof cohortId === "string" ? idOrNull(cohortId) : null, Date.now())));
 }
 /** Accept (cases counted, student present), send back with a reason, or take back. */
 export async function opdDecideVisit(paperId: unknown, body: unknown) {

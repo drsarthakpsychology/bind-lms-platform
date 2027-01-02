@@ -45,9 +45,8 @@ export function LabScreen() {
   const list = all.filter((e) => (area === "all" ? e.id !== next?.id : e.area === area));
   return (
     <Screen
-      title={n ? `${n} of ${all.length} experiments done` : `${all.length} experiments on yourself`}
-      over="Psychology Lab"
-      under="Do it first. Read about it second."
+      title="Psychology Lab"
+      under={n ? `${n} of ${all.length} experiments done` : "Do it first. Read about it second."}
       back="/learn"
       onRefresh={() => q.refetch()}
       testID="lab"

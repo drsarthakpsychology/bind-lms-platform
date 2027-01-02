@@ -172,10 +172,32 @@ describe("the homepage", () => {
     expect(HOME_CSS).not.toMatch(/\.s-(words|topMenu)\{display/);
     expect(HOME_CSS).toMatch(/\.s-top:not\(\.s-white\) \.s-words a[^{]*\{color:#fff\}/);
   });
+  it("leaves no white strip under the dark bottom while the phone bar is away", () => {
+    expect(HOME_CSS).toMatch(/\.s-foot\{background:var\(--wall\)[^}]*box-shadow:0 var\(--bar\) 0 var\(--wall\)/);
+    // Moved down, the hidden bar made the page longer by its own height.
+    expect(SITE_CSS).not.toMatch(/\.s-bar\{translate/);
+  });
   it("leaves air between words and arrows, and a long address of a mail never pushes a page wider", () => {
     expect(SITE_CSS).toMatch(/\.s-next \.in\{[^}]*column-gap:16px/);
     expect(SITE_CSS).toMatch(/\.p-us>div\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
     expect(SITE_CSS).toMatch(/\.p-us a\{[^}]*max-width:100%/);
+  });
+  it("ends every page with twelve links, full in 2, 3, 4 or 6 columns, and the policies beside the contact lines", async () => {
+    for (const d of [await draw(), doc(await pageHtml("/fees", facts, NOW))]) {
+      expect(d.querySelectorAll("#pages a")).toHaveLength(12);
+      expect([...d.querySelectorAll(".s-foot address a")].at(-1)!.textContent).toBe("Policies");
+    }
+    for (const css of [HOME_CSS, SITE_CSS]) for (const [rule] of css.matchAll(/\.s-foot nav\{[^}]*grid-template-columns[^}]*\}/g)) expect(rule).toMatch(/repeat\([2346],|1fr 1fr/);
+  });
+  it("leaves no empty half beside a blue head without a picture, and no empty third beside a part without a note", () => {
+    expect(SITE_CSS).not.toMatch(/\.p-head\{display:grid/);
+    expect(SITE_CSS).toMatch(/\.p-part:not\(\.p-noted\)>\.p-body\{grid-column:2\/-1\}/);
+    expect(SITE_CSS).not.toMatch(/\.p-askTo\{[^}]*auto-fit/);
+  });
+  it("does not offer the fees right above the blue way to the fees", async () => {
+    const d = doc(await pageHtml("/waitlist", facts, NOW));
+    expect(d.querySelector('main a[href$="/fees"]')).toBeNull();
+    expect(d.querySelector('.s-next a[href$="/fees"]')).not.toBeNull();
   });
   it("old addresses such as /#faculty still lead to a place", async () => {
     const d = await draw();

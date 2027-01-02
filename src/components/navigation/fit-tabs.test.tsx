@@ -29,3 +29,23 @@ it("the open tab is moved into the row; with room for all there are no dots", ()
   render(at("Inbox"));
   expect(screen.queryByRole("button")).toBeNull();
 });
+
+it("a row that gets narrower while the window stays, or a tab that grows, is read again", async () => {
+  let told = () => undefined as void;
+  const seen: Element[] = [];
+  vi.stubGlobal("ResizeObserver", class { constructor(cb: () => void) { told = cb; } observe(e: Element) { seen.push(e); } disconnect() {} });
+  try {
+    wraps(9);
+    render(at("Inbox"));
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(seen).toContain(screen.getByText("Sent").closest("[data-row]"));
+    expect(seen).toContain(screen.getByText("Sent").closest("span[data-key]"));
+    vi.restoreAllMocks();
+    wraps(2);
+    await act(async () => told());
+    expect(screen.getByRole("button", { name: "More Folders" })).toBeTruthy();
+    expect(screen.getByText("Failed").closest("span[data-key]")).toHaveClass("invisible");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

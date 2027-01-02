@@ -116,7 +116,7 @@ function NoticeTo({ to, children }: { to: string; children: string }) {
 /** A count with its word: a place where people wait. */
 function Tile({ to, n, title, id, hot }: { to: string; n: string; title: string; id: string; hot?: boolean }) {
   return (
-    <Card to={to} gap={2} label={`${n} ${title}`} testID={`more-${id}`}>
+    <Card to={to} gap={2} label={`${n} ${title}`} testID={`more-${id}`} style={{ flexGrow: 1 }}>
       <T v="num" tone={hot ? "word" : "ink"} style={{ fontSize: 44, lineHeight: 46 }}>
         {n || " "}
       </T>

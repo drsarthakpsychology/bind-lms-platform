@@ -85,6 +85,9 @@ export const caseName = (f: Pick<W.ClinicCaseFile, "caseNo">, i: number): string
 /** "3 cases"; says so when there are fewer PDFs than cases (the website's words). */
 export const sentWords = (n: number, files: number): string => `${caseCount(n)}${files && files < n ? `, only ${files} ${files === 1 ? "PDF" : "PDFs"}` : ""}`;
 
+/** "I didn't get a case", on the lists of an OPD day's cases. Missing from older servers. */
+export const readNoCase = (v: unknown): { noCase?: W.ClinicNoCase } => (v && typeof v === "object" ? { noCase: { note: strOr(obj(v).note), ...("reachedAt" in obj(v) ? { reachedAt: strOr(obj(v).reachedAt) } : {}) } } : {});
+
 export function readVisitCase(v: unknown): W.ClinicVisitCase | null {
   const r = obj(v);
   if (!str(r.assignmentId) || !/^\d{4}-\d{2}-\d{2}$/.test(str(r.date))) return null;
@@ -102,6 +105,8 @@ export function readVisitCase(v: unknown): W.ClinicVisitCase | null {
     note: strOr(r.note),
     canSend: bool(r.canSend),
     files: readFiles(r.files),
+    ...readNoCase(r.noCase),
+    ...(r.canNoCase === true ? { canNoCase: true as const } : {}),
     ...readEarlier(r.earlier),
     ...(/^\d{4}-\d{2}-\d{2}$/.test(str(r.lastDate)) ? { lastDate: str(r.lastDate) } : {}),
   };
