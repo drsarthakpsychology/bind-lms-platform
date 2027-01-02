@@ -154,7 +154,7 @@ function Ways({ x }: { x: Topic }) {
 export function SyllabusPage({ v }: V) {
   return (
     <Frame v={v} path="/syllabus">
-      <Head path="/syllabus" photo="443" caption="A student writes study notes." answer="To interview, to examine, to plan the treatment." lead="18 modules, in order, from the first interview to your final portfolio." />
+      <Head path="/syllabus" photo="443" caption="A student writes study notes." answer="To interview, to examine, to plan the treatment." lead="In order, from the first interview to your final portfolio." />
 
       <Part id="learn" title="What you learn">
         <div className="p-groups">
@@ -169,10 +169,10 @@ export function SyllabusPage({ v }: V) {
 
       <Photo id="506" className="p-wide" sizes="(max-width:699px) 83vw, 100vw" caption="Dr. Sarthak Dave explains, in class." />
 
-      <Part title="The 18 modules, in order">
+      <Part title="The modules, in order">
         <p className="p-say">Every disorder ends with the same work: a treatment plan, a therapy plan and counselling. In person, a psychiatrist checks it.</p>
         <div>
-          <Fold id="modules" title="All 18 modules" hint="Week by week, with every topic">
+          <Fold id="modules" title="All modules" hint="Week by week, with every topic">
             <div className="p-weeks">
               {GROUPS.map((g) => (
                 <div key={g.title} className="p-week">
@@ -196,7 +196,7 @@ export function SyllabusPage({ v }: V) {
       </Part>
 
       <Part id="subjects" title="The subjects behind it">
-        <p>Seven disciplines, and how to run a practice. Counselling skills run through every one.</p>
+        <p>Each discipline, and how to run a practice. Counselling skills run through every one.</p>
         <div>
           {DISCIPLINES.map((d) => (
             <Fold key={d.name} title={d.name}><Dots items={points(d.text)} /></Fold>

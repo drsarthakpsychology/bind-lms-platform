@@ -669,7 +669,7 @@ export const JOIN_STEPS = [
 
 export const DISCIPLINES = [
   { name: "Clinical psychology", text: "Disorders\u00a0· interview\u00a0· MSE\u00a0· diagnosis\u00a0· formulation\u00a0· treatment plans\u00a0· forensic work" },
-  { name: "Psychotherapies", text: "18 therapies, how each works, and how to mix them for one patient" },
+  { name: "Psychotherapies", text: "Therapies, how each works, and how to mix them for one patient" },
   { name: "Psychopharmacology", text: "Common medicine names\u00a0· side effects\u00a0· side effect or symptom?\u00a0· red flags\u00a0· when to refer" },
   { name: "Child psychology", text: "Development\u00a0· assessing children\u00a0· ADHD, autism, learning difficulties\u00a0· working with parents" },
   { name: "Neuropsychology", text: "Brain and behaviour\u00a0· attention and memory\u00a0· dementia and delirium\u00a0· reading a report" },

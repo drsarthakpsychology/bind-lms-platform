@@ -22,7 +22,7 @@ export function CollegesPage({ v }: V) {
           { k: "Hours", v: "30 to 400 and more for each student. You tell us how many." },
           { k: "The letter", v: "Name, dates, hours and what the student did, for good conduct. Tell us what your college needs in it." },
           { k: "The certificate", v: "Signed by Dr. Sarthak Dave, MD Psychiatry, for students who finish the work and pass. It has its own number." },
-          { k: "The syllabus", v: <>18 modules, to read and to check. <a href="/syllabus">Syllabus</a></> },
+          { k: "The syllabus", v: <>All modules, to read and to check. <a href="/syllabus">Syllabus</a></> },
           { k: "Under 18", v: "Students must be 16 or over. Under 18, a parent or guardian must agree." },
         ]} />
       </Part>

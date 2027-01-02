@@ -16,6 +16,7 @@ import { MENU, nextOf } from "./menu";
 import { closeUp } from "./pages/class-page";
 import { photoBase, PHOTOS, shows, WALL } from "./photos";
 import { HOME_CSS } from "./styles/home";
+import { SITE_CSS } from "./styles/site";
 
 const NOW = Date.parse("2026-12-28T10:00:00+05:30");
 const facts = firstFacts(NOW);
@@ -92,11 +93,11 @@ describe("facts", () => {
 
 describe("the homepage", () => {
   // Kavya, 28 December 2026, 22:59: "You could have simply written: Led by Dr. Sarthak Dave", "too many buttons downside in the phone", "short answers".
-  it("says on the first screen: the headline, a tagline and what it is", async () => {
+  it("says on the first screen: the headline, one sentence, the ward and four places to go", async () => {
     vi.stubEnv("FRONT_PHOTOS", "/front/photos");
     const door = (await draw()).querySelector(".h-door")!;
-    expect(door.textContent!.replace(/\s+/g, " ").trim()).toBe("Learn Psychology, Practically.Real patients. Real practice.In person in Ahmedabad, with a psychiatrist in the room. Or live online, every weekend.");
-    expect(door.querySelectorAll("a")).toHaveLength(0);
+    expect(door.querySelector(".h-say")!.textContent!.replace(/\s+/g, " ").trim()).toBe("Learn Psychology, Practically.Real patients in Ahmedabad. Or live online.");
+    expect([...door.children].map((x) => x.className)).toEqual(["h-say", "h-pic", "h-start"]);
     // The picture everybody waits for comes first; all others wait until one is near them.
     const [first, ...others] = [...(await draw()).querySelectorAll("img")];
     expect([first!.getAttribute("fetchpriority"), first!.getAttribute("loading")]).toEqual(["high", null]);
@@ -106,42 +107,44 @@ describe("the homepage", () => {
     const bar = (await draw()).querySelector(".s-bar")!;
     expect(bar.querySelector('a[href^="https://wa.me/"]')).not.toBeNull();
     expect(bar.querySelector("[data-menu]")).not.toBeNull();
-    expect(HOME_CSS).toContain('.s-bar .btn-line[href="/fees"]{display:none}');
+    // Kavya's phone, 2 January 2027: the buttons lay on the text. The bar is the solid one of every page (styles/site.ts), and nothing else.
+    expect(HOME_CSS.match(/[^{}]*\.s-bar[^{}]*\{[^}]*\}/g)!.map((x) => x.replace(/\/\*[\s\S]*?\*\//g, "").trim())).toEqual(['.s-bar .btn-line[href="/fees"]{display:none}']);
+    expect(SITE_CSS).toMatch(/\.s-bar\{position:sticky;bottom:0;[^}]*background:#fff/);
   });
-  it("has one main heading, eight answers of at most twelve words, and at most 500 words", async () => {
+  it("has one main heading, six answers of one line, and at most 340 words", async () => {
     const d = await draw();
     expect(d.querySelectorAll("h1")).toHaveLength(1);
     const said = [...d.querySelectorAll(".h-short li p")].map((x) => x.textContent!);
-    expect(said).toHaveLength(8);
-    for (const a of said) expect(a.split(" ").length, a).toBeLessThanOrEqual(12);
+    expect(said).toHaveLength(6);
+    for (const a of said) expect(a.length, a).toBeLessThanOrEqual(44);
     const ids = [...d.querySelectorAll("[id]")].map((x) => x.id);
     expect(new Set(ids).size).toBe(ids.length);
     d.querySelectorAll("dialog").forEach((x) => x.remove());
-    expect(text(d).split(" ").length).toBeLessThan(500);
+    expect(text(d).split(" ").length).toBeLessThan(340);
   });
-  it("tells one session in six steps, and who corrects (Kavya, 28 December 2026, 23:08)", async () => {
+  it("shows you with a patient as one photo and three short lines, no steps and no numbers (Kavya, 2 January 2027)", async () => {
+    vi.stubEnv("FRONT_PHOTOS", "/front/photos");
     const d = await draw();
-    const steps = [...d.querySelectorAll(".h-session li")].map((x) => x.textContent!);
-    expect(steps).toHaveLength(6);
-    expect(steps[0]).toContain("The patient agrees.");
-    expect(steps[3]).toBe("Then you are corrected.By a psychiatrist or a clinical psychologist.");
-    // Who is there is written, not drawn (Kavya, 29 December 2026, 03:13).
-    expect(d.querySelector(".h-sessionSay p")!.textContent).toBe("Five of you, one patient, a psychiatrist in the room.");
-    expect(d.querySelector(".h-session svg")).toBeNull();
+    const part = d.querySelector(".h-patients")!;
+    expect([...part.querySelectorAll("li")].map((x) => x.textContent)).toEqual(["You ask the patient.", "A psychiatrist corrects you.", "You write the case."]);
+    expect(part.querySelector("h2")!.textContent).toBe("In person");
+    expect([part.querySelectorAll("img").length, part.querySelector("a")!.getAttribute("href")]).toEqual([1, "/site/psychology-internship"]);
+    expect(d.querySelector("main ol")).toBeNull();
+    for (const h of d.querySelectorAll("h1,h2,h3")) expect(h.textContent).not.toMatch(/\bfive\b/i);
   });
-  it("asks the visitor nothing, and offers four places to go right under the first picture", async () => {
+  it("asks the visitor nothing, and offers four places to go at the end of the first screen", async () => {
     const d = await draw();
     expect(d.querySelector(".h-hook, main fieldset:not(form fieldset)")).toBeNull();
-    expect([...d.querySelectorAll(".h-door + .h-start a")].map((x) => x.getAttribute("href"))).toEqual(["/site/psychology-internship", "/certificate", "/fees", "/syllabus"]);
+    expect([...d.querySelectorAll(".h-door .h-start a")].map((x) => x.getAttribute("href"))).toEqual(["/site/psychology-internship", "/certificate", "/fees", "/syllabus"]);
   });
-  it("moves only where people want movement and a script runs, and only by transform and opacity", () => {
+  it("moves only where people want movement, gently, and nothing waits for a script to be seen", () => {
     const frames = [...HOME_CSS.matchAll(/@keyframes [\w-]+\{((?:[^{}]*\{[^{}]*\})*)\}/g)];
-    expect(frames.length).toBeGreaterThan(8);
-    for (const [, body] of frames) for (const [, p] of body!.matchAll(/(?:^|[{;])\s*([a-z-]+):/g)) expect(["transform", "opacity", "visibility"]).toContain(p);
-    const live = HOME_CSS.indexOf("@media (prefers-reduced-motion:no-preference) and (scripting:enabled)");
-    expect(live).toBeGreaterThan(0);
-    expect(HOME_CSS.indexOf("position:sticky")).toBeGreaterThan(live);
-    expect(HOME_CSS.indexOf("animation-timeline")).toBeGreaterThan(live);
+    expect(frames).toHaveLength(1);
+    for (const [, body] of frames) for (const [, p] of body!.matchAll(/(?:^|[{;])\s*([a-z-]+):/g)) expect(p).toBe("transform");
+    expect(HOME_CSS.indexOf("animation:")).toBeGreaterThan(HOME_CSS.indexOf("@media(prefers-reduced-motion:no-preference)"));
+    expect(HOME_CSS).not.toMatch(/scripting:|[{;]opacity:|visibility:/);
+    // Pictures in a grid never move apart, and nothing holds the page still.
+    expect(HOME_CSS).not.toMatch(/translate|position:(sticky|fixed)/);
   });
   it("old addresses such as /#faculty still lead to a place", async () => {
     const d = await draw();

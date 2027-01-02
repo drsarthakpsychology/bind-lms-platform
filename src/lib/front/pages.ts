@@ -82,7 +82,7 @@ export const FRONT_PAGES = {
   },
   "/syllabus": {
     title: "Clinical Psychology Training: The Full Syllabus",
-    description: "What you learn, group by group: clinical, child and neuropsychology, older people, testing, therapies, medicines, families, forensic psychology and reports. 18 modules of practical training.",
+    description: "What you learn, group by group: clinical, child, geriatric, forensic and neuropsychology, psychopharmacology, psychological testing, therapies and how to combine them. Practical training.",
     body: SyllabusPage,
   },
   "/online": {

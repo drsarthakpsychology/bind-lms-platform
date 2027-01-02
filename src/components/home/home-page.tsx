@@ -691,7 +691,7 @@ function Curriculum() {
           <SectionHead
             tag="Curriculum"
             tone="lime"
-            title="Seven disciplines."
+            title="The disciplines."
             accent="All practical."
             sub="Taught in order. Counselling skills run through every one. Swipe through them."
           />
@@ -699,7 +699,7 @@ function Curriculum() {
         </div>
       </div>
       <div className={s.wrapWide}>
-        <Carousel label="Seven disciplines">
+        <Carousel label="The disciplines">
           {DISCIPLINES.map((d, i) => (
             <li key={d.name} className={s.discipline}>
               <div className={`${s.disciplineHead} ${i % 2 ? s.headInk : s.headLime}`}>
@@ -722,7 +722,7 @@ function Curriculum() {
           <span className={`${s.tag} ${s.tagBlue}`}>In depth</span>
           <h3 className={`${s.h3} ${s.h3Ink}`}>Open any module or skill. See exactly what you learn.</h3>
           <DepthTabs
-            labels={["All 18 modules", "Psychiatric interview", "MSE", "Case sheet", "Medicines", "Rule it out", "Therapies", "Psychometric tests"]}
+            labels={["All modules", "Psychiatric interview", "MSE", "Case sheet", "Medicines", "Rule it out", "Therapies", "Psychometric tests"]}
           >
             {[
               <div key="all">
