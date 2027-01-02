@@ -95,7 +95,7 @@ export function RequestsPage() {
 function NeedCard({ n, can }: { n: Asks["needDay"][number]; can: boolean }) {
   const name = first(n.name);
   return (
-    <BlueCard testID={`need-${n.userId}`} icon="calendar" kind="Needs an OPD day" lead={n.name} big={n.suggest ? short(n.suggest.date) : name} facts={[{ icon: "info", text: n.lost.length ? `Lost ${n.lost.map(short).join(", ")}` : "No day is planned" }, n.suggest ? { icon: "seat", text: `Free that ${n.suggest.half}` } : null]}>
+    <BlueCard testID={`need-${n.userId}`} icon="calendar" kind="Needs an OPD day" lead={n.name} big={n.suggest ? short(n.suggest.date) : name} facts={[n.lost.length ? { icon: "info", text: `Lost ${n.lost.map(short).join(", ")}` } : null, n.suggest ? { icon: "seat", text: `Free that ${n.suggest.half}` } : null]}>
       {can ? (
         <>
           {n.suggest ? <Button icon="check" onPress={() => give(n)} testID="need-give">{`Give it to ${name}`}</Button> : null}
@@ -107,7 +107,7 @@ function NeedCard({ n, can }: { n: Asks["needDay"][number]; can: boolean }) {
 }
 const give = (n: Asks["needDay"][number]) => n.suggest && act({ policy: "opd.give", word: `${first(n.name)} comes ${short(n.suggest.date)}`, note: `${first(n.name)} is told`, run: () => opd.give([n.userId], n.suggest!), changes: "opd.giveSeat" });
 function NeedRow({ n, can }: { n: Asks["needDay"][number]; can: boolean }) {
-  return <Row lead={<Face name={n.name} photo={n.photo} />} title={n.name} sub={n.lost.length ? `Lost ${n.lost.map(short).join(", ")}` : "No OPD day is planned"} more={n.suggest ? <T v="small" tone="word">{`Free: ${slotWords(n.suggest)}`}</T> : undefined} end={can ? <Quiet onPress={() => (n.suggest ? give(n) : open(`/admin/opd/seat?who=${n.userId}`))} label={`Give ${first(n.name)} a day`}>Give</Quiet> : undefined} to={`/admin/opd/seat?who=${n.userId}`} testID={`need-${n.userId}`} />;
+  return <Row lead={<Face name={n.name} photo={n.photo} />} title={n.name} sub={n.lost.length ? `Lost ${n.lost.map(short).join(", ")}` : n.suggest ? undefined : "No OPD day is planned"} more={n.suggest ? <T v="small" tone="word">{`Free: ${slotWords(n.suggest)}`}</T> : undefined} end={can ? <Quiet onPress={() => (n.suggest ? give(n) : open(`/admin/opd/seat?who=${n.userId}`))} label={`Give ${first(n.name)} a day`}>Give</Quiet> : undefined} to={`/admin/opd/seat?who=${n.userId}`} testID={`need-${n.userId}`} />;
 }
 
 /** One ask: who, what, why, what the rule says and what a yes does. Used in Today too. */

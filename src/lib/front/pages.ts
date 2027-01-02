@@ -45,7 +45,7 @@ type Page = {
 const INTERNSHIP = {
   // The title stays as it is today: search engines know this page.
   title: "Psychology Internship for Students, Ahmedabad and Online",
-  description: "Supervised psychology internship, 30 to 400+ hours. In person in Ahmedabad, you interview patients under a psychiatrist. Live online discussions. For students and graduates.",
+  description: "Supervised psychology internship, 30 to 400+ hours. In person in Ahmedabad, you interview patients. A psychiatrist or a clinical psychologist corrects you. Live online discussions. For students and graduates.",
 };
 
 export const FRONT_PAGES = {

@@ -109,13 +109,13 @@ describe("follow-up due filter (Admin Today links to it)", () => {
   const tomorrow = person({ email: "soon@x.co", isEnquiry: true, followUpAt: new Date(NOW + 0.5 * DAY).toISOString() });
   const later = person({ email: "later@x.co", isEnquiry: true, followUpAt: new Date(NOW + 5 * DAY).toISOString() });
   const list = [overdue, tomorrow, later, enquiryNew];
-  it("keeps only follow-ups planned before this time tomorrow", () => {
-    expect(emails(filterPipeline(list, { due: true }, NOW))).toEqual(["due@x.co", "soon@x.co"]);
+  it("keeps only those whose day in India is today or over", () => {
+    expect(emails(filterPipeline(list, { due: true }, NOW))).toEqual(["due@x.co"]);
     expect(followUpDue(later, NOW)).toBe(false);
     expect(filterPipeline(list, {}, NOW)).toHaveLength(4);
   });
   it("the quick view counts follow the filter", () => {
-    expect(viewCounts(list, { due: true }, NOW).all).toBe(2);
+    expect(viewCounts(list, { due: true }, NOW).all).toBe(1);
   });
 });
 

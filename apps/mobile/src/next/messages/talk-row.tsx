@@ -25,7 +25,7 @@ export function TalkRow({ t, dots, one }: { t: Talk; dots?: boolean; one?: boole
     <Row
       lead={<Avatar name={t.who} size={44} />}
       title={<T v="bold" style={room}>{who}</T>}
-      sub={concern ? undefined : <T v="small" style={room}>{t.kind === "team" ? `${t.title}: ${t.line}` : t.title}</T>}
+      sub={concern ? undefined : <T v="small" style={room} numberOfLines={2}>{t.kind === "team" ? `${t.title}: ${t.line}` : t.title}</T>}
       more={
         <>
           <Small icon={KIND_ICON[t.kind]} tone={concern || t.kind === "report" ? "problem" : t.wrong ? "careful" : "soft"}>{`${kindWord(t)}, ${state}`}</Small>

@@ -382,9 +382,11 @@ export function createCachePersister(storage: Storage, key: string, every = SAVE
  * Keys that must never be written to the phone's cache: video addresses, test questions, and
  * every admin answer (other people's names, emails, phone numbers, messages and submissions;
  * clinic admin keys start with "admin" too). Admin screens load fresh after a restart.
+ * Keys that start with "next" are both: only the student's own ones in NEXT_KEPT are saved, for a day without internet.
  */
 export const NEVER_PERSIST = new Set(["stream", "checkpoint", "config", "game", "prepSet", "setup", "admin"]);
-const keepable = (q: { queryKey: readonly unknown[] }) => !NEVER_PERSIST.has(String(q.queryKey[0]));
+const NEXT_KEPT = new Set(["my-today", "my-opd-day", "reflections", "my-words"]);
+const keepable = ({ queryKey: [first, second] }: { queryKey: readonly unknown[] }) => !NEVER_PERSIST.has(String(first)) && (first !== "next" || NEXT_KEPT.has(String(second)));
 
 /**
  * The shape of the saved answers: worked out by the build from the files that define them

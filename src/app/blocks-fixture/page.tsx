@@ -22,6 +22,7 @@ import AdminLoading from "@/app/(dashboard)/admin/loading";
 import { BlocksProvider, UiV2Provider } from "@/components/ds/v2";
 import { addDays } from "@/components/clinic/format";
 import { At } from "./path";
+import { CrmSample } from "./crm-samples";
 import { HomeWeekSample, OpdSessionSample, OpdWeekSample, ThisWeekSample, ClinicSample, MessagesSample, ReaderSample, StudentSample, StudentsSample, TeachingSample } from "./samples";
 
 const access = { scope: "full" as const, showStudy: true, blocked: [], flags: { journal: "unlocked" } };
@@ -64,13 +65,13 @@ export default async function Fixture({ searchParams }: { searchParams: Promise<
   if (s === "parts") { path = "/practise"; body = <PageFrame title="Parts"><TabRow label="View" current="a" tabs={[{ id: "a", label: "Plan", href: "#" }, { id: "b", label: "Papers", href: "#b" }]} /><NextStep label="Up next" title="Mood and affect" pct={40} pctText="40%" href="#" action="Resume" /><Section title="Buttons"><div className="flex flex-wrap gap-3"><Button>Save</Button><Button variant="brand">Confirm</Button><Button variant="outline">Cancel</Button><Button variant="danger">Remove</Button><button className={primaryButton}>Send</button><button className={quietButton}>Later</button><button className={btn.primary}>Admin main</button><button className={btn.quiet}>Admin quiet</button></div></Section><Section title="Fields"><label className={labelClass} htmlFor="x">Name</label><input id="x" className={fieldClass} placeholder="Your name" /><Input aria-label="Old" placeholder="Older field" /></Section><Section title="Progress"><ProgressLine pct={60} label="Done" /><StatRow><StatItem value={12} label="Lectures" /><StatItem value="75%" label="Attendance" /></StatRow><div className={chipRow}><button className={chipClass(true)}>All</button><button className={chipClass(false)}>Open</button></div><SuccessMark /></Section><Section title="Answer"><Options sitting="fixture" q={{ options: ["Delusion", "Compulsion", "Phobia"] } as never} picked={0} answer={1} onPick={undefined as never} v2 /></Section><div className="rounded-2xl border-2 border-foreground bg-card p-4 hard-shadow-md">An older box</div></PageFrame>; }
   if (s === "reader") { path = "/study/m2/s1"; body = <ReaderSample />; }
   if (admin) {
-    path = { "admin-today": "/admin", "admin-empty": "/admin", "admin-students": "/admin/students", "admin-student": "/admin/students/s1", "admin-clinic": "/admin/clinic", "admin-opd": "/admin/clinic/opd-day", "admin-opd-session": "/admin/clinic/session/s", "admin-teaching": "/admin/courses", "admin-messages": "/admin/emails", "admin-more": "/admin/more" }[s] ?? "/admin";
-    const waits = alsoRows({ doubts: 2, replies: null, newEnquiries: 3, enquiries: 5, calls: 1 }, true);
+    path = { "admin-today": "/admin", "admin-empty": "/admin", "admin-students": "/admin/students", "admin-student": "/admin/students/s1", "admin-clinic": "/admin/clinic", "admin-opd": "/admin/clinic/opd-day", "admin-opd-session": "/admin/clinic/session/s", "admin-teaching": "/admin/courses", "admin-messages": "/admin/emails", "admin-more": "/admin/more", "admin-people": "/admin/people", "admin-person": "/admin/people/x", "admin-colleges": "/admin/people/colleges", "admin-college": "/admin/people/colleges/x", "admin-crm-week": "/admin/people/week" }[s] ?? "/admin";
+    const waits = alsoRows({ doubts: 2, replies: null, toCall: { people: 3, colleges: 2 }, calls: 1 }, true);
     const t = { needHelp: 4, dbPct: 74, queue: noActions, calendar: <HomeWeekSample />, actions: <button className={btn.quiet}>Message</button> };
     body = s === "admin-loading" ? body : s === "admin-today" ? <AdminTodayBlocks {...t} today={{ data: sampleToday(), also: waits }} also={[{ label: "Fix logins", count: 4, detail: "Link expired or never invited.", href: "/admin/students/logins" }]} />
       : s === "admin-empty" ? <AdminTodayBlocks {...t} dbPct={20} today={{ data: sampleToday({ cards: [], live: [] }), also: [] }} also={[]} />
       : s === "admin-more" ? <AdminMoreScreen email="admin@example.com" viewOnly={false} />
-      : s === "admin-student" ? <StudentSample /> : s === "admin-students" ? <StudentsSample /> : s === "admin-clinic" ? <ClinicSample /> : s === "admin-opd" ? <OpdWeekSample /> : s === "admin-opd-session" ? <OpdSessionSample /> : s === "admin-teaching" ? <TeachingSample /> : <MessagesSample />;
+      : ["admin-people", "admin-person", "admin-colleges", "admin-college", "admin-crm-week"].includes(s) ? <CrmSample s={s} /> : s === "admin-student" ? <StudentSample /> : s === "admin-students" ? <StudentsSample /> : s === "admin-clinic" ? <ClinicSample /> : s === "admin-opd" ? <OpdWeekSample /> : s === "admin-opd-session" ? <OpdSessionSample /> : s === "admin-teaching" ? <TeachingSample /> : <MessagesSample />;
   }
   return (
     <At path={path} dark={dark === "1"}>

@@ -54,7 +54,7 @@ const FACTS: [old: string, page: Page, ...words: string[]][] = [
   ["When: weekdays, morning or evening", P, "Weekdays, morning from 11 am or evening from 5 pm"],
   ["How many cases", Q, "More hours, more patients. In person, everyone in your group gets equal turns"],
   ["Who supervises", P, "Dr. Sarthak Dave, MD Psychiatry, and the psychiatrists who teach with him"],
-  ["Your college and VIBHA, 6 lines", P, "Read about depression.", "Practise the interview with a real patient.", "Get a psychiatrist's corrections on your own plan."],
+  ["Your college and VIBHA, 6 lines", P, "Read about depression.", "Practise the interview with a real patient.", "A psychiatrist or a clinical psychologist corrects your own plan."],
   ["What one learns, in groups", "/", ...LEARN.map((g) => g.title)],
   ["What one learns, in groups, opened", S, ...LEARN.flatMap((g) => [g.title, g.line, ...g.subs.map((x) => x.text)])],
   ["Disorder picker, 11", S, ...DISORDERS.map((d) => d.name.replace(" & ", " and "))],

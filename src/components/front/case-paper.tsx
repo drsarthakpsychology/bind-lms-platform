@@ -51,7 +51,7 @@ export function CasePaper() {
         <div><dt>Case paper</dt><dd>First interview</dd></div>
         <div><dt>Patient</dt><dd>Invented</dd></div>
         <div><dt>Written by</dt><dd className="x-blue">You</dd></div>
-        <div><dt>Corrected by</dt><dd className="x-red">A psychiatrist</dd></div>
+        <div><dt>Corrected by</dt><dd className="x-red">A psychiatrist or a clinical psychologist</dd></div>
       </dl>
       {LINES.map((x) => (
         <div key={x.q} className="x-line">

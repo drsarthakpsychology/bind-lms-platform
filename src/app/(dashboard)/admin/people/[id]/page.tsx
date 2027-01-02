@@ -12,6 +12,9 @@ import { personFacts } from "@/lib/crm/person-facts";
 import { PersonQuick } from "./person-quick";
 import { AddEmail } from "./add-email";
 import { PersonActions } from "./person-actions";
+import { PersonDesk } from "./person-desk";
+import { CAME_FROM, crmDay, crmWord, LOST_REASONS, nextWords, STEPS } from "@/lib/app-api/contract-crm";
+import { nowMs, personFrom, personLost, personNext, personStep } from "@/lib/crm/stages";
 import { ASK_EMAIL, emailShown, nowKnownAs, phoneOnly } from "@/lib/people/phone-only";
 import { cn } from "@/lib/utils";
 import { readFlags } from "@/lib/flags";
@@ -46,7 +49,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   const [pipe, history] = await Promise.all([orNull(loadPipeline(admin)), orNull(loadTimeline(admin, email))]);
   if (!pipe) {
     return (
-      <AdminPage title="Person" back={{ href: "/admin/people", label: "Pipeline" }}>
+      <AdminPage title="Person" back={{ href: "/admin/people", label: "Enquiries" }}>
         <LoadError what="this person" />
       </AdminPage>
     );
@@ -68,12 +71,19 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
   ];
 
   if (uiV2For(await readFlags(), me.role)) {
+    const today = crmDay(new Date(nowMs()).toISOString());
+    const [step, lost, next] = [personStep(p), personLost(p), personNext(p)];
+    const look = [
+      { label: "Step", value: `${crmWord(STEPS, step)}${lost ? `: ${crmWord(LOST_REASONS, lost)}` : ""}` },
+      { label: "Next day", value: next ? nextWords(next, today) : "No day yet" },
+      { label: "Came from", value: crmWord(CAME_FROM, personFrom(p)) },
+    ];
     return (
       <PersonV2
         name={p.name}
-        lead={`${p.isStudent ? "Student" : "Enquiry"} · ${STAGE_LABEL[p.stage]}${p.newEnquiry && p.stage !== "new" ? " · Asked again" : ""}`}
-        links={<PersonLinks userId={p.studentId} email={p.email} here="people" v2 />}
-        headerActions={<PersonQuick p={p} canWrite={canWrite} paymentReady={pipe.paymentReady} allowance={await emailAllowance(admin)} />}
+        lead={[crmWord(STEPS, step), crmWord(CAME_FROM, personFrom(p)), p.newEnquiry && step !== "new" ? "Asked again" : ""].filter(Boolean).join(" · ")}
+        links={p.studentId ? <PersonLinks userId={p.studentId} email={p.email} here="people" v2 /> : null}
+        headerActions={<PersonQuick p={p} today={today} canWrite={canWrite} paymentReady={pipe.paymentReady} allowance={await emailAllowance(admin)} />}
         contact={[
           { label: "Call", href: p.phone ? `tel:${p.phone}` : null },
           { label: noEmail ? ASK_EMAIL : "Email", href: noEmail ? null : `/admin/emails?folder=compose&to=${encodeURIComponent(p.email)}` },
@@ -82,8 +92,9 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         facts={personFacts(p, pipe.paymentReady)}
         actions={
           <>
+            {p.message ? <p className="mb-5 border-l-2 border-foreground pl-3 type-body whitespace-pre-line [overflow-wrap:anywhere]">{p.message}</p> : null}
             {noEmail && canWrite ? <AddEmail email={p.email} v2 /> : null}
-            {canWrite ? <PersonActions email={p.email} name={p.name} stage={p.stage} followUp={follow} isStudent={p.isStudent} v2 /> : <Facts items={readOnly} />}
+            {canWrite ? <PersonDesk email={p.email} name={p.name} step={step} lost={lost} next={next} from={personFrom(p)} today={today} isStudent={p.isStudent} crmReady={pipe.crmReady} /> : <Facts items={look} />}
           </>
         }
         timelineFailed={!history}

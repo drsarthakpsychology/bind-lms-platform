@@ -37,7 +37,7 @@ export function MessagesPage() {
     else if (SHOWS.some((s) => s.id === asked)) listStore.set({ tab: "waiting", show: asked as Show });
   }, [asked]);
 
-  // The tab counts every batch; the line counts what the list shows.
+  // The line under the title counts what the list shows; the tab keeps the number of all batches where the two differ.
   const due = waiting(talks);
   const forms = useFormsList(tab === "forms");
   const news = tab === "sent" ? undefined : tab === "forms" ? formsNews(forms.q.data?.items) : q.data ? listWords(pick(talks, show, batch, find), show, batch, find) : undefined;
@@ -47,7 +47,7 @@ export function MessagesPage() {
       on={tab}
       onChange={(id) => listStore.set({ tab: id as "waiting" | "sent" | "forms" })}
       items={[
-        { id: "waiting", title: "Waiting", count: due.length || undefined },
+        { id: "waiting", title: "Waiting", count: tab === "waiting" && !batch ? undefined : due.length || undefined },
         { id: "sent", title: "Sent" },
         { id: "forms", title: "Forms" },
       ]}

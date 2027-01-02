@@ -50,6 +50,7 @@ export function PapersBox({ t, p }: { t: OpdThing; p: Papers }) {
   const { pack, fault, choose } = p;
   const ground = useGround();
   const files = pack?.files ?? [];
+  const offline = useOffline();
   const going = pack?.state === "sending" || pack?.state === "wait";
   const row = (i: number) => {
     const f = files[i];
@@ -100,7 +101,7 @@ export function PapersBox({ t, p }: { t: OpdThing; p: Papers }) {
       {going ? (
         pack.state === "wait" ? (
           <>
-            {ground === "blue" ? <Facts items={[{ icon: "offline", text: "Not sent yet. It goes by itself when you are online" }]} /> : <Waiting />}
+            {!offline ? <Facts items={[{ icon: "refresh", text: "It did not go. Trying again" }]} /> : ground === "blue" ? <Facts items={[{ icon: "offline", text: "Not sent yet. It goes by itself when you are online" }]} /> : <Waiting />}
             <Quiet icon="undo" onPress={() => holdPack(t.id)} testID="paper-hold">
               Change the files
             </Quiet>
@@ -134,7 +135,14 @@ function SendButton({ t, p }: { t: OpdThing; p: Papers }) {
   const offline = useOffline();
   const n = pack?.files.length ?? 0;
   if (pack?.state === "sending") return <Button busy testID="paper-send">Sending</Button>;
-  if (pack?.state === "wait") return <Button off="Waits for internet" testID="paper-send">Waits</Button>;
+  if (pack?.state === "wait")
+    return offline ? (
+      <Button off="Waits for internet" testID="paper-send">Waits</Button>
+    ) : (
+      <Button icon="refresh" onPress={() => sendPack(t.id, pack.falseAlarm)} testID="paper-send">
+        Try now
+      </Button>
+    );
   if (!n)
     return (
       <Button icon="paper" onPress={() => void choose()} testID="paper-choose">
@@ -177,7 +185,7 @@ export function NoCaseActs({ t, p }: { t: OpdThing; p: Papers }) {
         {NO_CASE_WORDS.back}
       </Quiet>
       <Quiet icon="paper" onPress={() => void send()} testID="no-case-pdf">
-        Send a case PDF
+        Send a PDF
       </Quiet>
     </Beside>
   );

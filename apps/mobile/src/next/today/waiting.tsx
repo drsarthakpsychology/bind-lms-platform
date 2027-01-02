@@ -14,7 +14,7 @@ import { LaterRows, paperId } from "./decide";
 import { Grouped } from "./groups";
 import { placeStore } from "./place";
 import { RecordRow } from "./record";
-import { cap, clockOf, dayOf, firstName, groupOf, KIND, KINDS, kindTitle, lineOf, missingLine, near, plural } from "./words";
+import { askedFirst, cap, clockOf, dayOf, firstName, groupOf, KIND, KINDS, kindTitle, lineOf, missingLine, near, plural } from "./words";
 
 export type Tab = "waiting" | "later" | "done";
 /** Shorter lists are read, not searched. */
@@ -30,7 +30,7 @@ const MANY: Partial<Record<TodayKind, { title: string; sub: string; to: string }
  * The list of all that waits, most urgent first, with what he put off and, for 30 days, what was decided. A press opens exactly
  * that one; after the answer he is here again, at the same place. `kind` and `top` belong to the page (queue.tsx).
  */
-export function WaitList({ kind, setKind, tab: first, top, batch: picked }: { /** From a notice: this batch is picked. */ batch?: string; kind: TodayKind | null; setKind: (k: TodayKind | null) => void; tab: Tab; top: React.ReactNode }) {
+export function WaitList({ kind, setKind, tab: first, top, batch: picked, asked }: { /** From a notice: this batch is picked. */ batch?: string; /** From a notice: what students asked for comes first. */ asked?: boolean; kind: TodayKind | null; setKind: (k: TodayKind | null) => void; tab: Tab; top: React.ReactNode }) {
   const q = useTodayNow();
   const [tab, setTab] = React.useState<Tab>(first);
   const [text, setText] = React.useState("");
@@ -57,7 +57,7 @@ export function WaitList({ kind, setKind, tab: first, top, batch: picked }: { /*
   const batch = wish && d.batches.some((b) => b.id === wish) ? wish : null;
   const find = text.trim().toLowerCase();
   const fits = (who: { name: string | null; roll: string | null } | null, words: string) => !find || matchesPerson({ name: who?.name, roll: who?.roll }, text) || words.toLowerCase().includes(find);
-  const here = (tab === "later" ? d.later : d.cards).filter((c) => (!kind || c.kind === kind) && (!batch || c.batch?.id === batch));
+  const here = (tab === "later" ? d.later : asked ? askedFirst(d.cards) : d.cards).filter((c) => (!kind || c.kind === kind) && (!batch || c.batch?.id === batch));
   // In the order of the server: what is urgent stands first, as in One by one.
   const cards = here.filter((c) => {
     const l = lineOf(c, d);
@@ -194,8 +194,8 @@ function CardRow({ c, d, later }: { c: Card; d: TodayData; later?: boolean }) {
       more={
         <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 8, rowGap: 4, alignItems: "center" }}>
           {until ? <T v="small">{until}</T> : l.urgent ? <Badge tone="careful" icon="clock">{l.urgent}</Badge> : null}
-          {!until && l.waits ? <T v="small">{l.waits}</T> : null}
-          {batch ? <T v="small">{batch}</T> : null}
+          {/* With a last moment it does not matter how long it waited already. */}
+          {[until || l.urgent ? null : l.waits, batch].some(Boolean) ? <T v="small">{[until || l.urgent ? null : l.waits, batch].filter(Boolean).join(", ")}</T> : null}
         </View>
       }
       label={[l.title, words, until ?? l.urgent, until ? null : l.waits, batch].filter(Boolean).join(". ")}

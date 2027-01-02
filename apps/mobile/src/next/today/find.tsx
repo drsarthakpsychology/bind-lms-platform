@@ -44,11 +44,15 @@ export function Find() {
       });
       return [...last, ...FIND_PLACES.filter((p) => p.kind === "do").slice(0, 6).map((p) => place(p, "Do"))];
     }
-    const mine = list.filter((s) => matchesPerson({ name: s.name, roll: s.rollNumber, email: s.email, phone: s.mobileNumber }, query));
+    const byWord = list.filter((s) => matchesPerson({ name: s.name, roll: s.rollNumber, email: s.email, phone: s.mobileNumber }, query));
     const waits = (today?.cards ?? []).filter((c) => c.who && matchesPerson({ name: c.who.name, roll: c.who.roll }, query));
     const emails = new Set(list.map((s) => s.email.toLowerCase()));
     const others = (people.data?.items ?? []).filter((p) => !emails.has(p.email.toLowerCase()) && matchesPerson({ name: p.name, email: p.email, phone: p.phone }, query)).slice(0, 5);
     const groups = (batches.data?.items ?? []).filter((b) => fold(query).split(" ").every((w) => fold(b.name).split(" ").some((t) => t.startsWith(w)))).slice(0, 6);
+    const places = findPlaces(query);
+    // Nothing at all: then also inside a name, as the search on Students does.
+    const part = fold(query);
+    const mine = byWord.length || waits.length || others.length || groups.length || places.length || part.length < 3 ? byWord : list.filter((s) => fold(s.name).includes(part));
     return [
       ...waits.slice(0, allWaits ? waits.length : 3).map((c): Hit => {
         const b = today ? brief(c, today) : null;
@@ -57,7 +61,7 @@ export function Find() {
       ...(waits.length > 3 && !allWaits ? [{ group: "Waits for you", key: "more-waits", node: <Row icon="down" title={`Show ${waits.length - 3} more`} onPress={() => setAllWaits(true)} testID="find-more-waits" /> }] : []),
       ...mine.slice(0, all ? mine.length : MOST).map((s) => student(s, "Students")),
       ...(mine.length > MOST && !all ? [{ group: "Students", key: "more", node: <Row icon="down" title={`Show ${mine.length - MOST} more`} onPress={() => setAll(true)} testID="find-more" /> }] : []),
-      ...findPlaces(query).slice(0, 8).map((p) => place(p, "Do and open")),
+      ...places.slice(0, 8).map((p) => place(p, "Do and open")),
       ...groups.map((b): Hit => ({ group: "Batches", key: `b:${b.id}`, node: <Row icon="people" title={b.name} sub={b.members === 1 ? "1 student" : `${b.members} students`} to={`/admin/batch/${encodeURIComponent(b.id)}`} /> })),
       ...others.map((p): Hit => ({ group: "Asked about VIBHA", key: `e:${p.key}`, node: <Row icon="star" title={p.name} sub={p.phone ?? p.email} to={`/admin/enquiry/${encodeURIComponent(p.key)}`} /> })),
     ];

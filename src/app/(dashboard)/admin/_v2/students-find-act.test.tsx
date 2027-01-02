@@ -2,8 +2,8 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ link: vi.fn(async () => ({})), status: vi.fn(async () => ({})), remove: vi.fn(async (): Promise<{ error?: string }> => ({})) }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }), usePathname: () => "/admin/students", useSearchParams: () => new URLSearchParams() }));
+const h = vi.hoisted(() => ({ address: "", link: vi.fn(async () => ({})), status: vi.fn(async () => ({})), remove: vi.fn(async (): Promise<{ error?: string }> => ({})) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }), usePathname: () => "/admin/students", useSearchParams: () => new URLSearchParams(h.address) }));
 vi.mock("../students/actions", () => ({ setAccountStatus: h.status }));
 vi.mock("../cohorts/actions", () => ({ sendLoginLink: h.link }));
 vi.mock("../students/bulk-import", () => ({ resetCredentialAction: vi.fn(async () => ({})) }));
@@ -18,6 +18,7 @@ const hidden = { batches: [{ id: "b", name: "Batch B" }], students: 70, people: 
 const browserBox = vi.fn(() => true);
 beforeEach(() => {
   vi.clearAllMocks();
+  h.address = "";
   vi.stubGlobal("confirm", browserBox);
 });
 
@@ -88,4 +89,16 @@ it("asks on the shared sheet before removing an admin, and says when it failed",
   expect(h.remove).toHaveBeenCalledWith("a2");
   expect(await screen.findByText(/Could not reach the server/)).toBeInTheDocument();
   expect(browserBox).not.toHaveBeenCalled();
+});
+
+it("back from a student: the search and the filter stand as the address says", () => {
+  h.address = "q=asha";
+  const r = render(<StudentsTableV2 rows={rows} cohorts={[]} canWrite />);
+  expect(screen.getByRole("searchbox")).toHaveValue("asha");
+  expect(screen.queryByText("Meera Iyer")).toBeNull();
+  r.unmount();
+  h.address = "filter=number";
+  render(<StudentsTableV2 rows={rows} cohorts={[]} canWrite />);
+  expect(screen.queryByText("Asha Rao")).toBeNull();
+  expect(screen.getAllByText("Meera Iyer").length).toBeGreaterThan(0);
 });

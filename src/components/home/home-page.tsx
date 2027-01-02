@@ -106,7 +106,7 @@ function Hero() {
             <Reveal delay={0.12} y={12}>
               <p className={s.heroLede}>
                 A clinical training programme where you see real patients, write real treatment plans, and get
-                corrected by psychiatrists. Led by Dr. Sarthak Dave, MBBS, MD (Psychiatry).
+                corrected by a psychiatrist or a clinical psychologist. Led by Dr. Sarthak Dave, MBBS, MD (Psychiatry).
               </p>
             </Reveal>
             <Reveal delay={0.2} y={12}>

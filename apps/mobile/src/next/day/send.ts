@@ -271,7 +271,8 @@ async function run(id: string): Promise<void> {
  */
 export function sendPack(id: string, falseAlarm = false): void {
   const p = paperStore.get().packs[id];
-  if (!p?.files.length) return;
+  // On its way already: a second press must not show it as waiting.
+  if (!p?.files.length || running.has(id)) return;
   put(id, { state: "wait", falseAlarm: falseAlarm || p.falseAlarm, found: null, error: null });
   void run(id);
 }

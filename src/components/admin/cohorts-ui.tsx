@@ -119,6 +119,7 @@ export function AddPeopleForm({
   initialText = "",
   pickCohort = false,
   idPrefix = "add",
+  onTyped,
 }: {
   cohorts: CohortOpt[];
   defaultCohortId?: string;
@@ -126,6 +127,8 @@ export function AddPeopleForm({
   pickCohort?: boolean;
   /** Unique ids when two forms can be on one page (the panel over the cohort page). */
   idPrefix?: string;
+  /** Told whether there are typed names that are not added yet. */
+  onTyped?: (typed: boolean) => void;
 }) {
   const router = useRouter();
   const [pending, start] = React.useTransition();
@@ -146,7 +149,10 @@ export function AddPeopleForm({
   const [invalid, setInvalid] = React.useState<string[]>([]);
   const [unmatched, setUnmatched] = React.useState<NameMatch[]>([]);
   const [review, setReview] = React.useState<{ rows: ReviewRow[]; unmatched: NameMatch[]; emailCount: number } | null>(null);
+  const [fault, setFault] = React.useState<string | null>(null);
   const count = pasteCount(text);
+  const typed = Boolean(text.trim()) && text !== initialText;
+  React.useEffect(() => onTyped?.(typed), [onTyped, typed]);
   const cohortName = cohorts.find((c) => c.id === cohortId)?.name ?? "the batch";
 
   if (!cohorts.length) return <p className="text-sm text-muted-foreground">Create a batch first.</p>;
@@ -169,7 +175,9 @@ export function AddPeopleForm({
   };
 
   const runAdd = async () => {
-    const r = await addPeopleFromPaste(cohortId, text, { sendEmail: mail, scope, joinsOn: joins || null, opd });
+    setFault(null);
+    const r = await addPeopleFromPaste(cohortId, text, { sendEmail: mail, scope, joinsOn: joins || null, opd }).catch(() => null);
+    if (!r) return setFault(`The connection dropped. Some may be added. Press Add again: nobody is added twice${mail ? ", but anyone not signed in gets a new login email and only the newest link works" : ""}.`);
     finish(r);
   };
 
@@ -180,7 +188,9 @@ export function AddPeopleForm({
         await runAdd();
         return;
       }
-      const p = await previewPeopleFromPaste(cohortId, text, { sendEmail: mail });
+      setFault(null);
+      const p = await previewPeopleFromPaste(cohortId, text, { sendEmail: mail }).catch(() => null);
+      if (!p) return setFault("The connection dropped. Nothing was added. Try again.");
       if (p.error) return void toast.error(p.error);
       setRows(null);
       setInvalid([]);
@@ -248,7 +258,7 @@ export function AddPeopleForm({
               {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Plus aria-hidden />}
               Add {toAdd} {toAdd === 1 ? "person" : "people"}
             </Button>
-            <Button type="button" variant="outline" onClick={() => setReview(null)} disabled={pending}>
+            <Button type="button" variant="outline" onClick={() => (setFault(null), setReview(null))} disabled={pending}>
               Edit list
             </Button>
           </div>
@@ -340,6 +350,8 @@ export function AddPeopleForm({
           </Button>
         </form>
       )}
+
+      <SaveError message={fault} />
 
       {rows ? (
         <div className="rounded-2xl border-2 border-foreground bg-card p-3" role="status">

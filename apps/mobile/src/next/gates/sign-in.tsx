@@ -15,7 +15,7 @@ import { typedEmail } from "./typed-email";
 export const signInWords = (e: unknown): string => {
   if (e instanceof ApiFailure) {
     if (e.code === "invalid_credentials") return "The email or the password is not right.";
-    if (e.code === "rate_limited") return "Too many tries. Wait a minute, then try again.";
+    if (e.code === "rate_limited") return e.message || "Too many tries. Wait a minute, then try again.";
     if (e.code === "network") return "No internet. Check it, then try again.";
   }
   return messageOf(e);

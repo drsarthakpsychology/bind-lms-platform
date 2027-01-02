@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import type * as S from "../api/students";
 import { studentsApi, useCanWrite, useGiven, useGiveSetup, useStudentList } from "../api/students";
-import { addDays, Badge, Beside, Button, changed, Chips, Confirm, DateField, Empty, Field, goBack, Load, Notice, Panel, Picker, Quiet, Row, say, Screen, SwipeDeck, T, Tabs, Ticks, todayIn, Won } from "../kit";
+import { addDays, Beside, Button, changed, Chips, Confirm, DateField, Empty, Field, goBack, Load, Notice, Panel, Picker, Quiet, Row, say, Screen, SwipeDeck, T, Tabs, Ticks, todayIn, Won } from "../kit";
 import { messageOf } from "@/api/errors";
 import { firstOf, many, matches } from "./logic";
 import { BadgePicture, Certificate } from "./paper";
@@ -114,7 +114,7 @@ export default function GivePage() {
                 {s.badges
                   .filter((b) => b.on)
                   .map((b) => (
-                    <Row key={b.id} icon="trophy" title={b.name} sub={b.about} more={b.auto ? <Badge icon="check">Also comes by itself</Badge> : undefined} onPress={may ? () => pick({ type: "badge", id: b.id }) : undefined} testID={`badge-${b.id}`} />
+                    <Row key={b.id} icon="trophy" title={b.name} sub={[b.about?.replace(/\.$/, ""), b.auto ? "Also comes by itself" : null].filter(Boolean).join(". ")} onPress={may ? () => pick({ type: "badge", id: b.id }) : undefined} testID={`badge-${b.id}`} />
                   ))}
               </>
             )}

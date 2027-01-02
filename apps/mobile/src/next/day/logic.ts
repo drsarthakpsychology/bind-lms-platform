@@ -183,6 +183,13 @@ export function opdStep(x: StepOf, now: Now): OpdStep {
   return x.onWay || x.packed || now.minute >= minutesOf(x.start) - 30 ? "way" : "ready";
 }
 
+/**
+ * "Send papers" opens for today's OPD as soon as it has begun, also when they never said that they reached or left.
+ * The server takes the papers the whole day.
+ */
+export const sendsNow = (t: OpdThing, now: Now): boolean =>
+  t.date === now.today && (t.step === "way" || t.step === "there" || t.step === "left?") && t.sent?.state === "to_send" && t.sent.canSend && now.minute >= minutesOf(t.start);
+
 /** They had to come (the same rule as the website, src/lib/clinic/missed.ts): never an optional class or one before their first day. */
 const owed = (s: Pick<ClinicSession, "required" | "mine">): boolean => s.required ?? !!s.mine;
 
@@ -295,7 +302,8 @@ export const noCaseHref = (id: string): string => `/clinic/no-case?day=${encodeU
 export const papersHref = (id: string): string => `/clinic/papers?day=${encodeURIComponent(id)}`;
 export const reflectionHref = (caseId: string): string => `/clinic/reflection/${encodeURIComponent(caseId)}`;
 export const sessionHref = (id: string): string => `/clinic/session/${encodeURIComponent(id)}`;
-export const cantComeHref = (date: string): string => `/clinic/cant-come?day=${date}`;
+/** `thing`: the session it is about, so a day with two things does not ask which one. */
+export const cantComeHref = (date: string, thing?: string | null): string => `/clinic/cant-come?day=${date}${thing ? `&thing=${encodeURIComponent(thing)}` : ""}`;
 const keepFacts = (...f: (FaceFact | null | undefined | false)[]): FaceFact[] => f.filter((x): x is FaceFact => !!x).slice(0, 3);
 const askedFact = (l: LeaveRequest | null): FaceFact | null => (l?.status === "pending" ? { icon: "leave", text: "Leave asked, no answer yet", undo: "leave" } : l?.status === "rejected" ? { icon: "cross", text: "Kavya said no to leave" } : null);
 const whenLine = (t: Thing, now: Now): string => (ahead(t.date, now.today) === 0 || ahead(t.date, now.today) === 1 ? `${relWord(t.date, now.today)} until ${clock(t.end)}` : dayLine(t.date));
@@ -331,7 +339,7 @@ export function opdFace(t: OpdThing, now: Now, o: { way: number; packed: boolean
       return { ...base, lead: days > 0 ? `Your OPD was ${days === 1 ? "yesterday" : `${days} days ago`}` : "Now send your papers", big: `Case ${t.from + 1}`, facts: keepFacts(!!t.life?.left && { icon: "leave", text: `You left at ${clockAt(t.life.left.at)}`, undo: canUndo(t.life.left, now) ? "left" : undefined }, reachFact(t, now) ?? (!!t.life?.reached && !t.life.left && { icon: "pin", text: `You reached at ${clockAt(t.life.reached.at)}`, undo: canUndo(t.life.reached, now) ? "reached" : undefined }), days > 1 && { icon: "late", text: "Your papers are missing" }, { icon: "paper", text: "One PDF for each case" }, { icon: "check", text: "Counts when Kavya accepts" }), button: { word: "Send papers", icon: "send", do: { to: papersHref(t.id) } } };
     }
     case "going":
-      return { ...base, lead: t.pack?.state === "sending" ? "Sending" : "Waiting to send", big: n > 1 ? `${n} cases` : mine, facts: keepFacts(t.pack?.state === "sending" ? { icon: "send", text: "It goes on if you leave this page" } : { icon: "offline", text: "Not sent yet. It goes when you are online" }, { icon: "lock", text: "Your PDF is kept on this phone" }, reachFact(t, now)), button: { word: "See the papers", icon: "paper", do: { to: papersHref(t.id) } } };
+      return { ...base, lead: t.pack?.state === "sending" ? "Sending" : "Waiting to send", big: n > 1 ? `${n} cases` : mine, facts: keepFacts(t.pack?.state === "sending" ? { icon: "send", text: "It goes on if you leave this page" } : { icon: "clock", text: "Not sent yet. It goes by itself" }, { icon: "lock", text: "Your PDF is kept on this phone" }, reachFact(t, now)), button: { word: "See the papers", icon: "paper", do: { to: papersHref(t.id) } } };
     case "back":
       return { ...base, lead: "Kavya sent it back", big: `Case ${t.from + firstWrong(t.sent).no}`, facts: keepFacts({ icon: "paper", text: firstWrong(t.sent).note || "Look at the papers again" }, reachFact(t, now)), button: { word: "Send a new PDF", icon: "send", do: { to: papersHref(t.id) } } };
     case "write": {
@@ -375,7 +383,7 @@ export function sessionFace(t: SessionThing, now: Now): Face {
       return { ...base, lead: outAt ? "You left at" : "You came at", big: outAt ? clockAt(outAt) : inAt ? clockAt(inAt) : clock(t.start), facts: keepFacts(outAt && inAt ? { icon: "people", text: `You came at ${clockAt(inAt)}` } : topic, t.question ? { icon: "help", text: "One question is waiting" } : { icon: "eye", text: "Kavya sees it" }), button: t.question ? { word: "One question", icon: "help", do: { to: base.to } } : NEXT };
     }
     case "missed":
-      return { ...base, lead: "It was at", big: clock(t.start), facts: keepFacts(topic, { icon: "cross", text: "You were not in this session" }), button: NEXT };
+      return { ...base, lead: t.start === "00:00" ? dayLine(t.date) : `It was at ${clock(t.start)}`, big: "Missed", facts: keepFacts(topic), button: NEXT };
     case "over":
       return { ...base, lead: "It was at", big: clock(t.start), facts: keepFacts(topic, { icon: "check", text: "You did not have to come" }), button: NEXT };
     case "open":

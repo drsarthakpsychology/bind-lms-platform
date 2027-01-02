@@ -62,7 +62,7 @@ export function useFormsList(on: boolean) {
             icon="list"
             title={f.title}
             sub={f.responses ? `${count(f.responses, "answer")}, last one ${ago(f.updatedAt)}` : "No answers yet"}
-            more={f.fresh ? <Badge tone="word" icon="plus">{`${f.fresh} new`}</Badge> : <Small icon={f.open ? "check" : "lock"} tone={f.open ? "good" : "soft"}>{f.open ? "Open" : "Closed"}</Small>}
+            more={f.fresh ? <Badge tone="word" icon="plus">{`${f.fresh} new`}</Badge> : f.open ? undefined : <Small icon="lock" tone="soft">Closed</Small>}
             to={`/admin/form/${encodeURIComponent(f.id)}`}
             testID={`form-${f.id}`}
           />

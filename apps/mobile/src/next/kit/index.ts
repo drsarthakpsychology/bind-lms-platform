@@ -16,6 +16,7 @@ export { Slider } from "./slider";
 export { useEdgeBack } from "./edge";
 export { SwipeDeck, SwipeRow, type SwipeDeckProps, type SwipeRowProps } from "./swipe";
 export { Confirm, Options, Panel, type PanelProps } from "./panel";
+export { Dots, Under } from "./more";
 export { useBack } from "./back";
 export { Segmented, TabBar, Tabs, type TabItem } from "./tabs";
 export { Empty, ErrorBox, Load, Notice, say, SayHost, Skeleton, Updated, Waiting, Won, type LoadProps, type NoticeTone } from "./tell";

@@ -14,6 +14,7 @@ import { DesignedFields, DesignedPreview, fieldClass, ModeToggle, type ComposeMo
 export type ComposeRecipient = { key: string; name: string; email: string | null };
 export type Allowance = { configured: boolean; limit: number; left: number };
 const field = fieldClass;
+const FIRST_WORDS = "Hi {first_name},\n\n";
 
 /**
  * Write one email to a group, with merge fields ({first_name}) and a preview
@@ -45,7 +46,7 @@ export function EmailCompose({
 }) {
   const [mode, setMode] = React.useState<ComposeMode>("simple");
   const [subject, setSubject] = React.useState(defaultSubject);
-  const [body, setBody] = React.useState("Hi {first_name},\n\n");
+  const [body, setBody] = React.useState(FIRST_WORDS);
   const [html, setHtml] = React.useState("");
   const [text, setText] = React.useState("");
   const [view, setView] = React.useState<PreviewWidth>("phone");
@@ -73,6 +74,9 @@ export function EmailCompose({
   const ready = designed
     ? Boolean(subject.trim() && cleaned && !cleaned.error && sendable.length > 0 && allowance.configured)
     : Boolean(subject.trim() && body.trim() && sendable.length > 0 && allowance.configured);
+  // Words not sent yet: a touch beside the window or Escape must not lose them. The cross and Cancel still close it.
+  const typed = !(report && !report.error) && (subject !== defaultSubject || body !== FIRST_WORDS || Boolean(html || text));
+  const keep = (e: Event) => typed && e.preventDefault();
   const payload = (): DesignedInput => ({ html: cleaned?.html ?? "", text: text.trim() || null });
 
   function insert(key: string) {
@@ -110,7 +114,7 @@ export function EmailCompose({
     if (!o && report && !report.error) {
       setReport(null);
       setSubject(defaultSubject);
-      setBody("Hi {first_name},\n\n");
+      setBody(FIRST_WORDS);
       setHtml("");
       setText("");
       setMode("simple");
@@ -122,7 +126,7 @@ export function EmailCompose({
 
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent className={cn("max-h-[92dvh] overflow-y-auto", designed ? "sm:max-w-5xl" : "sm:max-w-3xl")}>
+      <DialogContent onInteractOutside={keep} onEscapeKeyDown={keep} className={cn("max-h-[92dvh] overflow-y-auto", designed ? "sm:max-w-5xl" : "sm:max-w-3xl")}>
         <DialogHeader>
           <DialogTitle>{report && !report.error ? "What happened" : (title ?? `Email ${plan.send.length + plan.queue.length} ${plan.send.length + plan.queue.length === 1 ? "person" : "people"}`)}</DialogTitle>
           <DialogDescription>

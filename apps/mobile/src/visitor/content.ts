@@ -8,7 +8,7 @@ import type { CastName, IconName } from "./art";
 
 export const HERO = {
   lines: ["Don't just study", "Psychology.", "Practise it."] as const,
-  lede: "A clinical training programme where you see real patients, write real treatment plans, and get corrected by psychiatrists. Led by Dr. Sarthak Dave, MBBS, MD (Psychiatry).",
+  lede: "A clinical training programme where you see real patients, write real treatment plans, and get corrected by a psychiatrist or a clinical psychologist. Led by Dr. Sarthak Dave, MBBS, MD (Psychiatry).",
   bubble: "Let's see a patient.",
 } as const;
 
@@ -31,7 +31,7 @@ export const PATIENTS = {
     { title: "Join a group of five", text: "Every in-person student is placed in a group of 5.", heads: ["long", "curly", "beanie", "scarf", "bun"] },
     { title: "2 of you take the patient", text: "Full history, mental status examination, assessment.", heads: ["long", "curly", "patient"] },
     { title: "3 more join the discussion", text: "All 5 talk it through and agree on a treatment plan.", heads: ["long", "curly", "beanie", "scarf", "bun"] },
-    { title: "The psychiatrist corrects it", text: "You present the plan. The psychiatrist shows you what to change, and why.", heads: ["doctor", "long", "curly"] },
+    { title: "They correct it", text: "You present the plan. A psychiatrist or a clinical psychologist shows you what to change, and why.", heads: ["doctor", "long", "curly"] },
     { title: "Swap and repeat", text: "The next 2 take the next patient. Everyone gets equal turns.", heads: ["beanie", "scarf", "patient"] },
   ] satisfies { title: string; text: string; heads: CastName[] }[],
 } as const;
@@ -47,7 +47,7 @@ export const DIFFERENT = {
     { college: "Learn the names of therapies.", vibha: "Plan therapy session by session, and mix approaches." },
     { college: "Study side effects in a table.", vibha: "Spot them in a real patient, and know when to call the psychiatrist." },
     { college: "Watch from the back of the room.", vibha: "Take the patient yourself, under supervision." },
-    { college: "Get marks for an exam answer.", vibha: "Get a psychiatrist's corrections on your own plan." },
+    { college: "Get marks for an exam answer.", vibha: "A psychiatrist or a clinical psychologist corrects your own plan." },
   ],
   manifesto: "Every disorder you learn here ends the same way: with a real treatment plan, a therapy plan, counselling, and a psychiatrist checking your work.",
 } as const;

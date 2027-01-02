@@ -1,48 +1,57 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Loader2, Mail, MessageCircle, MoreHorizontal, Phone, Search, X } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { toast } from "sonner";
+import { Loader2, Mail, MessageCircle, Plus, Search, X } from "lucide-react";
 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { STAGES, STAGE_LABEL, isStage, nowMs, type Person, type StageId } from "@/lib/crm/stages";
+import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
+import { CAME_FROM, crmDay, crmWord, cameFromOf, LOST_REASONS, STEPS, type CameFrom, type LostReason, type PersonCrmBody, type Step } from "@/lib/app-api/contract-crm";
+import { isStage, nowMs, personFrom, personLost, personNext, personStep, STAGE_OF_STEP, type Person, type StageId } from "@/lib/crm/stages";
 import {
   LAST_CONTACT_LABEL,
   QUICK_VIEWS,
   QUIET_DAYS,
   filterPipeline,
   hasJoined,
+  inCallOrder,
+  inTab,
   isQuickView,
-  sourceOf,
-  sourcesOf,
-  viewCounts,
   waLink,
   waMessage,
   type LastContact,
   type PipelineFilters,
   type QuickView,
+  type StepTab,
 } from "@/lib/crm/views";
 import { ENROL_OPTIONS, isEnrolFilter, isEnrolled, keepEnrol, type EnrolFilter } from "@/lib/crm/enrolment";
 import { FilterButton } from "@/components/filters/filter-button";
 import { useAddressWord } from "@/lib/filters/address";
 import { filterLine, type FilterGroup, type FilterValues } from "@/lib/filters/filters";
-import { ASK_EMAIL, emailShown, phoneOnly } from "@/lib/people/phone-only";
+import { ASK_EMAIL, phoneOnly } from "@/lib/people/phone-only";
 import { cn } from "@/lib/utils";
 import { SaveError } from "@/components/ds/save";
+import { chipClass, chipRow } from "@/components/ds/parts";
 import { useRowPatches } from "@/components/admin/optimistic";
-import { Empty, RowItem, Rows, Status, btn, control, nameLink, table, type Tone } from "../_v2/kit";
+import { Empty, Rows, btn, control } from "../_v2/kit";
 import { EmailCompose, type Allowance } from "../forms/email-compose";
 import { WaitingLink } from "@/components/admin/waiting-link";
-import { emailPeople, logActivity, logWhatsApp, markPaid, sendInvite, setStage } from "./actions";
+import { AddPerson } from "./add-person";
+import { CallButton, CrmRow, dayWord, Dots, mainClass, MainWord, menuItem, PartTabs, StepSheet, type RowWords } from "./crm-ui";
+import { changePerson, deletePerson, emailPeople, logActivity, logWhatsApp, markPaid, sendInvite } from "./actions";
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" }) : "");
-const STAGE_TONE: Partial<Record<StageId, Tone>> = { joined: "ok", new: "info", not_interested: "quiet", no_reply: "quiet" };
-const stageTone = (s: StageId): Tone => STAGE_TONE[s] ?? "warn";
 const PAGE = 100;
+/** The steps moved by hand. Paid comes with the money, Lost with its reason. */
+const OPEN_STEPS = STEPS.filter((x) => x.id !== "paid" && x.id !== "lost") as { id: Exclude<Step, "paid" | "lost">; label: string }[];
 
-export type PipelineInitial = {
+/** What the address can hold. */
+type PipelineInitial = {
+  /** Which step: open (left out), all, or one of the six. */
+  step: string;
+  /** One of the finer views, in the filter ("Went quiet"). */
   view: string;
   quiet: string;
   q: string;
@@ -52,42 +61,49 @@ export type PipelineInitial = {
   from: string;
   to: string;
   last: string;
-  /** "1": follow-ups due only. */
+  /** "1": only those whose day has come. */
   due: string;
   /** "not_enrolled" or "enrolled". */
   enrol: string;
 };
 
-type State = Required<Omit<PipelineFilters, "stage" | "lastContact" | "view" | "enrol">> & { view: QuickView; stage: StageId | ""; lastContact: LastContact; enrol: EnrolFilter };
+type State = Required<Omit<PipelineFilters, "stage" | "lastContact" | "view" | "enrol" | "source" | "came">> & { tab: StepTab; view: QuickView; stage: StageId | ""; lastContact: LastContact; enrol: EnrolFilter; came: CameFrom | "" };
+const TABS: { id: StepTab; label: string }[] = [{ id: "open", label: "To call" }, ...STEPS, { id: "all", label: "Everyone" }];
 
 function toState(i: Partial<PipelineInitial>): State {
   const quiet = Number(i.quiet);
+  const view = isQuickView(i.view) ? i.view : "all";
+  const due = i.due === "1" || i.view === "follow-up";
+  const day = (v?: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v ?? "") ? (v as string) : "");
+  const stage = i.stage && isStage(i.stage) ? i.stage : "";
   return {
-    view: isQuickView(i.view) ? i.view : "all",
+    // An old link to a view, a stage or the due ones looks through everybody, as it did before.
+    tab: TABS.some((t) => t.id === i.step) ? (i.step as StepTab) : view !== "all" || due || stage ? "all" : "open",
+    view,
     quietDays: (QUIET_DAYS as readonly number[]).includes(quiet) ? quiet : 14,
     q: i.q ?? "",
-    stage: i.stage && isStage(i.stage) ? i.stage : "",
+    stage,
     cohortId: i.cohort ?? "",
-    source: i.source ?? "",
-    from: /^\d{4}-\d{2}-\d{2}$/.test(i.from ?? "") ? (i.from as string) : "",
-    to: /^\d{4}-\d{2}-\d{2}$/.test(i.to ?? "") ? (i.to as string) : "",
+    came: i.source ? cameFromOf(i.source, i.source) : "",
+    from: day(i.from),
+    to: day(i.to),
     lastContact: (["week", "month", "older", "never"] as const).includes(i.last as Exclude<LastContact, "">) ? (i.last as LastContact) : "",
-    // Admin Today links here with the old view name (?view=follow-up).
-    due: i.due === "1" || i.view === "follow-up",
+    due,
     enrol: isEnrolFilter(i.enrol) ? i.enrol : "",
   };
 }
 
-/** Keep the view and filters in the address (no reload), so a view can be bookmarked or shared. */
+/** Keep the part and the filters in the address (no reload), so going back lands in the same place. */
 function writeUrl(s: State) {
   try {
     const p = new URLSearchParams();
+    if (s.tab !== "open") p.set("step", s.tab);
     if (s.view !== "all") p.set("view", s.view);
     if (s.view === "quiet" && s.quietDays !== 14) p.set("quiet", String(s.quietDays));
     if (s.q) p.set("q", s.q);
     if (s.stage) p.set("stage", s.stage);
     if (s.cohortId) p.set("cohort", s.cohortId);
-    if (s.source) p.set("source", s.source);
+    if (s.came) p.set("source", s.came);
     if (s.from) p.set("from", s.from);
     if (s.to) p.set("to", s.to);
     if (s.lastContact) p.set("last", s.lastContact);
@@ -100,75 +116,54 @@ function writeUrl(s: State) {
   }
 }
 
-/** What has happened with this person, in words. */
-function signals(p: Person): { text: string; late: boolean } {
-  const parts: string[] = [];
-  if (p.isStudent) parts.push(hasJoined(p) ? "Set up their login" : p.inviteSentAt ? `Invited ${fmt(p.inviteSentAt)}, not set up` : "Account, no invite yet");
-  if (p.emailsSent > 0) parts.push(`${p.emailsSent} email${p.emailsSent === 1 ? "" : "s"}${p.opened ? ", opened" : ""}`);
-  if (p.replied) parts.push("Replied");
-  const late = Boolean(p.followUpAt && new Date(p.followUpAt).getTime() < nowMs());
-  if (p.followUpAt) parts.push(`Follow up ${fmt(p.followUpAt)}`);
-  // The no-break space keeps each · on the line of the words before it.
-  return { text: parts.join("\u00a0· "), late };
+/** The last words of a row: the day to call, or what came of it. */
+export function personWord(p: Person, today: string): RowWords {
+  const next = personNext(p);
+  const step = personStep(p);
+  if (next && next <= today) return dayWord(next, today);
+  if (p.newEnquiry) return { text: p.enquiredAt && crmDay(p.enquiredAt) === today ? "Asked today" : `${step === "new" ? "Asked" : "Asked again"} ${fmt(p.enquiredAt)}`, tone: "warn" };
+  if (step === "paid" && !next) return { text: p.paidAt ? `Paid ${fmt(p.paidAt)}${p.paidAmount != null ? `, ₹${p.paidAmount.toLocaleString("en-IN")}` : ""}` : hasJoined(p) ? "Student" : p.inviteSentAt ? "Login sent" : "Student, no login yet", tone: "ok" };
+  if (step === "lost" && !next) return { text: personLost(p) ? crmWord(LOST_REASONS, personLost(p)) : "No reason written", tone: "quiet" };
+  return dayWord(next, today);
 }
 
-function PaidLine({ p, ready }: { p: Person; ready: boolean }) {
-  if (p.paidAt) return <Status tone="ok">{`Paid ${fmt(p.paidAt)}${p.paidAmount != null ? ` · ₹${p.paidAmount.toLocaleString("en-IN")}` : ""}`}</Status>;
-  return <span className="text-muted-foreground">{ready ? "Not paid" : "Not recorded"}</span>;
-}
-
-/** Beside a stage an enquiry does not change ("Not interested", "Joined"): they asked again and nobody has answered. */
-function AskedAgain({ p }: { p: Person }) {
-  return p.newEnquiry && p.stage !== "new" ? <Status tone="info">{`Asked again ${fmt(p.enquiredAt)}`}</Status> : null;
+/** How a change looks in the row before the server has answered. */
+function shown(p: Person, b: PersonCrmBody): Partial<Person> {
+  const talked = b.call === "talked" && !b.step && ["new", "talked", "lost"].includes(personStep(p));
+  const stage: StageId | undefined = b.step ? STAGE_OF_STEP[b.step] : talked ? "call_done" : undefined;
+  const next = b.next !== undefined ? b.next : b.step === "lost" ? null : undefined;
+  return { newEnquiry: false, ...(stage ? { stage, lostReason: b.reason ?? null } : {}), ...(next !== undefined ? { followUpAt: next && `${next}T03:30:00Z` } : {}), ...(b.call ? { lastContactAt: new Date().toISOString() } : {}) };
 }
 
 /**
- * Pipeline (v2): who to connect with next. Quick views with counts (New
- * enquiries, Not paid yet, Invited not joined, Enquired not converted, Went quiet, Joined), one
- * filter bar, a table on desktop and rows on phones, quick actions per person,
- * and email or WhatsApp for a picked group.
+ * Who wants to join. The list opens with those to call today; each row has the one button Call, and the rest behind
+ * the dots. The steps stand above the list, search goes through everybody, and the finer views are in the filter.
  */
-export function PipelineV2({
-  people,
-  cohorts,
-  initial,
-  canWrite,
-  paymentReady,
-  allowance,
-  waiting,
-  scope = "all",
-}: {
+export function PipelineV2({ people, cohorts, canWrite, paymentReady, allowance, waiting }: {
   people: Person[];
   cohorts: Array<{ id: string; name: string }>;
-  initial: Partial<PipelineInitial>;
   canWrite: boolean;
   paymentReady: boolean;
   allowance: Allowance;
   waiting: number;
-  /** "enquiries": the public form's people only, with their message. */
-  scope?: "all" | "enquiries";
 }) {
   const router = useRouter();
-  // A stage move, paid mark or invite from a row's menu shows on the row at once; a failed save puts it back and the line says why.
+  // A change shows on the row at once; a failed save puts it back and the line says why.
   const rows = useRowPatches<Partial<Person>>(people);
   const [rowError, setRowError] = React.useState<string | null>(null);
-  const live = React.useMemo(
-    () =>
-      rows.patches.size
-        ? people.map((p) => {
-            const x = rows.patches.get(p.email);
-            return x ? { ...p, ...x } : p;
-          })
-        : people,
-    [people, rows.patches],
-  );
-  const [s, setS] = React.useState<State>(() => toState(initial));
+  const live = React.useMemo(() => (rows.patches.size ? people.map((p) => ({ ...p, ...rows.patches.get(p.email) })) : people), [people, rows.patches]);
+  // From the address, not from the server: on the way back the browser keeps the page as it was first asked for.
+  const sp = useSearchParams();
+  const [s, setS] = React.useState<State>(() => toState(Object.fromEntries(sp)));
   const [now] = React.useState(() => nowMs());
+  const today = crmDay(new Date(now).toISOString());
   const [more, setMore] = useAddressWord<string>("rows", "");
   const limit = Math.max(PAGE, Number(more) || 0);
+  const [picking, setPicking] = React.useState(false);
   const [selected, setSelected] = React.useState<Set<string>>(() => new Set());
   const [compose, setCompose] = React.useState<string[] | null>(null);
   const [wa, setWa] = React.useState<string[] | null>(null);
+  const [adding, setAdding] = React.useState(false);
 
   const set = (patch: Partial<State>) => {
     const next = { ...s, ...patch };
@@ -176,234 +171,118 @@ export function PipelineV2({
     setMore("");
     writeUrl(next);
   };
+  const base = React.useMemo(() => filterPipeline(live, { ...s, source: undefined }, now).filter((p) => !s.came || personFrom(p) === s.came), [live, s, now]);
+  // A name is looked for in everybody, whatever step is open.
+  const list = React.useMemo(() => inCallOrder(s.q.trim() ? base : base.filter((p) => inTab(p, s.tab, today)), today), [base, s.q, s.tab, today]);
+  const tabs = React.useMemo(() => TABS.map((t) => ({ ...t, n: base.filter((p) => inTab(p, t.id, today)).length })), [base, today]);
+  const byEmail = React.useMemo(() => new Map(live.map((p) => [p.email, p])), [live]);
+  const groupOf = (emails: string[]) => emails.map((e) => byEmail.get(e)).filter((p): p is Person => Boolean(p));
 
-  // The chosen quick view can sit past the edge on a phone (Enquiries opens on
-  // the fourth one): scroll the row so it is always in sight.
-  const viewsRef = React.useRef<HTMLUListElement>(null);
-  React.useEffect(() => {
-    const ul = viewsRef.current;
-    const on = ul?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!ul || !on) return;
-    const left = on.offsetLeft - ul.offsetLeft;
-    if (left < ul.scrollLeft || left + on.offsetWidth > ul.scrollLeft + ul.clientWidth) ul.scrollLeft = Math.max(0, left - 16);
-  }, [s.view]);
-
-  const base = React.useMemo(() => (scope === "enquiries" ? live.filter((p) => p.isEnquiry) : live), [live, scope]);
-  const shown = React.useMemo(() => filterPipeline(base, s, now), [base, s, now]);
-  const counts = React.useMemo(() => viewCounts(base, s, now), [base, s, now]);
-  const sources = React.useMemo(() => sourcesOf(base), [base]);
-  const byEmail = React.useMemo(() => new Map(base.map((p) => [p.email, p])), [base]);
-  const slice = shown.slice(0, limit);
   const groups: FilterGroup[] = [
+    { id: "view", label: "Show", options: QUICK_VIEWS.map((v) => ({ value: v.id === "all" ? "" : v.id, label: v.id === "quiet" ? `No contact in ${s.quietDays} days` : v.label })) },
+    { id: "came", label: "Came from", options: [{ value: "", label: "Anywhere" }, ...CAME_FROM.map((x) => ({ value: x.id, label: x.label }))] },
     { id: "enrol", label: "Enrolled", options: ENROL_OPTIONS.map((o) => ({ value: o.v, label: o.l })) },
-    { id: "stage", label: "Stage", options: [{ value: "", label: "Any stage" }, ...STAGES.map((x) => ({ value: x.id, label: x.label }))] },
     { id: "cohortId", label: "Batch", options: [{ value: "", label: "Any batch" }, ...cohorts.map((c) => ({ value: c.id, label: c.name }))] },
-    { id: "source", label: "Source", options: [{ value: "", label: "Any source" }, ...sources.map((x) => ({ value: x, label: x }))] },
     { id: "lastContact", label: "Last contact", options: [{ value: "", label: "Any time" }, ...(Object.keys(LAST_CONTACT_LABEL) as Array<Exclude<LastContact, "">>).map((k) => ({ value: k, label: LAST_CONTACT_LABEL[k] }))] },
-    { id: "due", label: "Follow up", options: [{ value: "", label: "Any" }, { value: "1", label: "Follow up due now" }] },
+    { id: "due", label: "Day", options: [{ value: "", label: "Any day" }, { value: "1", label: "Today or late" }] },
     { id: "from", label: "First seen from", kind: "day", options: [] },
     { id: "to", label: "First seen to", kind: "day", options: [] },
   ];
-  const values: FilterValues = { enrol: s.enrol, stage: s.stage, cohortId: s.cohortId, source: s.source, lastContact: s.lastContact, due: s.due ? "1" : "", from: s.from, to: s.to };
-  const apply = (v: FilterValues) => set({ enrol: v.enrol as EnrolFilter, stage: v.stage as StageId | "", cohortId: v.cohortId, source: v.source, lastContact: v.lastContact as LastContact, due: v.due === "1", from: v.from, to: v.to });
+  const values: FilterValues = { view: s.view === "all" ? "" : s.view, came: s.came, enrol: s.enrol, cohortId: s.cohortId, lastContact: s.lastContact, due: s.due ? "1" : "", from: s.from, to: s.to };
+  const apply = (v: FilterValues) => set({ view: isQuickView(v.view) ? v.view : "all", came: v.came as CameFrom | "", enrol: v.enrol as EnrolFilter, cohortId: v.cohortId, lastContact: v.lastContact as LastContact, due: v.due === "1", from: v.from, to: v.to });
   const words = filterLine(groups, values);
-  const otherFilters = Boolean(s.stage || s.cohortId || s.source || s.from || s.to || s.lastContact || s.due);
+  const clear = () => set({ q: "", view: "all", stage: "", cohortId: "", came: "", from: "", to: "", lastContact: "", due: false, enrol: "" });
+  const filtering = Boolean(words || s.q || s.stage);
+
   // Who the email window gets: the picked people the Enrolled filter still keeps (checked again on the server).
   const composeGroup = (emails: string[]) => groupOf(emails).filter((p) => !phoneOnly(p.email) && keepEnrol(isEnrolled(p), s.enrol));
-  const filtering = otherFilters || Boolean(s.q || s.enrol);
   const withoutEmail = [...selected].filter(phoneOnly).length;
   const onlyPhones = selected.size > 0 && withoutEmail === selected.size;
-  const allShownPicked = shown.length > 0 && shown.every((p) => selected.has(p.email));
-
+  const allPicked = list.length > 0 && list.every((p) => selected.has(p.email));
   const toggle = (email: string) =>
     setSelected((cur) => {
       const n = new Set(cur);
-      if (n.has(email)) n.delete(email);
-      else n.add(email);
+      if (!n.delete(email)) n.add(email);
       return n;
     });
-  const pickAll = () => setSelected(allShownPicked ? new Set() : new Set(shown.map((p) => p.email)));
-  const groupOf = (emails: string[]) => emails.map((e) => byEmail.get(e)).filter((p): p is Person => Boolean(p));
+  const stopPicking = () => (setPicking(false), setSelected(new Set()));
 
   return (
-    <div className={cn("flex min-w-0 flex-col gap-4", selected.size > 0 && "pb-24 md:pb-0")}>
+    <div className={cn("flex min-w-0 flex-col gap-4", picking && "pb-24 md:pb-0")}>
       <SaveError message={rowError} />
       <WaitingLink waiting={waiting} />
 
-      {/* Quick views: each one answers "who do I connect with?" */}
-      <nav aria-label="Quick views" className="min-w-0 border-b border-[var(--ds-hairline)]">
-        <ul ref={viewsRef} className="-mb-px flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {QUICK_VIEWS.map((v) => (
-            <li key={v.id} className="shrink-0">
-              <button
-                type="button"
-                aria-pressed={s.view === v.id}
-                onClick={() => {
-                  set({ view: v.id });
-                  setSelected(new Set());
-                }}
-                className={cn(
-                  "inline-flex h-11 min-w-11 items-center justify-center gap-1.5 border-b-2 px-3 type-small font-semibold whitespace-nowrap outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] focus-visible:ring-2 focus-visible:ring-ring",
-                  s.view === v.id ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {v.label}
-                <span className="type-caption type-num text-muted-foreground">{counts[v.id]}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <label className="relative block min-w-0 flex-1 basis-56">
+      <div className="flex min-w-0 items-center gap-2">
+        <label className="relative block min-w-0 flex-1">
           <span className="sr-only">Search people</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <input type="search" value={s.q} onChange={(e) => set({ q: e.target.value })} placeholder="Name, email, phone or college" className={cn(control, "w-full pr-11 pl-9")} />
+          <input type="search" value={s.q} onChange={(e) => set({ q: e.target.value })} placeholder="Search" className={cn(control, "w-full pr-11 pl-9")} />
           {s.q ? (
             <button type="button" onClick={() => set({ q: "" })} aria-label="Clear search" className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-md outline-none hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:size-9">
               <X className="size-4" aria-hidden />
             </button>
           ) : null}
         </label>
-        {s.view === "quiet" ? (
-          <label className="min-w-0 flex-1 basis-44 sm:flex-none">
-            <span className="sr-only">No contact for</span>
-            <select value={s.quietDays} onChange={(e) => set({ quietDays: Number(e.target.value) })} className={cn(control, "w-full")}>
-              {QUIET_DAYS.map((d) => (
-                <option key={d} value={d}>
-                  No contact in {d} days
-                </option>
-              ))}
-            </select>
-          </label>
+        <FilterButton groups={groups} values={values} onApply={apply} compact />
+        {canWrite ? (
+          <button type="button" className={btn.primary} onClick={() => setAdding(true)}>
+            <Plus aria-hidden /> Add
+          </button>
         ) : null}
-        <FilterButton groups={groups} values={values} onApply={apply} />
       </div>
 
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <p className="type-small text-muted-foreground type-num" aria-live="polite">
-          {shown.length} {shown.length === 1 ? "person" : "people"}
-          {words ? <span className="font-semibold text-foreground [overflow-wrap:anywhere]"> · {words}</span> : null}
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          {canWrite && shown.length ? (
-            <button type="button" className={btn.quiet} onClick={pickAll}>
-              {allShownPicked ? "Unpick all" : `Select all ${shown.length} shown`}
-            </button>
-          ) : null}
-          {filtering ? (
-            <button type="button" className={btn.ghost} onClick={() => set({ q: "", stage: "", cohortId: "", source: "", from: "", to: "", lastContact: "", due: false, enrol: "" })}>
-              Clear
-            </button>
-          ) : null}
+      {s.q.trim() ? null : <PartTabs label="Steps" items={tabs} on={s.tab} onPick={(tab) => (set({ tab }), setSelected(new Set()))} />}
+
+      {filtering || picking ? (
+        <div className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-4 lg:pointer-fine:min-h-9">
+          <p className="min-w-0 type-small text-muted-foreground type-num" aria-live="polite">
+            {list.length} {list.length === 1 ? "person" : "people"}
+            {words ? <span className="font-semibold text-foreground [overflow-wrap:anywhere]"> · {words}</span> : null}
+          </p>
+          <div className="flex items-center gap-2">
+            {filtering ? <button type="button" className={btn.ghost} onClick={clear}>Clear</button> : null}
+            {picking ? <button type="button" className={btn.ghost} onClick={() => setSelected(allPicked ? new Set() : new Set(list.map((p) => p.email)))}>{allPicked ? "Pick nobody" : `Pick all ${list.length}`}</button> : null}
+            {picking ? <button type="button" className={btn.ghost} onClick={stopPicking}>Stop</button> : null}
+          </div>
         </div>
-      </div>
+      ) : null}
 
-      {shown.length === 0 ? (
-        <Empty>{filtering || s.view !== "all" ? "Nobody here. Try another view, or clear the filters." : "Nobody in the pipeline yet."}</Empty>
+      {list.length === 0 ? (
+        <Empty>{filtering ? "Nobody here. Clear the search or the filter." : s.tab === "open" ? "Nobody to call. New people appear here by themselves." : "Nobody in this step."}</Empty>
       ) : (
         <>
-          <table className={cn(table.root, "hidden md:table")}>
-            <thead>
-              <tr>
-                {canWrite ? (
-                  <th scope="col" className={cn(table.th, "w-11")}>
-                    <span className="sr-only">Pick</span>
-                  </th>
-                ) : null}
-                <th scope="col" className={cn(table.th, "w-[28%]")}>Name</th>
-                <th scope="col" className={table.th}>Stage</th>
-                <th scope="col" className={table.th}>Paid</th>
-                <th scope="col" className={cn(table.th, "hidden xl:table-cell")}>What has happened</th>
-                <th scope="col" className={cn(table.th, "whitespace-nowrap")}>Last contact</th>
-                <th scope="col" className={table.th}>
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {slice.map((p) => {
-                const sig = signals(p);
-                const picked = selected.has(p.email);
-                return (
-                  <tr key={p.email} className={table.tr} aria-selected={picked || undefined}>
-                    {canWrite ? (
-                      <td className={table.td}>
-                        <PickBox checked={picked} onChange={() => toggle(p.email)} label={`Pick ${p.name}`} />
-                      </td>
-                    ) : null}
-                    <td className={table.td}>
-                      <Link href={`/admin/people/${p.key}`} className={nameLink}>
-                        {p.name}
-                      </Link>
-                      <span className="block text-muted-foreground [overflow-wrap:anywhere]">{emailShown(p.email)}</span>
-                      <span className="block text-muted-foreground [overflow-wrap:anywhere]">
-                        {[p.cohorts.map((c) => c.name).join(", "), sourceOf(p)].filter(Boolean).join("\u00a0· ")}
-                      </span>
-                      {(scope === "enquiries" || p.newEnquiry) && p.message ? <span className="mt-1 block max-w-[60ch] whitespace-pre-line text-foreground/85 [overflow-wrap:anywhere]">{p.message}</span> : null}
-                    </td>
-                    <td className={cn(table.td, "whitespace-nowrap")}>
-                      <Status tone={stageTone(p.stage)}>{STAGE_LABEL[p.stage]}</Status>
-                      <AskedAgain p={p} />
-                    </td>
-                    <td className={cn(table.td, "whitespace-nowrap")}>
-                      <PaidLine p={p} ready={paymentReady} />
-                    </td>
-                    <td className={cn(table.td, "hidden xl:table-cell", sig.late ? "text-status-alert-fg" : "text-muted-foreground")}>{sig.text || "Nothing yet"}</td>
-                    <td className={cn(table.td, "whitespace-nowrap text-muted-foreground")}>{p.lastContactAt ? fmt(p.lastContactAt) : "Never"}</td>
-                    <td className={cn(table.td, "w-px")}>
-                      <QuickActions p={p} canWrite={canWrite} paymentReady={paymentReady} onEmail={() => setCompose([p.email])} rows={rows} onFail={setRowError} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-
-          <Rows className="md:hidden" label="People">
-            {slice.map((p) => {
-              const sig = signals(p);
-              return (
-                <RowItem key={p.email} className="flex-row items-start gap-2">
-                  {canWrite ? <PickBox checked={selected.has(p.email)} onChange={() => toggle(p.email)} label={`Pick ${p.name}`} /> : null}
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <Link href={`/admin/people/${p.key}`} className={cn(nameLink, "inline-flex min-h-11 items-center type-body")}>
-                      {p.name}
-                    </Link>
-                    <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{emailShown(p.email)}</span>
-                    {(scope === "enquiries" || p.newEnquiry) && p.message ? <span className="type-small whitespace-pre-line [overflow-wrap:anywhere]">{p.message}</span> : null}
-                    <span className="mt-1 flex min-w-0 flex-wrap gap-x-4 gap-y-1">
-                      <Status tone={stageTone(p.stage)}>{STAGE_LABEL[p.stage]}</Status>
-                      <AskedAgain p={p} />
-                      <span className="type-small">
-                        <PaidLine p={p} ready={paymentReady} />
-                      </span>
-                    </span>
-                    <span className={cn("type-small", sig.late ? "text-status-alert-fg" : "text-muted-foreground")}>
-                      {[sig.text, p.lastContactAt ? `Last contact ${fmt(p.lastContactAt)}` : "Never contacted"].filter(Boolean).join("\u00a0· ")}
-                    </span>
-                  </div>
-                  <QuickActions p={p} canWrite={canWrite} paymentReady={paymentReady} onEmail={() => setCompose([p.email])} compact rows={rows} onFail={setRowError} />
-                </RowItem>
-              );
-            })}
+          <Rows label="People">
+            {list.slice(0, limit).map((p) => (
+              <CrmRow
+                key={p.email}
+                href={`/admin/people/${p.key}`}
+                name={p.name}
+                under={[p.cohorts.map((c) => c.name).join(", "), phoneOnly(p.email) ? (p.phone ?? "No email") : p.email].filter(Boolean).join(" · ")}
+                step={crmWord(STEPS, personStep(p))}
+                from={crmWord(CAME_FROM, personFrom(p))}
+                next={personWord(p, today)}
+                pick={picking ? <PickBox checked={selected.has(p.email)} onChange={() => toggle(p.email)} label={`Pick ${p.name}`} /> : undefined}
+                end={picking ? null : <QuickActions p={p} today={today} canWrite={canWrite} paymentReady={paymentReady} onEmail={() => setCompose([p.email])} rows={rows} onFail={setRowError} />}
+              />
+            ))}
           </Rows>
-          {shown.length > limit ? (
+          {list.length > limit ? (
             <button type="button" className={cn(btn.quiet, "self-start")} onClick={() => setMore(String(limit + PAGE))}>
-              Show {Math.min(PAGE, shown.length - limit)} more
+              Show {Math.min(PAGE, list.length - limit)} more
+            </button>
+          ) : null}
+          {canWrite && !picking && list.length > 1 ? (
+            <button type="button" className={cn(btn.ghost, "-ml-3 self-start text-muted-foreground")} onClick={() => setPicking(true)}>
+              Write to many
             </button>
           ) : null}
         </>
       )}
 
-      {canWrite && selected.size > 0 ? (
+      {canWrite && picking && selected.size > 0 ? (
         <div role="region" aria-label="Picked" className="kb-hide fixed inset-x-0 bottom-[var(--nav-h,0px)] z-30 border-t border-[var(--ds-hairline)] bg-background px-5 py-3 md:sticky md:bottom-0 md:px-0">
           <div className="mx-auto flex max-w-7xl min-w-0 flex-wrap items-center gap-2">
             <p className="min-w-0 flex-1 type-small font-semibold type-num">{selected.size} picked</p>
-            <button type="button" className={btn.ghost} onClick={() => setSelected(new Set())}>
-              Clear
-            </button>
             <button type="button" className={btn.quiet} onClick={() => setWa([...selected])}>
               <MessageCircle aria-hidden /> WhatsApp
             </button>
@@ -414,6 +293,7 @@ export function PipelineV2({
         </div>
       ) : null}
 
+      {adding ? <AddPerson today={today} onClose={() => setAdding(false)} /> : null}
       {compose ? (
         <EmailCompose
           open
@@ -441,191 +321,122 @@ function PickBox({ checked, onChange, label }: { checked: boolean; onChange: () 
   );
 }
 
-type Dlg = null | "note" | "stage" | "paid" | "unpaid" | "invite";
+type Ask = null | "called" | "change" | "lost" | "paid" | "unpaid" | "invite" | "delete";
+type Patches = { set: (ids: Iterable<string>, v: Partial<Person>) => number; settle: (ids: Iterable<string>, token?: number) => void; drop: (ids: Iterable<string>, token?: number) => void };
 
-/** Call, email, WhatsApp, and (Super Admin) note, stage, invite, paid: one person at a time. */
-export function QuickActions({
-  p,
-  canWrite,
-  paymentReady,
-  onEmail,
-  compact = false,
-  hideContact = false,
-  rows,
-  onFail,
-}: {
+/** Call, and behind the dots everything else for one person. Super Admin: also every change. */
+export function QuickActions({ p, today, canWrite, paymentReady, onEmail, rows, onFail, onDeleted, strong }: {
+  /** On their own page Call is the main button. */
+  strong?: boolean;
   p: Person;
+  today: string;
   canWrite: boolean;
   paymentReady: boolean;
   onEmail: () => void;
-  compact?: boolean;
-  /** The record page shows WhatsApp, email and call as labelled buttons already. */
-  hideContact?: boolean;
   /** The list's row patches: the change shows on the row at once and goes back if the save fails. */
-  rows?: { set: (ids: Iterable<string>, v: Partial<Person>) => void; settle: (ids: Iterable<string>) => void; drop: (ids: Iterable<string>) => void };
-  /** Says a failure above the list too (the row may have left this view while it saved). */
+  rows?: Patches;
+  /** Says a failure above the list too (the row may have left this part while it saved). */
   onFail?: (text: string | null) => void;
+  /** On the page of the person: where to go when they are gone. */
+  onDeleted?: () => void;
 }) {
   const router = useRouter();
-  const [dlg, setDlg] = React.useState<Dlg>(null);
+  const [ask, setAsk] = React.useState<Ask>(null);
   const [busy, setBusy] = React.useState(false);
-  const [note, setNote] = React.useState<{ tone: "ok" | "alert"; text: string } | null>(null);
+  const [fault, setFault] = React.useState<string | null>(null);
   const [text, setText] = React.useState("");
-  const [stage, setStageValue] = React.useState<StageId>(p.stage);
   const [amount, setAmount] = React.useState("");
-  const link = waLink(p.phone, waMessage("Hi {first_name}, ", p));
-  // With a number, Call stands first. Without an email there is no email button.
   const noEmail = phoneOnly(p.email);
-  const tel = p.phone ? `tel:${p.phone.replace(/[^\d+]/g, "")}` : undefined;
+  const step = personStep(p);
+  const wa = waLink(p.phone, waMessage("Hi {first_name}, ", p));
+  const first = p.name.split(" ")[0] || p.name;
 
-  async function run(fn: () => Promise<{ error: string | null }>, done: string, show?: Partial<Person>, failed = "Nothing changed.") {
-    if (busy) return;
+  /** One save: the row shows it at once, and a failure puts it back in words. */
+  async function run(fn: () => Promise<{ error: string | null }>, show: Partial<Person> | undefined, done: string | null, undo?: () => void): Promise<{ error: string | null }> {
+    if (busy) return { error: null };
     setBusy(true);
-    setNote(null);
+    setFault(null);
     onFail?.(null);
-    if (show && rows) {
-      // Close the window at once: the row already shows the change.
-      rows.set([p.email], show);
-      setDlg(null);
-    }
+    const token = show && rows?.set([p.email], show);
     const r = await fn().catch(() => ({ error: "Could not reach the server. Check your internet, then try again." }));
     setBusy(false);
     if (r.error) {
-      if (show && rows) rows.drop([p.email]);
-      const text = failed ? `${failed} ${r.error}` : r.error;
-      onFail?.(`${p.name}: ${text}`);
-      return setNote({ tone: "alert", text });
+      if (show) rows?.drop([p.email], token);
+      setFault(r.error);
+      onFail?.(`${p.name}: ${r.error}`);
+      return r;
     }
-    if (show && rows) rows.settle([p.email]);
-    setDlg(null);
+    if (show) rows?.settle([p.email], token);
+    setAsk(null);
     setText("");
-    setNote({ tone: "ok", text: done });
+    if (done) toast.success(done, undo ? { action: { label: "Undo", onClick: undo } } : undefined);
     router.refresh();
+    return r;
   }
+  const change = (b: PersonCrmBody) => run(() => changePerson(p.email, b), shown(p, b), null);
+  const lose = (reason: LostReason) => {
+    const back = { step: step as Exclude<Step, "paid">, next: personNext(p) };
+    void run(() => changePerson(p.email, { step: "lost", reason }), shown(p, { step: "lost", reason }), `${first}: lost, ${crmWord(LOST_REASONS, reason).toLowerCase()}`, () => void change(back));
+  };
+  const open = (a: Ask) => (setFault(null), setAsk(a));
+  const dialog = ask === "paid" || ask === "unpaid" || ask === "invite" || ask === "delete" ? ask : null;
 
   return (
-    <div className={cn("flex items-center justify-end gap-1", compact && "flex-col items-end")}>
-      <div className="flex items-center gap-1">
-        {tel && !hideContact ? (
-          <a href={tel} className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label={`Call ${p.name}`}>
-            <Phone aria-hidden />
-          </a>
-        ) : null}
-        {canWrite && !hideContact && !compact && !noEmail ? (
-          <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label={`Email ${p.name}`} onClick={onEmail}>
-            <Mail aria-hidden />
-          </button>
-        ) : null}
-        {/* No number: the place stays empty, so the same button is under the same button in every row. */}
-        {!link && !hideContact && !compact ? <span aria-hidden className="w-11 lg:pointer-fine:w-9" /> : null}
-        {link && !hideContact && !compact ? (
-          <a
-            href={link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")}
-            aria-label={`WhatsApp ${p.name}`}
-            onClick={() => {
-              if (canWrite) void logWhatsApp([p.email], "Opened WhatsApp");
-            }}
-          >
-            <MessageCircle aria-hidden />
-          </a>
-        ) : null}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label={`More for ${p.name}`} disabled={busy}>
-              {busy ? <Loader2 className="animate-spin" aria-hidden /> : <MoreHorizontal aria-hidden />}
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-52">
-            {hideContact ? null : (
-              <DropdownMenuItem asChild className="min-h-11 lg:pointer-fine:min-h-9">
-                <Link href={`/admin/people/${p.key}`}>Open record</Link>
-              </DropdownMenuItem>
-            )}
-            {compact && canWrite ? (
-              <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={onEmail} disabled={noEmail}>
-                {noEmail ? ASK_EMAIL : "Email"}
-              </DropdownMenuItem>
-            ) : null}
-            {compact && link ? (
-              <DropdownMenuItem asChild className="min-h-11 lg:pointer-fine:min-h-9">
-                <a href={link} target="_blank" rel="noopener noreferrer" onClick={() => canWrite && void logWhatsApp([p.email], "Opened WhatsApp")}>
-                  WhatsApp
-                </a>
-              </DropdownMenuItem>
-            ) : null}
-            {canWrite ? (
-              <>
-                {hideContact ? null : <DropdownMenuSeparator />}
-                {p.newEnquiry ? (
-                  <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => void run(() => logActivity(p.email, "note", "Enquiry dealt with"), "Taken off New enquiries.", { newEnquiry: false }, "Still a new enquiry.")}>Enquiry dealt with</DropdownMenuItem>
-                ) : null}
-                <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => setDlg("note")}>Add a note</DropdownMenuItem>
-                <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => setDlg("stage")}>Move stage</DropdownMenuItem>
-                {!hasJoined(p) ? (
-                  <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => setDlg("invite")} disabled={noEmail}>
-                    {noEmail ? `Invite: ${ASK_EMAIL.toLowerCase()}` : p.inviteSentAt ? "Send the invite again" : "Send invite"}
-                  </DropdownMenuItem>
-                ) : null}
-                {p.paidAt ? (
-                  <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => setDlg("unpaid")}>Mark not paid</DropdownMenuItem>
-                ) : (
-                  <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => setDlg("paid")}>Mark paid</DropdownMenuItem>
-                )}
-              </>
-            ) : null}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-      {note ? (
-        <span role={note.tone === "alert" ? "alert" : "status"} className={cn("max-w-56 text-right type-caption", note.tone === "alert" ? "text-status-alert-fg" : "text-muted-foreground")}>
-          {note.text}
-        </span>
+    <>
+      <CallButton
+        strong={strong}
+        name={p.name}
+        phone={p.phone}
+        onCall={canWrite ? () => open("called") : undefined}
+        other={noEmail ? undefined : canWrite ? <button type="button" className={mainClass} aria-label={`Email ${p.name}`} onClick={onEmail}><Mail aria-hidden /> <MainWord>Email</MainWord></button> : <a href={`mailto:${p.email}`} className={mainClass} aria-label={`Email ${p.name}`}><Mail aria-hidden /> <MainWord>Email</MainWord></a>}
+      />
+      {canWrite || wa ? (
+        <Dots name={p.name} busy={busy}>
+          {wa ? (
+            <DropdownMenuItem asChild className={menuItem}>
+              <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => canWrite && void logWhatsApp([p.email], "Opened WhatsApp")}>WhatsApp</a>
+            </DropdownMenuItem>
+          ) : null}
+          {canWrite ? (
+            <>
+              {p.phone || noEmail ? <DropdownMenuItem className={menuItem} onSelect={onEmail} disabled={noEmail}>{noEmail ? ASK_EMAIL : "Email"}</DropdownMenuItem> : null}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className={menuItem} onSelect={() => open("change")}>Step, day or note</DropdownMenuItem>
+              {p.newEnquiry && step !== "new" ? <DropdownMenuItem className={menuItem} onSelect={() => void run(() => logActivity(p.email, "note", "Enquiry dealt with"), { newEnquiry: false }, null)}>Enquiry dealt with</DropdownMenuItem> : null}
+              {p.paidAt ? <DropdownMenuItem className={menuItem} onSelect={() => open("unpaid")}>Mark not paid</DropdownMenuItem> : <DropdownMenuItem className={menuItem} onSelect={() => open("paid")}>Mark paid</DropdownMenuItem>}
+              {step !== "paid" && step !== "lost" ? <DropdownMenuItem className={menuItem} onSelect={() => open("lost")}>Lost</DropdownMenuItem> : null}
+              {!hasJoined(p) && !noEmail ? <DropdownMenuItem className={menuItem} onSelect={() => open("invite")}>{p.inviteSentAt ? "Send the login link again" : "Send the login link"}</DropdownMenuItem> : null}
+              {!p.isStudent ? <DropdownMenuItem className={menuItem} onSelect={() => open("delete")}>Delete</DropdownMenuItem> : null}
+            </>
+          ) : null}
+        </Dots>
       ) : null}
+      {fault && !ask && !onFail ? <span role="alert" className="max-w-56 type-caption text-status-alert-fg">{fault}</span> : null}
 
-      <Dialog open={dlg !== null} onOpenChange={(o) => !busy && !o && setDlg(null)}>
+      {ask === "called" || ask === "change" ? (
+        <StepSheet title={ask === "called" ? `How did it go with ${first}?` : p.name} call={ask === "called"} steps={step === "paid" ? null : OPEN_STEPS} step={step === "paid" || step === "lost" ? null : step} next={personNext(p)} today={today} onSave={change} onClose={() => setAsk(null)} />
+      ) : null}
+      {ask === "lost" ? <LostSheet name={first} error={fault} onPick={lose} onClose={() => setAsk(null)} /> : null}
+
+      <Dialog open={dialog !== null} onOpenChange={(o) => !busy && !o && setAsk(null)}>
         <DialogContent data-admin-v2>
           <DialogHeader>
-            <DialogTitle>
-              {dlg === "note" ? `Note on ${p.name}` : dlg === "stage" ? `Move ${p.name}` : dlg === "paid" ? `Mark ${p.name} paid` : dlg === "unpaid" ? `Mark ${p.name} not paid?` : `Send ${p.name} the login link`}
-            </DialogTitle>
-            <DialogDescription>
-              {dlg === "note"
-                ? "It goes on their timeline."
-                : dlg === "stage"
-                  ? `Now: ${STAGE_LABEL[p.stage]}.`
-                  : dlg === "paid"
-                    ? paymentReady
-                      ? "The amount and note are optional."
-                      : "Paste 2026_11_15_people_payment.sql in Supabase first; until then this cannot be saved."
-                    : dlg === "unpaid"
-                    ? `${p.paidAt ? `Paid ${fmt(p.paidAt)}${p.paidAmount != null ? `, ₹${p.paidAmount.toLocaleString("en-IN")}` : ""}. ` : ""}They stay in the history.`
+            <DialogTitle>{dialog === "paid" ? `Mark ${p.name} paid` : dialog === "unpaid" ? `Mark ${p.name} not paid?` : dialog === "delete" ? `Delete ${p.name}?` : `Send ${p.name} the login link`}</DialogTitle>
+            <DialogDescription className="[overflow-wrap:anywhere]">
+              {dialog === "paid"
+                ? paymentReady
+                  ? "The amount and note are optional."
+                  : "Paste 2026_11_15_people_payment.sql in Supabase first; until then this cannot be saved."
+                : dialog === "unpaid"
+                  ? `${p.paidAt ? `Paid ${fmt(p.paidAt)}${p.paidAmount != null ? `, ₹${p.paidAmount.toLocaleString("en-IN")}` : ""}. ` : ""}They stay in the history.`
+                  : dialog === "delete"
+                    ? "Their number, messages and every note go too. This cannot be undone."
                     : p.isStudent
                       ? `An email with a link to set up their login goes to ${p.email}.`
                       : `A student account is made for ${p.email}, then the login link is emailed.`}
             </DialogDescription>
           </DialogHeader>
-          {dlg === "note" ? (
-            <label className="flex flex-col gap-1.5">
-              <span className="type-small font-semibold">Note</span>
-              <textarea rows={4} value={text} maxLength={4000} onChange={(e) => setText(e.target.value)} className={cn(control, "h-auto min-h-24 w-full py-2 leading-normal lg:pointer-fine:h-auto")} />
-            </label>
-          ) : null}
-          {dlg === "stage" ? (
-            <label className="flex flex-col gap-1.5">
-              <span className="type-small font-semibold">Stage</span>
-              <select value={stage} onChange={(e) => setStageValue(e.target.value as StageId)} className={cn(control, "w-full")}>
-                {STAGES.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
-          {dlg === "paid" ? (
+          {dialog === "paid" ? (
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-1.5">
                 <span className="type-small font-semibold">Amount in ₹</span>
@@ -637,33 +448,51 @@ export function QuickActions({
               </label>
             </div>
           ) : null}
+          <SaveError message={fault} />
           <DialogFooter>
-            <button type="button" className={btn.quiet} disabled={busy} onClick={() => setDlg(null)}>
+            <button type="button" className={btn.quiet} disabled={busy} onClick={() => setAsk(null)}>
               Cancel
             </button>
             <button
               type="button"
-              className={btn.primary}
-              disabled={busy || (dlg === "note" && !text.trim()) || (dlg === "stage" && stage === p.stage && !p.newEnquiry) || (dlg === "paid" && !paymentReady)}
+              className={dialog === "delete" ? btn.danger : btn.primary}
+              disabled={busy || (dialog === "paid" && !paymentReady)}
               onClick={() => {
-                if (dlg === "note") void run(() => logActivity(p.email, "note", text), "Note saved.", undefined, "Note not saved.");
-                else if (dlg === "stage") void run(() => setStage(p.email, stage), `Moved to ${STAGE_LABEL[stage]}.`, { stage, newEnquiry: false }, `Not moved, still in ${STAGE_LABEL[p.stage]}.`);
-                else if (dlg === "paid") void run(() => markPaid(p.email, true, amount ? Number(amount) : null, text), "Marked paid.", { newEnquiry: false, paidAt: new Date().toISOString(), paidAmount: amount ? Number(amount) : null }, "Not marked paid.");
-                else if (dlg === "unpaid") void run(() => markPaid(p.email, false), "Marked not paid.", { paidAt: null, paidAmount: null }, "Still marked paid.");
-                else if (dlg === "invite")
+                if (dialog === "paid") void run(() => markPaid(p.email, true, amount ? Number(amount) : null, text), { newEnquiry: false, paidAt: new Date().toISOString(), paidAmount: amount ? Number(amount) : null }, `${first} paid`);
+                else if (dialog === "unpaid") void run(() => markPaid(p.email, false), { paidAt: null, paidAmount: null }, `${first}: not paid`);
+                else if (dialog === "delete") void run(() => deletePerson(p.email), undefined, `${p.name} deleted`).then((r) => !r.error && onDeleted?.());
+                else if (dialog === "invite")
                   void run(async () => {
                     const r = await sendInvite(p.email, p.name);
                     return r.error ? r : r.sent ? { error: null } : { error: `The link was not sent: ${r.reason ?? "unknown reason"}.` };
-                  }, "Login link sent.", undefined, "");
+                  }, undefined, "Login link sent");
               }}
             >
               {busy ? <Loader2 className="animate-spin" aria-hidden /> : null}
-              {dlg === "note" ? "Save note" : dlg === "stage" ? "Move" : dlg === "paid" ? "Mark paid" : dlg === "unpaid" ? "Mark not paid" : "Send"}
+              {dialog === "paid" ? "Mark paid" : dialog === "unpaid" ? "Mark not paid" : dialog === "delete" ? "Delete for good" : "Send"}
             </button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </>
+  );
+}
+
+/** Why: one tap saves it. Undo stands in the message after it. */
+function LostSheet({ name, error, onPick, onClose }: { name: string; error: string | null; onPick: (r: LostReason) => void; onClose: () => void }) {
+  return (
+    <MobileBottomSheet open onOpenChange={(o) => !o && onClose()} title={`Why was ${name} lost?`} className="max-w-xl">
+      <div data-admin-v2 className="flex min-w-0 flex-col gap-3 pb-2">
+        <span className={chipRow}>
+          {LOST_REASONS.map((r) => (
+            <button key={r.id} type="button" className={chipClass(false)} onClick={() => onPick(r.id)}>
+              {r.label}
+            </button>
+          ))}
+        </span>
+        <SaveError message={error} />
+      </div>
+    </MobileBottomSheet>
   );
 }
 

@@ -17,7 +17,9 @@ import { dayNow, tapTime } from "./now";
  * screen back and says why. `arrivedAt` empty means: not sent yet.
  */
 type Life = W.ClinicOpdDayAnswer;
-const setLife = (change: (d: W.ClinicOpdDayLife) => W.ClinicOpdDayLife) => queryClient.setQueryData<Life>(dayKeys.life, (old) => (old?.day ? { ...old, day: change(old.day) } : old));
+/** The saved copy may be of another day (nobody was online yet today): then today begins empty. Its times come from the plan. */
+const emptyDay = (date: string): W.ClinicOpdDayLife => ({ date, batch: "morning", start: "", end: "", sessionId: null, cancelled: false, reached: null, left: null, notThere: false, late: null, question: null, partners: [] });
+const setLife = (date: string, change: (d: W.ClinicOpdDayLife) => W.ClinicOpdDayLife) => queryClient.setQueryData<Life>(dayKeys.life, (old) => (old ? { ...old, day: change(old.day?.date === date ? old.day : emptyDay(date)) } : old));
 
 function send(path: string, body: unknown, action: Action, scope: string, took?: (r: unknown) => void): void {
   void queueWrite({ method: "POST", path, body, scope }).then(
@@ -50,19 +52,19 @@ export function reached(date: string): void {
   pressedAt = Date.now();
   haptic.success();
   day(date, { action: "reached" }, "opd.reached");
-  setLife((d) => ({ ...d, reached: mine(), late: null, notThere: false }));
+  setLife(date, (d) => ({ ...d, reached: mine(), late: null, notThere: false }));
 }
 export function left(date: string): void {
   const now = Date.now();
   if (now - pressedAt >= 0 && now - pressedAt < REST_MS) return void (pressedAt = now);
   haptic.success();
   day(date, { action: "left" }, "opd.left");
-  setLife((d) => ({ ...d, left: { ...mine(), later: false } }));
+  setLife(date, (d) => ({ ...d, left: { ...mine(), later: false } }));
 }
 export function undo(date: string, what: "reached" | "left" | "late"): void {
   haptic.select();
   day(date, { action: "undo", what }, what === "late" ? "opd.late" : what === "left" ? "opd.left" : "opd.reached");
-  setLife((d) => (what === "reached" ? { ...d, reached: null, left: null } : { ...d, [what]: null }));
+  setLife(date, (d) => (what === "reached" ? { ...d, reached: null, left: null } : { ...d, [what]: null }));
 }
 /** Goes now or not at all: a late message that arrives late helps nobody. True when it arrived. */
 export async function late(date: string, minutes: 10 | 20 | 30): Promise<boolean> {
@@ -83,7 +85,7 @@ export function whenLeft(date: string, time: string | null): void {
   haptic.success();
   void queryClient.cancelQueries({ queryKey: dayKeys.life });
   send("/clinic/opd/day/left-when", { date, clientId: tapId(), tappedAt: tapTime(), ...(time ? { leftAt: time } : { notThere: true }) }, "opd.whenLeft", "opd-day", tookLife);
-  setLife((d) => ({
+  setLife(date, (d) => ({
     ...d,
     notThere: !time,
     left: time ? { at: new Date(istInstant(date, time)).toISOString(), arrivedAt: "", undoUntil: null, later: true } : null,

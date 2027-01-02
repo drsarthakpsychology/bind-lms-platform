@@ -4,7 +4,7 @@ import { View } from "react-native";
 
 import { useOffline } from "@/api/online";
 import { searchMeds } from "@/library/meds";
-import { Beside, Card, Empty, Facts, Group, Load, open, Row, Rows, Screen, Search, Stack, T, useLook, useRoom } from "@/next/kit";
+import { Beside, Card, Empty, Facts, Group, Load, open, Row, Rows, Screen, Search, Stack, T, useLook } from "@/next/kit";
 import type { MedicineList } from "@/practise/contract";
 import { readLast, targetsOf, useHow, useKept, useMedicines, type MedRow } from "./data";
 
@@ -64,7 +64,7 @@ function Door() {
             <Last rows={d.rows} />
             <Groups list={d} />
             <Stack gap={8}>
-              <Row icon="list" title={`All ${d.rows.length}, A to Z`} onPress={() => open("/medicines?by=name")} testID="all" />
+              <Row icon="list" title="All, A to Z" onPress={() => open("/medicines?by=name")} testID="all" />
               <Row icon="brain" title="By what they act on" sub="Serotonin, dopamine, GABA and more" onPress={() => open("/medicines?by=how")} testID="how" />
               <Row icon="copy" title="Compare two medicines" to="/medicine/compare" testID="compare" />
               <Row icon="game" title="Quiz me on medicines" onPress={() => open("/game/quiz?topic=medicines")} testID="quiz" />
@@ -90,7 +90,7 @@ function Last({ rows }: { rows: MedRow[] }) {
   );
 }
 
-/** Six index cards. The name is what he looks for, so it stands first; the number is below it. */
+/** Six index cards, only names: how many there are stands on the page of the group. */
 function Groups({ list }: { list: MedicineList }) {
   const names = [...list.groups, ...new Set(list.rows.map((r) => r.group).filter((g) => !list.groups.includes(g)))].filter((g) => list.rows.some((r) => r.group === g));
   const pairs = Array.from({ length: Math.ceil(names.length / 2) }, (_, i) => names.slice(i * 2, i * 2 + 2));
@@ -110,17 +110,11 @@ function Groups({ list }: { list: MedicineList }) {
 }
 function GroupCard({ name, n }: { name: string; n: number }) {
   const l = useLook();
-  const tall = l.fit === "wide";
-  // The longest name alone fills the card when the words are very large: the number goes above it.
-  const under = useRoom() < 13 * l.rem;
   return (
     <Card to={`/medicines?group=${encodeURIComponent(name)}`} label={`${name}, ${count(n)}`} testID={`group-${name}`} style={{ flexGrow: 1 }}>
-      <View style={tall ? { minHeight: 84, justifyContent: "space-between", gap: 8 } : under ? { gap: 4 } : { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+      <View style={{ minHeight: l.fit === "wide" ? 40 : undefined, justifyContent: "center" }}>
         <T v="bold" style={{ flexShrink: 1 }}>
           {name}
-        </T>
-        <T v="num" tone="word">
-          {String(n)}
         </T>
       </View>
     </Card>

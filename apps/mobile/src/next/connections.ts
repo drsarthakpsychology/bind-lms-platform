@@ -27,7 +27,8 @@ export const PLACES = {
   batches: [["admin", "cohorts4"], ["admin", "cohort4"], ["admin", "batches-i-see"], ["admin", "batches3"]],
   certificates: [["admin", "certificates3"], ["admin", "course-requests"], ["admin", "course-letter"], ["admin", "eligible"], ["admin", "cert-attendance"], ["admin", "badges"]],
   certificateSetup: [["admin", "studio3"], ["admin", "studio-settings2"], ["admin", "cert-types"]],
-  enquiries: [["admin", "enquiries3"], ["admin", "person4"]],
+  enquiries: [["admin", "enquiries3"], ["admin", "person4"], ["next", "crm", "week"]],
+  colleges: [["next", "crm"]],
   lectures: [["admin", "lessons12"], ["admin", "course-people"], ["admin", "course-materials"], ["admin", "cohort-lectures"], ["admin", "person-lectures"], ["admin", "lesson-task"], ["courses"], ["course"], ["lecture"]],
   work: [["admin", "submissions3"], ["admin", "task-review12"], ["admin", "course-tasks12"], ["admin", "signoffs"], ["next", "work"]],
   messages: [["admin", "inbox3"], ["admin", "doubts3"], ["admin", "doubt3"], ["admin", "wall-reports"], ["admin", "calls"], ["next", "conversations"]],
@@ -130,6 +131,7 @@ export const ACTIONS = {
   "certificate.takeBack": ["certificates", "student", "myCertificates"],
   "certificate.setup": ["certificateSetup", "certificates"],
   "enquiry.change": ["enquiries", "today"],
+  "college.change": ["colleges", "today"],
   /* Teaching */
   "lecture.change": ["lectures", "myToday", "myLearning"],
   "lecture.delete": ["lectures", "work", "today", "student", "myToday", "myLearning"],
@@ -146,7 +148,7 @@ export const ACTIONS = {
   /* Everybody */
   "notice.read": ["notices", "me", "myToday"],
   /** Something changed somewhere else (a notice arrived, the server's number moved). */
-  "all.admin": ["today", "queue", "opdDay", "papers", "sessions", "messages", "students", "notices"],
+  "all.admin": ["today", "queue", "opdDay", "papers", "sessions", "messages", "students", "notices", "me"],
   "all.student": ["myToday", "myOpd", "myCases", "myDays", "myAttendance", "myRequests", "notices", "me"],
 } as const satisfies Record<string, readonly Place[]>;
 export type Action = keyof typeof ACTIONS;

@@ -147,27 +147,17 @@ function One({ d, phase, refresh, ask }: { d: SessionPage; phase: Phase; refresh
       Put it back on
     </Button>
   ) : phase === "before" && s.date === todayIn() ? (
-    <Stack gap={8}>
-      <Button icon="play" needsNet onPress={() => start(s.id)} testID="start">
-        Start
-      </Button>
-      <Quiet icon="list" needsNet onPress={byHand} testID="by-hand">
-        Mark by hand
-      </Quiet>
-    </Stack>
+    <Button icon="play" needsNet onPress={() => start(s.id)} testID="start">
+      Start
+    </Button>
   ) : run ? (
     <Stack gap={8}>
       <Button icon="qr" onPress={() => open(`/admin/session/${s.id}/code`)} testID="show-code">
         Show the code
       </Button>
-      <Beside min={7}>
-        <Quiet icon="list" needsNet onPress={byHand} testID="by-hand">
-          Mark by hand
-        </Quiet>
-        <Quiet icon="door" needsNet onPress={() => void end().catch(() => undefined)} testID="end">
-          End
-        </Quiet>
-      </Beside>
+      <Quiet icon="door" needsNet onPress={() => void end().catch(() => undefined)} testID="end">
+        End
+      </Quiet>
     </Stack>
   ) : undefined;
 
@@ -181,7 +171,6 @@ function One({ d, phase, refresh, ask }: { d: SessionPage; phase: Phase; refresh
       {!hand && over ? <Ended d={d} missed={missed} onTime={() => setPanel("endAt")} may={may} /> : null}
       {!hand && phase !== "cancelled" ? <QuestionCard page={page} over={over} may={may} onOpen={() => setPanel("question")} /> : null}
       {!hand && over ? <Recording id={s.id} may={may} /> : null}
-      {!hand && !run && !over && phase !== "cancelled" ? <T v="label">{plural(people.length, "student")}</T> : null}
       {d.roster.length > 12 || only ? <Search value={find} onChange={setFind} hint="Name or number" side={hand ? undefined : <FilterButton on={only ? 1 : 0} onPress={() => setPanel("filter")} />} /> : null}
       {only ? <Showing onClear={() => setOnly(null)}>{`Showing ${FILTERS.find((f) => f.id === only)!.title.toLowerCase()}, ${rows.length}`}</Showing> : null}
     </Stack>
@@ -191,7 +180,7 @@ function One({ d, phase, refresh, ask }: { d: SessionPage; phase: Phase; refresh
     <>
       <Screen
         title={title}
-        over={what}
+        over={title.startsWith(what) ? undefined : what}
         under={hand ? undefined : under || undefined}
         back="/admin/teaching"
         testID="session"
@@ -322,7 +311,7 @@ function One({ d, phase, refresh, ask }: { d: SessionPage; phase: Phase; refresh
             ...(may && phase === "paused" ? [{ icon: "play" as const, title: "Go on", sub: "Students can scan again", onPress: () => (quietly(() => sessionCalls.track(s.id, "resume"), "session.mark", "Students can scan again"), setPanel(null)) }] : []),
             ...(may && over && d.tracking?.canReopen ? [{ icon: "undo" as const, title: "Open it again", sub: "It goes on as before", onPress: () => (quietly(() => sessionCalls.track(s.id, "reopen"), "session.end", "It is open again"), setPanel(null)) }] : []),
             ...(may && over && d.leaving && d.tracking?.endedAt ? [{ icon: "clock" as const, title: "It ended earlier", onPress: () => setPanel("endAt") }] : []),
-            ...(may && over ? [{ icon: "list" as const, title: "Mark by hand", onPress: () => (setPanel(null), byHand()) }] : []),
+            ...(may && (over || run || (phase === "before" && s.date === todayIn())) ? [{ icon: "list" as const, title: "Mark by hand", onPress: () => (setPanel(null), byHand()), testID: "by-hand" }] : []),
             ...(may && (run || over) ? [{ icon: "star" as const, title: "Everyone was on time", sub: "Nobody counts as late", onPress: () => setPanel("onTime") }] : []),
             { icon: "share" as const, title: "Share the list", sub: "As a file for Excel or Sheets", onPress: () => (setPanel(null), quietly(async () => void (await shareCsvFile(await sessionCalls.csv(s.id))))) },
             ...(may && !over ? [{ icon: "pen" as const, title: "Change", sub: "Day, time, place, note", onPress: () => (setPanel(null), open(`/admin/sessions/edit?id=${s.id}`)) }] : []),
@@ -344,7 +333,7 @@ const writeTo = (rows: RosterRow[], s: SessionPage["session"]) => open(`/admin/m
 
 function groupTitle(d: SessionPage, r: RosterRow, over: boolean, phase: Phase): string {
   const l = d.leaving?.[r.studentId];
-  if (phase === "before" || phase === "cancelled") return r.state === "leave" ? "On leave" : r.onlineHeld ? "Online" : "Expected";
+  if (phase === "before" || phase === "cancelled") return r.state === "leave" ? "On leave" : r.onlineHeld ? "Online" : `Expected, ${d.roster.filter((x) => x.state !== "leave" && !x.onlineHeld).length}`;
   const g = groupsOf(r, l)[0];
   if (g === "left") return l?.decision ? "Came" : "Left early";
   if (g === "missing") return over ? "Did not come" : "Not in yet";

@@ -15,6 +15,7 @@ import { queryClient } from "@/api/queries";
 import { readAdminVisits, readVisitCase } from "@/clinic/requests";
 import * as safe from "@/clinic/safe";
 import { visitKeys } from "@/clinic/visit-upload";
+import { toast } from "@/lib/toast";
 import { readToday, todayQuery, type CardOf } from "@/next/api/today";
 import { casesOf } from "@/next/clinic/logic";
 import { casesNow, opdFace, type OpdThing } from "@/next/day/logic";
@@ -57,10 +58,25 @@ describe("the student", () => {
     mockParams = { day: "a1" };
     mockData = { v: 1, ready: true, cohortId: "c", maxBytes: 1, visits: [server({ state: "to_send", noCase: undefined, canNoCase: true, cases: null })] };
     mockPost.mockResolvedValue(server({ noCase: { note: null } }));
+    const said = jest.spyOn(toast, "show");
     const r = await show(<NoCasePage />);
     await act(async () => void fireEvent.press(await r.findByTestId("no-case-send")));
     expect(mockPost).toHaveBeenCalledWith("/clinic/opd/visits/a1/no-case", {});
     expect(mockBack).toHaveBeenCalled();
+    // The day itself shows it: no second line that says the same.
+    expect(said).not.toHaveBeenCalled();
+    said.mockRestore();
+    await r.unmount();
+  });
+  it("an answer the app can not read is still said in words", async () => {
+    mockParams = { day: "a1" };
+    mockData = { v: 1, ready: true, cohortId: "c", maxBytes: 1, visits: [server({ state: "to_send", noCase: undefined, canNoCase: true, cases: null })] };
+    mockPost.mockResolvedValue({});
+    const said = jest.spyOn(toast, "show");
+    const r = await show(<NoCasePage />);
+    await act(async () => void fireEvent.press(await r.findByTestId("no-case-send")));
+    expect(said).toHaveBeenCalledWith("Sent. Kavya checks it", undefined);
+    said.mockRestore();
     await r.unmount();
   });
   it("a day it is not for offers no Send", async () => {

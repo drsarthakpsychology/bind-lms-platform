@@ -4,12 +4,12 @@ import { View } from "react-native";
 import { config } from "@/lib/config";
 import type * as S from "../api/students";
 import { useCanWrite, useStudent, useStudentLearning } from "../api/students";
-import { Badge, Card, dayWords, Empty, Facts, Group, Load, Quiet, Row, Screen, T, todayIn, useLook } from "../kit";
+import { Badge, Card, dayWords, Empty, Group, Load, Quiet, Row, Screen, T, todayIn, Under, useLook } from "../kit";
 import { ago, firstOf, many } from "./logic";
 import { LookOnly, remind, Some, studentAt, useId } from "./parts";
 import { at, clock } from "./time";
 
-/** S5. How the learning goes: where they stopped, what is owed, the last things they did. */
+/** S5. How the learning goes: the lecture they stopped in stands first, then what is owed. The rest is under More. */
 export default function LearningPage() {
   const id = useId();
   const who = useStudent(id).data;
@@ -27,36 +27,33 @@ export default function LearningPage() {
             <Empty title="They have not opened a lecture yet.">{`When ${first} starts, you see here how far they are.`}</Empty>
           ) : (
             <>
-              {x.stopped ? (
-                <Card gap={3}>
-                  <T v="small">Stopped at</T>
-                  <T v="h2">{x.stopped.title}</T>
-                  <Facts items={[{ icon: "clock", text: `Minute ${x.stopped.minute}` }]} />
-                </Card>
-              ) : null}
-              {x.tasks ? <Tasks d={x.tasks} may={may} onRemind={() => remind([id], "tasks", first)} first={first} /> : null}
-              <Days days={x.days} />
               <Group title="Lectures">
                 <Some items={sortLectures(x.lectures)} word={(n) => `Show all ${n} lectures`}>
                   {(l) => <Row key={l.id} icon={l.state === "done" ? "check" : "play"} tone={l.state === "done" ? "good" : l.state === "new" ? "soft" : undefined} title={l.title} sub={l.words} to={`/admin/lecture/${l.id}`} />}
                 </Some>
               </Group>
-              {x.doubts.length ? (
-                <Group title="Doubts and concerns they wrote">
-                  <Some items={x.doubts} word={(n) => `Show all ${n}`}>
-                    {(b) => <Row key={b.id} icon="help" title={b.title} sub={b.words} to={config.apiMode === "mock" ? "/admin/messages" : `/admin/conversation/${b.id}?one=1`} />}
-                  </Some>
-                </Group>
+              {x.tasks ? <Tasks d={x.tasks} may={may} onRemind={() => remind([id], "tasks", first)} first={first} /> : null}
+              <Days days={x.days} />
+              {x.doubts.length || x.mixes.length || x.tests.length || x.recent.length ? (
+                <Under sub="Doubts, tests, the last things they did" gap={12} testID="learning-more">
+                  {x.doubts.length ? (
+                    <Group title="Doubts and concerns they wrote">
+                      <Some items={x.doubts} word={(n) => `Show all ${n}`}>
+                        {(b) => <Row key={b.id} icon="help" title={b.title} sub={b.words} to={config.apiMode === "mock" ? "/admin/messages" : `/admin/conversation/${b.id}?one=1`} />}
+                      </Some>
+                    </Group>
+                  ) : null}
+                  {x.mixes.length || x.tests.length ? (
+                    <Group title="Tests and what they mix up">
+                      {x.tests.map((t) => (
+                        <Row key={t.title} icon="paper" title={t.title} sub={t.words} />
+                      ))}
+                      {x.mixes.length ? <Row icon="brain" title="Often mixed up" sub={x.mixes.join(". ")} /> : null}
+                    </Group>
+                  ) : null}
+                  {x.recent.length ? <Recent items={x.recent} /> : null}
+                </Under>
               ) : null}
-              {x.mixes.length || x.tests.length ? (
-                <Group title="Tests and what they mix up">
-                  {x.tests.map((t) => (
-                    <Row key={t.title} icon="paper" title={t.title} sub={t.words} />
-                  ))}
-                  {x.mixes.length ? <Row icon="brain" title="Often mixed up" sub={x.mixes.join(". ")} /> : null}
-                </Group>
-              ) : null}
-              {x.recent.length ? <Recent items={x.recent} /> : null}
             </>
           )
         }
@@ -73,7 +70,7 @@ function Tasks({ d, may, onRemind, first }: { d: NonNullable<S.Learning["tasks"]
   return (
     <Group title={`Sent ${d.sent} of ${d.total} tasks they must do`}>
       <Some items={[...due, ...rest]} word={(n) => `Show all ${n} tasks`}>
-        {(t) => <Row key={t.id} icon="pen" tone={t.due ? "careful" : undefined} title={t.title} sub={t.words} more={t.due ? <Badge tone="careful">Not sent</Badge> : undefined} to={t.to ?? undefined} />}
+        {(t) => <Row key={t.id} icon="pen" tone={t.due ? "careful" : undefined} title={t.title} sub={t.words} more={t.due && !/not sent/i.test(t.words) ? <Badge tone="careful">Not sent</Badge> : undefined} to={t.to ?? undefined} />}
       </Some>
       {due.length && may ? (
         <Quiet icon="bell" onPress={onRemind} testID="task-remind">

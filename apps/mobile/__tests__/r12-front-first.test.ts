@@ -34,7 +34,10 @@ afterEach(() => {
 describe("coming back to the front", () => {
   it("knows what the screen in front reads", () => {
     expect(frontKeys("/course/c1")).toEqual([["course", "c1"]]);
-    expect(frontKeys("/home")).toEqual([["home"]]);
+    expect(frontKeys("/home")).toEqual(expect.arrayContaining([["home"], ["clinic"], ["next", "my-today"], ["next", "my-opd-day"], ["next", "reflections"]]));
+    expect(frontKeys("/lo/home")).toEqual([["home"]]);
+    expect(frontKeys("/admin/home")).toEqual([["next", "today"]]);
+    expect(frontKeys("/admin/messages")).toEqual([["next", "conversations", "list"]]);
     expect(frontKeys("/admin/students")).toEqual(expect.arrayContaining([["admin", "students3"]]));
   });
 

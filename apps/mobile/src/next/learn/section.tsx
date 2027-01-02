@@ -3,13 +3,13 @@ import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import * as React from "react";
 import { View, type ScrollView } from "react-native";
 
-import type { Card as Recall, Mcq, SectionContent } from "@/api/contract";
+import type { Card as Recall, Mcq, ModuleDetail, SectionContent } from "@/api/contract";
 import { useMarks } from "@/api/learn";
 import { keys, useModule, useSection } from "@/api/queries";
 import { haptic } from "@/lib/haptics";
 import { useQuietFeel } from "@/lib/quiet";
 import { has, useLines } from "@/next/api/learn";
-import { Badge, Beside, BlueCard, Button, Burst, Card, Field, forgetField, Group, leaveTo, Load, open, Panel, Press, Quiet, Round, Row, say, Screen, T, useLook } from "@/next/kit";
+import { Badge, BlueCard, Button, Burst, Card, Dots, Field, forgetField, Group, leaveTo, Load, open, Panel, Quiet, Row, say, Screen, T } from "@/next/kit";
 import { studyKey } from "@/screens/doubts/place";
 import { plainText } from "@/study/inline";
 import { saveMark } from "@/study/marks";
@@ -19,7 +19,7 @@ import { Question } from "./answers";
 import { AskHere } from "./ask-here";
 import { Blocks } from "./blocks";
 import { Num } from "./num";
-import { Read, Reader, SizePanel } from "./reading";
+import { Marking, Read, Reader, SizePanel } from "./reading";
 import { enc } from "./words";
 
 /** Questions to say aloud, then look. */
@@ -109,7 +109,6 @@ export function Section() {
 }
 
 function Reading({ moduleId, sectionId }: { moduleId: string; sectionId: string }) {
-  const { c } = useLook();
   const qc = useQueryClient();
   const navigation = useNavigation();
   // Some pieces have a line to drag: on iPhone the page goes back only from its edge.
@@ -143,8 +142,14 @@ function Reading({ moduleId, sectionId }: { moduleId: string; sectionId: string 
   const go = (to: string) => router.replace(to);
 
   const finish = async () => {
-    await saveLearn(qc, (st, today) => withSectionDone(st, moduleId, sectionId, today, (Date.now() - started.current) / 1000));
+    let day: string | null = null;
+    await saveLearn(qc, (st, today) => {
+      day = today;
+      return withSectionDone(st, moduleId, sectionId, today, (Date.now() - started.current) / 1000);
+    });
     setFinished(true);
+    // The list of sections knows it at once, also without internet.
+    if (day) qc.setQueryData<ModuleDetail>(keys.module(moduleId), (m) => (m ? { ...m, sections: m.sections.map((x) => (x.id === sectionId ? { ...x, doneOn: x.doneOn ?? day } : x)) } : m));
     void qc.invalidateQueries({ queryKey: keys.module(moduleId) });
     void qc.invalidateQueries({ queryKey: keys.study });
     void qc.invalidateQueries({ queryKey: keys.home });
@@ -165,35 +170,21 @@ function Reading({ moduleId, sectionId }: { moduleId: string; sectionId: string 
         over={s ? s.moduleTitle : undefined}
         under={s ? `${s.section.num}${total ? `, one of ${total}` : ""}. ${Math.max(1, Math.round(s.section.words / 180))} min` : undefined}
         back={`/study/${enc(moduleId)}`}
-        side={<Round icon="star" label={kept ? "Take out of Saved" : "Save this section"} dot={kept} onPress={() => void keep()} testID="section-save" />}
+        side={
+          <Dots
+            testID="section-more"
+            items={[
+              has("lines") ? { icon: "pen", title: marking ? "Stop the highlighter" : "Highlighter", sub: saved ? `${saved} kept` : undefined, onPress: () => setMarking((m) => !m), testID: "section-marker" } : null,
+              { icon: "star", title: kept ? "Take out of Saved" : "Save this section", onPress: () => void keep(), testID: "section-save" },
+              { icon: "list", title: "All sections", onPress: () => setPanel("list"), testID: "section-sections" },
+              { icon: "settings", title: "Text size", onPress: () => setPanel("size"), testID: "section-size" },
+            ]}
+          />
+        }
         testID="section"
         scrollRef={scroll}
-        strip={
-          marking ? (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: c.hi, borderRadius: 8, paddingLeft: 14, minHeight: 52 }}>
-              <T v="bold" flex>
-                Press a line to keep it
-              </T>
-              <Press onPress={() => setMarking(false)} label="Done with the highlighter" style={{ minHeight: 52, justifyContent: "center", paddingHorizontal: 18 }}>
-                <T v="bold">Done</T>
-              </Press>
-            </View>
-          ) : undefined
-        }
+        strip={marking ? <Marking onDone={() => setMarking(false)} /> : undefined}
       >
-        <Beside min={5} style={{ marginBottom: 6 }}>
-          {has("lines") ? (
-            <Quiet tall icon="pen" onPress={() => setMarking((m) => !m)} testID="section-marker">
-              {marking ? "Highlighter is on" : saved ? `${saved} kept` : "Highlighter"}
-            </Quiet>
-          ) : null}
-          <Quiet tall icon="settings" onPress={() => setPanel("size")}>
-            Text size
-          </Quiet>
-          <Quiet tall icon="list" onPress={() => setPanel("list")}>
-            Sections
-          </Quiet>
-        </Beside>
         <Load q={q} skeleton="text" what="this section">
           {(d) => (
             <Reader path={path} title={d.section.title} means={d.words} links={links} marking={marking}>

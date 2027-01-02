@@ -17,10 +17,10 @@ import { AskPage } from "@/next/learn/ask-page";
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
 const show = (page: React.ReactElement) => render(<SafeAreaProvider initialMetrics={metrics}>{page}</SafeAreaProvider>);
 
-test("Write to Kavya is private from the start; a doubt is for the batch", async () => {
+test("Message Kavya is private from the start; a doubt is for the batch", async () => {
   mockParams = { to: "kavya" };
   const mine = await show(<AskPage />);
-  expect(mine.getByText("Write to Kavya")).toBeTruthy();
+  expect(mine.getByText("Message Kavya")).toBeTruthy();
   expect(mine.getByText("Your batch does not see it.")).toBeTruthy();
   await mine.unmount();
   mockParams = {};

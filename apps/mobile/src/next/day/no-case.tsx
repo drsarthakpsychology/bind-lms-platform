@@ -25,7 +25,8 @@ export function NoCasePage() {
       forgetField(keep);
       if (done) queryClient.setQueryData<ClinicMyVisitCases>(visitKeys.mine, (old) => (old ? { ...old, visits: old.visits.map((x) => (x.assignmentId === done.assignmentId ? done : x)) } : old));
       changed("papers.send");
-      say("Sent. Kavya checks it");
+      // The day says it itself as soon as the answer is here.
+      if (!done) say("Sent. Kavya checks it");
       goBack("/home");
       return true;
     } catch (e) {

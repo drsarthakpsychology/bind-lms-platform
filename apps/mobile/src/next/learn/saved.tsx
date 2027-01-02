@@ -123,7 +123,7 @@ function Lines({ list: all, loading }: { list: SavedLine[]; loading: boolean }) 
   if (!list.length)
     return (
       <Empty title="No lines yet" button="Open the subjects" onPress={() => open("/subjects")}>
-        Take the highlighter in a section or a note and press a line.
+        In a section or a note press the three dots, then Highlighter, then a line.
       </Empty>
     );
   // Lines of one page stand together, the page opened last first.

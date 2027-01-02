@@ -47,7 +47,7 @@ export function StudentActionRail({ id, email, name, mobile = null, canWrite, cl
           <Phone aria-hidden /> Call
         </a>
       ) : null}
-      <Link href={`/admin/emails?folder=notify&to=${encodeURIComponent(email)}`} className={cn(to ? btn.ink : btn.primary, "flex-1 sm:min-w-36 sm:flex-none")}>
+      <Link href={`/admin/emails?folder=notify&to=${encodeURIComponent(email)}`} className={cn(to ? btn.quiet : btn.primary, "flex-1 sm:min-w-36 sm:flex-none")}>
         <MessageSquare aria-hidden /> Message
       </Link>
       <MoreMenu

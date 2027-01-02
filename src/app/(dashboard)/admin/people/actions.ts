@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { ASK_EMAIL, phoneOnly } from "@/lib/people/phone-only";
+import { ASK_EMAIL, phoneOnly, phoneOnlyEmail } from "@/lib/people/phone-only";
 import { isRobotEmail } from "@/lib/people/hidden";
 import { escapeLike } from "@/lib/auth/master-login";
 import { appUrl as liveAppUrl } from "@/lib/app-url";
@@ -14,6 +14,12 @@ import { audit } from "@/lib/auth/audit";
 import { PERSONAL_LIMITS } from "@/lib/email/personal-plan";
 import { sendPersonalEmails, sendWaitingPersonal, type PersonalReport } from "@/lib/email/personal";
 import { checkSendBody, type DesignedInput } from "@/lib/email/designed-html";
+import { CAME_FROM, CRM_SQL_NEEDED, LOST_REASONS, STEPS, crmWord, type PersonAddBody, type PersonCrmBody } from "@/lib/app-api/contract-crm";
+import { removePerson } from "@/lib/crm/remove-person";
+import { STAGE_OF_STEP } from "@/lib/crm/stages";
+import { waDigits } from "@/lib/phone";
+import { tidyPhone } from "@/lib/front/call-request";
+import { stripMarkup } from "@/lib/sanitize";
 import { isEnrolFilter, isEnrolled, keepEnrol, type EnrolFilter } from "@/lib/crm/enrolment";
 
 type Result = { error: string | null };
@@ -33,10 +39,133 @@ export async function setStage(email: string, stage: string): Promise<Result> {
   if (!isStage(stage)) return { error: "Unknown stage." };
   const admin = createAdminClient();
   const e = clean(email);
-  const { error } = await admin.from("crm_contacts").upsert({ email: e, stage, updated_at: new Date().toISOString() }, { onConflict: "email" });
-  if (error) return { error: "Couldn't save the stage." };
+  const lost = stage === "not_interested" || stage === "no_reply";
+  const had = await admin.from("crm_contacts").select("stage").eq("email", e).maybeSingle();
+  if (had.error) return { error: "Couldn't save the stage." };
+  const was = (had.data as { stage?: string } | null)?.stage;
+  // An installed app sends the step back with every save, and knows a visit only as a talk: nothing moved, nothing to write.
+  if (was === stage || (was === "visit" && stage === "call_done")) return ok(e);
+  // Lost takes the next day away, as in changePerson.
+  const { error } = await admin.from("crm_contacts").upsert({ email: e, stage, updated_at: new Date().toISOString(), ...(lost ? { next_follow_up_at: null } : {}) }, { onConflict: "email" });
+  if (error) return { error: crmStepMissing(error) ? CRM_SQL_NEEDED : "Couldn't save the stage." };
+  // When they were lost counts for the week. Without the database step there is no place for it, and the stage stands.
+  await admin.from("crm_contacts").upsert({ email: e, lost_at: lost ? new Date().toISOString() : null, lost_reason: stage === "no_reply" ? "no_answer" : null }, { onConflict: "email" });
   await admin.from("crm_activities").insert({ email: e, kind: "stage", body: `Moved to ${STAGE_LABEL[stage]}`, created_by: admin0.id });
   return ok(e);
+}
+
+/** The database refused because 2027_01_02_crm.sql is not in: a column that is not there, or a stage it does not know. */
+const crmStepMissing = (e: { message: string }): boolean => /came_from|lost_reason|lost_at|crm_contacts_stage_check/i.test(e.message);
+
+const day = /^\d{4}-\d{2}-\d{2}$/;
+const ids = <T extends string>(list: readonly { id: T }[]) => z.enum(list.map((x) => x.id) as [T, ...T[]]);
+const nextDay = z.union([z.string().regex(day), z.null()]);
+const changeShape = z.object({
+  step: z.enum(["new", "talked", "visit", "price", "lost"]).optional(),
+  reason: ids(LOST_REASONS).optional(),
+  from: ids(CAME_FROM).optional(),
+  next: nextDay.optional(),
+  note: z.string().max(2000).optional(),
+  call: z.enum(["talked", "no_answer"]).optional(),
+});
+/** Lost already: a reason added later does not make it a new loss of this week. */
+const LOST_STAGES = new Set(["not_interested", "no_reply"]);
+const morning = (d: string) => new Date(`${d}T09:00:00+05:30`).toISOString();
+
+/**
+ * One change to somebody who wants to join: the step, the next day, where they came from, a note, how the call went.
+ * Only what is given changes. Lost takes the next day away. Writes the contact first, so a failure leaves no half line
+ * in the history. Super Admin only.
+ */
+export async function changePerson(email: string, input: PersonCrmBody): Promise<Result & { missingStep?: boolean }> {
+  const me = await requireSuperAdmin();
+  if (!me) return { error: "Not authorized." };
+  const parsed = changeShape.safeParse(input);
+  if (!parsed.success) return { error: "That could not be read. Nothing was changed." };
+  const b = parsed.data;
+  const note = (b.note ?? "").trim();
+  if (b.reason && b.step !== "lost") return { error: "A reason belongs to Lost." };
+  if (!b.step && !b.from && b.next === undefined && !note && !b.call) return { error: "Nothing to save." };
+  const e = clean(email);
+  const admin = createAdminClient();
+  const had = await admin.from("crm_contacts").select("stage").eq("email", e).maybeSingle();
+  if (had.error) return { error: "Couldn't save that. Nothing was changed." };
+  const was = String((had.data as { stage?: string } | null)?.stage ?? "new");
+  // A talk moves somebody who was only new, or given up, one step on. Nobody moves back by a call.
+  const talkedNow = b.call === "talked" && !b.step && ["new", "contacted", "no_reply", "not_interested"].includes(was);
+  const stage = b.step ? STAGE_OF_STEP[b.step] : talkedNow ? "call_done" : undefined;
+  const now = new Date().toISOString();
+  const next = b.next !== undefined ? b.next : b.step === "lost" ? null : undefined;
+  const base = { email: e, updated_at: now, ...(stage ? { stage } : {}), ...(next !== undefined ? { next_follow_up_at: next ? morning(next) : null } : {}) };
+  const extra = { ...(b.from ? { came_from: b.from } : {}), ...(stage ? { lost_reason: b.step === "lost" ? (b.reason ?? null) : null, ...(b.step !== "lost" ? { lost_at: null } : LOST_STAGES.has(was) ? {} : { lost_at: now }) } : {}) };
+  let saved = await admin.from("crm_contacts").upsert({ ...base, ...extra }, { onConflict: "email" });
+  // Before the database step: everything the old columns can hold is saved. The reason stands in the history line.
+  if (saved.error && crmStepMissing(saved.error) && !b.from && b.step !== "visit") saved = await admin.from("crm_contacts").upsert(base, { onConflict: "email" });
+  if (saved.error) return crmStepMissing(saved.error) ? { error: CRM_SQL_NEEDED, missingStep: true } : { error: "Couldn't save that. Nothing was changed." };
+
+  const lines: { kind: string; body: string }[] = [];
+  if (b.call) lines.push({ kind: "call", body: [b.call === "talked" ? "Talked" : "No answer", note].filter(Boolean).join(". ") });
+  else if (note) lines.push({ kind: "note", body: note });
+  if (b.step && (stage !== was || b.reason)) lines.push({ kind: "stage", body: `Moved to ${crmWord(STEPS, b.step)}${b.reason ? `: ${crmWord(LOST_REASONS, b.reason)}` : ""}` });
+  if (lines.length) {
+    const act = await admin.from("crm_activities").insert(lines.map((l) => ({ email: e, ...l, created_by: me.id })));
+    if (act.error) {
+      ok(e);
+      return { error: note ? "Saved, but the note was not. Write it again." : "Saved, but it is missing in the history." };
+    }
+  }
+  return ok(e);
+}
+
+const addShape = z.object({
+  name: z.string().trim().min(1).max(160),
+  phone: z.string().trim().max(40).optional().default(""),
+  email: z.string().trim().max(200).optional().default(""),
+  from: ids(CAME_FROM),
+  next: nextDay.optional(),
+  note: z.string().max(2000).optional().default(""),
+});
+
+/** Somebody who did not fill a form: a WhatsApp message, a college, a friend. The same number or email is never added twice. */
+export async function addPerson(input: PersonAddBody): Promise<AddEmailResult> {
+  const me = await requireSuperAdmin();
+  if (!me) return { error: "Not authorized." };
+  const parsed = addShape.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.path[0] === "name" ? "Write the name." : "That could not be read. Nothing was saved." };
+  const b = parsed.data;
+  const phone = b.phone ? tidyPhone(b.phone) : null;
+  if (b.phone && !phone) return { error: "Check the mobile number." };
+  const mail = b.email ? emailShape.safeParse(b.email) : null;
+  if (mail && (!mail.success || phoneOnly(mail.data) || isRobotEmail(mail.data))) return { error: "Check the email address." };
+  if (!phone && !mail) return { error: "Write a mobile number or an email." };
+  const admin = createAdminClient();
+  const people = await loadPeople(admin).catch(() => null);
+  if (!people) return { error: "The list could not be read, so nothing was saved. Try again." };
+  const e = mail?.success ? mail.data : phoneOnlyEmail(phone!);
+  const same = people.find((p) => p.email === e || (phone && waDigits(p.phone) === waDigits(phone)));
+  if (same) return { error: `${same.name} is in the list already.`, taken: true, openKey: same.key };
+  const now = new Date().toISOString();
+  const name = stripMarkup(b.name);
+  // The same moment in both rows: added by hand is not "nobody has answered".
+  const row = await admin.from("enquiries").insert({ name, email: e, phone, status: "other", message: null, source: crmWord(CAME_FROM, b.from), created_at: now });
+  if (row.error) return { error: "Couldn't save that. Try again." };
+  const contact = await admin.from("crm_contacts").upsert({ email: e, updated_at: now, next_follow_up_at: b.next ? morning(b.next) : null }, { onConflict: "email" });
+  const note = stripMarkup(b.note).trim();
+  const act = note ? await admin.from("crm_activities").insert({ email: e, kind: "note", body: note, created_by: me.id }) : { error: null };
+  ok(e);
+  if (contact.error || act.error) return { error: `${name} is saved, but the ${contact.error ? "next day" : "note"} is not. Open them and add it.`, key: personKey(e) };
+  return { error: null, key: personKey(e) };
+}
+
+/** Deletes somebody who only asked, with every note. A student or a payment is never deleted here. */
+export async function deletePerson(email: string): Promise<Result> {
+  const me = await requireSuperAdmin();
+  if (!me) return { error: "Not authorized." };
+  const admin = createAdminClient();
+  const r = await removePerson(admin, clean(email));
+  if (r.error) return r;
+  await audit(admin, { action: "pipeline.deleted", targetType: "crm", targetId: null, details: {}, actor: me }).catch(() => {});
+  return ok(email);
 }
 
 /** Set (or clear, with an empty date) the next follow-up. */
@@ -49,7 +178,7 @@ export async function setFollowUp(email: string, date: string): Promise<Result> 
   return ok(email);
 }
 
-/** Log a call, WhatsApp, meeting or note. Contacting someone new moves them to "Contacted". */
+/** Log a call, WhatsApp, meeting or note. A call or a meeting moves somebody new to "Contacted". */
 export async function logActivity(email: string, kind: string, body: string): Promise<Result> {
   const me = await requireSuperAdmin();
   if (!me) return { error: "Not authorized." };
@@ -59,7 +188,8 @@ export async function logActivity(email: string, kind: string, body: string): Pr
   const e = clean(email);
   const { error } = await admin.from("crm_activities").insert({ email: e, kind, body: text || null, created_by: me.id });
   if (error) return { error: "Couldn't save that." };
-  if (kind !== "note") {
+  // A message that was opened or sent is not a talk yet: only a call or a meeting moves them on.
+  if (kind === "call" || kind === "meeting") {
     const { data: c } = await admin.from("crm_contacts").select("stage").eq("email", e).maybeSingle();
     if (!c || c.stage === "new") {
       await admin.from("crm_contacts").upsert({ email: e, stage: "contacted", updated_at: new Date().toISOString() }, { onConflict: "email" });

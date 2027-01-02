@@ -7,7 +7,7 @@ import { addDays, todayIST } from "@/clinic/logic";
 import { journal, journalOpen } from "@/journal/store";
 import { useSunday, can } from "@/next/api/me";
 import { useUpdateNotice } from "@/next/frame/update";
-import { Beside, BlueCard, ErrorBox, Group, Notice, open, Round, Row, Screen, Skeleton, Stack, Waiting, type Fact } from "@/next/kit";
+import { Beside, BlueCard, ErrorBox, Group, Notice, open, Round, Row, Screen, Skeleton, Stack, Under, Waiting, type Fact } from "@/next/kit";
 import { MyFace } from "./character";
 import { letterLine, roadTitle } from "./journey";
 import { Door } from "./parts";
@@ -46,6 +46,7 @@ export function MePage() {
         road.certificate ? { icon: "certificate", text: `Certificate of ${dayMonth(road.certificate.issuedAt)}` } : owed ? { icon: "pen", text: owed.late ? `${owed.title}, late` : owed.title } : null,
       ]
     : [];
+  const letters = <Row icon="paper" title="Letters" sub={ask ? `${KIND_TITLE[ask.kind]}: ${ask.status === "declined" ? "not this time. See why" : stateWords(ask).word.toLowerCase()}` : "Ask for a letter or a copy of your data"} to="/requests" testID="me-requests" />;
   // The note is for the weekend and the start of the week. Later it is a row like the others.
   const fresh = sunday ? sunday.to >= addDays(todayIST(), -2) : false;
 
@@ -54,7 +55,7 @@ export function MePage() {
       <Screen title="Me" under={`You start on ${dayMonth(me?.startsOn)}`} onRefresh={() => again()} testID="me">
         {update}
         <Who me={me} />
-        <Row icon="help" title="Help" sub="Write to Kavya, or find an answer" to="/help" testID="me-help" />
+        <Row icon="help" title="Help" sub="Message Kavya, or find an answer" to="/help" testID="me-help" />
         <Row icon="heart" title="Care" sub="Breathe, or check how you are" to="/care" testID="me-care" />
       </Screen>
     );
@@ -90,12 +91,15 @@ export function MePage() {
       <Group title="From VIBHA">
         {showCerts ? <Row icon="certificate" title="Certificates and badges" sub={certs || badges ? [certs ? many(certs, "certificate") : null, badges ? many(badges, "badge") : null].filter(Boolean).join(", ") : "The first one comes sooner than you think"} to="/certificates" testID="me-certificates" /> : null}
         <Row icon="list" title="My record" sub={stamps ? `${many(stamps.hours.opd, "hour")} of OPD, ${many(stamps.sessions, "session")}` : "Cases, sessions and tests on one page"} to="/record" testID="me-record" />
-        <Row icon="paper" title="Letters" sub={ask ? `${KIND_TITLE[ask.kind]}: ${ask.status === "declined" ? "not this time. See why" : stateWords(ask).word.toLowerCase()}` : "Ask for a letter or a copy of your data"} to="/requests" testID="me-requests" />
-        <Row icon="star" title="Saved" sub="Everything you kept" to="/saved" testID="me-saved" />
+        {ask ? letters : null}
+        <Under sub={["Letters", "Saved", sunday && !fresh ? "The Sunday note" : null].filter((x) => x && !(ask && x === "Letters")).join(", ")} testID="me-more">
+          {ask ? null : letters}
+        <Row icon="star" title="Saved" to="/saved" testID="me-saved" />
         {words?.mine || (words?.open && !words.ask) ? <Row icon="message" title="My words about VIBHA" sub={words.mine ? (words.mine.shown ? "On the website" : "Read it, change it, take it back") : "Three questions, when you like"} to="/my-words" testID="me-words" /> : null}
         {sunday && !fresh ? <Row icon="mail" title="The Sunday note" sub={`Up to ${dayMonth(sunday.to)}`} to="/sunday" testID="me-sunday" /> : null}
+        </Under>
       </Group>
-      <Row icon="help" title="Help" sub="Write to Kavya, book a call, find an answer" to="/help" testID="me-help" />
+      <Row icon="help" title="Help" sub="Message Kavya, book a call, find an answer" to="/help" testID="me-help" />
     </Screen>
   );
 }

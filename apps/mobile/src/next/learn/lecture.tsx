@@ -8,7 +8,7 @@ import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area
 import type { Assignment, CompleteLectureResult, LectureDetail } from "@/api/contract";
 import { messageOf } from "@/api/errors";
 import { outbox } from "@/api/outbox";
-import { useLecture } from "@/api/queries";
+import { keys, useLecture } from "@/api/queries";
 import { api } from "@/auth";
 import { config } from "@/lib/config";
 import { useFullScreen } from "@/lecture/fullscreen";
@@ -26,6 +26,8 @@ import { StillCard, useStillWatching } from "./still-watching";
 import { enc, minutes } from "./words";
 
 const BLACK = "#000000";
+/** From here on a lecture may be over. Whether it counts as watched, only the server says. */
+const NEAR_END = 0.9;
 
 /** What a lecture asks to send, with its time. The deadline is the only marked thing on the page. */
 export function TaskRow({ a, needed }: { a: Assignment; needed?: boolean }) {
@@ -122,14 +124,22 @@ export function Lecture() {
 
   const sent = React.useRef(0);
   const last = React.useRef({ t: 0, d: 0 });
+  const over = React.useRef(false);
+  React.useEffect(() => {
+    over.current = !!l?.progress.completed || done === id;
+  });
   const save = React.useCallback(
-    (t: number, d: number) => {
+    async (t: number, d: number): Promise<void> => {
       // Nothing moved since the last save: this phone may be the idle one, and another device further on.
       if (!d || t <= 0 || t === sent.current) return;
       sent.current = t;
-      void outbox.add({ kind: "progress", payload: { lessonId: id, watched: Math.floor(t), duration: Math.floor(d), at: Date.now() } });
+      await outbox.add({ kind: "progress", payload: { lessonId: id, watched: Math.floor(t), duration: Math.floor(d), at: Date.now() } });
+      if (over.current || t < d * NEAR_END) return;
+      // Near the end: once the place is saved, ask the server if the lecture is watched now.
+      await outbox.flush();
+      await qc.invalidateQueries({ queryKey: keys.lecture(id) });
     },
-    [id],
+    [id, qc],
   );
   const { tick } = still;
   const onTime = React.useCallback(
@@ -137,8 +147,8 @@ export function Lecture() {
       // While it asks "Still watching?" nothing is counted.
       if (!tick(t, d, playing)) return;
       last.current = { t, d };
-      if (playing && Math.abs(t - sent.current) >= config.progressPingMs / 1000) save(t, d);
-      if (!playing && t !== sent.current) save(t, d);
+      if (playing && Math.abs(t - sent.current) >= config.progressPingMs / 1000) void save(t, d);
+      if (!playing && t !== sent.current) void save(t, d);
     },
     [save, tick],
   );
@@ -146,15 +156,18 @@ export function Lecture() {
   useFocusEffect(React.useCallback(() => () => control.current?.pause(), []));
   // Closed for repairs, or another page over the whole app: the place is saved first, then it stops and leaves full screen.
   useCovered(() => {
-    save(last.current.t, last.current.d);
+    void save(last.current.t, last.current.d);
     control.current?.pause();
     if (fs.full) fs.toggle();
   });
   React.useEffect(
     () => () => {
-      save(last.current.t, last.current.d);
+      const { t, d } = last.current;
       last.current = { t: 0, d: 0 };
-      changed("lecture.change");
+      // The place goes first, then the lists are fetched again: the other way round they show the old place.
+      void save(t, d)
+        .then(() => outbox.flush())
+        .finally(() => changed("lecture.change"));
     },
     [save],
   );

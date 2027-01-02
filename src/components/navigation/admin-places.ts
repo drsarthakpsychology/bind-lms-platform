@@ -164,6 +164,8 @@ export const ADMIN_PLACES: AdminPlace[] = [
         title: "Admissions",
         tabs: [
           { href: "/admin/people", label: "Enquiries", hint: "People who asked about joining", icon: "radar", keywords: ["people", "people pipeline", "pipeline", "leads", "follow up", "crm", "enquiry", "contacted", "admissions"] },
+          { href: "/admin/people/colleges", label: "Colleges", hint: "Colleges to call, and how far each one is", icon: "bookOpen", keywords: ["college", "colleges", "university", "school", "partner", "agreement", "outreach"] },
+          { href: "/admin/people/week", label: "This week", hint: "New people, talks, paid and colleges in numbers", icon: "chart", keywords: ["numbers", "monday", "funnel", "leads", "paid", "week"] },
           { href: "/admin/requests", label: "Where people stop", hint: "Pages where people get stuck", icon: "activity", keywords: ["requests", "funnel", "drop off"] },
         ],
       },

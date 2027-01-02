@@ -5,7 +5,7 @@ import { useAssignments } from "@/api/learn";
 import { useProgress } from "@/api/queries";
 import { daysBetween, todayIST } from "@/clinic/logic";
 import { can } from "@/next/api/me";
-import { Beside, Button, Card, Facts, Group, Link, Load, open, Panel, Press, Quiet, Row, Screen, T, useLook } from "@/next/kit";
+import { Beside, Button, Card, Facts, Group, Link, Load, open, Panel, Press, Quiet, Row, Screen, T, Under, useLook } from "@/next/kit";
 import { openThings, roadTitle, type OpenThings, type Stop } from "./journey";
 import { badgeWord } from "./badge";
 import { Fig } from "./parts";
@@ -89,6 +89,7 @@ export function JourneyPage() {
                   <Facts items={met.map((m) => ({ icon: "check", tone: "good", text: m.title }))} />
                 </Card>
               ) : null}
+              <Under sub={badges.length || next ? "Hours, what I learned, badges" : "Hours, what I learned"} gap={12} testID="journey-more">
               <Group title="On the way">
                 <Card to="/record" label="My record">
                   <Beside min={5.4}>
@@ -111,6 +112,7 @@ export function JourneyPage() {
                   </Card>
                 </Group>
               ) : null}
+              </Under>
             </>
           );
         }}

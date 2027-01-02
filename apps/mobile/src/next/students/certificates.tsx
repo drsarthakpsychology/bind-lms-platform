@@ -81,7 +81,8 @@ export default function CertificatesPage() {
               icon={a.kind === "letter" ? "mail" : a.kind === "data" ? "download" : "certificate"}
               title={a.name}
               sub={`${a.title}. ${a.words}`}
-              more={<Badge tone={STAGE[a.stage][1]}>{STAGE[a.stage][0]}</Badge>}
+              // "Asked" is what every one of them is, until he begins.
+              more={a.stage === "asked" ? undefined : <Badge tone={STAGE[a.stage][1]}>{STAGE[a.stage][0]}</Badge>}
               onPress={a.kind === "letter" ? undefined : () => setAsk(a)}
               to={a.kind === "letter" ? `/admin/certificates/letter/${encodeURIComponent(a.id)}` : undefined}
               testID={`ask-${a.id}`}
@@ -138,19 +139,21 @@ export default function CertificatesPage() {
         <ChoiceWrap items={SHOWS} on={show} onPick={(s) => (setShow(s as Show), setPanel(null))} />
       </Panel>
       <MenuPanel open={panel === "dots"} onClose={() => setPanel(null)} title="Certificates and letters" items={[{ icon: "settings", title: "Kinds and signatures", sub: "What can be given, and who signs", run: () => open("/admin/certificates/setup") }]} />
-      <AskPanel a={ask} may={may} onClose={() => setAsk(null)} />
+      <AskPanel a={ask} given={d?.given ?? []} may={may} onClose={() => setAsk(null)} />
       <GivenPanel g={one} may={may} onClose={() => setOne(null)} />
     </>
   );
 }
 
-function AskPanel({ a, may, onClose }: { a: S.Asked | null; may: boolean; onClose: () => void }) {
+function AskPanel({ a, given, may, onClose }: { a: S.Asked | null; given: S.Given[]; may: boolean; onClose: () => void }) {
   const [last, setLast] = React.useState<S.Asked | null>(null);
   const [no, setNo] = React.useState(false);
   if (a && a !== last) setLast(a);
   const x = a ?? last;
   if (!x) return null;
   const next = NEXT(x);
+  // Nothing to print before it is given. One given to nobody's account but under this name may be theirs: the server looks.
+  const give = next?.to === "printed" && !given.some((g) => g.type === "certificate" && g.state !== "draft" && g.state !== "cancelled" && (g.studentId === x.studentId || (!g.studentId && g.name === x.name)));
   const first = firstOf(x.name);
   const go = (to: S.Asked["stage"], word: string) => {
     onClose();
@@ -158,7 +161,7 @@ function AskPanel({ a, may, onClose }: { a: S.Asked | null; may: boolean; onClos
   };
   return (
     <>
-      <Panel open={!!a} onClose={onClose} title={x.name} foot={may && next ? <Button icon={next.icon} onPress={() => go(next.to, next.word)} testID="ask-next">{next.word}</Button> : undefined}>
+      <Panel open={!!a} onClose={onClose} title={x.name} foot={may && give ? <Button icon="certificate" onPress={() => (onClose(), open(`/admin/certificates/give?who=${encodeURIComponent(x.studentId)}`))} testID="ask-give">Give the certificate</Button> : may && next ? <Button icon={next.icon} onPress={() => go(next.to, next.word)} testID="ask-next">{next.word}</Button> : undefined}>
         <T v="lead" tone="soft">{`${x.title}. Asked on ${dayWords(x.day)}.`}</T>
         {x.standing ? <Row icon="clinic" title={x.standing} sub="So far" /> : null}
         {x.address ? <Row icon="map" title="Send it to" sub={x.address} end={<Quiet icon="copy" onPress={() => void Clipboard.setStringAsync(`${x.name}\n${x.address}`).then(() => say("Copied"))}>Copy</Quiet>} /> : null}

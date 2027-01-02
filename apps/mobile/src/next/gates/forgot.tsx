@@ -51,7 +51,7 @@ export function Forgot() {
   );
   if (step === "chat")
     return (
-      <FormPage testID="forgot-page" title="Write to Kavya" lead="The email does not go out right now. Kavya sends you the link himself." onBack={back}>
+      <FormPage testID="forgot-page" title="Message Kavya" lead="The email does not go out right now. Kavya sends you the link himself." onBack={back}>
         <Button icon="message" onPress={chat} testID="forgot-write">
           WhatsApp to Kavya
         </Button>

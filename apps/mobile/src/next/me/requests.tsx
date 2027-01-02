@@ -4,12 +4,13 @@ import { View } from "react-native";
 
 import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
-import { useMe } from "@/api/queries";
+import { useAchievements, useMe } from "@/api/queries";
 import { todayIST } from "@/clinic/logic";
 import { courseEndCalls, openCourseFile, requestFormId, useMyRequests } from "@/course-end/api";
 import { requestBody } from "@/course-end/request-form";
 import { askedLine, KIND_TITLE, stateWords } from "@/course-end/words";
 import { Badge, Button, Card, changed, confirmed, DateField, dayWords, Empty, Facts, Field, forgetField, Group, KeyValue, Load, open as go, Quiet, Row, say, Screen, Stack, StepLine, T } from "@/next/kit";
+import { courseCertificate } from "./journey";
 import { useStepBack } from "./use-back";
 import { dayMonth, REPLIES, whenWas } from "./words";
 
@@ -74,7 +75,7 @@ export function RequestsPage() {
   const busy = (k: W.CourseRequestKind) => now.some((r) => r.kind === k);
   return (
     <Screen title="Letters" back={home} onRefresh={() => q.refetch()} testID="requests">
-      <Load q={q} what="your letters" isEmpty={(d) => !d.ready} empty={<Empty title="This opens soon" button="Write to Kavya" icon="pen" onPress={() => go("/help/message")}>Write to Kavya if you need a letter now.</Empty>}>
+      <Load q={q} what="your letters" isEmpty={(d) => !d.ready} empty={<Empty title="This opens soon" button="Message Kavya" icon="pen" onPress={() => go("/help/message")}>Message Kavya if you need a letter now.</Empty>}>
         {(d) => (
           <>
             {now.map((r) => (
@@ -107,6 +108,8 @@ function Ask({ kind, d }: { kind: W.CourseRequestKind; d: W.MyCourseRequests }) 
   const [f, setF] = React.useState<Form>({ purpose: "", to: "", by: "", about: "", how: null, address: "", phone: d.phone ?? "" });
   const [fault, setFault] = React.useState<Partial<Record<keyof Form | "all", string>>>({});
   const [id] = React.useState(requestFormId);
+  // Already given: what is asked for now is the paper, so nothing is still missing.
+  const printed = !!courseCertificate(useAchievements().data);
   const put = (p: Partial<Form>) => {
     setF((x) => ({ ...x, ...p }));
     setFault({});
@@ -145,7 +148,7 @@ function Ask({ kind, d }: { kind: W.CourseRequestKind; d: W.MyCourseRequests }) 
     }, 700);
     return true;
   };
-  const title = kind === "letter" ? "Ask for a letter" : kind === "certificate" ? "Ask for my certificate" : "A copy of my data";
+  const title = kind === "letter" ? "Ask for a letter" : kind === "certificate" ? (printed ? "Ask for a printed copy" : "Ask for my certificate") : "A copy of my data";
   return (
     <Screen
       title={title}
@@ -185,7 +188,7 @@ function Ask({ kind, d }: { kind: W.CourseRequestKind; d: W.MyCourseRequests }) 
       ) : null}
       {kind === "certificate" && step === 0 ? (
         <Stack gap={16}>
-          <Standing s={d.standing} />
+          {printed ? null : <Standing s={d.standing} />}
           <Group title="How do you want it?">
             <Row icon="pin" title="I collect it" sub="At VIBHA, when it is ready" picked={f.how === "collect"} onPress={() => put({ how: "collect" })} testID="cert-collect" />
             <Row icon="mail" title="Send it by post" sub="To your address" picked={f.how === "post"} onPress={() => put({ how: "post" })} testID="cert-post" />

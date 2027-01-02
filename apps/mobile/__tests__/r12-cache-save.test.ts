@@ -191,3 +191,22 @@ describe("what is never kept on the phone", () => {
     expect(ok(["checkpoint", "m", 1])).toBe(false);
   });
 });
+
+describe("what may stand on the phone", () => {
+  const may = (...queryKey: unknown[]) => Q.persistOptions.dehydrateOptions.shouldDehydrateQuery({ queryKey, state: { status: "success" } });
+  it("the student's own day is kept for a day without internet", () => {
+    for (const k of ["my-today", "my-opd-day", "reflections", "my-words"]) expect([k, may("next", k, "x")]).toEqual([k, true]);
+    expect(may("home")).toBe(true);
+  });
+  it("no admin answer is, also not one of the new pages", () => {
+    for (const k of ["today", "conversations", "student", "crm", "work", "sent", "opd-day", "calendar-link", "a-new-page"]) expect([k, may("next", k, "x")]).toEqual([k, false]);
+    expect(may("admin", "students3")).toBe(false);
+  });
+  it("a copy written before is cleaned when it is read", async () => {
+    const s = memStorage();
+    await s.setItem("k", JSON.stringify(client([row(["next", "today", ""], 1), row(["next", "my-today", "open-question"], 2)])));
+    const keep = (q: { queryKey: readonly unknown[] }) => may(...q.queryKey);
+    const c = await Q.createCachePersister(s, "k", 0, (f) => (f(), () => undefined), keep).restoreClient();
+    expect(c!.clientState.queries.map((q) => q.queryKey)).toEqual([["next", "my-today", "open-question"]]);
+  });
+});

@@ -28,7 +28,10 @@ export function weekMarks(all: readonly AdminSession[]): Record<string, DayMark>
 
 /** The week at a glance: any day, old or coming, shows its short list, and a row opens that day. */
 export function WeekStrip({ d }: { d: TodayData }) {
-  const [day, setDay] = React.useState<string | null>(null);
+  // The day he tapped last stays the day of the strip, also when its list is closed again.
+  const [at, setAt] = React.useState<string | null>(null);
+  const [shown, setShown] = React.useState(false);
+  const day = shown ? at : null;
   const [near, setNear] = React.useState(() => mondayOf(d.today));
   // Long enough for the whole month, when the word on the left opens it.
   const { list: all, ready } = useSessionsOf(d.cohortId ? [d.cohortId] : d.batches.map((b) => b.id), near, addDays(near, 34));
@@ -41,7 +44,7 @@ export function WeekStrip({ d }: { d: TodayData }) {
   };
   return (
     <Stack gap={8}>
-      <Week value={day ?? d.today} marks={marks} onWeek={setNear} onChange={(x) => setDay(x === day ? null : x)} testID="today-week" />
+      <Week value={at ?? d.today} marks={marks} onWeek={setNear} onChange={(x) => (setAt(x), setShown(x !== day))} testID="today-week" />
       {day && ready && !list.length ? <T tone="soft">Nothing on this day.</T> : null}
       {list.map((s) => (
         <Row key={s.id} icon={isOpdKind(s.kind) ? "clinic" : "people"} title={name(s)} sub={`${timeWords(s.start)} to ${timeWords(s.end)}${s.status === "cancelled" ? ". Cancelled" : ""}`} onPress={() => go(s)} testID={`week-${s.id}`} />

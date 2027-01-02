@@ -25,7 +25,7 @@ export function outsideWords(slot: Slot, dueOn: string | null): { word: string; 
     case "changes_requested":
       return { word: "Sent back", tone: "problem", line: slot.current?.reviewNote ?? "Look at it again and send a new PDF." };
     case "rejected":
-      return { word: "Not accepted", tone: "problem", line: slot.current?.reviewNote ?? "Write to Kavya if you want to know why." };
+      return { word: "Not accepted", tone: "problem", line: slot.current?.reviewNote ?? "Message Kavya if you want to know why." };
     case "overdue":
       return { word: "Paper is late", tone: "careful", line: "Send it as soon as you can." };
     default:

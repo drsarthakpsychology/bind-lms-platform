@@ -7,9 +7,8 @@ import { AdminPage, Block, Empty, Facts, LoadError, RowItem, Rows, Status, Tag, 
 export type TimelineV2 = { title: string; body?: string | null; when: string; at: string; tone: Tone };
 
 /**
- * One person's pipeline record (v2). The timeline is the page; stage,
- * follow-up and the log box sit in a narrow column beside it (under it on
- * phones), with their facts.
+ * One person who wants to join (v2): what is next (step, day, note), what
+ * happened, and their details. On a computer the history has the wide column.
  */
 export function PersonV2({
   name,
@@ -38,7 +37,7 @@ export function PersonV2({
     <AdminPage
       title={name}
       lead={lead}
-      back={{ href: "/admin/people", label: "Pipeline" }}
+      back={{ href: "/admin/people", label: "Enquiries" }}
       actions={headerActions ?? contact.map((c) =>
         c.href ? (
           <a key={c.label} href={c.href} className={btn.quiet} {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
@@ -52,8 +51,10 @@ export function PersonV2({
       )}
     >
       {links}
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-6)] lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-[var(--ds-7)]">
-        <Block title="Timeline">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-6)] lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-[var(--ds-7)]">
+        {/* On a phone what he does next stands above the history. */}
+        <Block title="What is next" className="lg:col-start-2 lg:row-start-1">{actions}</Block>
+        <Block title="What happened" className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
           {timelineFailed ? (
             <LoadError what="the history" />
           ) : timeline.length ? (
@@ -69,15 +70,12 @@ export function PersonV2({
               ))}
             </ol>
           ) : (
-            <Empty>Nothing yet. Log a call or WhatsApp, or send an email.</Empty>
+            <Empty>Nothing yet. A call, a note or an email shows here.</Empty>
           )}
         </Block>
-        <div className="flex min-w-0 flex-col gap-[var(--ds-6)]">
-          <Block title="Stage and follow-up">{actions}</Block>
-          <Block title="Details">
-            <Facts items={facts} />
-          </Block>
-        </div>
+        <Block title="Details" className="lg:col-start-2 lg:row-start-2">
+          <Facts items={facts} />
+        </Block>
       </div>
     </AdminPage>
   );

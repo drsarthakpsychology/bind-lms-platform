@@ -40,7 +40,6 @@ export function Doubts({ tab }: { tab?: boolean }) {
   return (
     <Screen
       title="Doubts"
-      under={tab ? undefined : "Asked by your batch, answered by Kavya and by each other"}
       back={tab ? undefined : "/learn"}
       testID="doubts"
       onRefresh={() => {

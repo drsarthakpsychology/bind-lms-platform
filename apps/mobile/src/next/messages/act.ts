@@ -17,6 +17,7 @@ import { confirmed, forgetField, later, open, say } from "@/next/kit";
 import type { Question } from "@/next/undo";
 import type { Write } from "@/next/unsent";
 import type { Talk } from "./talks";
+import { titleOr } from "./to";
 
 /** Each with since when it waited. The same talk with something newer in it is never hidden: they wrote again. */
 type Gone = Record<string, string>;
@@ -149,6 +150,8 @@ const readToo = async (): Promise<Partial<NewMessage>[]> => {
   }
 };
 const sameWords = (a: Partial<NewMessage>, b: Partial<NewMessage>) => a.title === b.title && a.text === b.text;
+/** The draft this message was written from. A title he left empty got its words only on the way out. */
+const isFrom = (draft: Partial<NewMessage>, m: NewMessage) => draft.text === m.text && (draft.title === m.title || titleOr(draft.title ?? "") === m.title);
 export const draftKept = {
   /** The message he began, else one that may not have gone out. */
   read: async (): Promise<Partial<NewMessage> | null> => {
@@ -197,8 +200,15 @@ function toOut(m: NewMessage): void {
   sendingNow.push(m);
   void writeOut((l) => [...l, m]).then(async () => {
     const own = JSON.parse((await prefs.get(DRAFT)) ?? "null") as Partial<NewMessage> | null;
-    if (own && sameWords(own, m)) await prefs.remove(DRAFT);
+    if (own && isFrom(own, m)) await prefs.remove(DRAFT);
   }).catch(() => undefined);
+}
+/** It comes back as the one he is writing. Another one he began meanwhile is kept beside it. */
+function backIn(m: NewMessage): void {
+  outWriting = outWriting.then(async () => {
+    const own = JSON.parse((await prefs.get(DRAFT)) ?? "null") as Partial<NewMessage> | null;
+    if ((own?.text || own?.title) && !isFrom(own, m)) await draftKept.keepToo(own);
+  }).catch(() => undefined).then(() => prefs.set(DRAFT, JSON.stringify(m))).catch(() => undefined);
 }
 function outOver(m: NewMessage): void {
   const at = sendingNow.indexOf(m);
@@ -221,7 +231,7 @@ export function send(m: NewMessage, back: () => void): void {
     back: () => {
       out();
       outOver(m);
-      draftKept.write(m);
+      backIn(m);
     },
     reopen: back,
     run: () => sendMessage(m),

@@ -5,6 +5,7 @@ import { Platform, Pressable, RefreshControl, ScrollView, View } from "react-nat
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useMe } from "@/api/queries";
 import { useSession } from "@/auth";
 import { haptic } from "@/lib/haptics";
 import { createStore } from "@/lib/store";
@@ -57,6 +58,8 @@ const dotColour = (dark: boolean, blue: string, word: string) => (dark ? word : 
 
 /** On every first page, at the top right: search, the bell, and for Kavya his photo, which opens More. */
 export function FirstActions() {
+  // Asked for here, so the dot on the bell follows the notices on every first page.
+  useMe();
   const me = useSession((s) => s.me);
   // While he looks around as a student his own places are not on the student's pages.
   const looking = useViewingAsStudent();

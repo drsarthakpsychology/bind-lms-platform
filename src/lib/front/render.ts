@@ -11,7 +11,7 @@ import { sitePhotos } from "@/lib/site-photos/server";
 
 /** The homepage as one plain HTML page (the reason stands in ./html.ts). */
 const TITLE = "Learn Psychology, Practically: internship in Ahmedabad and online | VIBHA";
-const DESCRIPTION = "Interview real patients in Ahmedabad, in person, and a psychiatrist corrects you. Led by Dr. Sarthak Dave, MD Psychiatry. Online, you join the live weekend discussions. No degree needed.";
+const DESCRIPTION = "Interview real patients in Ahmedabad, in person. A psychiatrist or a clinical psychologist corrects you. Led by Dr. Sarthak Dave, MD Psychiatry. Online, you join the live weekend discussions. No degree needed.";
 
 export type HomePath = "/" | "/new-home";
 

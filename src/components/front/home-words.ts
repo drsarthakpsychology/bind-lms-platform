@@ -18,7 +18,7 @@ export const FIRST = [
 ] as const;
 
 /** You with a patient, in person: one photo and three short lines. */
-export const PATIENT = ["You ask the patient.", "A psychiatrist corrects you.", "You write the case."] as const;
+export const PATIENT = ["You ask the patient.", "A psychiatrist or a clinical psychologist corrects you.", "You write the case."] as const;
 
 /** The two ways to join: three ticks each. */
 export const JOIN = [

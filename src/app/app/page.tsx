@@ -50,7 +50,14 @@ export default async function AppPage() {
         <p>Download it again from this page and tap Install. Your progress stays saved.</p>
       </Part>
       <Part title="iPhone">
-        {iphone ? <a href={iphone} className="btn btn-line f-go">Get it on the App Store</a> : <p>Coming soon on the App Store.</p>}
+        {iphone ? (
+          <a href={iphone} className="btn btn-line f-go">Get it on the App Store</a>
+        ) : (
+          <>
+            <p>Coming soon on the App Store. Until then, log in here in your browser.</p>
+            <a href="/login" className="btn btn-line f-go">Log in</a>
+          </>
+        )}
       </Part>
     </PlainPage>
   );

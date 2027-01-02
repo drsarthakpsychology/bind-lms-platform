@@ -30,7 +30,7 @@ describe("the website's Today", () => {
     expect(h.load).toHaveBeenCalledWith(me, null, NOW, expect.anything());
     expect(r.data).toBe(data);
     // The call in fifteen minutes is in the queue already. Enquiries failed: said, not zero.
-    expect(r.also.map((x) => [x.key, x.count])).toEqual([["calls", 1], ["newEnquiries", null], ["enquiries", null], ["doubts", 2]]);
+    expect(r.also.map((x) => [x.key, x.count])).toEqual([["calls", 1], ["toCall", null], ["doubts", 2]]);
   });
 
   it("an old link to an ended batch shows everything; a real failure is not an empty list", async () => {

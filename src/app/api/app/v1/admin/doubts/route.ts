@@ -13,7 +13,7 @@ export const GET = appRoute({ auth: "admin" }, async ({ user, query }): Promise<
   const all = ready ? await loadDoubts({ userId: user.profile.id, isAdmin: true, cohortIds: [], cohortFilter: query.get("cohort"), authorFilter: uuid(query.get("student")) }) : [];
   const kind = query.get("kind");
   const rows = kind === "doubt" || kind === "complaint" ? all.filter((d) => d.kind === kind) : all;
-  const { limit, cursor } = pageParams(query);
+  const { limit, cursor } = pageParams(query, 30, 500);
   const start = cursor && /^\d{1,5}$/.test(cursor) ? Number(cursor) : 0;
   return { items: rows.slice(start, start + limit), nextCursor: start + limit < rows.length ? String(start + limit) : null, cohorts: [], ready };
 });

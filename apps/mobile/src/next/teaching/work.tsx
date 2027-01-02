@@ -124,7 +124,7 @@ export function WorkList() {
                 {line}
                   <Tabs
                     items={[
-                      { id: "check", title: "To check", count: wait.length || undefined },
+                      { id: "check", title: "To check", count: tab === "check" ? undefined : wait.length || undefined },
                       ...(lecture ? [{ id: "notsent", title: "Not sent", count: notSent.length || undefined }] : []),
                       { id: "redo", title: "Do it again" },
                       { id: "done", title: "Done" },

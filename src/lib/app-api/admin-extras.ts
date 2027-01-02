@@ -25,6 +25,7 @@ import { emailAllowance, type PersonalReport } from "@/lib/email/personal";
 import { MERGE_FIELDS, PERSONAL_LIMITS } from "@/lib/email/personal-plan";
 import { formUrl } from "@/app/(dashboard)/admin/forms/format";
 import { emailFromKey, isStage, loadPipeline, STAGE_LABEL, STAGES, type Person } from "@/lib/crm/people";
+import { personFrom, personLost, personStep } from "@/lib/crm/stages";
 import {
   filterPipeline,
   firstSeen,
@@ -202,8 +203,13 @@ export function personOut(p: Person, now: number): AdminPerson {
     email: phoneOnly(p.email) ? "" : p.email,
     phone: p.phone,
     college: p.college,
-    stage: p.stage,
+    // A phone from before the step "Visit or trial" does not know this stage: it reads "Call done". `step` says the truth.
+    stage: p.stage === "visit" ? "call_done" : p.stage,
     stageLabel: STAGE_LABEL[p.stage] ?? p.stage,
+    step: personStep(p),
+    from: personFrom(p),
+    lost: personLost(p),
+    fresh: Boolean(p.newEnquiry),
     source: sourceOf(p),
     isStudent: p.isStudent,
     isEnquiry: p.isEnquiry,
@@ -211,6 +217,7 @@ export function personOut(p: Person, now: number): AdminPerson {
     studentId: p.studentId,
     cohorts: p.cohorts ?? [],
     firstSeenAt: firstSeen(p),
+    firstEnquiredAt: p.firstEnquiredAt ?? p.enquiredAt,
     lastContactAt: p.lastContactAt,
     lastContact: lastContactBucket(p, now),
     lastSeenAt: p.lastSeen,
@@ -260,11 +267,12 @@ export async function peopleList(admin: SupabaseClient, q: PeopleQuery, page: { 
     views: APP_VIEWS.map((v) => ({ id: v.id, label: v.label })),
     quietDays,
     quietChoices: [...QUIET_DAYS],
-    stages: STAGES.map((s) => ({ id: s.id, label: s.label })),
+    stages: STAGES.filter((s) => s.id !== "visit").map((s) => ({ id: s.id, label: s.label })),
     lastContactChoices: (Object.keys(LAST_CONTACT_LABEL) as Exclude<LastContact, "">[]).map((id) => ({ id, label: LAST_CONTACT_LABEL[id] })),
     cohorts: pipe.cohorts,
     sources: sourcesOf(everyone),
     paymentReady: pipe.paymentReady,
+    crmReady: pipe.crmReady,
     followUpsDue: pipe.people.filter((p) => p.followUpAt && new Date(p.followUpAt).getTime() <= now + 86400000).length,
     waiting: waitingRes.error ? 0 : (waitingRes.count ?? 0),
     allowance,

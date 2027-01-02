@@ -65,7 +65,7 @@ function List({ q, onPick }: { q: ReturnType<typeof useMyTravel>; onPick: (d: st
               <Group title="My coming OPD days">
                 {d.days.map((x) => {
                   const i = d.items.find((y) => y.date === x.date);
-                  return <Row key={x.date} icon={i?.filled ? "check" : "map"} tone={i?.filled ? "good" : undefined} title={relDay(x.date, today)} sub={i?.filled ? travelWords(i) : "Not said yet"} onPress={() => onPick(x.date)} testID={`travel-${x.date}`} />;
+                  return <Row key={x.date} icon={i?.filled ? "check" : "map"} tone={i?.filled ? "good" : undefined} title={relDay(x.date, today)} sub={i?.filled ? travelWords(i) : undefined} onPress={() => onPick(x.date)} testID={`travel-${x.date}`} />;
                 })}
               </Group>
             </>

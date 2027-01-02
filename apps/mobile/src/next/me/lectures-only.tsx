@@ -67,7 +67,7 @@ export function LoMe() {
       <Who me={me} />
       <Row icon="book" title="What I watched" sub="Every course, and the last two weeks" to="/progress" testID="lo-progress" />
       {me?.access?.can?.achievements ? <Row icon="certificate" title="Certificates" to="/certificates" /> : null}
-      <Row icon="help" title="Help" sub="Write to Kavya, or find an answer" to="/help" testID="lo-help" />
+      <Row icon="help" title="Help" sub="Message Kavya, or find an answer" to="/help" testID="lo-help" />
       <Row icon="heart" title="Care" sub="Breathe, or check how you are" to="/care" testID="lo-care" />
       <Card gap={12}>
         <T v="h3">Real patients, in Ahmedabad</T>

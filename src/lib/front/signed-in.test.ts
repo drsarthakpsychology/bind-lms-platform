@@ -17,7 +17,7 @@ function visit(cookie: string, ok: boolean, start = "/", live = "1") {
     const location = { pathname: path, search: "", hash: hash ? `#${hash}` : "", replace: (to: string) => void (next = to) };
     const history = { replaceState: (_: unknown, __: string, to: string) => void seen.push(`shown as ${to}`) };
     const closed = new Proxy({}, { get: () => { throw new Error("storage is closed"); } });
-    run({ dataset: { live } }, { cookie }, location, history, closed);
+    run({ dataset: { live, path } }, { cookie }, location, history, closed);
     if (!next) break;
     at = next === "/go/home" ? (ok ? "/dashboard" : "/#visitor") : next;
     seen.push(at);
@@ -33,6 +33,9 @@ describe("a signed-in student on the homepage", () => {
   });
   it("an ended sign-in ends on the homepage after one hop, also with closed storage", () => {
     expect(visit(LOGIN, false)).toEqual(["/", "/#visitor", "shown as /"]);
+  });
+  it("every other public page opens as asked", () => {
+    for (const p of ["/parents", "/free", "/fees", "/certificate", "/questions", "/psychology-internship", "/waitlist"]) expect(visit(LOGIN, true, p)).toEqual([p]);
   });
   it("a visitor, a half-made sign-in and the trial address stay", () => {
     expect(visit("a=1", false)).toEqual(["/"]);

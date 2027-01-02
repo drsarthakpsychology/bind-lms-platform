@@ -13,7 +13,7 @@ import { questionKey } from "@/screens/doubts/place";
 import { Beside, Blocks, Burst, Button, Card, Choices, Empty, Facts, goBack, Group, Lines, Link, open, Panel, Quiet, Row, Search, Stack, T } from "./kit";
 import { Rich } from "./rich";
 import { Big, Coming, comesBack, End, Fault, Play, PRACTISE, Say, Stage } from "./stage";
-import { AskAbout, FirstWays, openWay, openWeb, useWays } from "./ways";
+import { AskAbout, openWay, openWeb, useWays } from "./ways";
 
 type Also = { title: string; why: string; target: AppTarget };
 type Mode = "quiz" | "revise";
@@ -240,7 +240,6 @@ function Quick({ mode, from }: { mode: Mode; from: string }) {
       ) : null}
       {reveal ? <AskAbout place={{ at: "quiz", page: title, part: q.topic, path: mode === "quiz" ? "/games/quiz" : "/practise", q: { key: questionKey("quiz", `${q.case ?? ""} ${q.prompt}`), text: [q.case, q.prompt].filter(Boolean).join(" "), right: q.options[reveal.answer], pick: q.options[reveal.picked] } }} /> : null}
       {note && !reveal ? <Row icon="book" title="The one page summary" sub="Read it first, if you like" onPress={() => open(`/notes/${encodeURIComponent(note)}`)} /> : null}
-      {mode === "quiz" && !marks.length && !reveal ? <FirstWays title="Other ways to play" ways={ways.more} /> : null}
       {mode === "quiz" ? ways.panel : <OneTopic open={find} onClose={() => setFind(false)} choices={study} at={topic} onPick={(t) => void start(t)} />}
     </Play>
   );

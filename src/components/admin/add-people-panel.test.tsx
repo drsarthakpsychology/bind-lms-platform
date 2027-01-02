@@ -97,3 +97,32 @@ describe("AddPeoplePanel", () => {
     params.value = new URLSearchParams();
   });
 });
+
+describe("typed names are not lost", () => {
+  const open = async (text: string) => {
+    render(<AddPeoplePanel cohorts={cohorts} canWrite />);
+    act(() => openAddPeople("c1"));
+    await screen.findByRole("dialog", { name: /Add people/ });
+    fireEvent.change(screen.getByLabelText("Names or emails"), { target: { value: text } });
+  };
+  it("Escape leaves the panel open, the cross closes it", async () => {
+    await open("a@b.co");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.getByLabelText("Names or emails")).toHaveValue("a@b.co");
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+  it("a dropped connection is said in words and the names stay", async () => {
+    add.mockRejectedValueOnce(new Error("Failed to fetch"));
+    await open("a@b.co");
+    fireEvent.click(screen.getByRole("button", { name: "Add 1 person" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Some may be added. Press Add again: nobody is added twice, but/);
+    expect(screen.getByLabelText("Names or emails")).toHaveValue("a@b.co");
+    preview.mockRejectedValueOnce(new Error("Failed to fetch"));
+    fireEvent.change(screen.getByLabelText("Names or emails"), { target: { value: "a@b.co\nb@b.co" } });
+    await waitFor(() => expect(screen.getByRole("button", { name: "Review 2 people" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Review 2 people" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Nothing was added. Try again."));
+    expect(screen.getByLabelText("Names or emails")).toHaveValue("a@b.co\nb@b.co");
+  });
+});

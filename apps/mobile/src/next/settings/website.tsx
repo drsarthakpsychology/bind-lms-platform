@@ -3,7 +3,7 @@ import * as React from "react";
 import { SITE_FACT_GROUPS, SITE_FACT_NAMES, SITE_PRICE_NOTE, SITE_SEATS_NOTE, SITE_TRAINED_NOTE, siteLine, siteValueWords, type SiteFact, type SiteFactKey, type SiteFactsAdmin, type SiteFactState, type SiteFactValue } from "@/api/contract-site";
 import { messageOf } from "@/api/errors";
 import { saveFact, undoFact, useFacts, useStudentWords } from "@/next/api/website";
-import { BlueCard, Beside, Button, Card, DateField, Field, Group, Lines, Load, Notice, Panel, Quiet, Row, say, Screen, T, TimeField, Toggle } from "@/next/kit";
+import { BlueCard, Beside, Button, Card, DateField, Field, Group, Lines, Load, Notice, Panel, Quiet, Row, say, Screen, T, TimeField, Toggle, Under } from "@/next/kit";
 import { NeedsNet, whenOf } from "./parts";
 
 const statesOf = (facts: SiteFact[]) => Object.fromEntries(facts.map((f) => [f.key, { value: f.value, shown: f.shown }])) as Record<SiteFactKey, SiteFactState>;
@@ -29,13 +29,8 @@ export function Website() {
               {d.ready ? null : <Notice tone="careful">You can look, but not change anything yet. Storage and keys says what is missing.</Notice>}
               {d.places ? <T tone="soft">{d.places}</T> : null}
               {states.date.shown && day && day < d.today ? <Notice tone="problem">The start date has passed, so visitors read nothing about the start or the seats.</Notice> : null}
-              <Group title="Visitors read now">
-                <Card testID="visitors-read">
-                  <Lines items={now} />
-                </Card>
-              </Group>
               {SITE_FACT_GROUPS.map((g) => (
-                <Group key={g.title} title={g.title}>
+                <Named key={g.title} title={g.keys.length === 1 && SITE_FACT_NAMES[g.keys[0]!] === g.title ? null : g.title}>
                   <Card pad={false} gap={0}>
                     {g.keys.map((k) => {
                       const f = d.facts.find((x) => x.key === k)!;
@@ -52,8 +47,14 @@ export function Website() {
                       );
                     })}
                   </Card>
-                </Group>
+                </Named>
               ))}
+              {/* The same facts once more, as visitors see them. */}
+              <Under title="What visitors read now" testID="visitors-open">
+                <Card testID="visitors-read">
+                  <Lines items={now} />
+                </Card>
+              </Under>
               <Row icon="message" title="Students' own words" sub={waiting ? `${waiting} waiting for your yes` : "Read them, and choose what the website shows"} to="/admin/website/words" testID="website-words" />
               {open ? <Edit key={`${open.key}-${open.rev}`} fact={open} data={d} onClose={() => setEdit(null)} /> : null}
             </>
@@ -63,6 +64,9 @@ export function Website() {
     </Screen>
   );
 }
+
+/** A title above a group, unless its one row has the same name. */
+const Named = ({ title, children }: { title: string | null; children: React.ReactNode }) => (title ? <Group title={title}>{children}</Group> : <>{children}</>);
 
 /** Null while the box is empty or holds something else: it must never be sent as 0. */
 const numberOf = (t: string): number | null => (/^\d+$/.test(t.trim()) ? Number(t.trim()) : null);

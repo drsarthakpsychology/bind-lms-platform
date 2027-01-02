@@ -163,7 +163,7 @@ describe("the email comes later", () => {
     const { people } = await loadPipeline(db as never);
     expect(people).toHaveLength(1);
     expect(people[0]).toMatchObject({ email: NEW, name: "Riya Shah", phone: "+91 98765 43210", followUpAt: "2027-01-05T03:30:00Z" });
-    expect((await loadTimeline(db as never, NEW)).map((t) => t.title).sort()).toEqual(["Call", "Enquired via call form", "Note"]);
+    expect((await loadTimeline(db as never, NEW)).map((t) => t.title).sort()).toEqual(["Asked for a call", "Call", "Note"]);
     expect(personOut(people[0]!, Date.now()).email).toBe(NEW);
     expect((await emailPeople({ emails: [NEW], subject: "Hi", body: "Text" })).sent).toEqual(["Riya Shah"]);
     // A notice from before still finds the person.

@@ -197,6 +197,20 @@ describe("home, students, profile", () => {
     expect(r.data).toMatchObject({ total: 1, nextCursor: null });
   });
 
+  it("long lists come in one page when asked; a page that names no size stays small", async () => {
+    h.roster.mockResolvedValue({ ...ROSTER(), rows: Array.from({ length: 1001 }, (_, i) => rosterRow(`n${i}`)) });
+    const size = async (q: string) => (await read(await students(appReq(`/admin/students${q}`, asAdmin), noParams))).data;
+    expect(await size("?limit=5000")).toMatchObject({ items: { length: 1000 }, nextCursor: "1000" });
+    expect((await size("?limit=200")).items).toHaveLength(200);
+    expect((await size("")).items).toHaveLength(50);
+    h.doubts.mockResolvedValue(Array.from({ length: 501 }, (_, i) => ({ id: `d${i}`, kind: "doubt" })) as never);
+    const list = async (q: string) => (await read(await doubts(appReq(`/admin/doubts${q}`, asAdmin), noParams))).data;
+    expect(await list("?limit=5000")).toMatchObject({ items: { length: 500 }, nextCursor: "500" });
+    expect((await list("?limit=100")).items).toHaveLength(100);
+    expect((await list("")).items).toHaveLength(30);
+    h.doubts.mockResolvedValue([]);
+  });
+
   it("a student's page: row, phone, recent; unknown or test accounts are not found", async () => {
     h.roster.mockResolvedValue({ rows: [rosterRow(STUDENT_ID)], cohorts: [], publishedLectures: 0 });
     const r = await read(await student(appReq(`/admin/students/${STUDENT_ID}`, asAdmin), params({ id: STUDENT_ID })));

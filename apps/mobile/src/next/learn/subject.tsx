@@ -17,7 +17,6 @@ import { DoubtLine } from "./doubts";
 import { familyOf, medicinesOf } from "./families";
 import { Fold } from "./blocks";
 import { Num } from "./num";
-import { howFar } from "./subjects";
 import { Read, Reader } from "./reading";
 import { enc } from "./words";
 
@@ -61,7 +60,7 @@ export function Subject() {
       <Load q={q} skeleton="card" what="this subject">
         {(d) =>
           side === "start" ? (
-            <Start m={d} onRead={() => setSide("read")} />
+            <Start m={d} />
           ) : side === "read" ? (
             <Sections m={d} />
           ) : side === "notes" ? (
@@ -117,7 +116,7 @@ const lines = (text: string): string[] =>
     .map((x) => x.trim())
     .filter(Boolean);
 
-function Start({ m, onRead }: { m: ModuleDetail; onRead: () => void }) {
+function Start({ m }: { m: ModuleDetail }) {
   const note = useQuery({ ...learnQo.note(m.noteId ?? ""), enabled: !!m.noteId });
   const short = note.data ? lines(bulletText(note.data.tldr, "student")) : [];
   const n = m.next;
@@ -157,8 +156,6 @@ function Start({ m, onRead }: { m: ModuleDetail; onRead: () => void }) {
           <Lines items={m.outcomes.map((o) => plainText(o))} icon="check" />
         </Fold>
       ) : null}
-      <Quiet icon="list" onPress={onRead}>{`All sections. ${howFar(m)}`}</Quiet>
-      <AskHere place={{ at: "notes", page: m.title, path: `/study/${m.id}` }} />
     </Stack>
   );
 }

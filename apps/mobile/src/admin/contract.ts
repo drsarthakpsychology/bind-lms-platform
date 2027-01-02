@@ -10,6 +10,7 @@
  * screens read these through the normalisers in ./safe.ts, never raw.
  */
 import type { AppTarget, CourseVideoState, Page, Scope } from "@/api/contract";
+import type { CameFrom, LostReason, Step } from "@/api/contract-crm";
 
 export type {
   AdminCohortLectures,
@@ -585,6 +586,12 @@ export type AdminPerson = {
   paidAmount: number | null;
   /** The latest enquiry message. */
   message: string | null;
+  /** One of the six steps (contract-crm.ts): new, talked, visit, price, paid, lost. Absent on older servers, as the next three. */
+  step?: Step;
+  from?: CameFrom;
+  lost?: LostReason | null;
+  /** They asked and nobody has answered yet. */
+  fresh?: boolean;
   /** wa.me link, or null when the number is unusable. */
   whatsapp: string | null;
 };
@@ -607,6 +614,8 @@ export type AdminPeople = Page<AdminPerson> & {
   sources: string[];
   /** False until 2026_11_15_people_payment.sql is in: Mark paid answers 503 until then. */
   paymentReady: boolean;
+  /** 2027_01_02_crm.sql is in: the source, the step Visit or trial and the reason can be saved (absent on older servers). */
+  crmReady?: boolean;
   /** Follow-ups due by this time tomorrow (over everyone). */
   followUpsDue: number;
   /** Pipeline emails waiting for tomorrow's allowance. */

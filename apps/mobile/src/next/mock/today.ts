@@ -265,7 +265,7 @@ function today(cohort: string | null): TodayData {
     cut: Math.max(0, cards.length - 200),
     later: put,
     done: { count: done.length + earlier, items: done.slice().reverse().map((x): TodayDone => ({ key: x.key, kind: x.kind, who: x.who, at: x.at, yes: x.yes, takeBack: x.card.kind === "opdDay" ? null : { path: "/admin/today/mock-back", body: { key: x.key }, tells: true } })) },
-    counts: { waiting: cards.length, byKind, dueToday: due.length ? { count: due.length, first: due[0]!, last: due[due.length - 1]! } : null, laterToday: tonight, laterTomorrow: put.length - tonight + (moment === "evening" ? 2 : 0), enquiries: moment === "empty" ? 0 : 2 },
+    counts: { waiting: cards.length, byKind, dueToday: due.length ? { count: due.length, first: due[0]!, last: due[due.length - 1]! } : null, laterToday: tonight, laterTomorrow: put.length - tonight + (moment === "evening" ? 2 : 0), enquiries: moment === "empty" ? 0 : 3, colleges: moment === "empty" ? 0 : 2 },
     missing: broken ? [{ part: "paper", batch: EVENING, slow: false }, { part: "task", batch: null, slow: true }] : [],
     closed: [],
     notYet: [],

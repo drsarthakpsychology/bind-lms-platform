@@ -48,7 +48,7 @@ export function DeletePage() {
             </Button>
           ) : (
             <Quiet icon="message" onPress={() => open("/help/message")} testID="delete-write">
-              Write to Kavya to keep it
+              Message Kavya to keep it
             </Quiet>
           )}
         </Card>

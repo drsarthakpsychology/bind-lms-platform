@@ -33,7 +33,7 @@ export function CallsPage() {
                 </Quiet>
               </BlueCard>
             ) : (
-              <Empty title={d.ready && d.open ? "No free time right now" : "No calls at the moment"} button="Write to Kavya" icon="pen" onPress={() => open("/help/message")}>
+              <Empty title={d.ready && d.open ? "No free time right now" : "No calls at the moment"} button="Message Kavya" icon="pen" onPress={() => open("/help/message")}>
                 {d.ready && d.open ? "Look again tomorrow, or write to him now." : REPLIES}
               </Empty>
             )}

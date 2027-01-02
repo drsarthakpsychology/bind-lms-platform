@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { CAN, opd, useRules, type AutoMessage, type OpdRules } from "@/next/api/opd";
-import { Beside, Button, Card, Counter, DateField, Field, Group, Load, Panel, Picker, Quiet, Row, Screen, T, TimeField, Toggle } from "@/next/kit";
+import { Beside, Button, Card, Counter, DateField, Field, Group, Load, Panel, Picker, Quiet, Row, Screen, T, TimeField, Toggle, Under } from "@/next/kit";
 import { lookOnly, send, sure, useBatchTop } from "./parts";
 import { count, dayOf, hour, short, batchSpan, span } from "./words";
 
@@ -53,29 +53,25 @@ export function SettingsPage() {
               <Group title="Times">
                 {(["morning", "evening"] as const).map((h) => <Row key={h} icon={h === "morning" ? "sun" : "night"} title={h === "morning" ? "Morning" : "Evening"} end={<T v="bold" tone="word">{batchSpan(d.times[h])}</T>} onPress={can ? () => setTime({ half: h, a: d.times[h].start, b: d.times[h].end }) : undefined} testID={`time-${h}`} />)}
               </Group>
-              <Group title="Papers and reflections">
+              <Under title="Papers and reflections" sub="Reminders, time to write, largest PDF" testID="rules-papers">
                 {PAPERS.filter((n) => (CAN.paperDays || !["queueAfterDays"].includes(n.key)) && (CAN.reflections || n.key !== "reflectionDays")).map(numRow)}
                 <Row title="Also ask for the MMCQ paper" sub="A second PDF for each case" end={<Toggle on={d.mmcq} off={!can} onChange={(on) => void save(on ? "The MMCQ paper is asked for" : "Only the case paper is asked for", { mmcq: on })} label="Also ask for the MMCQ paper" />} grow={false} />
                 {CAN.opdHours ? numRow(HOURS) : null}
-              </Group>
-              <Group title="Choosing days">
+              </Under>
+              <Under title="Choosing days" sub="Until when, and the first day" testID="rules-choosing">
                 <Row icon="lock" title="They can change their answer until" sub={d.changeUntil ? `${short(dayOf(d.changeUntil))}, ${hour(new Date(new Date(d.changeUntil).getTime() + 330 * 60_000).toISOString().slice(11, 16))}` : "No last day"} onPress={can ? () => setLock({ d: d.changeUntil ? dayOf(d.changeUntil) : null, t: d.changeUntil ? new Date(new Date(d.changeUntil).getTime() + 330 * 60_000).toISOString().slice(11, 16) : "21:00" }) : undefined} testID="rule-lock" />
                 <Row icon="calendar" title="First OPD day, by length of internship" sub={d.startBy.filter((s) => s.date).map((s) => `${s.title}: ${short(s.date!)}`).join(". ") || "The first day of the schedule"} onPress={can ? () => setStart(d.startBy) : undefined} />
-              </Group>
+              </Under>
               {d.switches ? (
-                <Group title="On for students">
+                <Under title="On for students" sub="What counts, and what is asked" testID="rules-on">
                   {SWITCHES.map((w) => <Row key={w.key} title={w.title} sub={w.sub} end={<Toggle on={d.switches![w.key]} off={!can} onChange={(on) => void save(`${w.title}: ${on ? "on" : "off"}`, { switches: { ...d.switches!, [w.key]: on } })} label={w.title} testID={`switch-${w.key}`} />} grow={false} />)}
-                </Group>
+                </Under>
               ) : null}
-              <Group title="Sent by itself">
+              <Under title="Sent by itself" sub="Reminders and their words" testID="rules-auto">
                 {d.auto.map((m) => <Row key={m.id} icon={m.email ? "mail" : "bell"} title={m.title} sub={`${m.when}${m.time ? `, ${hour(m.time)}` : ""}${m.on ? "" : ". Off"}`} end={<Toggle on={m.on} off={!can} onChange={(on) => void sure({ policy: "opd.save", word: `${m.title}: ${on ? "on" : "off"}`, run: () => opd.saveAuto({ ...m, on }, false), changes: "opd.rules" })} label={m.title} />} onPress={() => setMsg(m)} testID={`auto-${m.id}`} />)}
                 {!d.auto.length ? <T tone="soft">These messages are fixed for now.</T> : null}
-              </Group>
-              {can ? (
-                <Group title="Clear">
-                  <Row icon="trash" tone="problem" title="Clear all answers" sub="Everybody is asked again when they can come" onPress={() => setClear(true)} testID="rule-clear" />
-                </Group>
-              ) : null}
+              </Under>
+              {can ? <Row icon="trash" tone="problem" title="Clear all answers" sub="Everybody is asked again when they can come" onPress={() => setClear(true)} testID="rule-clear" /> : null}
             </>
           )}
         </Load>

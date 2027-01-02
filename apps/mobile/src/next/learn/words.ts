@@ -18,8 +18,8 @@ export function ago(iso: string | null | undefined): string {
 export const answers = (n: number): string => (n === 0 ? "No answer yet" : n === 1 ? "1 answer" : `${n} answers`);
 export const enc = encodeURIComponent;
 
-/** The page behind "Ask a doubt" and behind "Write to Kavya" (`?to=kavya`): who reads it first, its words and its own draft. */
+/** The page behind "Ask a doubt" and behind "Message Kavya" (`?to=kavya`): who reads it first, its words and its own draft. */
 export const askFor = (to: string | undefined) =>
   to === "kavya"
-    ? ({ kind: 1, title: "Write to Kavya", label: "Your message", hint: undefined, keep: "ask-kavya" } as const)
+    ? ({ kind: 1, title: "Message Kavya", label: "Your message", hint: undefined, keep: "ask-kavya" } as const)
     : ({ kind: 0, title: "Ask a doubt", label: "Your question", hint: "Ask it the way you would ask a friend", keep: "ask-doubt" } as const);

@@ -70,6 +70,10 @@ export const KIND: Record<TodayKind, { icon: IconName; one: string; many: string
 };
 /** The order of the plan: what must be known first stands first. */
 export const KINDS = Object.keys(KIND) as TodayKind[];
+/** What a student asked for. From a notice about it ("first=requests") these stand before the rest. */
+const ASKED: ReadonlySet<TodayKind> = new Set<TodayKind>(["leave", "dayChange", "online"]);
+export const isAsked = (c: { kind: TodayKind }): boolean => ASKED.has(c.kind);
+export const askedFirst = <C extends { kind: TodayKind }>(list: readonly C[]): C[] => [...list.filter(isAsked), ...list.filter((c) => !isAsked(c))];
 export const kindTitle = (k: TodayKind): string => cap(KIND[k].many);
 
 /* ---------------------------------------------------- the top of Today */
