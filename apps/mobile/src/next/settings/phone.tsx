@@ -33,7 +33,6 @@ export function ThisPhone() {
     <Screen title={`This ${phone}`} back={admin ? "/admin/more" : "/me"} testID="page-phone">
       <Group title="How it looks">
         <Segmented items={["Phone", "Day", "Night"]} on={THEMES.indexOf(s.theme)} onChange={(i) => updateSettings({ theme: THEMES[i]! })} label="Day or night" testID="look-theme" />
-        {s.theme === "system" ? <T v="small">Day or night, as your phone has it.</T> : null}
         <TextSize on={mine.text} />
         <Card pad={false} gap={0}>
           <Row flat title="Less movement" sub="Pages fade instead of sliding" end={<Toggle on={mine.calm} onChange={(calm) => chooseLook({ calm })} label="Less movement" testID="look-calm" />} />
@@ -52,7 +51,7 @@ export function ThisPhone() {
 
       <Group title="Touch and sound">
         <Card pad={false} gap={0}>
-          <Row flat title="Vibration" sub="A small touch when something worked" end={<Toggle on={s.haptics} onChange={(haptics) => (updateSettings({ haptics }), haptics && haptic.success())} label="Vibration" testID="feel-vibration" />} />
+          <Row flat title="Vibration" end={<Toggle on={s.haptics} onChange={(haptics) => (updateSettings({ haptics }), haptics && haptic.success())} label="Vibration" testID="feel-vibration" />} />
           <Row flat title="Small sounds" sub="Quiet at the clinic and in lectures" end={<Toggle on={s.sounds} onChange={(sounds) => (updateSettings({ sounds }), sounds && sound.success())} label="Small sounds" testID="feel-sounds" />} />
         </Card>
       </Group>

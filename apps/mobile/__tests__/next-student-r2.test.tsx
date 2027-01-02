@@ -123,7 +123,7 @@ describe("forgot password", () => {
     for (const answer of [() => Promise.resolve({ ok: true, mailed: false }), () => Promise.reject(new ApiFailure("not_found", "Not found", 404))]) {
       jest.spyOn(api, "post").mockImplementation(answer as never);
       await go("riya@example.com");
-      await waitFor(() => expect(screen.getByText("Write to Kavya")).toBeTruthy());
+      await waitFor(() => expect(screen.getByText("Message Kavya")).toBeTruthy());
       expect(screen.queryByTestId("forgot-email")).toBeNull();
       await fireEvent.press(screen.getByTestId("forgot-write"));
       expect(openLink).toHaveBeenLastCalledWith(expect.stringContaining("wa.me"));

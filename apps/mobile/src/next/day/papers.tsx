@@ -6,7 +6,7 @@ import { EarlierDecisions } from "@/next/clinic/earlier";
 import { useCases } from "@/next/clinic/data";
 import { CaseRow } from "@/next/clinic/parts";
 import { BlueCard, Button, Card, Empty, Facts, goBack, Group, Load, open, openTab, Row, Screen, Stack, T } from "@/next/kit";
-import { casesBefore, caseStarts, caseWords, clock, dayLine, noCaseFact, opdOf, type OpdThing } from "./logic";
+import { casesBefore, caseStarts, caseWords, clock, dayLine, noCaseFact, opdOf, sendsNow, type OpdThing } from "./logic";
 import { Arrived, ChangeFile, NoCaseActs, PapersBox, PapersButton, usePapers } from "./papers-box";
 import { useDay } from "./use-day";
 
@@ -34,7 +34,7 @@ export function SendPapers() {
   const outside = (my.cases?.list ?? []).filter((c) => c.record && (c.state === "back" || c.state === "send"));
   // Only some of the PDFs are wrong: the reason stands with their case.
   const wrong = t?.sent?.files?.some((f) => f.fix === false) ? t.sent.files.filter((f) => f.fix && f.note) : [];
-  const editing = !!t && (t.step === "papers" || t.step === "back" || t.step === "going" || !!t.pack);
+  const editing = !!t && (t.step === "papers" || t.step === "back" || t.step === "going" || !!t.pack || sendsNow(t, d.now));
   const empty = !!t && !editing && !!t.sent?.noCase;
   const tooEarly = !!t && !editing && !t.sent?.cases && !empty;
   return (

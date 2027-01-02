@@ -321,7 +321,7 @@ function Standing({ a, now, fresh }: { a: Assignment; now: number; fresh: boolea
   const s = a.submission;
   const state = taskState(a);
   const pill = statusPill(a, now);
-  if (!s) return pill.label === "Not done" ? null : <Card tone="careful"><T v="bold">{pill.label}</T><T>Write to Kavya if you still want to send it.</T></Card>;
+  if (!s) return pill.label === "Not done" ? null : <Card tone="careful"><T v="bold">{pill.label}</T><T>Message Kavya if you still want to send it.</T></Card>;
   const marks = state === "accepted" || state === "returned" ? marksText(s.score, a.maxMarks) : null;
   const link = sentLink(s);
   return (
@@ -454,6 +454,8 @@ function What({ a }: { a: Assignment }) {
 }
 
 const LONGEST = 10 * 60;
+/** We stop it ourselves just before the phone does: only our own stop keeps the recording. */
+const STOP_AT_MS = (LONGEST - 1) * 1000;
 /** A spoken answer. Our own page says why before the phone asks for the microphone. */
 function Voice({ uri, onDone }: { uri: string | null; onDone: (uri: string | null) => void }) {
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
@@ -483,6 +485,14 @@ function Voice({ uri, onDone }: { uri: string | null; onDone: (uri: string | nul
     await setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
     onDone(recorder.uri);
   };
+  const full = rec.isRecording && (rec.durationMillis ?? 0) >= STOP_AT_MS;
+  const stopNow = React.useRef(stop);
+  React.useEffect(() => {
+    stopNow.current = stop;
+  });
+  React.useEffect(() => {
+    if (full) void stopNow.current();
+  }, [full]);
   const secs = Math.floor((rec.durationMillis ?? 0) / 1000);
   return (
     <Card gap={14}>
@@ -500,6 +510,7 @@ function Voice({ uri, onDone }: { uri: string | null; onDone: (uri: string | nul
           <Quiet icon={rec.isRecording ? "pause" : "mic"} onPress={() => void (rec.isRecording ? stop() : start())} testID="record">
             {rec.isRecording ? "Stop" : uri ? "Record again" : "Record"}
           </Quiet>
+          {uri && !rec.isRecording ? null : <T v="small">Up to 10 minutes</T>}
           {uri && !rec.isRecording ? (
             <Quiet icon={heard.playing ? "pause" : "play"} onPress={() => (heard.playing ? player.pause() : void player.seekTo(0).then(() => player.play()))}>
               {heard.playing ? "Pause" : "Listen to it"}

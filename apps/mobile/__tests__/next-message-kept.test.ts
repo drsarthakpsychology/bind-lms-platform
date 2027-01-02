@@ -52,3 +52,25 @@ test("the app was closed in between: the words are offered at the next message",
   expect((await draftKept.read())?.title).toBe("Left over");
   expect(await out()).toEqual([]);
 });
+test("a message without a title is not offered again after it is sent", async () => {
+  mockSend = async () => ({ sent: 1 });
+  // The title stays empty while he writes; on the way out it gets its words.
+  draftKept.write(msg(""));
+  await tick();
+  send(msg("Message from VIBHA"), () => undefined);
+  await tick();
+  expect(await draftKept.read()).toBeNull();
+  await finishAll();
+  await tick();
+  expect(await draftKept.read()).toBeNull();
+});
+test("Undo brings a message back and keeps the next one he began", async () => {
+  send(msg("Hall"), () => undefined);
+  await tick();
+  draftKept.write(msg("Gate"));
+  await tick();
+  takeBack();
+  expect((await draftKept.read())?.title).toBe("Hall");
+  await prefs.remove("vibha.next.message");
+  expect((await draftKept.read())?.title).toBe("Gate");
+});

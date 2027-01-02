@@ -1,12 +1,12 @@
 import * as React from "react";
-import type { TextStyle } from "react-native";
+import { View, type TextStyle } from "react-native";
 
 import { useTerm, useTerms } from "@/api/learn";
 import { findRef } from "@/library/refs";
 import { haptic } from "@/lib/haptics";
 import { settingsStore, updateSettings, type LocalSettings } from "@/lib/settings";
 import { has, lineId, markLine, useLines } from "@/next/api/learn";
-import { Card, Gap, open, Panel, Quiet, say, Segmented, Stack, T, useLook, type Tone, type Words } from "@/next/kit";
+import { Card, Gap, open, Panel, Press, Quiet, say, Segmented, Stack, T, useLook, type Tone, type Words } from "@/next/kit";
 import { wordStyle } from "@/next/kit/text";
 import { parseInline, plainText, type Piece } from "@/study/inline";
 
@@ -199,6 +199,21 @@ function Meaning({ word, means, onClose }: { word: string | null; means?: string
         </Card>
       ) : null}
     </Panel>
+  );
+}
+
+/** Stands at the bottom while the highlighter is on, so it can always be put away. */
+export function Marking({ onDone }: { onDone: () => void }) {
+  const { c } = useLook();
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: c.hi, borderRadius: 8, paddingLeft: 14, minHeight: 52 }}>
+      <T v="bold" flex>
+        Press a line to keep it
+      </T>
+      <Press onPress={onDone} label="Done with the highlighter" style={{ minHeight: 52, justifyContent: "center", paddingHorizontal: 18 }}>
+        <T v="bold">Done</T>
+      </Press>
+    </View>
   );
 }
 

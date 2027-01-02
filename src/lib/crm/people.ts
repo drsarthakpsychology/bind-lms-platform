@@ -1,4 +1,5 @@
 import { STAGES, STAGE_LABEL, isStage, nowMs, type Person, type StageId } from "./stages";
+import { CAME_FROM, cameFromOf, crmWord } from "@/lib/app-api/contract-crm";
 import { isGone } from "@/lib/people/visible";
 import { adminSight } from "@/lib/people/sight";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -28,17 +29,26 @@ export async function loadPeople(admin: SupabaseClient): Promise<Person[]> {
   return (await loadPipeline(admin)).people;
 }
 
-/** The contact rows, with the payment columns when the database step (2026_11_15_people_payment.sql) is in. */
-async function loadContacts(admin: SupabaseClient): Promise<{ rows: Array<Record<string, unknown>>; paymentReady: boolean }> {
-  const full = await pageAllResult<Record<string, unknown>>(() => admin.from("crm_contacts").select("email, name, phone, stage, next_follow_up_at, college, updated_at, paid_at, paid_amount").order("email"));
-  if (full.rows) return { rows: full.rows, paymentReady: true };
-  // Only a missing payment column means the step is not in. Anything else is a failed read.
-  if (!/paid_(at|amount)/.test(full.error.message ?? "")) throw new Error("contacts could not be read");
-  return { rows: await every("contacts", () => admin.from("crm_contacts").select("email, name, phone, stage, next_follow_up_at, college, updated_at").order("email")), paymentReady: false };
+const BASE = "email, name, phone, stage, next_follow_up_at, college, updated_at";
+/** Each database step adds columns: the newest that is in is read (2026_11_15_people_payment.sql, 2027_01_02_crm.sql). */
+const CONTACT_READS: { columns: string; paymentReady: boolean; crmReady: boolean; missing: RegExp }[] = [
+  { columns: `${BASE}, paid_at, paid_amount, came_from, lost_reason, lost_at`, paymentReady: true, crmReady: true, missing: /came_from|lost_reason|lost_at|paid_(at|amount)/ },
+  { columns: `${BASE}, paid_at, paid_amount`, paymentReady: true, crmReady: false, missing: /paid_(at|amount)/ },
+];
+
+/** The contact rows, and which of the two steps are in. */
+async function loadContacts(admin: SupabaseClient): Promise<{ rows: Array<Record<string, unknown>>; paymentReady: boolean; crmReady: boolean }> {
+  for (const r of CONTACT_READS) {
+    const got = await pageAllResult<Record<string, unknown>>(() => admin.from("crm_contacts").select(r.columns).order("email") as never);
+    if (got.rows) return { rows: got.rows, paymentReady: r.paymentReady, crmReady: r.crmReady };
+    // Only a missing column means the step is not in. Anything else is a failed read.
+    if (!r.missing.test(got.error.message ?? "")) throw new Error("contacts could not be read");
+  }
+  return { rows: await every("contacts", () => admin.from("crm_contacts").select(BASE).order("email")), paymentReady: false, crmReady: false };
 }
 
 /** The pipeline: everyone, plus whether "Mark paid" can be saved yet. Throws when a list cannot be read: never fewer people without a word. */
-export async function loadPipeline(admin: SupabaseClient): Promise<{ people: Person[]; paymentReady: boolean; cohorts: Array<{ id: string; name: string }> }> {
+export async function loadPipeline(admin: SupabaseClient): Promise<{ people: Person[]; paymentReady: boolean; /** 2027_01_02_crm.sql is in. */ crmReady: boolean; cohorts: Array<{ id: string; name: string }> }> {
   const since = new Date(Date.now() - 14 * 86400000).toISOString();
   // Every row counts: pages of 1000, and totals added up in the database
   // (lib/db/counts). The old single reads stopped silently at 1000 rows.
@@ -103,6 +113,7 @@ export async function loadPipeline(admin: SupabaseClient): Promise<{ people: Per
     p.phone = (e.phone as string) || p.phone;
     p.source = (e.source as string) ?? p.source;
     p.enquiredAt = p.enquiredAt ?? (e.created_at as string);
+    p.firstEnquiredAt = (e.created_at as string) ?? p.firstEnquiredAt;
     // Newest first, so the first message seen is the latest.
     p.message = p.message ?? ((e.message as string) || null);
   }
@@ -136,6 +147,9 @@ export async function loadPipeline(admin: SupabaseClient): Promise<{ people: Per
     if (c.college) p.college = c.college as string;
     p.paidAt = (c.paid_at as string | null) ?? null;
     p.paidAmount = c.paid_amount == null ? null : Number(c.paid_amount);
+    p.cameFrom = (c.came_from as string | null) ?? null;
+    p.lostReason = (c.lost_reason as string | null) ?? null;
+    p.lostAt = (c.lost_at as string | null) ?? null;
   }
   for (const [recipient, t] of sendTotals) {
     const p = map.get(recipient);
@@ -165,7 +179,7 @@ export async function loadPipeline(admin: SupabaseClient): Promise<{ people: Per
   // By the later of the two: somebody who asks again comes to the top, however long ago they were contacted.
   const at = (p: Person) => Math.max(Date.parse(p.lastContactAt ?? "") || 0, Date.parse(p.enquiredAt ?? "") || 0);
   const people = [...map.values()].sort((a, b) => at(b) - at(a));
-  return { people, paymentReady: contactsRes.paymentReady, cohorts: (cohortRows ?? []).filter((c) => !sight.hiddenCohorts.has(String(c.id))).map((c) => ({ id: String(c.id), name: String(c.name) })) };
+  return { people, paymentReady: contactsRes.paymentReady, crmReady: contactsRes.crmReady, cohorts: (cohortRows ?? []).filter((c) => !sight.hiddenCohorts.has(String(c.id))).map((c) => ({ id: String(c.id), name: String(c.name) })) };
 }
 
 export type TimelineItem = { at: string; kind: string; title: string; body?: string | null; tone?: "lime" | "blue" | "ink" | "red" };
@@ -185,7 +199,7 @@ export async function loadTimeline(admin: SupabaseClient, email: string): Promis
   if (failed) throw new Error(`history could not be read: ${failed.error?.message}`);
   const [{ data: enquiries }, { data: sends }, { data: inbound }, { data: acts }, { data: invite }] = parts;
   const items: TimelineItem[] = [];
-  for (const q of enquiries ?? []) items.push({ at: q.created_at as string, kind: "enquiry", title: `Enquired${q.source ? ` via ${q.source}` : ""}`, body: (q.message as string) ?? null, tone: "lime" });
+  for (const q of enquiries ?? []) items.push({ at: q.created_at as string, kind: "enquiry", title: /^call form$/i.test(String(q.source ?? "")) ? "Asked for a call" : `Asked about joining (${crmWord(CAME_FROM, cameFromOf(null, q.source as string))})`, body: (q.message as string) ?? null, tone: "lime" });
   for (const s of sends ?? []) {
     const at = (s.sent_at as string) ?? (s.created_at as string);
     items.push({ at, kind: "email", title: s.status === "failed" ? `Email failed: ${s.subject}` : `Email sent: ${s.subject}`, body: (s.error_reason as string) ?? null, tone: s.status === "failed" ? "red" : "blue" });

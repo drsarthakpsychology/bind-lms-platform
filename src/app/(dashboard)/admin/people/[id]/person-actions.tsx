@@ -27,7 +27,6 @@ export function PersonActions({ email, name, stage, followUp, isStudent, v2 = fa
   const [msg, setMsg] = React.useState<string | null>(null);
   const [kind, setKind] = React.useState<(typeof KINDS)[number]["id"]>("call");
   const [body, setBody] = React.useState("");
-  const [asking, setAsking] = React.useState(false);
   // Stage and follow-up change on the tap; a failed save puts the old value back and says why under the field.
   const stageSave = useOptimisticSave(stage);
   const followSave = useOptimisticSave(followUp);
@@ -39,25 +38,6 @@ export function PersonActions({ email, name, stage, followUp, isStudent, v2 = fa
     setBusy(false);
     setMsg(res.error ?? done);
     if (!res.error) router.refresh();
-  };
-
-  const makeStudent = async () => {
-    if (busy) return;
-    setBusy(true);
-    setMsg(null);
-    const r = await convertToStudent(email, name).catch(() => ({ error: "Could not reach the server. Reload the page to see if the account was made, then try again.", setupUrl: null }));
-    setBusy(false);
-    setAsking(false);
-    if (r.error) return setMsg(r.error);
-    if (r.setupUrl) {
-      try {
-        await navigator.clipboard.writeText(r.setupUrl);
-        setMsg("Student account made. Setup link copied: paste it into WhatsApp.");
-      } catch {
-        setMsg(`Student account made. Setup link: ${r.setupUrl}`);
-      }
-    } else setMsg("Student account made, but no setup link. Send it from Students, Logins.");
-    router.refresh();
   };
 
   return (
@@ -99,17 +79,48 @@ export function PersonActions({ email, name, stage, followUp, isStudent, v2 = fa
         </Button>
       </div>
 
-      {!isStudent ? (
-        <Button
+      {msg ? <p className={v2 ? "type-small font-semibold [overflow-wrap:anywhere]" : "text-caption font-semibold break-all"} role="status">{msg}</p> : null}
+      {!isStudent ? <MakeStudent email={email} name={name} v2={v2} /> : null}
+    </div>
+  );
+}
+
+/** The account of somebody who joins, asked once more, with the setup link copied. */
+export function MakeStudent({ email, name, v2 = false }: { email: string; name: string; v2?: boolean }) {
+  const router = useRouter();
+  const [busy, setBusy] = React.useState(false);
+  const [msg, setMsg] = React.useState<string | null>(null);
+  const [asking, setAsking] = React.useState(false);
+  const makeStudent = async () => {
+    if (busy) return;
+    setBusy(true);
+    setMsg(null);
+    const r = await convertToStudent(email, name).catch(() => ({ error: "Could not reach the server. Reload the page to see if the account was made, then try again.", setupUrl: null }));
+    setBusy(false);
+    setAsking(false);
+    if (r.error) return setMsg(r.error);
+    if (r.setupUrl) {
+      try {
+        await navigator.clipboard.writeText(r.setupUrl);
+        setMsg("Student account made. Setup link copied: paste it into WhatsApp.");
+      } catch {
+        setMsg(`Student account made. Setup link: ${r.setupUrl}`);
+      }
+    } else setMsg("Student account made, but no setup link. Send it from Students, Logins.");
+    router.refresh();
+  };
+
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <Button
           type="button"
-          variant="brand"
+          variant={v2 ? "outline" : "brand"}
           className="w-full"
           disabled={busy || phoneOnly(email)}
           onClick={() => setAsking(true)}
         >
           <UserPlus aria-hidden /> {phoneOnly(email) ? `Make a student: ${ASK_EMAIL.toLowerCase()}` : "Make them a student"}
         </Button>
-      ) : null}
       {msg ? <p className={v2 ? "type-small font-semibold [overflow-wrap:anywhere]" : "text-caption font-semibold break-all"} role="status">{msg}</p> : null}
 
       <Dialog open={asking} onOpenChange={(o) => !busy && setAsking(o)}>

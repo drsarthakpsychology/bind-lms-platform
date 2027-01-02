@@ -164,12 +164,17 @@ export function Week({ value, onChange, marks, onWeek, possible, testID }: { val
     haptic.select();
     onChange(d);
   };
+  // The days on screen are the ones to read: the month that opens, and the week when it closes again.
+  const flip = () => {
+    setMonth(!month);
+    onWeek?.(month ? monday : `${value.slice(0, 7)}-01`);
+  };
   const last = addDays(monday, 5);
   const words = monday.slice(5, 7) === last.slice(5, 7) ? MONTHS[+monday.slice(5, 7) - 1]! : `${MONTHS[+monday.slice(5, 7) - 1]!.slice(0, 3)} to ${MONTHS[+last.slice(5, 7) - 1]!.slice(0, 3)}`;
   return (
     <View testID={testID} style={{ gap: 4 }}>
       <View style={{ flexDirection: "row", alignItems: "center" }}>
-        <Press onPress={() => setMonth(!month)} label={month ? "Show one week" : `${words}. Show the month`} testID="week-month" style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingRight: 10 }}>
+        <Press onPress={flip} label={month ? "Show one week" : `${words}. Show the month`} testID="week-month" style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingRight: 10 }}>
           <T v="bold">{words}</T>
           <Icon name={month ? "up" : "down"} size="small" tone="word" />
         </Press>

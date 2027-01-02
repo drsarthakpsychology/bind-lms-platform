@@ -24,7 +24,7 @@ function placeOf(raw: unknown): DoubtPlace | undefined {
 /** Ask a doubt from the list: the question, the subject if it belongs to one, and Send. */
 export function AskPage() {
   const params = useLocalSearchParams<{ place?: string; to?: string }>();
-  // "Write to Kavya" on another page: private from the start, and its draft never shows up in a question to the batch.
+  // "Message Kavya" on another page: private from the start, and its draft never shows up in a question to the batch.
   const { keep: KEEP, title, label, hint, kind: first } = askFor(params.to);
   const place = React.useMemo(() => placeOf(params.place), [params.place]);
   const [wrong, setWrong] = React.useState(false);

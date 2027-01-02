@@ -12,31 +12,24 @@ import { isQuickId, recentQuick, useQuickLibrary, useQuickNote } from "@/library
 import type { QuickSection } from "@/library/quick-notes-types";
 import { openTarget } from "@/next/nav/target";
 import { has } from "@/next/api/learn";
-import { Beside, Button, Card, Empty, Group, Icon, KeyValue, Load, open, Press, Quiet, Row, Screen, Segmented, Stack, T, useLook } from "@/next/kit";
+import { Beside, Button, Card, Dots, Empty, Group, Icon, KeyValue, Load, open, Press, Row, Screen, Segmented, Stack, T, useLook } from "@/next/kit";
 import { plainText } from "@/study/inline";
 import { saveLearn, withNoteRead } from "@/study/state";
 import { AskHere } from "./ask-here";
 import { Aside, Items, TableOf } from "./blocks";
 import { LibraryRow } from "./library";
 import { Figure } from "./pieces";
-import { Read, Reader, SizePanel } from "./reading";
+import { Marking, Read, Reader, SizePanel } from "./reading";
 import { enc } from "./words";
 
-/** The small row over every note: the highlighter and the size of the words. */
+/** Behind the three dots of every note: the highlighter and the size of the words. */
 function Tools({ marking, onMark }: { marking: boolean; onMark: () => void }) {
   const [size, setSize] = React.useState(false);
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-      {has("lines") ? (
-        <Quiet icon="pen" onPress={onMark} testID="note-marker">
-          {marking ? "Done with the highlighter" : "Highlighter"}
-        </Quiet>
-      ) : null}
-      <Quiet icon="settings" onPress={() => setSize(true)}>
-        Text size
-      </Quiet>
+    <>
+      <Dots testID="note-more" items={[has("lines") ? { icon: "pen", title: marking ? "Stop the highlighter" : "Highlighter", onPress: onMark, testID: "note-marker" } : null, { icon: "settings", title: "Text size", onPress: () => setSize(true), testID: "note-size" }]} />
       <SizePanel open={size} onClose={() => setSize(false)} />
-    </View>
+    </>
   );
 }
 
@@ -65,18 +58,18 @@ function QuickPart({ s }: { s: QuickSection }) {
 function Quick({ id }: { id: string }) {
   const q = useQuickNote(id);
   const [marking, setMarking] = React.useState(false);
+  const tools = <Tools marking={marking} onMark={() => setMarking((m) => !m)} />;
   const v = q.data;
   React.useEffect(() => {
     if (v?.id) recentQuick.add(v.id);
   }, [v?.id]);
   return (
-    <Screen still title={v?.title ?? " "} over={v ? v.topicLabel : undefined} back="/notes" testID="note" onRefresh={q.refetch}>
+    <Screen still title={v?.title ?? " "} over={v ? v.topicLabel : undefined} side={v ? tools : undefined} strip={marking ? <Marking onDone={() => setMarking(false)} /> : undefined} back="/notes" testID="note" onRefresh={q.refetch}>
       <Load q={q} skeleton="text" what="this note">
         {(n) => (
           <Reader path={`/notes/${n.id}`} title={n.title} marking={marking}>
             <Stack gap={26}>
               <Read text={n.oneLine} />
-              <Tools marking={marking} onMark={() => setMarking((m) => !m)} />
               {n.facts.length ? (
                 <Card>
                   <KeyValue items={n.facts.map((f) => [f.label, f.value])} />
@@ -158,6 +151,7 @@ function Summary({ id }: { id: string }) {
   const all = useNotes().data?.notes ?? [];
   const lib = useQuickLibrary();
   const [marking, setMarking] = React.useState(false);
+  const tools = <Tools marking={marking} onMark={() => setMarking((m) => !m)} />;
   const [view, setView] = React.useState(0);
   const n = q.data;
   React.useEffect(() => {
@@ -171,12 +165,11 @@ function Summary({ id }: { id: string }) {
   const words = (b: RevisionNoteBullet) => bulletText(b, view ? "clinician" : "student");
   const both = n ? typeof n.tldr !== "string" || n.sections.some((s) => s.points.some((p) => typeof p !== "string")) : false;
   return (
-    <Screen still title={n?.title ?? " "} over={n?.blockTitle || undefined} under={n?.tagline || undefined} back="/notes" testID="note" onRefresh={q.refetch}>
+    <Screen still title={n?.title ?? " "} over={n?.blockTitle || undefined} under={n?.tagline || undefined} side={n ? tools : undefined} strip={marking ? <Marking onDone={() => setMarking(false)} /> : undefined} back="/notes" testID="note" onRefresh={q.refetch}>
       <Load q={q} skeleton="text" what="this note">
         {(d) => (
           <Reader path={`/notes/${d.id}`} title={d.title} marking={marking}>
             <Stack gap={26}>
-              <Tools marking={marking} onMark={() => setMarking((m) => !m)} />
               {both ? <Segmented label="Words" items={["Simple words", "Clinical words"]} on={view} onChange={setView} /> : null}
               <Card gap={12}>
                 <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
@@ -238,6 +231,7 @@ export function Reference() {
   const { slug = "" } = useLocalSearchParams<{ slug: string }>();
   const q = useTerm(String(slug));
   const [marking, setMarking] = React.useState(false);
+  const tools = <Tools marking={marking} onMark={() => setMarking((m) => !m)} />;
   const e = q.data;
   const part = (title: string, body: string | null | undefined) =>
     body ? (
@@ -254,7 +248,7 @@ export function Reference() {
       </View>
     ) : null;
   return (
-    <Screen still title={e?.label ?? " "} over={e ? (e.kind === "disorder" ? e.chapter || "Disorder" : e.kind === "medicine" ? e.cls || "Medicine" : (e.area ?? "Word")) : undefined} back="/notes" testID="reference" onRefresh={q.refetch}>
+    <Screen still title={e?.label ?? " "} over={e ? (e.kind === "disorder" ? e.chapter || "Disorder" : e.kind === "medicine" ? e.cls || "Medicine" : (e.area ?? "Word")) : undefined} side={e && e.kind !== "medicine" ? tools : undefined} strip={marking ? <Marking onDone={() => setMarking(false)} /> : undefined} back="/notes" testID="reference" onRefresh={q.refetch}>
       <Load q={q} skeleton="text" what="this page" isEmpty={(x) => !x} empty={<Empty title="This is not here any more" button="Open all notes" onPress={() => open("/notes")} pose="think" />}>
         {(x) =>
           !x ? null : (
@@ -263,7 +257,6 @@ export function Reference() {
                 {x.kind === "disorder" ? (
                   <>
                     <Read text={x.core} />
-                    <Tools marking={marking} onMark={() => setMarking((m) => !m)} />
                     {x.aka.length ? <T v="small">{`Also called ${x.aka.join(", ")}`}</T> : null}
                     {x.duration ? (
                       <Card>
@@ -310,7 +303,6 @@ export function Reference() {
                 ) : (
                   <>
                     <Read text={x.means} />
-                    <Tools marking={marking} onMark={() => setMarking((m) => !m)} />
                     {part("In clinical words", x.clinical)}
                     {part("Why it matters", x.why)}
                     {x.mixup ? (

@@ -38,7 +38,10 @@ describe("at the start", () => {
   it("Kavya's app never asks for the old Home and Activity, and starts with his Today", () => {
     const k = keys(nextTabReads(admin));
     expect(k[0]).toContain('"next","today"');
-    expect(k.join()).not.toMatch(/home3|activity3/);
+    expect(k.join()).not.toMatch(/home3|activity3|inbox3/);
+    // The Students tab's own question, so the tab opens on it.
+    expect(k[1]).toBe('["admin","students3","next"]');
+    expect(k).toHaveLength(2);
   });
   it("a tab whose copy is fresh on the phone is left alone; an old or changed one is loaded", () => {
     const all = keys(nextTabReads(student));

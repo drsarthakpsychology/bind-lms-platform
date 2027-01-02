@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { useCanWrite, useWeek } from "../api/students";
-import { Badge, Beside, dayWords, Empty, Group, Lines, Load, Notice, Quiet, Row, Screen, T } from "../kit";
+import { Beside, dayWords, Empty, Icon, Lines, Load, Notice, Quiet, Row, Screen, T, Under } from "../kit";
 import { many } from "./logic";
 import { LookOnly, messageTo, Some, studentAt } from "./parts";
 
@@ -41,7 +41,7 @@ export default function WeekPage() {
               ))}
               {d.now.length ? (
                 <>
-                  <Row icon="eye" title={`On VIBHA now: ${d.now.length}`} sub={on === "now" ? "Tap to close" : "See who, and where"} onPress={() => setOn(on === "now" ? null : "now")} testID="week-now" />
+                  <Row icon="eye" title={`On VIBHA now: ${d.now.length}`} end={<Icon name="down" tone="word" size="small" turn={on === "now" ? 180 : 0} />} onPress={() => setOn(on === "now" ? null : "now")} testID="week-now" />
                   {on === "now" ? (
                     <Some items={d.now} n={12} word={(n) => `Show all ${n}`}>
                       {(p) => <Row key={p.id} title={p.name} sub={p.where} to={studentAt(p.id)} />}
@@ -51,7 +51,7 @@ export default function WeekPage() {
               ) : null}
               {d.lines.map((l) => (
                 <React.Fragment key={l.key}>
-                  <Row icon={ICON[l.key as keyof typeof ICON] ?? "calendar"} title={`${l.label}: ${l.value}`} sub={l.was ?? undefined} more={l.people.length && on !== l.key ? <Badge icon="people">{`See ${many(l.people.length, "name")}`}</Badge> : undefined} onPress={l.people.length ? () => setOn(on === l.key ? null : l.key) : undefined} testID={`week-${l.key}`} />
+                  <Row icon={ICON[l.key as keyof typeof ICON] ?? "calendar"} title={`${l.label}: ${l.value}`} sub={l.was ?? undefined} end={l.people.length ? <Icon name="down" tone="word" size="small" turn={on === l.key ? 180 : 0} /> : undefined} label={`${l.label}: ${l.value}${l.was ? `, ${l.was}` : ""}${l.people.length ? `. ${on === l.key ? "Close" : `See ${many(l.people.length, "name")}`}` : ""}`} onPress={l.people.length ? () => setOn(on === l.key ? null : l.key) : undefined} testID={`week-${l.key}`} />
                   {on === l.key ? (
                     <>
                       <Some items={l.people} n={12} word={(n) => `Show all ${n}`}>
@@ -67,9 +67,9 @@ export default function WeekPage() {
                 </React.Fragment>
               ))}
               {d.places.length ? (
-                <Group title="Where the time went">
+                <Under title="Where the time went" testID="week-places">
                   <Lines items={d.places.map((p) => `${p.label}: ${p.min >= 120 ? `${Math.round(p.min / 60)} hours` : `${p.min} minutes`}`)} icon="clock" />
-                </Group>
+                </Under>
               ) : null}
               {!d.lines.length ? <T tone="soft">Nothing was planned in this week.</T> : null}
             </>

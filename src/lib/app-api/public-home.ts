@@ -31,7 +31,7 @@ export const HOME_HEADINGS = {
 } as const;
 
 export const HERO_LEDE =
-  "A clinical training programme where you see real patients, write real treatment plans, and get corrected by psychiatrists. Led by Dr. Sarthak Dave, MBBS, MD (Psychiatry).";
+  "A clinical training programme where you see real patients, write real treatment plans, and get corrected by a psychiatrist or a clinical psychologist. Led by Dr. Sarthak Dave, MBBS, MD (Psychiatry).";
 
 const section = (href: string) => href.replace(/^#/, "");
 const tt = (x: { title: string; text: string }) => ({ title: x.title, text: x.text });

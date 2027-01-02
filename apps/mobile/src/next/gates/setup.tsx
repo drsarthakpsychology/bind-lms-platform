@@ -4,11 +4,9 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type { SetupCheckResult, SetupCompleteResult } from "@/api/contract";
-import { reasonOf } from "@/api/errors";
+import { ApiFailure, reasonOf } from "@/api/errors";
 import { api, session } from "@/auth";
-import { BRAND } from "@/lib/brand";
 import { haptic } from "@/lib/haptics";
-import { openLink } from "@/lib/open";
 import { Blocks, Button, Card, Notice, Quiet, Skeleton, T } from "@/next/kit";
 import { FormPage, Moment } from "./moment";
 import { PasswordField, signInWords } from "./sign-in";
@@ -57,8 +55,8 @@ export function BadLink({ why }: { why: keyof typeof WHY }) {
       lead={w.b}
       foot={
         <>
-          <Button icon="message" onPress={() => void openLink(`${BRAND.whatsapp}?text=${encodeURIComponent("Hi, my VIBHA setup link does not work. Please send me a new one.")}`)}>
-            Ask for a new link
+          <Button icon="mail" onPress={() => router.replace("/forgot-password")} testID="setup-new-link">
+            Send me a new link
           </Button>
           <Quiet onPress={() => router.replace("/sign-in")}>Log in</Quiet>
         </>
@@ -71,22 +69,41 @@ export function ChoosePassword({ token, email }: { token: string; email: string 
   const [password, setPassword] = React.useState("");
   const [fault, setFault] = React.useState<string | null>(null);
   const long = password.length >= MIN_LETTERS;
+  /** The password is saved and the link is spent: from here on only the log in is left. */
+  const saved = React.useRef<string | null>(null);
+  const busy = React.useRef(false);
   const save = async () => {
+    if (busy.current) return false;
     if (!long) {
       setFault(`Use at least ${MIN_LETTERS} letters or numbers.`);
       haptic.warn();
       return false;
     }
     setFault(null);
+    busy.current = true;
     try {
-      const r = await api.post<SetupCompleteResult>("/auth/setup/complete", { token, password }, { auth: false });
-      await session.signIn(r.email, password);
+      if (!saved.current) {
+        try {
+          saved.current = (await api.post<SetupCompleteResult>("/auth/setup/complete", { token, password }, { auth: false })).email;
+        } catch (e) {
+          // Maybe it was saved and only the answer got lost: then this password already opens the account.
+          if (!email || !(e instanceof ApiFailure) || e.details.reason !== "used") throw e;
+          await session.signIn(email, password).catch((no: unknown) => {
+            throw no instanceof ApiFailure && no.code === "invalid_credentials" ? e : no;
+          });
+          router.replace("/");
+          return true;
+        }
+      }
+      await session.signIn(saved.current, password);
       router.replace("/");
       return true;
     } catch (e) {
       haptic.warn();
       setFault(signInWords(e));
       return false;
+    } finally {
+      busy.current = false;
     }
   };
   return (

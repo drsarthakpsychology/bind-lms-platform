@@ -1,7 +1,6 @@
 import { focusManager, type Query, type QueryKey } from "@tanstack/react-query";
 import { AppState, Platform, type AppStateStatus } from "react-native";
 
-import { adminQo } from "@/admin/api";
 import { flushJournal } from "@/journal/store";
 import { crumb } from "@/lib/breadcrumb";
 import { LANE } from "./lanes";
@@ -53,6 +52,8 @@ function tabFront(path: string): { queryKey: QueryKey }[] {
   switch (path) {
     case "":
     case "home":
+      // What Today is worked out from (src/next/day/use-day.ts).
+      return [qo.home(), { queryKey: ["clinic"] }, { queryKey: ["next", "my-today"] }, { queryKey: ["next", "my-opd-day"] }, { queryKey: ["next", "reflections"] }, { queryKey: keys.config }];
     case "lo/home":
       return [qo.home()];
     case "lo/lectures":
@@ -63,7 +64,9 @@ function tabFront(path: string): { queryKey: QueryKey }[] {
     case "lo/me":
       return [{ queryKey: keys.me }];
     case "admin/home":
-      return [adminQo.home()];
+      return [{ queryKey: ["next", "today"] }];
+    case "admin/messages":
+      return [{ queryKey: ["next", "conversations", "list"] }];
     case "admin/students":
       return [{ queryKey: keys.admin("students3") }, { queryKey: keys.admin("people3") }];
     default:

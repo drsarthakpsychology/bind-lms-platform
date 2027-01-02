@@ -39,7 +39,8 @@ export function SessionPage() {
         )}
       </Screen>
     );
-  const f = sessionFace(t, d.now);
+  // The page says "Session" already.
+  const f = { ...sessionFace(t, d.now), kind: t.online ? "Online" : "In person" };
   const been = hasJoined(s.id) || !!opened;
   const over = t.phase === "missed" || t.phase === "leave" || t.phase === "left";
   const typed = answer ?? ask?.answer ?? "";
@@ -85,7 +86,7 @@ export function SessionPage() {
       {coming && t.date === d.now.today ? <T tone="soft">{t.online ? "The button Join comes here when Kavya starts." : "The button Scan code comes here when Kavya starts."}</T> : null}
       {t.phase === "open" && t.online ? <Row icon="qr" title={been ? "Open the call again" : "Kavya reads out a code in the call"} sub={been ? "Then type the code he reads out" : "Type it here, so you are counted as there"} onPress={() => (been ? acts.run(t, { run: "join" }) : open("/clinic/scan?typed=1"))} grow={false} testID="session-code" /> : null}
       {t.phase === "in" && t.online && s.link ? <Row icon="play" title="Open the call again" onPress={() => acts.run(t, { run: "join" })} grow={false} /> : null}
-      {coming && !t.asked ? <Row icon="leave" title="I can’t come" sub={t.online ? "Ask Kavya for leave" : "Ask for leave, or to join online"} to={cantComeHref(t.date)} testID="session-cant" /> : null}
+      {coming && !t.asked ? <Row icon="leave" title="I can’t come" sub={t.online ? "Ask Kavya for leave" : "Ask for leave, or to join online"} to={cantComeHref(t.date, s.id)} testID="session-cant" /> : null}
       {ask ? (
         <Card gap={10} testID="question">
           <T v="h2">One question</T>

@@ -49,7 +49,7 @@ test("a notice opens the exact thing: the concern where he answers it, the call,
   expect(adminNotice(toAppTarget("/doubts/d1"))).toBe("/admin/conversation/d1?from=notice");
   expect(adminNotice(toAppTarget("/admin/calls?call=c1"))).toBe("/admin/conversation/call.c1?from=notice");
   expect(adminNotice(toAppTarget("/admin/calls"))).toBe("/admin/queue?kind=call");
-  expect(adminNotice(toAppTarget("/admin/clinic/requests?cohort=b1"))).toBe("/admin/queue?batch=b1");
+  expect(adminNotice(toAppTarget("/admin/clinic/requests?cohort=b1"))).toBe("/admin/queue?first=requests&batch=b1");
   expect(adminNotice(toAppTarget("/admin/clinic/opd-board/papers?cohort=b1"))).toBe("/admin/waiting?kind=paper&batch=b1");
   expect(adminNotice(toAppTarget("/admin/doubts?view=reported"))).toBe("/admin/queue?kind=doubtReport");
   expect(adminNotice(toAppTarget("/admin/remove"))).toBe("/admin/queue?kind=deletion");
@@ -58,7 +58,7 @@ test("a notice opens the exact thing: the concern where he answers it, the call,
   const push = (web: string, more: object = {}) => noticeHref(hrefFromPush({ notificationId: "n1", type: "message", target: toAppTarget(web), ...more }));
   expect(push("/doubts/d1", { admin: "new_doubt", id: "d1" })).toBe("/admin/conversation/d1?from=notice");
   expect(push("/admin/calls?call=c1")).toBe("/admin/conversation/call.c1?from=notice");
-  expect(push("/admin/clinic/requests?cohort=b1", { admin: "requests_waiting", id: "b1" })).toBe("/admin/queue?batch=b1");
+  expect(push("/admin/clinic/requests?cohort=b1", { admin: "requests_waiting", id: "b1" })).toBe("/admin/queue?first=requests&batch=b1");
   expect(push("/admin/clinic/opd-board/papers?cohort=b1", { admin: "case_pdfs", id: "b1" })).toBe("/admin/waiting?kind=paper&batch=b1");
   expect(push("/admin/remove")).toBe("/admin/queue?kind=deletion");
   // A student.

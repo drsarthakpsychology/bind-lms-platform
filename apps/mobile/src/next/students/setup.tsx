@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import type * as S from "../api/students";
 import { has, patchOne, studentsApi, useCanWrite, useSetup } from "../api/students";
-import { Badge, Beside, Button, Confirm, Field, Group, Load, Notice, open, Panel, PhotoPicker, Picker, Quiet, Row, Screen, T, Toggle } from "../kit";
+import { Badge, Beside, Button, Confirm, Field, Group, Load, Notice, open, Panel, PhotoPicker, Picker, Quiet, Row, Screen, T, Toggle, Under } from "../kit";
 import { many } from "./logic";
 import { ChoiceWrap } from "./list";
 import { act, LookOnly } from "./parts";
@@ -22,7 +22,8 @@ export default function SetupPage() {
   const c = d?.kinds.filter((k) => k.type === "certificate") ?? [];
   const b = d?.kinds.filter((k) => k.type === "badge") ?? [];
   const earned = b.filter((k) => k.on).reduce((n, k) => n + (k.earned ?? 0), 0);
-  const line = (k: S.Kind) => <Row key={k.id} icon={k.type === "badge" ? "trophy" : "certificate"} tone={k.on ? undefined : "soft"} title={k.name} sub={`${k.rule}. Given ${k.given} times`} more={!k.on ? <Badge icon="lock">Switched off</Badge> : k.earned ? <Badge tone="word" icon="star">{`${many(k.earned, "student")} earned it`}</Badge> : undefined} onPress={() => setOne(k)} testID={`kind-${k.id}`} />;
+  // Badges that are earned and not given stand together in one row above them.
+  const line = (k: S.Kind) => <Row key={k.id} icon={k.type === "badge" ? "trophy" : "certificate"} tone={k.on ? undefined : "soft"} title={k.name} sub={`${k.rule}. Given ${k.given} times`} more={!k.on ? <Badge icon="lock">Switched off</Badge> : k.earned && k.type === "certificate" ? <Badge tone="word" icon="star">{`${many(k.earned, "student")} earned it`}</Badge> : undefined} onPress={() => setOne(k)} testID={`kind-${k.id}`} />;
   return (
     <>
       <Screen title="Kinds and signatures" under={d ? `${many(c.length, "certificate")} and ${many(b.length, "badge")}` : undefined} back="/admin/certificates" onRefresh={q.refetch} dock={may && has("newKind") ? <Button icon="plus" onPress={() => setMake(true)} testID="kind-make">Make a new kind</Button> : undefined} testID="setup">
@@ -45,14 +46,16 @@ export default function SetupPage() {
                   </Quiet>
                 ) : null}
               </Group>
-              <Group title="What a certificate needs">
-                <Row icon="clinic" title={x.needs} sub="Change it in the OPD settings" to="/admin/opd/settings" />
-              </Group>
-              {x.emails ? (
-                <Group title="Emails today">
-                  <Row icon="mail" title={`${x.emails.left} of ${x.emails.limit} left`} sub={x.emails.waiting ? `${many(x.emails.waiting, "email")} wait for tomorrow` : "Nothing waits"} to={x.emails.waiting ? "/admin/emails" : undefined} />
+              <Under sub="What a certificate needs, emails today" gap={12} testID="setup-more">
+                <Group title="What a certificate needs">
+                  <Row icon="clinic" title={x.needs} sub="Change it in the OPD settings" to="/admin/opd/settings" />
                 </Group>
-              ) : null}
+                {x.emails ? (
+                  <Group title="Emails today">
+                    <Row icon="mail" title={`${x.emails.left} of ${x.emails.limit} left`} sub={x.emails.waiting ? `${many(x.emails.waiting, "email")} wait for tomorrow` : "Nothing waits"} to={x.emails.waiting ? "/admin/emails" : undefined} />
+                  </Group>
+                ) : null}
+              </Under>
             </>
           )}
         </Load>

@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { sortLearners, type LearnerRow, type LearnSort } from "@/admin/live";
 import { sessionCalls, useClass, useMistakes, useSessions, type Mistake } from "@/next/api/teaching";
-import { addDays, Avatar, Badge, Button, Card, Empty, FilterButton, Group, Load, open, openTab, Options, Panel, Quiet, Round, Row, Rows, Screen, Search, Showing, Skeleton, Stack, T, Tabs, timeWords, todayIn } from "@/next/kit";
+import { addDays, Avatar, Badge, Button, Card, Empty, FilterButton, Group, Link, Load, open, openTab, Options, Panel, Quiet, Round, Row, Rows, Screen, Search, Showing, Skeleton, Stack, T, Tabs, timeWords, todayIn } from "@/next/kit";
 import { BarLine } from "./piece";
 import { attempt, useBatchTop, useMay } from "./shared";
 import { agoWords, plural, whatOf, whenWords } from "./words";
@@ -30,13 +30,11 @@ export function KlassPage() {
   const behind = people.filter((p) => p.behind).length;
   const items = (mistakes.data?.items ?? []).filter((m) => m.students >= ENOUGH).slice(0, 3);
   const hard = q.data?.class.hardest ?? [];
-  const top = items[0];
   return (
     <>
       <Screen
         {...batch.top}
         title="The class"
-        under={tab === "people" ? (behind ? `${behind} are behind` : "Nobody is behind") : !mistakes.data ? undefined : top ? `Many mix up ${top.label}` : "Not enough answers yet"}
         back="/admin/teaching"
         testID="class"
         side={<Round icon="more" label="More" onPress={() => setPanel("more")} testID="class-more" />}
@@ -68,9 +66,7 @@ export function KlassPage() {
                                 <BarLine label={`${m.students} of ${m.of} students`} value={Math.round((m.students / Math.max(1, m.of)) * 100)} unit=" percent" share={m.students / Math.max(1, m.of)} strong />
                                 {m.subject ? <T v="small">{m.subject}</T> : null}
                                 {may ? (
-                                  <Quiet icon="help" onPress={() => (setUse(m), setPanel("use"))} testID={`use-${m.id}`}>
-                                    Use as the question
-                                  </Quiet>
+                                  <Link onPress={() => (setUse(m), setPanel("use"))} testID={`use-${m.id}`}>Use as the question</Link>
                                 ) : null}
                               </Card>
                             ))}
@@ -90,7 +86,6 @@ export function KlassPage() {
                         ))}
                       </Group>
                     ) : null}
-                    {behind ? <Row icon="people" title={`${plural(behind, "student")} ${behind === 1 ? "is" : "are"} behind`} sub="See who, and message them" onPress={() => setTab("people")} testID="see-behind" /> : null}
                   </>
                 ) : (
                   <>

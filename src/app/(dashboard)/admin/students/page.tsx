@@ -36,7 +36,7 @@ async function numberCounts(rows: Awaited<ReturnType<typeof loadRoster>>["rows"]
   return { noNumber, notSeen: settled && rows.filter((r) => unseen(r, settled)).length };
 }
 
-export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ cohort?: string; filter?: string; q?: string; account?: string; activity?: string; sort?: string; turn?: string }> }) {
+export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ cohort?: string; filter?: string }> }) {
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
   const sp = await searchParams;
@@ -92,9 +92,6 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           }))}
           cohorts={cohorts.map((c) => ({ id: c.id, name: c.name }))}
           canWrite={canWrite}
-          initialCohort={sp.cohort ?? ""}
-          initialFilter={sp.filter ?? ""}
-          initial={{ q: sp.q, account: sp.account, activity: sp.activity, sort: sp.sort, turn: sp.turn }}
         />
       </AdminPage>
     );

@@ -12,6 +12,7 @@ import { act, LookOnly, ReasonPanel, remind, Some, studentAt, useId } from "./pa
 type Kind = "all" | "read" | "papers" | "reflection";
 const KINDS: { id: Kind; title: string }[] = [{ id: "all", title: "All" }, { id: "read", title: "To read" }, { id: "papers", title: "Papers missing" }, { id: "reflection", title: "Reflection missing" }];
 const complete = (c: S.CaseRow) => c.papers === "accepted" && (!c.reflection || c.reflection.state === "written");
+const written = (c: S.CaseRow) => c.reflection?.state === "written";
 const PAPERS: Record<S.CaseRow["papers"], string> = { missing: "Papers missing", sent: "Papers wait for you", accepted: "Papers accepted", back: "Sent back" };
 const reflection = (c: S.CaseRow): string => {
   const r = c.reflection;
@@ -41,17 +42,17 @@ export default function CasesPage() {
       icon={c.off ? "cross" : c.papers === "sent" ? "eye" : c.papers === "missing" ? "late" : "paper"}
       tone={c.off ? "soft" : c.papers === "missing" || c.papers === "back" ? "careful" : complete(c) ? "good" : undefined}
       title={`Case ${c.n}${c.name ? `: ${c.name}` : ""}`}
-      sub={`${dayWords(c.date, true)}. ${c.off ? "Marked not done" : c.offline ? "Done offline" : PAPERS[c.papers]}`}
-      more={c.off || c.offline ? undefined : c.reflection ? <Badge tone={c.reflection.state === "written" ? (c.reflection.late ? "plain" : "good") : c.reflection.state === "late" ? "careful" : "plain"} icon={c.reflection.state === "written" ? "check" : "pen"}>{reflection(c)}</Badge> : undefined}
+      sub={`${dayWords(c.date, true)}. ${c.off ? "Marked not done" : c.offline ? "Done offline" : [PAPERS[c.papers], written(c) ? reflection(c).replace(/^R/, "r") : ""].filter(Boolean).join(", ")}`}
+      more={c.off || c.offline || written(c) ? undefined : c.reflection ? <Badge tone={c.reflection.state === "late" ? "careful" : "plain"} icon="pen">{reflection(c)}</Badge> : undefined}
       onPress={() => setOne(c.id)}
       testID={`case-${c.id}`}
     />
   );
-  const title = !d ? "Cases" : `${d.done} of ${d.asked} cases done${d.extra ? `, and ${d.extra} extra` : ""}`;
+  const howFar = !d ? undefined : `${d.done} of ${d.asked} cases done${d.extra ? `, and ${d.extra} extra` : ""}`;
   return (
     <>
       <Screen
-        title={title}
+        title="Cases"
         over={who?.name}
         back={studentAt(id)}
         onRefresh={q.refetch}
@@ -63,7 +64,7 @@ export default function CasesPage() {
             </>
           ) : undefined
         }
-        under={d && (read.length || missing.length) ? [read.length ? `${read.length} to read` : "", missing.length ? `${missing.length} missing` : ""].filter(Boolean).join(", ") : undefined}
+        under={d ? [howFar, read.length ? `${read.length} to read` : "", missing.length ? `${missing.length} missing` : ""].filter(Boolean).join(". ") : undefined}
         dock={may && read[0]?.paperId ? <Button icon="eye" onPress={() => open(`/admin/paper/${encodeURIComponent(read[read.length - 1]!.paperId!)}${who ? `?name=${encodeURIComponent(who.name)}` : ""}`)} testID="read">Read the papers</Button> : undefined}
         testID="student-cases"
       >

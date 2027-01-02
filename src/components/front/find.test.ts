@@ -27,7 +27,7 @@ describe("the questions", () => {
     }
   });
   it("stand beside every sentence on patients and corrections: in person", () => {
-    for (const x of items) if (/psychiatrist corrects/.test(x.a)) expect(x.a, x.q).toMatch(/[Ii]n person/);
+    for (const x of items) if (/(psychiatrist|psychologist) corrects/.test(x.a)) expect(x.a, x.q).toMatch(/[Ii]n person/);
   });
 });
 

@@ -75,7 +75,7 @@ export function JournalPage() {
   if (me.data && !allowed)
     return (
       <Screen title="Journal" back="/me" testID="journal">
-        <Empty title="The journal is not open for you">Write to Kavya if you would like to have it.</Empty>
+        <Empty title="The journal is not open for you">Message Kavya if you would like to have it.</Empty>
       </Screen>
     );
   const head = (

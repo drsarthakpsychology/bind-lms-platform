@@ -32,7 +32,7 @@ const BOX =
  *
  * Drag-to-dismiss (T55): the handle strip is a real gesture on coarse pointers
  * (touch): pulling it down translates the sheet and dismisses past ~120px or a
- * fast flick. On fine pointers (mouse) and reduced-motion, the handle stays a
+ * fast flick. With `typed` it only gives a little and eases back. On fine pointers (mouse) and reduced-motion, the handle stays a
  * quiet visual affordance and dismissal is via Escape / backdrop / the close
  * affordance, so no required action depends on an undiscoverable gesture.
  */
@@ -45,6 +45,7 @@ export function MobileBottomSheet({
   footer,
   className,
   container,
+  typed = false,
   desktop = /(^|\s)max-w-/.test(className ?? "") || (typeof title === "string" && title.trim().endsWith("?")) ? "box" : "panel",
 }: {
   open: boolean;
@@ -56,6 +57,8 @@ export function MobileBottomSheet({
   className?: string;
   /** Where to draw the sheet (default: the page body). See SheetContent. */
   container?: HTMLElement | null;
+  /** A form with words not saved yet: a touch beside it, Escape, Back and pulling it down do not close it. The cross does. */
+  typed?: boolean;
   /** How it opens on a computer. Left out: a box when `className` keeps it narrow or the title is a question, else a side panel. */
   desktop?: "panel" | "box";
 }) {
@@ -85,7 +88,8 @@ export function MobileBottomSheet({
     if (dragStart.current == null) return;
     const dy = e.clientY - dragStart.current;
     // Down follows the finger 1:1; up meets soft resistance (a few px), never a hard stop.
-    setDragDy(dy > 0 ? dy : -Math.min(12, Math.sqrt(-dy) * 1.5));
+    const soft = Math.sign(dy) * Math.min(12, Math.sqrt(Math.abs(dy)) * 1.5);
+    setDragDy(dy > 0 && !typed ? dy : soft);
   }
 
   function onPointerUp(e: React.PointerEvent) {
@@ -94,7 +98,7 @@ export function MobileBottomSheet({
     dragStart.current = null;
     // A flick (faster than 0.4px/ms) or a long pull dismisses; otherwise it eases back.
     const speed = dy / Math.max(1, e.timeStamp - dragTime.current);
-    if (dy > 120 || (dy > 24 && speed > 0.4)) {
+    if (!typed && (dy > 120 || (dy > 24 && speed > 0.4))) {
       setDragDy(0);
       onOpenChange(false);
     } else {
@@ -102,10 +106,14 @@ export function MobileBottomSheet({
     }
   }
 
+  const keep = (e: Event) => typed && e.preventDefault();
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         ref={contentRef}
+        onInteractOutside={keep}
+        onEscapeKeyDown={keep}
         side="bottom"
         container={container}
         className={cn(

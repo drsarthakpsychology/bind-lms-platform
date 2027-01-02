@@ -248,7 +248,7 @@ const CAPTIONS = [
   { n: "1", t: "Join a group of five." },
   { n: "2", t: "2 of you take the patient." },
   { n: "3", t: "3 more join the discussion. All 5 make the plan." },
-  { n: "4", t: "The psychiatrist corrects it, and tells you why." },
+  { n: "4", t: "A psychiatrist or a clinical psychologist corrects it, and tells you why." },
   { n: "5", t: "Swap and repeat. Everyone gets equal turns." },
 ];
 

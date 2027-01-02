@@ -37,7 +37,7 @@ export function Learn() {
       {on.q.data ? <GoOn on={on} /> : on.q.isError ? <ErrorBox what="your lectures" onRetry={() => on.q.refetch()} error={on.q.error} /> : <Skeleton kind="blue" n={1} />}
       <Beside min={8.4} gap={10}>
         <Door icon="play" title="Lectures" line={course ? `${course.completedCount} of ${course.totalLessons} watched` : "Week by week"} to="/lectures" testID="learn-lectures" />
-        {study ? <Door icon="book" title="Subjects" line={"Read about the mind, illness, therapy and law"} to="/subjects" testID="learn-subjects" /> : null}
+        {study ? <Door icon="book" title="Subjects" line="Mind, illness, therapy, law" to="/subjects" testID="learn-subjects" /> : null}
       </Beside>
       {reading && next?.kind === "read" ? <Row icon="book" title={reading.title} sub={`Go on reading: ${next.label}`} to={`/study/${enc(next.moduleId)}/${enc(next.sectionId)}`} testID="learn-reading" /> : null}
       <Group title="Look it up">

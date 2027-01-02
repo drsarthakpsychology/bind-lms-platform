@@ -15,7 +15,7 @@ import { sound } from "@/lib/sound";
 import { can, useDeletion } from "@/next/api/me";
 import { forgetPapers, unsentPapers } from "@/next/day/send";
 import { ChangePin } from "@/next/gates/pin";
-import { Card, Confirm, Group, Panel, Row, say, Screen, Segmented, T, Toggle, useLook } from "@/next/kit";
+import { Card, Confirm, Group, Panel, Row, say, Screen, Segmented, T, Toggle, Under, useLook } from "@/next/kit";
 import { font } from "@/next/kit/tokens";
 import { chooseLook, lookChoice, scaleOf, TEXT, type TextChoice } from "@/next/settings/look-choice";
 import { dayMonth } from "./words";
@@ -76,44 +76,43 @@ export function SettingsPage() {
           <Segmented label="Day or night" items={["As the phone", "Day", "Night"]} on={THEMES.indexOf(s.theme)} onChange={(i) => updateSettings({ theme: THEMES[i] ?? "system" })} />
         </Card>
         <Row lead={<T style={{ fontFamily: font.title, fontSize: l.grow(14, 0.8), lineHeight: l.grow(18, 0.9), width: l.grow(16, 0.5) }}>A</T>} title="Text size" sub={now.word} onPress={() => setSize(true)} testID="settings-text" />
-        <Row icon="late" title="Less movement" sub="Things fade instead of moving" end={<Toggle on={mine.calm} onChange={(calm) => chooseLook({ calm })} label="Less movement" />} />
-        <Row icon="eye" title="Colour blind colours" sub="Right is blue, wrong is orange" end={<Toggle on={s.colourBlind} onChange={(colourBlind) => updateSettings({ colourBlind })} label="Colour blind colours" />} />
-      </Group>
-
-      <Group title="Touch and sound">
-        <Row
-          icon="device"
-          title="Vibration"
-          sub="A small touch when you press"
-          end={
-            <Toggle
-              on={s.haptics}
-              onChange={(haptics) => {
-                updateSettings({ haptics });
-                haptic.tap();
-              }}
-              label="Vibration"
-              testID="settings-haptics"
-            />
-          }
-        />
-        <Row
-          icon="sound"
-          title="Sounds"
-          sub="Small ones, when something works"
-          end={
-            <Toggle
-              on={s.sounds}
-              onChange={(sounds) => {
-                updateSettings({ sounds });
-                if (sounds) sound.success();
-              }}
-              label="Sounds"
-            />
-          }
-        />
-        <Row icon="brain" title="Soch" sub="The little brain that keeps you company" end={<Toggle on={s.soch} onChange={(soch) => updateSettings({ soch })} label="Soch" />} />
-        <Row icon="photo" title="Funny stickers" sub="After some answers" end={<Toggle on={s.reactions} onChange={(reactions) => updateSettings({ reactions })} label="Funny stickers" />} />
+        <Under title="More about look and sound" sub="Movement, colours, vibration, sounds" testID="settings-feel">
+          <Row icon="late" title="Less movement" sub="Things fade instead of moving" end={<Toggle on={mine.calm} onChange={(calm) => chooseLook({ calm })} label="Less movement" />} />
+          <Row icon="eye" title="Colour blind colours" sub="Right is blue, wrong is orange" end={<Toggle on={s.colourBlind} onChange={(colourBlind) => updateSettings({ colourBlind })} label="Colour blind colours" />} />
+          <Row
+            icon="device"
+            title="Vibration"
+           
+            end={
+              <Toggle
+                on={s.haptics}
+                onChange={(haptics) => {
+                  updateSettings({ haptics });
+                  haptic.tap();
+                }}
+                label="Vibration"
+                testID="settings-haptics"
+              />
+            }
+          />
+          <Row
+            icon="sound"
+            title="Sounds"
+            sub="Small ones, when something works"
+            end={
+              <Toggle
+                on={s.sounds}
+                onChange={(sounds) => {
+                  updateSettings({ sounds });
+                  if (sounds) sound.success();
+                }}
+                label="Sounds"
+              />
+            }
+          />
+          <Row icon="brain" title="Soch" sub="The little brain that keeps you company" end={<Toggle on={s.soch} onChange={(soch) => updateSettings({ soch })} label="Soch" />} />
+          <Row icon="photo" title="Funny stickers" sub="After some answers" end={<Toggle on={s.reactions} onChange={(reactions) => updateSettings({ reactions })} label="Funny stickers" />} />
+        </Under>
       </Group>
 
       <Group title="This phone">

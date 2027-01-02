@@ -1,12 +1,13 @@
+import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { Image, View } from "react-native";
 
 import { useOffline } from "@/api/online";
 import { openLink } from "@/lib/open";
-import { isGone, useTodayNow, type CardOf } from "@/next/api/today";
+import { isGone, todayQuery, useTodayNow, type CardOf } from "@/next/api/today";
 import { UNDO_MS } from "@/next/undo";
-import { Arrive, Beside, Blocks, Button, Empty, goBack, leaveTo, Notice, Quiet, Round, Screen, Skeleton, T, useLook, useRoom } from "@/next/kit";
+import { Arrive, Beside, Blocks, Button, Empty, ErrorBox, goBack, leaveTo, Notice, Quiet, Round, Screen, Skeleton, T, useLook, useRoom } from "@/next/kit";
 import { radius } from "@/next/kit/tokens";
 import { lifted } from "@/next/kit/card";
 import { Acts, paperId, readFiles, useDecide } from "./decide";
@@ -31,7 +32,14 @@ export function Paper() {
   const [id, setId] = React.useState(String(p.id ?? ""));
   const q = useTodayNow();
   const key = `paper:${id}`;
-  const found = q.data?.cards.find((c): c is CardOf<"paper"> => c.key === key && c.kind === "paper");
+  const mine = (c: { key: string; kind: string }): c is CardOf<"paper"> => c.key === key && c.kind === "paper";
+  const here = q.data?.cards.find(mine);
+  // One batch is picked on Today, and this paper is of another one: from then on the list of all batches is read.
+  const [wide, setWide] = React.useState(false);
+  if (!wide && q.data && q.data.cohortId !== null && !here && !isGone(key)) setWide(true);
+  const all = useQuery({ ...todayQuery(null), enabled: wide });
+  const found = here ?? (wide && !isGone(key) ? all.data?.cards.find(mine) : undefined);
+  const d = here ? q.data : ((wide ? all.data : undefined) ?? q.data);
   // After his answer the card is gone from the list: this page keeps it until it has closed.
   const [kept, setKept] = React.useState<CardOf<"paper"> | null>(null);
   if (found && found !== kept) setKept(found);
@@ -45,7 +53,7 @@ export function Paper() {
     const t = setTimeout(() => setLast(null), UNDO_MS);
     return () => clearTimeout(t);
   }, [last]);
-  if (last && last !== id && !isGone(`paper:${last}`) && q.data?.cards.some((x) => x.key === `paper:${last}`)) {
+  if (last && last !== id && !isGone(`paper:${last}`) && [...(q.data?.cards ?? []), ...((wide && all.data?.cards) || [])].some((x) => x.key === `paper:${last}`)) {
     setId(last);
     setLast(null);
   }
@@ -56,14 +64,20 @@ export function Paper() {
     setId(paperId(n));
     router.setParams({ id: paperId(n) });
   };
-  if (!c && !q.data && !q.isError)
+  if (!c && ((!q.data && !q.isError) || (wide && all.isLoading)))
     return (
       <Screen title="Case papers" back={BACK} still>
         <Skeleton kind="card" />
       </Screen>
     );
-  if (c?.about.noCase && q.data) return <NoCase key={c.key} c={c} d={q.data} left={left.length} onAnswered={answered} />;
-  if (c && q.data) return <Waiting key={c.key} c={c} d={q.data} left={left.length} onAnswered={answered} />;
+  if (!c && wide && all.isError)
+    return (
+      <Screen title="Case papers" back={BACK} still>
+        <ErrorBox what="this paper" error={all.error} onRetry={() => all.refetch()} />
+      </Screen>
+    );
+  if (c?.about.noCase && d) return <NoCase key={c.key} c={c} d={d} left={left.length} onAnswered={answered} />;
+  if (c && d) return <Waiting key={c.key} c={c} d={d} left={left.length} onAnswered={answered} />;
   return <Reader files={[{ path: `/clinic/admin/opd/papers/${encodeURIComponent(id)}/file`, name: null, caseNo: null }]} who={p.name ? firstName(p.name) : null} />;
 }
 

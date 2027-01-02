@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { focusBatch } from "../api/focus";
 import type * as S from "../api/students";
 import { has, patchOne, studentsApi, useBatchList, useCanWrite, useFreeDays, useStudent, useStudentDays } from "../api/students";
-import { Badge, Button, Calendar, Card, changed, confirmed, Counter, DateField, dayWords, Empty, Field, Group, KeyValue, later, Lines, Load, Notice, open, Panel, Quiet, Round, Row, Screen, Showing, T, timeWords, Toggle, todayIn, type DayMark } from "../kit";
+import { Badge, Button, Calendar, Card, changed, confirmed, Counter, DateField, dayWords, Empty, Field, Group, KeyValue, later, Lines, Load, Notice, open, Panel, Quiet, Round, Row, Screen, Showing, T, timeWords, Toggle, todayIn, Under, type DayMark } from "../kit";
 import { firstOf, many, when, big } from "./logic";
 import { ChoiceWrap } from "./list";
 import { act, LookOnly, messageTo, Some, studentAt, useId } from "./parts";
@@ -45,7 +45,8 @@ export default function DaysPage() {
   return (
     <>
       <Screen
-        title={!d ? "Days and sessions" : next ? `Next: ${next.kind === "opd" ? "OPD" : "session"} ${when(next.date, next.time)}` : "No day planned"}
+        title="Days and sessions"
+        under={d ? (next ? `Next: ${next.kind === "opd" ? "OPD" : "session"} ${when(next.date, next.time)}` : "No day planned") : undefined}
         over={who?.name}
         back={studentAt(id)}
         onRefresh={q.refetch}
@@ -110,8 +111,8 @@ function Opd({ d, id, first, may }: { d: S.StudentDays; id: string; first: strin
       changes: ["student.batch", "schedule.change"],
     });
   return (
-    <Group title="How they do OPD">
-      <Row icon="clinic" title="Does OPD" sub={d.opd ? "On the OPD list" : "Not doing OPD: no cases are asked"} end={<Toggle on={d.opd} off={!may} onChange={setOn} label="Does OPD" />} />
+    <Under title="How they do OPD" sub={d.opd ? [d.partner ? `With ${d.partner.name}` : null, d.times].filter(Boolean).join(". ") || undefined : "Not doing OPD"} testID="how-opd">
+      <Row icon="clinic" title="Does OPD" sub={d.opd ? undefined : "No cases are asked"} end={<Toggle on={d.opd} off={!may} onChange={setOn} label="Does OPD" />} />
       {d.opd ? (
         <>
           <Card>
@@ -129,7 +130,7 @@ function Opd({ d, id, first, may }: { d: S.StudentDays; id: string; first: strin
           ) : null}
         </>
       ) : null}
-    </Group>
+    </Under>
   );
 }
 

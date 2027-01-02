@@ -4,7 +4,7 @@ import { FilterButton } from "@/components/filters/filter-button";
 import { clearedFilters, filterLine, type FilterGroup, type FilterValues } from "@/lib/filters/filters";
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, KeyRound, Loader2, MessageSquare, MoreHorizontal, Phone, Search, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -91,10 +91,14 @@ function saveList(list: StudentRowLite[]) {
  *            student's page
  * One action bar appears at the bottom only while students are ticked.
  */
-export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", initialFilter = "", initial = {}, parentGaps = null, hidden = null }: { /** Students of hidden batches, so an empty search can say where they are. */ hidden?: HiddenBatches | null; /** Student id to what is missing about a parent's yes. Null: not switched on, or not for this admin. */ parentGaps?: Record<string, ParentGap> | null; rows: StudentRowLite[]; cohorts: { id: string; name: string }[]; canWrite: boolean; initialCohort?: string; initialFilter?: string; /** The rest of what the address held. */ initial?: { q?: string; account?: string; activity?: string; sort?: string; turn?: string } }) {
+export function StudentsTableV2({ rows, cohorts, canWrite, parentGaps = null, hidden = null }: { /** Students of hidden batches, so an empty search can say where they are. */ hidden?: HiddenBatches | null; /** Student id to what is missing about a parent's yes. Null: not switched on, or not for this admin. */ parentGaps?: Record<string, ParentGap> | null; rows: StudentRowLite[]; cohorts: { id: string; name: string }[]; canWrite: boolean }) {
   const router = useRouter();
+  // From the address, not from the server: on the way back the browser keeps the page as it was first asked for.
+  const sp = useSearchParams();
+  const [initial] = React.useState<Record<string, string | undefined>>(() => Object.fromEntries(sp));
+  const initialFilter = initial.filter ?? "";
   const [q, setQ] = React.useState((initial.q ?? "").slice(0, 80));
-  const [cohort, setCohort] = React.useState(initialCohort);
+  const [cohort, setCohort] = React.useState(initial.cohort ?? "");
   const [account, setAccount] = React.useState<"" | AccountStatus>(initial.account && initial.account in ACCOUNT_LABEL ? (initial.account as AccountStatus) : "");
   const [activity, setActivity] = React.useState<"" | Presence>(initial.activity && initial.activity in PRESENCE_LABEL ? (initial.activity as Presence) : "");
   const [attention, setAttention] = React.useState(initialFilter === "attention" || initialFilter === "details");

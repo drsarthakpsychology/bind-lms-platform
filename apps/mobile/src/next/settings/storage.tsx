@@ -8,7 +8,7 @@ import { useBatchesISee } from "@/admin/live";
 import { useDatabaseSteps } from "@/admin/ops";
 import { messageOf } from "@/api/errors";
 import { removeOldPapers, useOldPapers, useUse, type Fill, type UseData } from "@/next/api/settings";
-import { Badge, Beside, BlueCard, Blocks, Button, Card, Confirm, Empty, Field, Group, Link, Load, Notice, Options, Panel, Picker, Quiet, Row, say, Screen, Stack, T, changed, dayWords, open } from "@/next/kit";
+import { Badge, Beside, BlueCard, Blocks, Button, Card, Confirm, Empty, Field, Group, Link, Load, Notice, Options, Panel, Picker, Quiet, Row, say, Screen, Stack, T, changed, dayWords, open, Under } from "@/next/kit";
 import { agoOf, dayOf, FullAdmin, NeedsNet, whenOf } from "./parts";
 
 /** Storage and keys: warns before something is full or broken, in plain words. */
@@ -36,10 +36,11 @@ function Page() {
   const fill = use.data?.fill ?? (sys.data?.usage ?? []).filter((u) => u.pct !== null).map((u) => ({ id: "database" as const, name: u.label, word: u.value, pct: u.pct ?? 0 }));
   const worst = [...fill].sort((a, b) => b.pct - a.pct)[0];
   const full = worst && worst.pct >= 80 ? worst : null;
+  const rest = fill.filter((f) => f !== full);
   const waiting = (steps.data?.steps ?? []).filter((s) => s.state === "waiting");
   const broken = (use.data?.ai ?? []).filter((a) => !a.ok);
   const loaded = !!sys.data;
-  const news = !loaded ? undefined : full ? `${full.name} are ${full.pct} percent full` : waiting.length ? "Something is not switched on" : "Everything is fine";
+  const news = !loaded ? undefined : full ? undefined : waiting.length ? "Something is not switched on" : "Everything is fine";
   const act = (id: Fill["id"]) => (id === "videos" ? open("/admin/lectures") : id === "emails" ? open("/admin/emails") : setOld(true));
   return (
     <Screen title="Storage and keys" under={news} back="/admin/more" testID="page-storage" onRefresh={() => Promise.all([use.refetch(), sys.refetch(), steps.refetch()])}>
@@ -79,21 +80,22 @@ function Page() {
           </Card>
         </Group>
       ) : null}
-      {fill.length ? (
+      {/* The fullest one has the blue card. */}
+      {rest.length ? (
         <Group title="How full">
           <Card gap={16}>
-            {fill.map((f) => (
+            {rest.map((f) => (
               <Full key={`${f.id}-${f.name}`} f={f} />
             ))}
           </Card>
         </Group>
       ) : null}
       <Keys />
-      <Group title="Tidy up">
+      <Under sub="Old papers, computer helpers, visitors" gap={12} testID="storage-more">
         <Row icon="trash" title="Remove old papers" sub="Of batches that ended over 3 years ago" onPress={() => setOld(true)} testID="old-papers" />
-      </Group>
-      {use.data ? <Helpers d={use.data} broken={broken.length} /> : null}
-      {use.data?.monday ? <Monday m={use.data.monday} /> : null}
+        {use.data ? <Helpers d={use.data} broken={broken.length} /> : null}
+        {use.data?.monday ? <Monday m={use.data.monday} /> : null}
+      </Under>
       <OldPapers open={old} onClose={() => setOld(false)} />
     </Screen>
   );
@@ -151,7 +153,7 @@ function Keys() {
         : { t: "Stop the old shared key?", b: "Whoever still uses it needs a key of their own.", y: "Stop it" };
   return (
     <Group title="Keys for helpers">
-      <T tone="soft">With a key, a helper can sign in to a student’s account to put something right. Give each helper their own, so you can stop one without the others.</T>
+      <T tone="soft">A helper with a key can sign in to a student’s account. Give each helper their own.</T>
       <Load q={q} what="the keys" n={2}>
         {(d) => {
           const live = d.keys.filter((k) => !k.revokedAt);

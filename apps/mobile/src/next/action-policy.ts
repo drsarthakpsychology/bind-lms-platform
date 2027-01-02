@@ -40,6 +40,8 @@ export const POLICY = {
   /* Students */
   "enquiry.change": { mode: "none" },
   "enquiry.paid": { mode: "ask" },
+  "enquiry.delete": { mode: "ask" },
+  "college.delete": { mode: "ask" },
   "case.off": { mode: "undo" },
   "student.opd": { mode: "wait" },
   "day.move": { mode: "wait" },

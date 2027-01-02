@@ -84,6 +84,6 @@ describe("admin places", () => {
   });
 
   it("the tabs of a page in More are those of its heading only", () => {
-    expect(adminPlaceTabs("/admin/requests")!.tabs.map((t) => t.label)).toEqual(["Enquiries", "Where people stop"]);
+    expect(adminPlaceTabs("/admin/requests")!.tabs.map((t) => t.label)).toEqual(["Enquiries", "Colleges", "This week", "Where people stop"]);
   });
 });

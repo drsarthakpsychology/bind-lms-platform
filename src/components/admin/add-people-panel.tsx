@@ -28,6 +28,9 @@ export function AddPeoplePanel({ cohorts, canWrite }: { cohorts: { id: string; n
   const pathname = usePathname();
   const sp = useSearchParams();
   const [byEvent, setByEvent] = React.useState<{ open: boolean; cohortId?: string; text?: string; n: number }>({ open: false, n: 0 });
+  /** Names typed and not added yet: only the cross closes the panel then. */
+  const [typed, setTyped] = React.useState(false);
+  const keep = (e: Event) => typed && e.preventDefault();
   const byUrl = sp.get(ADD_PEOPLE_PARAM) === "people";
   const open = byUrl || byEvent.open;
   const cohortId = (byUrl ? sp.get("addCohort") : byEvent.cohortId) ?? undefined;
@@ -56,7 +59,7 @@ export function AddPeoplePanel({ cohorts, canWrite }: { cohorts: { id: string; n
 
   return (
     <Sheet open={open} onOpenChange={(o) => (o ? null : close())}>
-      <SheetContent side="right" showCloseButton={false} className="w-full gap-0 overflow-y-auto border-l-2 border-foreground sm:max-w-md">
+      <SheetContent side="right" showCloseButton={false} onInteractOutside={keep} onEscapeKeyDown={keep} className="w-full gap-0 overflow-y-auto border-l-2 border-foreground sm:max-w-md">
         <div className="flex items-start justify-between gap-3 border-b-2 border-foreground p-4">
           <div className="min-w-0">
             <SheetTitle className="flex items-center gap-2 text-h3">
@@ -78,6 +81,7 @@ export function AddPeoplePanel({ cohorts, canWrite }: { cohorts: { id: string; n
               defaultCohortId={known}
               initialText={byUrl ? "" : (byEvent.text ?? "")}
               pickCohort
+              onTyped={setTyped}
               idPrefix="panel"
             />
           )}

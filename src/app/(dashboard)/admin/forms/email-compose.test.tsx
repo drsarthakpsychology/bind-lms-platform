@@ -11,11 +11,11 @@ import type { PersonalReport } from "@/lib/email/personal";
 const ok: PersonalReport = { error: null, sent: ["Aanya Rao", "Dev Shah"], queued: [], failed: [], noEmail: [], duplicates: 0, remainingToday: 10, queueFailed: false };
 const onSend = vi.fn<(subject: string, body: string, designed?: { html: string; text?: string | null }) => Promise<PersonalReport>>();
 
-function show() {
+function show(onOpenChange: (o: boolean) => void = () => {}) {
   return render(
     <EmailCompose
       open
-      onOpenChange={() => {}}
+      onOpenChange={onOpenChange}
       recipients={[
         { key: "s1", name: "Aanya Rao", email: "aanya@example.com" },
         { key: "s2", name: "Dev Shah", email: "dev@example.com" },
@@ -93,4 +93,16 @@ describe("EmailCompose designed mode", () => {
     expect(screen.getByRole("button", { name: "Send to 2" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Send a test to me" })).toBeDisabled();
   });
+});
+
+it("Escape closes an untouched email, but never one with words in it; the cross does", () => {
+  const change = vi.fn();
+  show(change);
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(change).toHaveBeenCalledTimes(1);
+  fireEvent.change(screen.getByLabelText("Subject"), { target: { value: "Fees" } });
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(change).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(change).toHaveBeenCalledTimes(2);
 });

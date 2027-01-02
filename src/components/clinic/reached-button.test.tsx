@@ -43,6 +43,16 @@ describe("I have reached on the OPD day card", () => {
     expect((await card("10:00", async () => ({ ok: false, error: "x" }))).reach).toBeUndefined();
   });
 
+  it("a cancelled OPD is not the day to go to; the next one is, and what was sent stays", () => {
+    const off = visit({ cancelled: true });
+    expect(opdDayData([off], at("10:00"))).toBeNull();
+    expect(opdDayData([off, visit({ assignmentId: "a2", date: "2027-01-06", state: "upcoming" })], at("10:00"))).toMatchObject({ id: "a2", isToday: false });
+    expect(opdDayData([visit({ cancelled: true, date: "2027-01-06", state: "upcoming" })], at("10:00"))).toBeNull();
+    expect(opdDayData([visit({ cancelled: true, sent: true })], at("18:00"))?.moment).toBe("waiting");
+    expect(opdDayData([visit({ cancelled: true, back: true })], at("18:00"))?.moment).toBe("back");
+    expect(opdDayData([visit({ cancelled: true, state: "done" })], at("18:00"))?.moment).toBe("present");
+  });
+
   it("shows the time after the press, and takes it back", async () => {
     const reached = { at: new Date(at("09:10")).toISOString(), arrivedAt: "", undoUntil: new Date(Date.now() + 600_000).toISOString() };
     h.tap.mockResolvedValueOnce({ ok: true, data: { day: { reached } } }).mockResolvedValueOnce({ ok: true, data: { day: { reached: null } } });

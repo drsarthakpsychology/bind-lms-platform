@@ -21,11 +21,14 @@ export type OpdDayData = OpdDay & {
 
 const asDay = (v: ClinicVisit & ClinicVisitRoundFields): OpdDayVisit => ({ id: v.assignmentId, date: v.date, start: v.start, end: v.end, state: v.state, sent: v.sent, back: v.back, noCase: v.noCase, notMarked: v.notMarked, who: v.teamMateNames, travel: v.travelsWith });
 
+/** A cancelled OPD is no day to go to. One where something was sent or decided keeps its news. */
+const isOn = (v: ClinicVisit & ClinicVisitRoundFields) => !v.cancelled || Boolean(v.sent || v.back || v.noCase) || v.state === "done";
+
 /** The card's data from my OPD days, at this moment in India. Null when there is no day to show. */
 export function opdDayData(visits: readonly (ClinicVisit & ClinicVisitRoundFields)[], now: number): OpdDayData | null {
   const ist = new Date(now + 5.5 * 3_600_000);
   const today = ist.toISOString().slice(0, 10);
-  const day = opdDay(visits.map(asDay), today, ist.getUTCHours() * 60 + ist.getUTCMinutes());
+  const day = opdDay(visits.filter(isOn).map(asDay), today, ist.getUTCHours() * 60 + ist.getUTCMinutes());
   const over = Boolean(day?.isToday && day.end && ist.toISOString().slice(11, 16) >= day.end.slice(0, 5));
   return day && { ...day, today, over, note: visits.find((v) => v.assignmentId === day.id)?.backNote ?? null };
 }

@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { openLink } from "@/lib/open";
 import { dayCalls } from "@/next/api/day";
 import { changed } from "@/next/connections";
-import { Avatar, Badge, Beside, BlueCard, Button, Card, Empty, Facts, goBack, Huge, Link, Lines, Load, open, openTab, PathSteps, Quiet, Row, say, Screen, Skeleton, Stack, T, Tick, type Fact, type PathStep } from "@/next/kit";
+import { Avatar, Badge, Beside, BlueCard, Button, Card, Dots, Empty, Facts, goBack, Huge, Link, Lines, Load, open, openTab, PathSteps, Quiet, Row, say, Screen, Skeleton, Stack, T, Tick, type Fact, type PathStep } from "@/next/kit";
 import { useActs, useRead } from "./acts";
 import { WhatIsOpd } from "@/next/clinic/what-is-opd";
 import { back, cantComeHref, caseWords, clock, clockAt, dayLine, dueWord, first, noCaseFact, onWord, opdFace, opdOf, reachFact, reflectionHref, seen, type OpdThing, span } from "./logic";
@@ -56,7 +56,7 @@ export function OpdDay() {
   const over = t.step === "cancelled" || t.step === "leave" || t.step === "notgone";
   const face = over ? opdFace(t, d.now, { way: d.local.way, packed: false, list: false, ...read }) : null;
   return (
-    <Screen title="OPD day" under={newsOf(t, d)} back="/home" onRefresh={d.refetch} dock={<Dock d={d} t={t} p={p} acts={acts} read={read} />} aside={over ? undefined : <Mates t={t} today={d.now.today} />} testID="opd-day">
+    <Screen title="OPD day" under={newsOf(t, d)} back="/home" onRefresh={d.refetch} side={canAsk(t) ? <Dots testID="opd-more" items={[{ icon: "leave", title: "I can’t come", onPress: () => open(cantComeHref(t.date, t.sessionId)), testID: "cant-come" }]} /> : undefined} dock={dockOf({ d, t, p, acts, read })} aside={over ? undefined : <Mates t={t} today={d.now.today} />} testID="opd-day">
       {/* One part of the page: a panel that is closed leaves no empty space behind. */}
       <Stack>
         {(d.opd?.done ?? 0) > 0 ? null : <WhatIsOpd />}
@@ -68,6 +68,9 @@ export function OpdDay() {
     </Screen>
   );
 }
+
+/** Before it begins, and while no answer is open. */
+const canAsk = (t: OpdThing): boolean => (t.step === "ready" || t.step === "way") && t.leave?.status !== "pending";
 
 /** The line under "OPD day": when it is, until you are there. After that the blue step says where you stand. */
 function newsOf(t: OpdThing, d: Day): string | undefined {
@@ -94,11 +97,6 @@ function Way({ d, t, p, acts }: { d: Day; t: OpdThing; p: P; acts: Acts }) {
   const lateFact: Fact | null = late ? acts.fact(t, { icon: "late", text: `Kavya knows, you come at ${clock(late.newTime)}`, undo: late.undoUntil && Date.parse(late.undoUntil) > now.ms ? "late" : undefined }) : null;
   const leaveFact: Fact | null = t.leave?.status === "pending" ? acts.fact(t, { icon: "leave", text: "Leave asked, no answer yet", undo: "leave" }) : t.leave?.status === "rejected" ? { icon: "cross", text: `Kavya said no to leave${t.leave.adminNote ? `. ${t.leave.adminNote}` : ""}` } : null;
   const facts = [lateFact, leaveFact].filter((x): x is Fact => !!x);
-  const cant = t.leave?.status === "pending" ? null : (
-    <Quiet key="cant" tall icon="leave" onPress={() => open(cantComeHref(t.date))} testID="cant-come">
-      I can’t come
-    </Quiet>
-  );
   const steps = info?.steps.length ? (
     <Quiet key="steps" tall icon="door" onPress={() => open("/clinic/steps")} testID="to-room">
       Steps to the room
@@ -120,15 +118,13 @@ function Way({ d, t, p, acts }: { d: Day; t: OpdThing; p: P; acts: Acts }) {
       id: "ready",
       icon: "bag",
       title: "Get ready",
-      sub: at > 0 ? (bring.length ? (packed.length === bring.length ? "Everything is packed" : packed.length ? `${packed.length} of ${bring.length} things packed. Tap to see` : "Tap to see what to bring") : "Done") : undefined,
+      sub: at > 0 ? (bring.length ? (packed.length === bring.length ? "Everything is packed" : packed.length ? `${packed.length} of ${bring.length} things packed. Tap to see` : list ? "Not packed yet" : "Tap to see what to bring") : "Done") : undefined,
       lead: bring.length ? `${packed.length} of ${bring.length} things packed` : today ? undefined : `${dayLine(t.date)}, ${span(t.start, t.end)}`,
       body: (
         <View style={{ gap: 10 }}>
           {bring.length ? ticks : null}
           <Facts items={[t.place ? { icon: "door", text: t.place } : null, ...facts]} />
-          <Beside>
-            {[cant, steps].filter(Boolean)}
-          </Beside>
+          {steps ? <Beside>{steps}</Beside> : null}
         </View>
       ),
     },
@@ -150,7 +146,6 @@ function Way({ d, t, p, acts }: { d: Day; t: OpdThing; p: P; acts: Acts }) {
                   I am running late
                 </Quiet>
               ) : null,
-              cant,
               steps,
             ].filter(Boolean)}
           </Beside>
@@ -203,7 +198,7 @@ function Way({ d, t, p, acts }: { d: Day; t: OpdThing; p: P; acts: Acts }) {
       body: (
         <View style={{ gap: 10 }}>
           {t.sent?.noCase?.note ? <T>{t.sent.noCase.note}</T> : null}
-          <Facts items={[t.sent?.noCase ? noCaseFact(t) : t.sent?.state === "accepted" ? { icon: "check", text: `${cases} ${n > 1 ? "are" : "is"} accepted` } : { icon: "send", text: `${cases} ${n > 1 ? "are" : "is"} sent, waiting for Kavya` }, t.write.length > 1 ? { icon: "pen", text: `${t.write.length} reflections to write` } : null, reachLine]} />
+          <Facts items={[t.sent?.noCase ? (t.sent.state === "accepted" ? noCaseFact(t) : null) : t.sent?.state === "accepted" ? { icon: "check", text: `${cases} ${n > 1 ? "are" : "is"} accepted` } : { icon: "send", text: `${cases} ${n > 1 ? "are" : "is"} sent, waiting for Kavya` }, t.write.length > 1 ? { icon: "pen", text: `${t.write.length} reflections to write` } : null, reachLine]} />
           <ChangeFile t={t} />
           <NoCaseActs t={t} p={p} />
         </View>
@@ -225,13 +220,8 @@ function Way({ d, t, p, acts }: { d: Day; t: OpdThing; p: P; acts: Acts }) {
 const minutes = (t: string): number => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const up = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 
-/** The one button of the step. */
-function Dock({ d, t, p, acts, read }: { d: Day; t: OpdThing; p: P; acts: Acts; read: { read: string | null; canRead: boolean } }) {
-  const home = (
-    <Button onPress={() => openTab("/home")} testID="opd-main">
-      Back to Today
-    </Button>
-  );
+/** The one button of the step. Nothing to do, no button: the arrow leads back. */
+function dockOf({ d, t, p, acts, read }: { d: Day; t: OpdThing; p: P; acts: Acts; read: { read: string | null; canRead: boolean } }) {
   if (t.pack && t.step !== "going" && (t.step === "write" || t.step === "done")) return <PapersButton t={t} p={p} />;
   switch (t.step) {
     case "ready": {
@@ -240,20 +230,18 @@ function Dock({ d, t, p, acts, read }: { d: Day; t: OpdThing; p: P; acts: Acts; 
         <Button icon="map" onPress={() => setOnWay(t.date, true)} testID="opd-main">
           I am on the way
         </Button>
-      ) : (
-        <Button icon={all ? "check" : undefined} onPress={() => (all ? goBack("/home") : openTab("/home"))} testID="opd-main">
-          {all ? "All packed" : "Back to Today"}
+      ) : all ? (
+        <Button icon="check" onPress={() => goBack("/home")} testID="opd-main">
+          All packed
         </Button>
-      );
+      ) : undefined;
     }
     case "way":
       return t.taps ? (
         <Button icon="pin" onPress={() => acts.run(t, { run: "reached" })} testID="opd-main">
           I have reached
         </Button>
-      ) : (
-        home
-      );
+      ) : undefined;
     case "there":
       return (
         <Button icon="leave" onPress={() => acts.run(t, { run: "left" })} testID="opd-main">
@@ -287,11 +275,9 @@ function Dock({ d, t, p, acts, read }: { d: Day; t: OpdThing; p: P; acts: Acts; 
         <Button icon="check" done="Thank you" onPress={() => acts.run(t, { run: "readCancel" })} testID="opd-main">
           I have read it
         </Button>
-      ) : (
-        home
-      );
+      ) : undefined;
     default:
-      return home;
+      return undefined;
   }
 }
 

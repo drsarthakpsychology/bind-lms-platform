@@ -39,6 +39,8 @@ const K = {
   enquiries: ["admin", "enquiries3", "next"],
   enquiry: (key: string) => ["admin", "person4", "next", key],
 };
+/** The names, as the Students tab asks for them: also loaded at the start and read for the Call button of a class. */
+export const studentListQuery = { queryKey: K.list, queryFn: () => studentsApi.list(), staleTime: 20_000 };
 const use = <T>(queryKey: readonly unknown[], queryFn: () => Promise<T>, enabled = true): UseQueryResult<T> => useQuery({ queryKey, queryFn, enabled, staleTime: 20_000 });
 
 const side = <T>(q: UseQueryResult<T>): Side<T> => ({ data: q.data, failed: q.isError });

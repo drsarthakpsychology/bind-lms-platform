@@ -75,7 +75,7 @@ function One({ l, courseId, published, refresh }: { l: AdminLessonRow; courseId:
         {line}
         {!published ? <Notice tone="careful" word="See it" onPress={() => open(`/admin/course/${courseId}`)}>The course is a draft. Students see nothing of it yet.</Notice> : null}
         {may ? <Segmented label="What students see" items={["Open", "Coming soon", "Hidden"]} on={SEEN.indexOf(l.status)} onChange={(i) => setLectureState(l, SEEN[i]!)} testID="lecture-state" /> : null}
-        <T tone="soft">{l.status === "unlocked" ? "Students can watch it." : l.status === "live" ? "Students see the name with a lock." : "Students do not see it."}</T>
+        {l.status === "live" ? <T tone="soft">Students see the name with a lock.</T> : null}
         {l.status !== "unlocked" && l.hasVideo ? <Row icon="clock" title={opensWhenReady(l) ? "Opens when the video is ready" : l.opensAt ? `Opens ${opensWords(l.opensAt)}` : "Open it by itself"} sub={opensWhenReady(l) ? "Or choose a later day and time" : l.opensAt ? "Students can watch it from then on" : "Choose a day and time"} onPress={may ? () => setPanel("opens") : undefined} testID="lecture-opens-at" /> : null}
 
         <Row icon="people" title="Who sees it" sub={!who.ready ? (who.failed ? "Could not load the batches" : "One moment") : shareNames.length ? shareNames.join(", ") : "No batch yet"} onPress={() => setPanel("who")} testID="lecture-who" />
@@ -96,9 +96,8 @@ function One({ l, courseId, published, refresh }: { l: AdminLessonRow; courseId:
           <Row icon="video" title={video === "failed" ? "The video could not be read" : video === "none" ? "No video yet" : l.prep?.late && !l.prep.ready && l.prep.kind === "new" ? "Another video file" : VIDEO_WORDS[video]} sub={video === "failed" ? "Send it again as MP4" : video === "getting-ready" && !l.prep ? "Being prepared, ready in some hours" : undefined} tone={video === "failed" ? "problem" : undefined} end={may && !up ? <Quiet onPress={() => void replace()} testID="lecture-video">{l.hasVideo ? "Replace" : "Add"}</Quiet> : undefined} />
         </Group>
 
-        <Group title="Words">
+        <Group title="Notes">
           <Card>
-            <T v="bold">{l.title}</T>
             <T tone={l.description ? "ink" : "soft"}>{l.description || "No notes yet."}</T>
             {may ? (
               <Quiet icon="pen" onPress={() => setPanel("words")} testID="lecture-words">

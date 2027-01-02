@@ -27,6 +27,7 @@ export function OpdDay({ at }: { at?: string }) {
   const seats = useSeats(date > today);
   const words = d ? titleOf(d, now, today) : { title: date === today ? "OPD today" : weekday(date), line: "" };
   const marks = React.useMemo(() => marksOf(month.data ?? [], top.o?.holidays ?? {}), [month.data, top.o?.holidays]);
+  const job = d ? jobOf(d, now, today) : null;
   const refresh = () => Promise.all([q.refetch(), month.refetch()]);
   const holiday = top.o?.holidays[date];
 
@@ -34,8 +35,8 @@ export function OpdDay({ at }: { at?: string }) {
     <>
       <Screen
         title="OPD"
-        // The blue card says the rest of it.
-        under={[words.title, d && jobOf(d, now, today) ? "" : words.line].filter(Boolean).join(". ")}
+        // What the blue card says is not said twice.
+        under={job?.kind === "today" ? undefined : [words.title, job ? "" : words.line].filter(Boolean).join(". ")}
         over={top.over}
         onOver={top.onOver}
         onRefresh={refresh}
@@ -270,15 +271,14 @@ export function ThePlan() {
   const till = sch?.until ? short(sch.until) : "";
   const schedule = !sch ? "" : sch.state === "asking" ? `${sch.answered} of ${sch.of} have said when they can come` : sch.state === "closed" ? `${sch.answered} answers, ready to fill` : sch.state === "draft" ? "Filled, waits for your check" : sch.state === "published" ? `Published till ${till}` : "Not made yet";
   const to = sch?.state === "draft" ? "/admin/opd/check" : sch?.state === "asking" || sch?.state === "closed" ? "/admin/opd/answers" : "/admin/opd/ask";
-  const n = (k: number) => (k ? <Badge tone="word" icon="clock">{String(k)}</Badge> : undefined);
   return (
     <Group title="The plan">
-      <Row icon="leave" title="Requests" sub={o ? (o.requests ? `${o.requests === 1 ? "1 student waits" : `${o.requests} students wait`}` : "Nobody waits") : undefined} end={o ? n(o.requests) : undefined} to="/admin/opd/requests" testID="to-requests" />
-      <Row icon="paper" title="Case papers" sub={o ? (o.papers ? `${o.papers} to read` : "Every paper is read") : undefined} end={o ? n(o.papers) : undefined} to="/admin/opd/papers" testID="to-papers" />
+      <Row icon="leave" title="Requests" sub={o ? (o.requests ? `${o.requests === 1 ? "1 student waits" : `${o.requests} students wait`}` : "Nobody waits") : undefined} to="/admin/opd/requests" testID="to-requests" />
+      <Row icon="paper" title="Case papers" sub={o ? (o.papers ? `${o.papers} to read` : "Every paper is read") : undefined} to="/admin/opd/papers" testID="to-papers" />
       <Row icon="calendar" title="Schedule" sub={schedule || undefined} to={to} testID="to-schedule" />
       <Row icon="people" title="Teams" sub={o ? `${count(o.teams, "team")}${o.teamsWithoutLead ? `, ${o.teamsWithoutLead} without a lead` : ""}` : undefined} to="/admin/opd/teams" testID="to-teams" />
       {CAN.before ? <Row icon="bag" title="Before the OPD" sub={o ? (o.stepsReady ? "What to bring, steps, first OPD" : "The steps to the room are missing") : undefined} to="/admin/opd/before" testID="to-before" /> : null}
-      {o?.older?.length ? <Row icon="lock" title="Older batches" sub="Look at their OPD days" to="/admin/opd/older" testID="to-older" /> : null}
+      {o?.older?.length ? <Row icon="lock" title="Older batches" to="/admin/opd/older" testID="to-older" /> : null}
       <Row icon="settings" title="OPD settings" sub="Cases, times, reminders" to="/admin/opd/settings" testID="to-settings" />
     </Group>
   );

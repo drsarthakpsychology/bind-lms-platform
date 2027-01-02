@@ -189,6 +189,17 @@ export const STEPS: readonly Step[] = [
     ],
   },
   {
+    id: "crm",
+    title: "Colleges, and where people come from",
+    turnsOn: "A list of colleges with the next day to call. For each person: where they came from, the step Visit or trial, and why somebody was lost.",
+    file: "2027_01_02_crm.sql",
+    probes: [
+      { table: "crm_contacts", columns: "came_from, lost_reason, lost_at" },
+      { table: "crm_colleges", columns: "id" },
+      { table: "crm_college_notes", columns: "id" },
+    ],
+  },
+  {
     id: "day-reached-by-admin",
     title: "Who marked that a student has reached",
     turnsOn: "When an admin marks a student as reached on an OPD day, the page says that an admin did it. Until then only the student can say it.",

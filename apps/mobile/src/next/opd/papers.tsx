@@ -59,10 +59,13 @@ export function PapersPage({ show }: { show?: string }) {
             </>
           ) : undefined
         }
+        // The title above the rows says the rest of them: missing, sent back, reflection.
         end={
-          <Badge tone={n.tone === "plain" ? "plain" : n.tone} icon={r.state === "read" ? "eye" : r.state === "back" ? "undo" : r.state === "reflection" ? "pen" : r.state === "missing" ? "paper" : undefined}>
-            {r.state === "read" ? (r.noCase ? "No case" : caseWords(r.caseNos) || "Read") : r.state === "missing" ? "Missing" : r.state === "back" ? "Sent back" : r.state === "reflection" ? "Reflection" : r.state === "late" ? "Late" : "Accepted"}
-          </Badge>
+          done || r.state === "read" ? (
+            <Badge tone={n.tone === "plain" ? "plain" : n.tone} icon={r.state === "read" ? "eye" : r.state === "back" ? "undo" : r.state === "reflection" ? "pen" : r.state === "missing" ? "paper" : undefined}>
+              {r.state === "read" ? (r.noCase ? "No case" : caseWords(r.caseNos) || "Read") : r.state === "missing" ? "Missing" : r.state === "back" ? "Sent back" : r.state === "reflection" ? "Reflection" : r.state === "late" ? "Late" : "Accepted"}
+            </Badge>
+          ) : undefined
         }
         testID={`paper-${r.id}`}
         onPress={() => (r.state === "read" && r.paperId ? open(paperHref(r.paperId, r.name)) : setOne(r))}

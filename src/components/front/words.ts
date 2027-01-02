@@ -17,7 +17,7 @@ export const LEAD = "A psychology internship with real patients, in person in Ah
 
 /** The two ways to join. Patients and corrected case papers are in person only. */
 export const WAYS = [
-  { id: "person", title: "In person, in Ahmedabad", has: ["You interview real patients", "Case papers corrected by a psychiatrist", "Live discussions every weekend", "Assignments and our app"], note: null, go: "/psychology-internship", say: "See a day with a patient" },
+  { id: "person", title: "In person, in Ahmedabad", has: ["You interview real patients", "Case papers corrected by a psychiatrist or a clinical psychologist", "Live discussions every weekend", "Assignments and our app"], note: null, go: "/psychology-internship", say: "See a day with a patient" },
   { id: "online", title: "Online, from anywhere", has: ["Live discussions every weekend", "Assignments with written feedback", "Our app, with the recordings"], note: "Patient sessions are in person, in Ahmedabad.", go: "/online", say: "See how online works" },
 ] as const;
 

@@ -73,7 +73,7 @@ export function More() {
         <Tile to="/admin/batches" n={cohorts.data ? String(running) : ""} title={running === 1 ? "Running batch" : "Running batches"} id="batches" />
       </Beside>
       <Card pad={false} gap={0}>
-        <Row flat grow={false} icon="certificate" title="Certificates and letters" sub="Give, send, take back" to="/admin/certificates" testID="more-certificates" />
+        <Row flat grow={false} icon="certificate" title="Certificates and letters" to="/admin/certificates" testID="more-certificates" />
         {canWrite ? <Row flat grow={false} icon="leave" title="Ended students" sub="Open again, or delete for good" to="/admin/remove" testID="more-ended" /> : null}
         <Row flat grow={false} icon="people" title="Batches I see" sub={batches.data ? `${seen} of ${batches.data.length}` : "Which batches show on my pages"} onPress={() => setSee(true)} testID="more-see" />
       </Card>
@@ -88,7 +88,7 @@ export function More() {
           <Row flat grow={false} icon="me" title="See it as a student" sub={test ? "Test mode is on" : "Look around, or try it"} to="/admin/as-student" testID="more-as-student" />
           {canWrite ? <Row flat grow={false} icon="download" title="Storage and keys" sub={fill ? `${fill.pct} percent full. ${keysN === 1 ? "1 key" : `${keysN} keys`}` : "How full, and who has a key"} to="/admin/storage" testID="more-storage" /> : null}
           <Row flat grow={false} icon="device" title="This phone" sub={others ? `Look, text, PIN. Signed in on ${others} more` : "Look, text size, PIN, notices"} to="/settings" testID="more-phone" />
-          <Row flat grow={false} icon="help" title="Help" sub="How things work" to="/help" testID="more-help" />
+          <Row flat grow={false} icon="help" title="Help" to="/help" testID="more-help" />
         </Card>
       </Group>
       {canWrite && !shut ? <Row icon="lock" title="Close the app" sub="For repairs. You can still enter" to="/admin/close" testID="more-close" /> : null}

@@ -1,4 +1,6 @@
 import type { Person, StageId } from "./people";
+import { byNext, crmDay, isDueDay, type Step } from "@/lib/app-api/contract-crm";
+import { personNext, personStep, waitsToday } from "./stages";
 import { isEnrolled, keepEnrol, type EnrolFilter } from "./enrolment";
 import { waDigits } from "@/lib/phone";
 import { firstName } from "@/lib/email/personal-plan";
@@ -43,14 +45,14 @@ export type PipelineFilters = {
   from?: string;
   to?: string;
   lastContact?: LastContact;
-  /** Only people whose next follow-up is today or overdue (by tomorrow, as the Pipeline header counts it). */
+  /** Only people whose next day is today or over. */
   due?: boolean;
   /** "Not enrolled yet" (no cohort, not paid) or "Enrolled". */
   enrol?: EnrolFilter;
 };
 
-/** A follow-up is due: planned for before this time tomorrow. Same rule as the "follow-ups due" count. */
-export const followUpDue = (p: Person, now: number) => Boolean(p.followUpAt) && ms(p.followUpAt) <= now + DAY;
+/** A follow-up is due: its day in India is today or over. */
+export const followUpDue = (p: Person, now: number) => isDueDay(personNext(p), crmDay(new Date(now).toISOString()));
 
 const ms = (iso: string | null | undefined) => (iso ? new Date(iso).getTime() : NaN);
 
@@ -127,6 +129,22 @@ export function matchesFilters(p: Person, f: PipelineFilters, now: number): bool
 export function filterPipeline(people: Person[], f: PipelineFilters, now: number): Person[] {
   const view = f.view ?? "all";
   return people.filter((p) => matchesFilters(p, f, now) && inView(p, view, now, f.quietDays));
+}
+
+/** What the list shows: who still has to be called, one step, or everyone. */
+export type StepTab = "open" | "all" | Step;
+/** Open: not paid and not lost, and everybody whose day has come. */
+export const inTab = (p: Person, tab: StepTab, today: string): boolean => {
+  if (tab === "all") return true;
+  const step = personStep(p);
+  return tab === "open" ? (step !== "paid" && step !== "lost") || waitsToday(p, today) : step === tab;
+};
+/** Who to call first: today and late, new ones with them; then nobody planned a day; then the coming days. */
+export function inCallOrder(people: Person[], today: string): Person[] {
+  const day = (p: Person) => (p.newEnquiry ? (personNext(p) && personNext(p)! < today ? personNext(p) : today) : personNext(p));
+  const since = (p: Person) => p.lastContactAt ?? p.enquiredAt ?? "";
+  // Among those without a day the newest stands first, as in a chat list.
+  return [...people].sort((a, b) => byNext(day(a), day(b), today) || since(b).localeCompare(since(a)));
 }
 
 /** How many people each quick view holds under the other filters. */

@@ -2,9 +2,11 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { messageOf } from "@/api/errors";
-import { useStudents } from "@/admin/api";
+import { netStore } from "@/api/online";
+import { queryClient } from "@/api/queries";
 import { openLink } from "@/lib/open";
 import { focusBatch } from "@/next/api/focus";
+import { studentListQuery, type StudentList } from "@/next/api/students";
 import { endSession, startSession, type Live, type TodayData } from "@/next/api/today";
 import { Group, open, Options, Panel, Quiet, Round, Row, say, type IconName } from "@/next/kit";
 import { timeWords } from "@/next/kit/date";
@@ -25,7 +27,7 @@ type Said = { sub: string; more?: string; /** The one button on the row. */ main
 
 /** The classes of today and the next ones, each one small row: the row opens it, one button does what is due now. */
 export function LiveRows({ d }: { d: TodayData }) {
-  const say1 = useSaid(d);
+  const say1 = saidOf(d);
   const [dots, setDots] = React.useState<Live | null>(null);
   const [last, setLast] = React.useState<Live | null>(null);
   if (dots && dots !== last) setLast(dots);
@@ -89,8 +91,7 @@ function Main({ icon, word, works, run, net }: Do) {
 }
 
 /** What a row says and what can be done with it. */
-function useSaid(d: TodayData): (l: Live) => Said {
-  const call = useCall();
+function saidOf(d: TodayData): (l: Live) => Said {
   const when = (l: Live) => [(l.date === d.today ? "" : `${cap(near(l.date, d.today, ""))}, `) + `${timeWords(l.start)} to ${timeWords(l.end)}`, l.date === d.today ? l.place : null].filter(Boolean).join(". ");
   const opd = (l: Live): Said => {
     const go = () => {
@@ -107,7 +108,7 @@ function useSaid(d: TodayData): (l: Live) => Said {
       return {
         sub: `${came.length} of ${due(l)} have reached, until ${timeWords(l.end)}`,
         more: [lateWords, silent.length ? `Not heard from: ${firsts(silent)}` : ""].filter(Boolean).join(". ") || undefined,
-        rest: one ? [{ icon: "phone", word: `Call ${firstName(one.name)}`, run: () => call(one.userId) }] : [],
+        rest: one ? [{ icon: "phone", word: `Call ${firstName(one.name)}`, run: () => callStudent(one.userId) }] : [],
         go,
       };
     }
@@ -155,11 +156,18 @@ function useSaid(d: TodayData): (l: Live) => Said {
 }
 
 /** Calls a student: the number comes from the list of students, never from Today itself. */
-function useCall(): (userId: string) => void {
-  const q = useStudents();
-  return (userId) => {
-    const phone = q.data?.items.find((s) => s.id === userId)?.mobileNumber;
-    if (phone) void openLink(`tel:${phone.replace(/[^+\d]/g, "")}`);
-    else say("We have no phone number for them.");
-  };
+export async function callStudent(userId: string): Promise<void> {
+  const of = (l: StudentList | undefined) => l?.students.find((s) => s.id === userId)?.mobile;
+  let phone = of(queryClient.getQueryData<StudentList>(studentListQuery.queryKey));
+  if (!phone) {
+    // Not loaded yet is not "no number": it is asked for first.
+    if (netStore.get().offline) return say("No internet. Try again as soon as you are online.");
+    try {
+      phone = of(await queryClient.fetchQuery(studentListQuery));
+    } catch (e) {
+      return say(messageOf(e));
+    }
+  }
+  if (phone) void openLink(`tel:${phone.replace(/[^+\d]/g, "")}`);
+  else say("We have no phone number for them.");
 }

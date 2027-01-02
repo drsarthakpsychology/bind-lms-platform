@@ -1,3 +1,4 @@
+import { dueLine } from "@/api/contract-crm";
 import * as React from "react";
 
 import { useSession } from "@/auth";
@@ -100,6 +101,8 @@ function Waits({ d }: { d: TodayData }) {
 /** Below what waits: the classes as small rows, the week, and what is only good to know. */
 function Later({ d }: { d: TodayData }) {
   const asked = d.counts.enquiries ?? 0;
+  const colleges = d.counts.colleges ?? 0;
+  const calls = dueLine(asked, colleges);
   return (
     <Stack gap={12}>
       {d.live.length ? <LiveRows d={d} /> : null}
@@ -107,9 +110,9 @@ function Later({ d }: { d: TodayData }) {
       {d.later.length || d.done.count ? (
         <Row icon="list" title={[d.done.count ? `${d.done.count} done today` : "", d.later.length ? `${d.later.length} put off` : ""].filter(Boolean).join(", ")} sub="Look again, or take one back" to={`/admin/waiting?tab=${d.done.count ? "done" : "later"}`} testID="done-row" />
       ) : null}
-      {(d.lines ?? []).length || asked ? (
+      {(d.lines ?? []).length || calls ? (
         <Group title="Good to know">
-          {asked ? <Row icon="star" title={plural(asked, "new enquiry", "new enquiries")} sub="They want to know more about VIBHA" to="/admin/enquiries" /> : null}
+          {calls ? <Row icon="phone" title={calls} sub={asked ? "New ones, and those whose day has come" : "Their day has come"} to={asked ? "/admin/enquiries" : "/admin/colleges"} testID="to-call" /> : null}
           {(d.lines ?? []).map((l) => (
             <Row key={l.id} icon="info" title={<T>{l.text}</T>} label={l.text} to={l.to ?? undefined} />
           ))}

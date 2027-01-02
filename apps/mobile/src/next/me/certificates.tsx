@@ -37,6 +37,8 @@ export function CertificatesPage() {
   const badges = given.filter((c) => c.type === "badge");
   const mine = !!courseCertificate(q.data);
   const asked = asks?.items.find((r) => r.kind === "certificate" && (r.status === "waiting" || r.status === "preparing"));
+  // Once it is given, the same request is for the printed copy. The newest one that was not declined says where it is.
+  const copy = mine ? asks?.items.find((r) => r.kind === "certificate" && r.status !== "declined" && r.status !== "withdrawn") : undefined;
   return (
     <Screen title="Certificates" back={me?.access?.lecturesOnly ? "/lo/me" : "/me"} onRefresh={() => q.refetch()} testID="certificates">
       <Load q={q} skeleton="card" what="your certificates">
@@ -56,6 +58,9 @@ export function CertificatesPage() {
               ))}
               {!mine && asks?.ready && asks.certificate ? (
                 <Row icon="send" title={asked ? "You asked for your certificate" : "Ask for my certificate"} sub={asked ? "See where it stands" : "The one for the whole course"} to={asked ? "/requests" : "/requests?ask=certificate"} testID="cert-ask" />
+              ) : null}
+              {mine && asks?.ready && asks.certificate && copy?.step !== "collected" ? (
+                <Row icon={copy ? "paper" : "send"} title={copy ? "You asked for a printed copy" : "Ask for a printed copy"} sub={copy ? "See where it stands" : "Collect it, or get it by post"} to={copy ? "/requests" : "/requests?ask=certificate"} testID="cert-print" />
               ) : null}
               <Group title={badges.length ? many(badges.length, "badge") : "Badges"}>
                 {badges.length ? (
@@ -157,9 +162,9 @@ export function CertificatePage() {
               </View>
               {off ? (
                 <Card tone="problem">
-                  <T>{c.revokeReason ? `The reason: ${c.revokeReason}` : "Write to Kavya if you think this is wrong."}</T>
+                  <T>{c.revokeReason ? `The reason: ${c.revokeReason}` : "Message Kavya if you think this is wrong."}</T>
                   <Quiet icon="message" onPress={() => open("/help/message")}>
-                    Write to Kavya
+                    Message Kavya
                   </Quiet>
                 </Card>
               ) : (

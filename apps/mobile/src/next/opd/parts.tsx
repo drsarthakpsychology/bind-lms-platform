@@ -105,10 +105,13 @@ export function VisitRow({ v, s, today, onPress, onHold }: { v: Visit; s: Sessio
       title={v.name}
       sub={w.line}
       more={x.length ? <T v="small" tone="ink">{x.join(", ")}</T> : undefined}
+      // Everybody in this list comes: only what is different says so.
       end={
-        <Badge tone={w.tone} icon={w.icon}>
-          {w.state}
-        </Badge>
+        w.state === "Coming" ? undefined : (
+          <Badge tone={w.tone} icon={w.icon}>
+            {w.state}
+          </Badge>
+        )
       }
       label={`${v.name}, ${w.line}, ${w.state}${x.length ? `, ${x.join(", ")}` : ""}`}
       onPress={onPress}

@@ -10,7 +10,9 @@ export type CallInput = { name: string; phone: string; how: "person" | "online";
 export const TRAP = "leave-empty";
 
 /** "+91 98765 43210" from what people really type; null when it is not a phone number. */
-export function tidyPhone(raw: string): string | null {
+export function tidyPhone(typed: string): string | null {
+  // A number copied from a chat or a contact can bring invisible marks and other dashes along.
+  const raw = typed.replace(/\p{Cf}/gu, "").replace(/\p{Pd}/gu, "-");
   if (/[^\d\s()+.\-/]/.test(raw)) return null;
   const plus = raw.trim().startsWith("+");
   let d = raw.replace(/\D/g, "");

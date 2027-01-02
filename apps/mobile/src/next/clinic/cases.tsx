@@ -7,16 +7,19 @@ import { clockOf, dateLabel, indiaDayOf, relDay } from "@/clinic/logic";
 import { planCalls } from "@/clinic/plan-api";
 import { openLink } from "@/lib/open";
 import { useExtraDays, clinicSends } from "@/next/api/clinic";
-import { Badge, Blocks, Button, Card, changed, Empty, Gap, Group, Load, open, PathSteps, Quiet, Row, say, Screen, Stack, Stamp, T, type PathStep } from "@/next/kit";
+import { Badge, Blocks, Button, Card, changed, Empty, Gap, Group, Load, open, PathSteps, Quiet, Row, say, Screen, Stack, Stamp, T, Under, type PathStep } from "@/next/kit";
 import { useCases, useEnded } from "./data";
-import { casesLine, isComplete, plural, reflectionWord, sayDay, type Case } from "./logic";
+import { casesLine, isComplete, plural, reflectionWord, type Case } from "./logic";
 import { EarlierDecisions } from "./earlier";
 import { OutsideCase } from "./outside";
 import { CaseRow } from "./parts";
 
+/** So many of the cases to come stand open; each block above opens its case too. */
+const AHEAD = 2;
 /** My cases: eight blocks, then each case with its papers and reflection. What needs me stands first. */
 export function CasesPage() {
   const my = useCases();
+  const [all, setAll] = React.useState(false);
   const c = my.cases;
   const list = c?.list ?? [];
   const todo = list.filter((x) => x.state === "back" || x.state === "send" || reflectionWord(x, my.today)?.due);
@@ -42,18 +45,21 @@ export function CasesPage() {
               ) : null}
               {ahead.length || free.length ? (
                 <Group title="Ahead">
-                  {ahead.map((x) => (
+                  {(all ? ahead : ahead.slice(0, AHEAD)).map((x) => (
                     <CaseRow key={x.n} c={x} today={my.today} />
                   ))}
+                  {ahead.length > AHEAD && !all ? (
+                    <Quiet icon="down" onPress={() => setAll(true)} testID="cases-all">{`Show all ${ahead.length}`}</Quiet>
+                  ) : null}
                   {free.length ? <Row icon="clock" tone="soft" title={free.length > 1 ? `Cases ${free[0]!.n} to ${free[free.length - 1]!.n}` : `Case ${free[0]!.n}`} sub={`No day yet. Kavya gives you ${free.length > 1 ? "days" : "one"}.`} testID="cases-free" /> : null}
                 </Group>
               ) : null}
               {done.length ? (
-                <Group title="Done">
+                <Under title="Done" sub={plural(done.length, "case")} testID="cases-done">
                   {done.map((x) => (
                     <CaseRow key={x.n} c={x} today={my.today} />
                   ))}
-                </Group>
+                </Under>
               ) : null}
             </>
           ) : null
@@ -114,7 +120,7 @@ export function CasePage() {
   const my = useCases();
   const c = my.cases?.list.find((x) => x.n === Number(n));
   return (
-    <Screen title={`Case ${n}`} under={c?.date && !c.outside ? `OPD ${sayDay(c.date, my.today)}` : undefined} back="/clinic/cases" onRefresh={my.refetch} testID="clinic-case">
+    <Screen title={`Case ${n}`} back="/clinic/cases" onRefresh={my.refetch} testID="clinic-case">
       <Load q={my.q} skeleton="card" what="this case" isEmpty={() => !c} empty={<Empty title="There is no such case" button="See my cases" onPress={() => open("/clinic/cases")} />}>
         {() => (c ? <OneCase c={c} today={my.today} writes={my.writes} questions={my.questions} maxBytes={my.maxBytes} /> : null)}
       </Load>

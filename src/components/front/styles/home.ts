@@ -115,7 +115,7 @@ export const HOME_CSS = CALL_CSS + String.raw`
 .h-patients>div{padding:20px var(--side) 0}
 .h-patients h2{font:600 16px/1.4 var(--text);letter-spacing:0;color:#d9d4ca}
 .h-patients ul{margin:4px 0 8px}
-.h-patients li{font:750 min(29px,8.4vw)/1.24 var(--title);font-stretch:84%;letter-spacing:-.018em}
+.h-patients li{font:750 min(29px,8.4vw)/1.24 var(--title);font-stretch:84%;letter-spacing:-.018em;text-wrap:balance}
 .h-patients a{color:#fff}
 
 /* 4. In class: one wide picture, then an even grid */

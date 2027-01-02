@@ -7,7 +7,7 @@ import { onlineCalls } from "@/clinic/online";
 import { planCalls } from "@/clinic/plan-api";
 import { roundCalls } from "@/clinic/rounds";
 import { api } from "@/auth";
-import { Button, Card, confirmed, Empty, Group, Load, open, Quiet, Screen, T, Tabs, Waiting, type Action } from "@/next/kit";
+import { Button, Card, confirmed, Empty, Load, open, Quiet, Screen, T, Tabs, Waiting, type Action } from "@/next/kit";
 import { useAsks, useEnded, useNotSent, useToday } from "./data";
 import { askWord, type Ask } from "./logic";
 import { Say } from "./parts";
@@ -92,11 +92,9 @@ function Requests() {
         }
       </Load>
       {ended ? null : (
-        <Group title="Something else">
-          <Quiet icon="refresh" onPress={() => open("/clinic/change")} testID="ask-change">
-            Ask to change my OPD
-          </Quiet>
-        </Group>
+        <Quiet icon="refresh" onPress={() => open("/clinic/change")} testID="ask-change">
+          Ask to change my OPD
+        </Quiet>
       )}
     </Screen>
   );

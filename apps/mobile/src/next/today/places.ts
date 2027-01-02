@@ -45,6 +45,8 @@ export const FIND_PLACES: Place[] = [
   go("certificate", "Certificates and letters", "Asked, being made, given", "/admin/certificates", "badge pdf data"),
   go("pen", "Signatures and kinds", "What a certificate looks like", "/admin/certificates/setup", "studio template"),
   go("star", "Enquiries", "Who wants to join", "/admin/enquiries", "leads new people fees"),
+  go("book", "Colleges", "Who to call, and how far each one is", "/admin/colleges", "university school partner agreement outreach"),
+  go("list", "Numbers of the week", "New people, talks, paid, colleges", "/admin/people/week", "monday funnel leads"),
   go("lock", "What students can open", "Switch parts on or off", "/admin/open", "sections switches features"),
   go("key", "Who can enter this side", "Admins and helpers", "/admin/admins", "team access role"),
   go("clock", "My hours", "When students can reach you", "/admin/hours", "calls days off holiday"),

@@ -168,8 +168,10 @@ export type AdminTodayData = {
     /** Put off until later today, and until tomorrow or after ("2 wait for tomorrow"). */
     laterToday: number;
     laterTomorrow: number;
-    /** Follow-ups due. Null: could not be read. */
+    /** People to call today: new ones, and those whose day has come. Null: could not be read. */
     enquiries: number | null;
+    /** Colleges to call today (absent on an older server). Null: could not be read. */
+    colleges?: number | null;
   };
   missing: TodayMissing[];
   /** Kinds this admin may not see (papers without the permission). */

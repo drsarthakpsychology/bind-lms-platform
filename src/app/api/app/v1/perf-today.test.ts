@@ -18,12 +18,13 @@ import { addDays, localDate } from "@/lib/clinic/time";
 
 const URL_ = "http://sb.perf-today.test";
 const DELAY = 15;
+// One more read each since the colleges to call are on Today.
 const CASES = [
   // Measured with free seats, cancelled OPDs, days over and leavings: 104, 135 and 195 reads. Before those kinds and without the shared client
   // (src/lib/db/read-once.ts) it was 271, 472 and 874, up to 46 one after another.
   // The switches of the app are read afresh here; the real server keeps them for ten seconds.
   // One more per batch since "I did not get a case" (2 January 2027): asked beside the others, so nothing waits for it.
-  { batches: 1, reads: 120, depth: 16 },
+  { batches: 1, reads: 121, depth: 16 },
   { batches: 2, reads: 154, depth: 17 },
   { batches: 4, reads: 220, depth: 19 },
 ];

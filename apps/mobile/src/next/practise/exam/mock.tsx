@@ -267,6 +267,8 @@ function Paper({ start, name, onResult }: { start: Kept; name: string; onResult:
   const mine = answers[q.id];
   const last = at + 1 >= flat.length;
   const flag = !!flags[q.id];
+  // The time is over and it did not go through: the paper waits on the phone, so he may leave.
+  const late = over && !!error && !sending;
   return (
     <Play
       testID="mock-paper"
@@ -326,7 +328,7 @@ function Paper({ start, name, onResult }: { start: Kept; name: string; onResult:
       </Panel>
       <Panel
         open={hand}
-        onClose={() => !sending && !over && setHand(false)}
+        onClose={() => (over ? late && goBack("/prep/mock") : !sending && setHand(false))}
         title={over ? "The time is over" : "Hand in the paper?"}
         foot={
           <Button icon="send" onPress={submit} busy={sending} testID="hand-in">
@@ -338,6 +340,11 @@ function Paper({ start, name, onResult }: { start: Kept; name: string; onResult:
         {!over ? <KeyValue items={[["Answered", String(done)], ["Empty", String(flat.length - done)], ["To look at again", String(flagged)]]} /> : null}
         <Fault text={error} />
         {over ? null : <Quiet onPress={() => setHand(false)}>Go on with the paper</Quiet>}
+        {late ? (
+          <Quiet icon="clock" onPress={() => goBack("/prep/mock")} testID="hand-in-later">
+            Hand in later
+          </Quiet>
+        ) : null}
       </Panel>
       <Confirm open={leave} onClose={() => setLeave(false)} title="Leave the test?" yes="Leave" onYes={() => goBack("/prep/mock")}>
         Your answers stay on this phone and you can go on. The clock does not wait.

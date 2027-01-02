@@ -53,8 +53,8 @@ export default function BatchPage() {
                 <Row icon="people" title="Students" sub={many(d.size, "student")} to={`/admin/students?batch=${id}`} testID="batch-students" />
                 {d.state === "running" ? <Row icon="warn" title="Who needs help" sub={d.needHelp ? many(d.needHelp, "student") : "Nobody now"} to={`/admin/students?batch=${id}&show=help`} testID="batch-help" /> : null}
                 <Row icon="play" title="Lectures they can see" sub={many(d.lectures, "lecture")} to={`/admin/lectures?batch=${id}`} />
-                {d.size ? <Row icon="lock" title="What they can open" sub="The same for all, or part by part" to={`/admin/access?batch=${id}`} /> : null}
-                {d.state === "running" ? <Row icon="eye" title="This week" sub="Who came, who did not" to="/admin/week" /> : null}
+                {d.size ? <Row icon="lock" title="What they can open" to={`/admin/access?batch=${id}`} /> : null}
+                {d.state === "running" ? <Row icon="eye" title="This week" to="/admin/week" /> : null}
               </Group>
               {d.sent.length ? (
                 <Group title="Messages sent">

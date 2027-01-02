@@ -95,9 +95,12 @@ function toRequest(r: Row, now: number): CourseRequest {
 
 /** Their newest certificate that was given and still stands, or null. */
 async function printable(db: Db, me: { id: string; email: string | null }): Promise<string | null> {
-  const r = await selectOwnedCredentials(db as never, "id, credential_id, user_id, recipient_email, type, status, revoked_at, created_at", me.id, me.email);
+  const r = await selectOwnedCredentials(db as never, "id, credential_id, user_id, recipient_email, type, status, revoked_at, created_at, kind, module_label", me.id, me.email);
   if (r.error) throw new ApiFail("server_error");
-  const c = (r.data ?? []).find((x) => x.type === "certificate" && x.status === "issued" && !x.revoked_at && ownsCredential(x, me.id, me.email));
+  const mine = (r.data ?? []).filter((x) => x.type === "certificate" && x.status === "issued" && !x.revoked_at && ownsCredential(x, me.id, me.email));
+  // The one for the whole course comes before one for a module. Older ones say nothing about it: then the newest, as before.
+  const whole = (kind: string) => mine.find((x) => (x as { kind?: string | null }).kind === kind && !(x as { module_label?: string | null }).module_label);
+  const c = whole("completion") ?? whole("provisional") ?? mine[0];
   return c ? String(c.credential_id) : null;
 }
 

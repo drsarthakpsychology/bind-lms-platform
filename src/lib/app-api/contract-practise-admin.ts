@@ -8,6 +8,7 @@
  * same name as one in contract.ts, this file is the one that is current.
  */
 import type { AppTarget, Inline, Page, Scope } from "./contract";
+import type { CameFrom, LostReason, Step } from "./contract-crm";
 
 // ===========================================================================
 // Library
@@ -939,6 +940,8 @@ export type AdminPerson = {
   cohorts: { id: string; name: string }[];
   /** Enquiry, else invite, ISO; null when neither is known. */
   firstSeenAt: string | null;
+  /** The first time they asked, ISO; null when they never did. Absent on older servers. (firstSeenAt follows the latest time.) */
+  firstEnquiredAt?: string | null;
   lastContactAt: string | null;
   /** week, month, older, never */
   lastContact: "week" | "month" | "older" | "never";
@@ -949,6 +952,12 @@ export type AdminPerson = {
   paidAmount: number | null;
   /** The latest enquiry message. */
   message: string | null;
+  /** One of the six steps (contract-crm.ts): new, talked, visit, price, paid, lost. Absent on older servers, as the next three. */
+  step?: Step;
+  from?: CameFrom;
+  lost?: LostReason | null;
+  /** They asked and nobody has answered yet. */
+  fresh?: boolean;
   /** wa.me link, or null when the number is unusable. */
   whatsapp: string | null;
 };
@@ -971,6 +980,8 @@ export type AdminPeople = Page<AdminPerson> & {
   sources: string[];
   /** False until 2026_11_15_people_payment.sql is in: Mark paid answers 503 until then. */
   paymentReady: boolean;
+  /** 2027_01_02_crm.sql is in: the source, the step Visit or trial and the reason can be saved (absent on older servers). */
+  crmReady?: boolean;
   /** Follow-ups due by this time tomorrow (over everyone). */
   followUpsDue: number;
   /** Pipeline emails waiting for tomorrow's allowance. */
@@ -1190,7 +1201,7 @@ export type AdminPushPrefs = { newDoubt: boolean; newEnquiry: boolean; fallingBe
 
 /** GET /admin/people/:key : one person's record with the whole history, newest first. */
 export type AdminPersonEvent = { at: string; kind: string; title: string; body: string | null; tone: "ok" | "info" | "warn" | "quiet" };
-export type AdminPersonDetail = AdminPerson & { v: 1; facts: { label: string; value: string }[]; timeline: AdminPersonEvent[]; paymentReady: boolean; canWrite: boolean };
+export type AdminPersonDetail = AdminPerson & { v: 1; facts: { label: string; value: string }[]; timeline: AdminPersonEvent[]; paymentReady: boolean; crmReady?: boolean; canWrite: boolean };
 
 /** POST /admin/certificates/attendance { userIds }: attendance in percent (null: none yet) and what each student's batch needs (`min`, set by the admin, 80 by default). It only warns. */
 export type CertAttendance = { min: Record<string, number>; percent: Record<string, number | null>; /** Cases saved, any category, against the number asked (null: none asked). */ cases?: Record<string, { done: number; needed: number } | null> };

@@ -353,20 +353,20 @@ function FilterPanel({ value, onClose, onShow, count }: { value: Filter; onClose
 /** The filter and the three dots at the right of the search. */
 const SideBySide = ({ children }: { children: React.ReactNode }) => <View style={{ flexDirection: "row", alignItems: "center" }}>{children}</View>;
 /** Short choices beside each other, going down when they do not fit. */
-export function ChoiceWrap({ items, on, onPick }: { items: { id: string; title: string }[]; on: string | readonly string[] | null; onPick: (id: string) => void }) {
+export function ChoiceWrap({ items, on, onPick }: { /** Four go two and two, three fill one row, so no row ends early. */ items: { id: string; title: string }[]; on: string | readonly string[] | null; onPick: (id: string) => void }) {
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
       {items.map((x) => (
-        <Pill key={x.id} on={Array.isArray(on) ? on.includes(x.id) : x.id === on} title={x.title} onPress={() => onPick(x.id)} />
+        <Pill key={x.id} part={items.length === 4 ? "40%" : items.length === 3 && items.every((i) => i.title.length < 12) ? "28%" : undefined} on={Array.isArray(on) ? on.includes(x.id) : x.id === on} title={x.title} onPress={() => onPick(x.id)} />
       ))}
     </View>
   );
 }
-function Pill({ on, title, onPress }: { on: boolean; title: string; onPress: () => void }) {
+function Pill({ on, title, onPress, part }: { part?: "40%" | "28%"; on: boolean; title: string; onPress: () => void }) {
   const { c } = useLook();
   return (
-    <Press onPress={onPress} role="radio" label={title} state={{ checked: on }} style={{ flexDirection: "row", alignItems: "center", gap: 7, minHeight: 48, maxWidth: "100%", paddingVertical: 8, paddingHorizontal: 13, borderRadius: 8, backgroundColor: on ? c.blue : c.card, boxShadow: c.shadow }}>
-      {on ? <Icon name="check" size="small" colour="#ffffff" /> : null}
+    <Press onPress={onPress} role="radio" label={title} state={{ checked: on }} style={{ ...(part ? { flexGrow: 1, flexBasis: part, justifyContent: "center" } : null), flexDirection: "row", alignItems: "center", gap: 7, minHeight: 48, maxWidth: "100%", paddingVertical: 8, paddingHorizontal: 13, borderRadius: 8, backgroundColor: on ? c.blue : c.card, boxShadow: c.shadow }}>
+      {on && part !== "28%" ? <Icon name="check" size="small" colour="#ffffff" /> : null}
       <T v="bold" tone={on ? "white" : "ink"} style={{ flexShrink: 1 }}>
         {title}
       </T>

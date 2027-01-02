@@ -13,10 +13,10 @@ const $ = (s, el = doc) => el.querySelector(s);
 const $$ = (s, el = doc) => [...el.querySelectorAll(s)];
 
 /* ---------------------------------------------- somebody who is signed in */
-/* Always goes on to the own start page. /go/home answers with /#visitor when the sign-in has ended, and that ends it: no loop, and nothing to remember. */
+/* The homepage goes on to the own start page; every other page opens as asked. /go/home answers with /#visitor when the sign-in has ended, and that ends it: no loop, and nothing to remember. */
 if (root.dataset.live) {
   if (location.hash === "#visitor") history.replaceState(null, "", location.pathname + location.search);
-  else if (/(?:^|; )sb-[^=]*-auth-token(?:\.\d+)?=/.test(doc.cookie)) location.replace("/go/home");
+  else if (root.dataset.path === "/" && /(?:^|; )sb-[^=]*-auth-token(?:\.\d+)?=/.test(doc.cookie)) location.replace("/go/home");
 }
 
 /* An address of the old homepage, such as /#curriculum: its part is a page of its own now. The parts that stayed keep their place. */

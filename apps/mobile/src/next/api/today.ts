@@ -10,6 +10,7 @@ import { liveWorks, useLive } from "@/lib/live";
 import { createStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { changed, type Action as Happened } from "@/next/connections";
+import { keepField } from "@/next/kit/form";
 import { cannotUndo, confirmed, holdQuery, later, undoStore } from "@/next/undo";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -51,7 +52,7 @@ export function readToday(v: unknown): TodayData {
     cut: d.cut ?? 0,
     later: cards(d.later),
     done: { count: d.done?.count ?? 0, items: list(d.done?.items) },
-    counts: { waiting: d.counts?.waiting ?? 0, byKind: d.counts?.byKind ?? {}, dueToday: d.counts?.dueToday ?? null, laterToday: d.counts?.laterToday ?? 0, laterTomorrow: d.counts?.laterTomorrow ?? 0, enquiries: d.counts?.enquiries ?? null },
+    counts: { waiting: d.counts?.waiting ?? 0, byKind: d.counts?.byKind ?? {}, dueToday: d.counts?.dueToday ?? null, laterToday: d.counts?.laterToday ?? 0, laterTomorrow: d.counts?.laterTomorrow ?? 0, enquiries: d.counts?.enquiries ?? null, colleges: d.counts?.colleges ?? null },
     missing: list(d.missing),
     closed: list(d.closed),
     notYet: list(d.notYet),
@@ -260,7 +261,12 @@ export function answer(c: Card, a: CardAction, o: { word: string; note?: string;
     // The phone waits itself: as a plain request the next open can finish it too.
     ...(!small && !undo ? { keep: [{ method: a.method === "PATCH" ? ("PATCH" as const) : ("POST" as const), path: a.path, body }] } : {}),
     show: o.stays?.show ?? (() => hide(c.key, { how: "done", no: NO.has(a.key) })),
-    back: () => (over ? undefined : (o.stays?.back ?? (() => show(c.key)))()),
+    back: () => {
+      if (over) return;
+      // His own words stand in the panel again when he opens it (today/decide.tsx gives the field this name).
+      if (o.fill?.note) void keepField(`today:${c.key}:${a.key}`, o.fill.note);
+      (o.stays?.back ?? (() => show(c.key)))();
+    },
     changes: happened(c, a),
     // Not taken back: the server's list says what is left. Without this the same card could never come again.
     stands: () => (o.stays ? undefined : void settle(c.key)),

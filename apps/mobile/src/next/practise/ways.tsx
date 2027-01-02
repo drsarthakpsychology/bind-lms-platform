@@ -59,7 +59,7 @@ function WayRows({ title, ways, before }: { title?: string; ways: Way[]; before?
   ));
   return title ? <Group title={title}>{rows}</Group> : <Stack gap={8}>{rows}</Stack>;
 }
-/** Under the first question only: the other ways to play are seen once, and never stand in the way. */
+/** At the end of a round: the other ways to play. While playing they stand behind the sign at the top. */
 export const FirstWays = ({ ways, title }: { ways: Way[]; title: string }) => (ways.length ? <View style={{ marginTop: 12 }}><WayRows title={title} ways={ways} /></View> : null);
 
 /** The website has a few ways to play that the app has no page for: they are not offered. */

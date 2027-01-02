@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { messageOf } from "@/api/errors";
 import { keepNotes, talkCalls, useConcernNotes } from "@/next/api/messages";
-import { Button, Card, Field, forgetField, Group, Panel, Quiet, say, T } from "@/next/kit";
+import { Button, Card, Field, forgetField, Group, Panel, Quiet, say, T, Under } from "@/next/kit";
 import { Reason } from "./parts";
 import { ago } from "./talks";
 
@@ -26,7 +26,7 @@ export function ConcernNotesBox({ refId }: { refId: string }) {
     setBusy(false);
   };
   return (
-    <Group title="Only admins see this">
+    <Box none={!d.notes.length}>
       {d.notes.map((n) => (
         <Card key={n.id} gap={3}>
           <T v="small">{`${n.author}, ${ago(n.createdAt)}`}</T>
@@ -43,7 +43,7 @@ export function ConcernNotesBox({ refId }: { refId: string }) {
           ) : null}
         </>
       ) : null}
-    </Group>
+    </Box>
   );
 }
 
@@ -67,4 +67,16 @@ export function ClosePanel({ open, name, onClose, onYes }: { open: boolean; name
       <Reason items={WHY} value={why} onChange={setWhy} label={`Why? ${name} reads this. You can leave it empty.`} />
     </Panel>
   );
+}
+
+/** Without a note one closed line; a note that is there is always seen. */
+function Box({ none, children }: { none: boolean; children: React.ReactNode }) {
+  const [empty] = React.useState(none);
+  if (empty)
+    return (
+      <Under title="Note for the admins" sub="Only admins see this" testID="concern-box">
+        {children}
+      </Under>
+    );
+  return <Group title="Only admins see this">{children}</Group>;
 }

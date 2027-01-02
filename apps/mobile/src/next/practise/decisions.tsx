@@ -177,6 +177,7 @@ function Patient({ run, ways, onNew, newError, onFinish }: { run: Open; ways: Re
             {told.learn.debrief ? <Rich text={told.learn.debrief} /> : null}
           </Say>
         ) : null}
+        <Badge tone="plain" icon="book">{sc.topic}</Badge>
         {right ? null : <Facts items={comesBack} />}
         <AskAbout place={{ at: "case", page: TITLE, part: sc.who, path: "/practice/scenarios", q: { key: questionKey("wwyd", beat.says), text: beat.says, right: best?.text, pick: mine?.text } }} />
       </Play>
@@ -225,8 +226,6 @@ function Patient({ run, ways, onNew, newError, onFinish }: { run: Open; ways: Re
       </Stack>
       {hints ? <Say title={hints > 1 ? "Your hints" : "Your hint"}>{help.slice(0, hints).map((h, i) => <Rich key={i} text={h} />)}</Say> : null}
       {hints < help.length ? <Row icon="info" title={hints ? "One more hint" : "A hint"} sub={hints ? "After two, it counts a little less" : "Free"} onPress={() => setHints(hints + 1)} testID="hint" /> : null}
-      <Badge tone="plain" icon="book">{sc.topic}</Badge>
-      {si === 0 && bi === 0 && !answers.length ? <FirstWays title="Longer cases" ways={ways.more} /> : null}
       {ways.panel}
     </Play>
   );

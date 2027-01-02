@@ -5,7 +5,7 @@ import { messageOf } from "@/api/errors";
 import { queryClient } from "@/api/queries";
 import { ClosedPage } from "@/next/gates/closed";
 import { closedKey, setClosed, useClosedAdmin, type ClosedAdmin } from "@/next/api/settings";
-import { Above, BlueCard, Button, Card, Facts, Field, Group, Load, Notice, Panel, Quiet, Row, Screen, T, TimeField, changed, dayWords, timeWords, todayIn } from "@/next/kit";
+import { Above, BlueCard, Button, Card, Facts, Field, Load, Notice, Panel, Quiet, Row, Screen, T, TimeField, changed, dayWords, timeWords, todayIn, Under } from "@/next/kit";
 import { dayOf, FullAdmin, NeedsNet, timeOf } from "./parts";
 
 /** Close the app for repairs, with his words. Admins always enter: only a student ever meets the closed page. */
@@ -92,14 +92,14 @@ function Open({ d }: { d: ClosedAdmin }) {
       <Quiet icon="eye" onPress={() => setSee(true)} testID="close-see">
         See what students see
       </Quiet>
-      <Group title="While it is closed">
+      <Under title="While it is closed" sub="Papers wait, reminders and emails pause" testID="close-what">
         <Card pad={false} gap={0}>
           <Row flat icon="clinic" title="Students see their next OPD" sub="Day, time and room" />
           <Row flat icon="paper" title="Papers and reflections wait" sub="They go by themselves when it opens" />
           <Row flat icon="bell" title="Reminders and emails pause" sub="Scanning stops too" />
           <Row flat icon="key" title="Admins can enter" sub="Always, also after a new sign in" />
         </Card>
-      </Group>
+      </Under>
       <Button
         icon="lock"
         tone="problem"

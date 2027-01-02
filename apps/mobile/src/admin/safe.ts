@@ -5,6 +5,7 @@
  * (./contract.ts) into the shapes the screens were built on (./extra.ts),
  * so a screen never reads raw server JSON.
  */
+import { CAME_FROM, LOST_REASONS, STEPS } from "@/api/contract-crm";
 import { placeView, readTaskDecisions } from "@/api/adapt-learn";
 import { queryOf } from "@/lib/query";
 import { datesIn, todayLine } from "./format";
@@ -660,6 +661,10 @@ export function personFrom(v: unknown): X.PersonRow {
     paidAt: strOr(p.paidAt),
     paidAmount: numOr(p.paidAmount),
     studentId: strOr(p.studentId),
+    step: STEPS.find((s) => s.id === p.step)?.id,
+    from: CAME_FROM.find((s) => s.id === p.from)?.id,
+    lost: LOST_REASONS.find((s) => s.id === p.lost)?.id ?? null,
+    fresh: p.fresh === undefined ? undefined : bool(p.fresh),
   };
 }
 
@@ -673,6 +678,7 @@ export function peopleFrom(v: unknown): X.PeopleList {
     total: numOr(r.total) ?? undefined,
     paymentReady: bool(r.paymentReady, true),
     followUpsDue: num(r.followUpsDue),
+    crmReady: bool(r.crmReady, false),
     waiting: num(r.waiting),
     allowance: r.allowance ? { configured: bool(allowance.configured, true), limit: num(allowance.limit, 100), left: num(allowance.left, 100) } : undefined,
     mergeFields: arr(r.mergeFields).map((m) => ({ key: str(obj(m).key), label: str(obj(m).label) })).filter((m) => m.key),

@@ -170,7 +170,7 @@ export function SyllabusPage({ v }: V) {
       <Photo id="506" className="p-wide" sizes="(max-width:699px) 83vw, 100vw" caption="Dr. Sarthak Dave explains, in class." />
 
       <Part title="The modules, in order">
-        <p className="p-say">Every disorder ends with the same work: a treatment plan, a therapy plan and counselling. In person, a psychiatrist checks it.</p>
+        <p className="p-say">Every disorder ends with the same work: a treatment plan, a therapy plan and counselling. In person, a psychiatrist or a clinical psychologist corrects it.</p>
         <div>
           <Fold id="modules" title="All modules" hint="Week by week, with every topic">
             <div className="p-weeks">

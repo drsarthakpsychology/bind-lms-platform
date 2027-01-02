@@ -16,8 +16,8 @@ import { config } from "@/lib/config";
 import { openLink } from "@/lib/open";
 import { can, meCalls } from "@/next/api/me";
 import { routeAt } from "@/next/nav/routes";
-import { Badge, BlueCard, Button, Card, changed, Facts, Field, forgetField, goBack, Group, open, Quiet, Row, say, Screen, Search, T, useLook } from "@/next/kit";
-import { Answer, Words } from "./parts";
+import { Badge, BlueCard, Button, Card, changed, Facts, Field, forgetField, goBack, Group, open, Picker, Quiet, Row, say, Screen, Search, T, useLook } from "@/next/kit";
+import { Answer } from "./parts";
 import { REPLIES, whenWas } from "./words";
 
 const answers = (changes: number): { q: string; a: string; more: string }[] => [
@@ -53,7 +53,7 @@ export function HelpPage() {
   const early = !!me?.startsOn;
   return (
     <Screen title="How can we help?" back={home} testID="help">
-      <BlueCard icon="message" kind="Write to Kavya" lead={REPLIES}>
+      <BlueCard icon="message" kind="Message Kavya" lead={REPLIES}>
         <Button icon="pen" onPress={() => (early ? void openLink(whatsapp) : open("/help/message"))} testID="help-message">
           {early ? "Write on WhatsApp" : "Write a message"}
         </Button>
@@ -135,7 +135,7 @@ export function MessagePage() {
   };
   return (
     <Screen
-      title="Write to Kavya"
+      title="Message Kavya"
       back="/help"
       testID="message"
       dock={
@@ -145,10 +145,7 @@ export function MessagePage() {
       }
     >
       <Field label="What do you want to say?" value={text} onChange={(t) => (setText(t), setFault(null))} error={fault} lines={7} max={2000} keep="help.message" testID="message-text" />
-      <View style={{ gap: 8 }}>
-        <T v="bold">What is it about?</T>
-        <Words label="What is it about" items={TOPIC_ITEMS} on={topic} onChange={setTopic} testID="topic" />
-      </View>
+      <Picker label="What is it about?" value={topic} options={TOPIC_ITEMS} onChange={(id) => setTopic(id as CallTopic)} empty="You can leave this" testID="topic" />
       <T v="small">{`Only you and the VIBHA team see it. ${REPLIES}`}</T>
     </Screen>
   );
@@ -232,10 +229,7 @@ export function ProblemPage() {
           </View>
         </View>
       </Card>
-      <View style={{ gap: 8 }}>
-        <T v="bold">What is it about?</T>
-        <Words label="What is it about" items={TOPIC_ITEMS} on={topic} onChange={setTopic} testID="topic" />
-      </View>
+      <Picker label="What is it about?" value={topic} options={TOPIC_ITEMS} onChange={(id) => setTopic(id as CallTopic)} empty="You can leave this" testID="topic" />
     </Screen>
   );
 }

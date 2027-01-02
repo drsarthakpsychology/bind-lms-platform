@@ -72,7 +72,7 @@ beforeEach(() => {
     paymentReady: true,
     cohorts: [{ id: "c1", name: "Cohort 2" }],
     people: [
-      person(A, { name: "Aanya Rao" }),
+      person(A, { name: "Aanya Rao", firstEnquiredAt: "2026-10-01T06:00:00Z" }),
       person("fee@x.org", { stage: "fee_shared", name: "Fee", lastContactAt: "2026-11-14T06:00:00Z" }),
       person("joined@x.org", { isStudent: true, isEnquiry: false, setupDone: true, stage: "joined", paidAt: "2026-11-10T06:00:00Z", paidAmount: 5000, cohorts: [{ id: "c1", name: "Cohort 2" }], source: null, phone: null, followUpAt: "2026-11-15T10:00:00Z", enquiredAt: null }),
       person("invited@x.org", { isStudent: true, isEnquiry: false, inviteSentAt: "2026-11-12T06:00:00Z", source: null, enquiredAt: null }),
@@ -107,6 +107,7 @@ describe("GET /admin/people", () => {
     expect(p).toMatchObject({ key: key("joined@x.org"), joined: true, paidAmount: 5000, stageLabel: "Joined", source: "Added as a student", whatsapp: null, cohorts: [{ id: "c1", name: "Cohort 2" }] });
     const first = (await read(await people(appReq("/admin/people?q=aanya", asAdmin), noParams))).data.items[0];
     expect(first.whatsapp).toBe("https://wa.me/919876543210");
+    expect(first.firstEnquiredAt).toBe("2026-10-01T06:00:00Z");
     for (const k of ["key", "name", "email", "stage", "stageLabel", "source", "lastContact"]) expect(typeof first[k]).toBe("string");
   });
 

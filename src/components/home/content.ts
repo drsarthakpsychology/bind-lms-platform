@@ -57,7 +57,7 @@ export const PATIENT_STEPS = [
   { title: "Join a group of five", text: "Every in-person student is placed in a group of 5.", heads: ["long", "curly", "beanie", "scarf", "bun"] },
   { title: "2 of you take the patient", text: "Full history, mental status examination, assessment.", heads: ["long", "curly", "patient"] },
   { title: "3 more join the discussion", text: "All 5 talk it through and agree on a treatment plan.", heads: ["long", "curly", "beanie", "scarf", "bun"] },
-  { title: "The psychiatrist corrects it", text: "You present the plan. The psychiatrist shows you what to change, and why.", heads: ["doctor", "long", "curly"] },
+  { title: "They correct it", text: "You present the plan. A psychiatrist or a clinical psychologist shows you what to change, and why.", heads: ["doctor", "long", "curly"] },
   { title: "Swap and repeat", text: "The next 2 take the next patient. Everyone gets equal turns.", heads: ["beanie", "scarf", "patient"] },
 ] satisfies { title: string; text: string; heads: CastName[] }[];
 
@@ -261,7 +261,7 @@ export const COLLEGES = {
     "Direct patient interaction, supervised",
     "Weekend live discussions with psychiatrists",
     "Psychiatric interview and MSE, in depth",
-    "Case sheets corrected by a psychiatrist",
+    "Case sheets corrected by a psychiatrist or a clinical psychologist",
     "Certificate and internship letter, when you earn them",
   ],
   partnering: [
@@ -307,7 +307,7 @@ export const COLLEGE_VS = [
   { college: "Learn the names of therapies.", vibha: "Plan therapy session by session, and mix approaches." },
   { college: "Study side effects in a table.", vibha: "Learn what to watch for, and when to call the psychiatrist." },
   { college: "Watch others.", vibha: "Take the patient yourself, under supervision." },
-  { college: "Get marks for an exam answer.", vibha: "Get a psychiatrist's corrections on your own plan." },
+  { college: "Get marks for an exam answer.", vibha: "A psychiatrist or a clinical psychologist corrects your own plan." },
 ] as const;
 
 export const TICKER = [
@@ -593,7 +593,7 @@ export const MIXER = [
   },
 ] as const;
 
-export const MIXER_NOTE = "Examples only. You learn to build plans like these. In person, a psychiatrist checks your plans.";
+export const MIXER_NOTE = "Examples only. You learn to build plans like these. In person, a psychiatrist or a clinical psychologist corrects your plans.";
 
 export const WHO_FOR = [
   { title: "Psychology students", text: "BA, MA, MSc. In person, you practise with patients what you study.", who: "long" },
@@ -650,7 +650,7 @@ export const INCLUDED = [
   "Supervised patient interaction (in person)",
   "Weekend live discussions with psychiatrists",
   "Psychiatric interview and MSE, in depth",
-  "Case sheets corrected by a psychiatrist",
+  "Case sheets corrected by a psychiatrist or a clinical psychologist",
   "Treatment and therapy planning for every disorder",
   "Common medicines and their side effects",
 ] as const;

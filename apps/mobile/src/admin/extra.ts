@@ -1,3 +1,4 @@
+import type { CameFrom, LostReason, Step } from "@/api/contract-crm";
 import type { AdminAlertKind, AdminPushKind } from "@/api/contract";
 /**
  * The shapes the admin screens read. The server's own types are in
@@ -106,6 +107,11 @@ export type PersonRow = {
   paidAt?: string | null;
   paidAmount?: number | null;
   studentId?: string | null;
+  /** The six steps, where they came from, why they were lost (contract-crm.ts). Undefined from an older server. */
+  step?: Step;
+  from?: CameFrom;
+  lost?: LostReason | null;
+  fresh?: boolean;
 };
 
 /** The quick views of the pipeline (the website's People views on agent/admincert). */
@@ -129,6 +135,8 @@ export type PeopleList = {
   total?: number;
   paymentReady?: boolean;
   followUpsDue?: number;
+  /** The database step for the source, Visit or trial and the reason is in. */
+  crmReady?: boolean;
   waiting?: number;
   allowance?: { configured: boolean; limit: number; left: number };
   mergeFields?: { key: string; label: string }[];

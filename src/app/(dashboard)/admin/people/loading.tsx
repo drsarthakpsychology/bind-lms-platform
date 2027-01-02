@@ -6,7 +6,7 @@ export default function Loading() {
   return (
     <AdminLoading
       shape={
-        <AdminShape title="Pipeline" lead>
+        <AdminShape title="Enquiries" lead>
           <ControlsShape search n={3} />
           <TableShape columns={5} rows={10} />
         </AdminShape>

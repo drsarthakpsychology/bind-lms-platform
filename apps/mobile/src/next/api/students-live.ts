@@ -2,6 +2,7 @@
  * The Students screens on today's server: each answer is put together from routes that exist.
  * What the server cannot do is not pretended: the field stays null, or the action is hidden (`has` in ./students.ts).
  */
+import { cameFromOf, lostOf, stepOf, type PersonAdded } from "@/api/contract-crm";
 import { adminCalls, getAll } from "@/admin/api";
 import type { AddEmailSaved, AdminStudentRow, StudentDetail } from "@/admin/contract";
 import type * as X from "@/admin/extra";
@@ -160,6 +161,10 @@ function enquiryOf(p: X.PersonRow): S.Enquiry {
     invited: !!p.invitedAt,
     studentId: p.studentId ?? null,
     batch: p.cohorts?.[0]?.name ?? null,
+    step: p.step ?? stepOf({ stage: p.stage, paid: p.paid, student: p.isStudent || !!p.studentId }),
+    from: p.from ?? cameFromOf(null, p.source),
+    lost: p.lost ?? lostOf(p.stage, null),
+    fresh: p.fresh ?? stage === "new",
   };
 }
 
@@ -361,8 +366,10 @@ export const liveStudents: S.StudentsSource = {
     return { items: l.items.map(enquiryOf), emailsLeft: l.allowance?.left ?? null };
   },
   async enquiry(key) {
-    const p = personPageFrom(await get(`/admin/people/${enc(key)}`));
-    return { ...enquiryOf(p), answers: p.facts.length ? [{ form: "What they told us", items: p.facts.map((f) => [f.label, f.value] as [string, string]) }] : [], history: p.timeline.map((t) => ({ at: t.at, title: t.title, words: t.body })) };
+    const raw = obj(await get(`/admin/people/${enc(key)}`));
+    const p = personPageFrom(raw);
+    const first = India(strOr(raw.firstEnquiredAt));
+    return { ...enquiryOf(p), ...(first ? { firstDay: first } : {}), crmReady: raw.crmReady === true, answers: p.facts.length ? [{ form: "What they told us", items: p.facts.map((f) => [f.label, f.value] as [string, string]) }] : [], history: p.timeline.map((t) => ({ at: t.at, title: t.title, words: t.body })) };
   },
 
   pause: (ids, on) => (ids.length > 1 ? liveCalls.bulkAccess({ ids, account: on ? "pause" : "resume" }) : on ? adminCalls.lock(ids[0]!) : adminCalls.unlock(ids[0]!)),
@@ -486,7 +493,8 @@ export const liveStudents: S.StudentsSource = {
     const ok = r.rows.filter((x) => x.outcome !== "failed");
     const mailed = ok.filter((x) => x.mailed).length;
     if (b.enquiry && ok.length) await soft(adminCalls.moveStage(b.enquiry, { stage: "joined" }), { saved: true as const });
-    return { added: ok.length, failed: [...r.rows.filter((x) => x.outcome === "failed").map((x) => ({ email: x.email, reason: x.reason ?? "It did not work" })), ...r.invalid.map((email) => ({ email, reason: "This is not an email address" }))], mailed, tomorrow: b.mail ? ok.filter((x) => x.outcome === "created" && !x.mailed).length : 0, ids: [] };
+    const waits = (x: (typeof ok)[number]) => b.mail && !x.mailed && (x.waiting ?? /it is waiting/i.test(x.reason ?? ""));
+    return { added: ok.length, failed: [...ok.filter((x) => x.reason && !waits(x)).map((x) => ({ email: x.email, reason: x.reason!, in: true })), ...r.rows.filter((x) => x.outcome === "failed").map((x) => ({ email: x.email, reason: x.reason ?? "It did not work" })), ...r.invalid.map((email) => ({ email, reason: "This is not an email address" }))], mailed, tomorrow: ok.filter(waits).length, ids: ok.flatMap((x) => (x.id ? [x.id] : [])) };
   },
 
   answerAsk(id, to, reason) {
@@ -565,6 +573,9 @@ export const liveStudents: S.StudentsSource = {
     }
     if (b.touch) await adminCalls.note(key, { call: "Called", whatsapp: "Wrote on WhatsApp", email: "Sent an email" }[b.touch], b.touch);
   },
+  crm: (key, b) => api.post(`/admin/people/${enc(key)}/crm`, b),
+  addPerson: (b) => api.post<PersonAdded>("/admin/people", b),
+  deletePerson: (key) => api.del(`/admin/people/${enc(key)}`),
   addEmail: (key, email) => api.post<AddEmailSaved>(`/admin/people/${enc(key)}/add-email`, { email }),
   async paid(key, b) {
     // The note goes with the payment: one write, so a second try never leaves half of it.

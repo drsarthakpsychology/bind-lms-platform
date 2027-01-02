@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { messageOf } from "@/api/errors";
 import { boardKey, hideMyName, useBoard, type Board, type BoardPerson } from "@/next/api/practise";
 import { BoardFace } from "@/next/me/character";
-import { Blocks, BlueCard, Button, Card, Empty, font, Group, lifted, Load, openTab, Panel, Quiet, radius, Room, Row, say, Screen, Stack, T, Tabs, Toggle, useLook, useRoom } from "./kit";
+import { Blocks, BlueCard, Button, Card, Dots, Empty, font, Group, lifted, Load, openTab, Panel, radius, Room, Row, say, Screen, Stack, T, Tabs, useLook, useRoom } from "./kit";
 import { nth } from "./home";
 
 type Tab = "week" | "improved" | "all";
@@ -28,16 +28,15 @@ export function BoardScreen() {
     }
   };
   return (
-    <Screen title="Leaderboard" under={d ? [d.me.place ? `You are ${nth(d.me.place)}` : null, d.batch, d.weekLine].filter(Boolean).join(". ") : undefined} back="/practise" testID="leaderboard" onRefresh={q.refetch}>
+    <Screen title="Leaderboard" under={d ? [d.me.place ? `You are ${nth(d.me.place)}` : null, d.batch, d.weekLine].filter(Boolean).join(". ") : undefined} back="/practise" testID="leaderboard" onRefresh={q.refetch} side={<Dots testID="board-more" items={[d ? { icon: "info", title: "How points work", onPress: () => setHow(true), testID: "how-points" } : null, d?.batch && d.me.canHide ? { icon: "eye", title: d.me.hidden ? "Show my name again" : "Hide my name", sub: d.me.hidden ? undefined : "Others see: a classmate", onPress: () => void hide(!d.me.hidden), testID: "hide-name" } : null]} />}>
       <Load q={q} what="the leaderboard" skeleton="blue">
         {(b) => (
           <Stack gap={12}>
-            <Mine b={b} onHow={() => setHow(true)} />
+            <Mine b={b} />
             {b.batch ? (
               <>
                 <Tabs items={tabs} on={tab} onChange={(t) => setTab(t as Tab)} testID="board-tabs" />
                 {tab === "week" ? <Week b={b} /> : tab === "improved" ? <Improved b={b} /> : b.all ? <Placed top={b.all.top} near={b.all.near} line={b.all.line} /> : null}
-                {b.me.canHide ? <Row icon="eye" title="Hide my name" sub="Others see: a classmate" end={<Toggle on={b.me.hidden} onChange={(on) => void hide(on)} label="Hide my name" testID="hide-name" />} /> : null}
               </>
             ) : (
               <Empty title="Your own numbers for now">The board opens when your batch is running.</Empty>
@@ -52,7 +51,7 @@ export function BoardScreen() {
   );
 }
 
-function Mine({ b, onHow }: { b: Board; onHow: () => void }) {
+function Mine({ b }: { b: Board }) {
   return (
     <BlueCard icon="trophy" kind="My week" lead={b.me.line ?? "Every right answer moves you up"} big={String(b.me.week)} testID="my-week">
       <View style={{ gap: 10 }}>
@@ -62,9 +61,6 @@ function Mine({ b, onHow }: { b: Board; onHow: () => void }) {
       <Button icon="game" onPress={() => openTab("/practise")} testID="earn">
         Get more points
       </Button>
-      <Quiet icon="info" onPress={onHow} testID="how-points">
-        How points work
-      </Quiet>
     </BlueCard>
   );
 }

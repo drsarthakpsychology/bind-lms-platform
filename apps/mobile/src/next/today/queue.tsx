@@ -5,6 +5,8 @@ import { View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
 import type { TodayKind } from "@/api/contract-today";
+import { cohortStore } from "@/clinic/api";
+import { chooseBatch } from "@/next/api/focus";
 import { isGone, todayQuery, useTodayNow, wayOf, type Card, type TodayData } from "@/next/api/today";
 import { Blocks, BlueCard, Burst, Button, Card as White, Empty, Facts, goBack, Load, Notice, open, Quiet, Round, Screen, Showing, Skeleton, Soch, Stack, SwipeRow, T, useLook } from "@/next/kit";
 import { GLIDE } from "@/next/kit/tokens";
@@ -14,7 +16,7 @@ import { RecordScreen } from "./record";
 import { chooseWay, wayOfPage, WaySwitch, type Way as Shown } from "./view";
 import { WaitList, type Tab } from "./waiting";
 import { placeStore } from "./place";
-import { brief, cap, KIND, kindTitle, nameOf } from "./words";
+import { askedFirst, brief, cap, isAsked, KIND, kindTitle, nameOf } from "./words";
 import { timeWords } from "@/next/kit/date";
 
 const HOME = "/admin/home";
@@ -29,7 +31,8 @@ const LONG = 20;
  */
 export function Queue({ list }: { list?: boolean }) {
   const q = useTodayNow();
-  const p = useLocalSearchParams<{ kind?: string; key?: string; one?: string; tab?: string; batch?: string }>();
+  const p = useLocalSearchParams<{ kind?: string; key?: string; one?: string; tab?: string; batch?: string; first?: string }>();
+  const asked = p.first === "requests";
   const liked = wayOfPage.use((s) => s.queue);
   const [here, setHere] = React.useState<Shown | null>(list ? "list" : p.key ? "one" : null);
   const [kind, setKind] = React.useState<TodayKind | null>(p.kind && p.kind in KIND ? (p.kind as TodayKind) : null);
@@ -40,10 +43,19 @@ export function Queue({ list }: { list?: boolean }) {
     setStart(null);
     chooseWay("queue", w);
   };
-  if ((here ?? liked) === "list") return <WaitList kind={kind} setKind={setKind} batch={p.batch} tab={p.tab === "later" || p.tab === "done" ? (p.tab as Tab) : "waiting"} top={<WaySwitch way="list" onChange={pick} />} />;
+  // From a notice of another batch than the one he picked: that one is picked now. Once, so he can still change it.
+  const known = !!p.batch && !!q.data?.batches.some((b) => b.id === p.batch);
+  const focused = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (!p.batch || !known || focused.current === p.batch) return;
+    focused.current = p.batch;
+    const now = cohortStore.get().id;
+    if (now && now !== p.batch) chooseBatch(p.batch);
+  }, [p.batch, known]);
+  if ((here ?? liked) === "list") return <WaitList kind={kind} setKind={setKind} batch={p.batch} asked={asked} tab={p.tab === "later" || p.tab === "done" ? (p.tab as Tab) : "waiting"} top={<WaySwitch way="list" onChange={pick} />} />;
   if (q.data && p.key && p.one === "1") return <Alone d={q.data} at={p.key} refetch={() => q.refetch()} />;
   return q.data ? (
-    <Line d={q.data} batch={p.batch} kind={kind} setKind={setKind} start={start} refetch={() => q.refetch()} top={<WaySwitch way="one" onChange={pick} />} />
+    <Line key={q.data.cohortId ?? "all"} d={q.data} batch={p.batch} asked={asked} kind={kind} setKind={setKind} start={start} refetch={() => q.refetch()} top={<WaySwitch way="one" onChange={pick} />} />
   ) : (
     <Screen title="One thing" back={HOME} still>
       <Load q={q} what="the newest list" skeleton={<Skeleton kind="blue" />}>
@@ -79,11 +91,12 @@ function Alone({ d, at, refetch }: { d: TodayData; at: string; refetch: () => un
   return <RecordScreen of={{ key: at }} back={LIST} />;
 }
 
-function Line({ d, batch, kind, setKind, start, refetch, top }: { d: TodayData; /** From a notice: the things of this batch come first. */ batch?: string; kind: TodayKind | null; setKind: (k: TodayKind | null) => void; start: string | null; refetch: () => unknown; top: React.ReactNode }) {
+function Line({ d, batch, asked, kind, setKind, start, refetch, top }: { d: TodayData; /** From a notice: the things of this batch come first. */ batch?: string; /** From a notice: what students asked for comes first. */ asked?: boolean; kind: TodayKind | null; setKind: (k: TodayKind | null) => void; start: string | null; refetch: () => unknown; top: React.ReactNode }) {
   const cards = React.useMemo(() => {
     const list = kind ? d.cards.filter((c) => c.kind === kind) : d.cards;
-    return batch ? [...list.filter((c) => c.batch?.id === batch), ...list.filter((c) => c.batch?.id !== batch)] : list;
-  }, [d.cards, kind, batch]);
+    const near = batch ? [...list.filter((c) => c.batch?.id === batch), ...list.filter((c) => c.batch?.id !== batch)] : list;
+    return asked ? askedFirst(near) : near;
+  }, [d.cards, kind, batch, asked]);
   const [total0] = React.useState(cards.length);
   const [done, setDone] = React.useState(0);
   // The card in front never moves by itself: what is new joins behind.
@@ -98,6 +111,13 @@ function Line({ d, batch, kind, setKind, start, refetch, top }: { d: TodayData; 
   // The newest copy of the card in front (a name less, a new day), without changing which one it is.
   const now = live ?? front;
   const taken = !!front && !live && !isGone(front.key);
+
+  // The notice came before its list: when the first newer list brings the request, it takes the front. Only once.
+  const [old, setOld] = React.useState(asked ? d.now : null);
+  if (old && old !== d.now) {
+    setOld(null);
+    if (!done && front && !isAsked(front) && cards[0] && isAsked(cards[0])) setFront(cards[0]);
+  }
 
   const next = React.useCallback(
     (after: Card | null, left: Card[]) => {

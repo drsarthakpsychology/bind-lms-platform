@@ -1,4 +1,5 @@
 /** The server of the Students screens for the preview: invented people, and what you change stays until you close it. */
+import { CAME_FROM, crmWord } from "@/api/contract-crm";
 import { ApiFailure } from "@/api/errors";
 import type * as S from "../api/students-types";
 import { at, BATCHES, day, PEOPLE, personNamed, TODAY, workday, type MockPerson } from "./people";
@@ -161,6 +162,11 @@ function enquiriesOf(): S.EnquiryPage[] {
       invited: stage === "joined",
       studentId: student?.id ?? null,
       batch: student ? "Cohort 2, morning" : null,
+      step: ({ new: "new", contacted: "talked", called: i === 4 ? "visit" : "talked", fee: "price", paid: "paid", joined: "paid", noReply: "lost", no: "lost" } as const)[stage],
+      from: (["website", "instagram", "past_student", "college", "google_ads"] as const)[i % 5]!,
+      lost: stage === "noReply" ? "no_answer" : stage === "no" ? "distance" : null,
+      fresh: stage === "new",
+      crmReady: true,
       answers: [
         { form: "Ask about the course", items: [["What do you do now?", ["School counsellor", "Student, final year", "Nurse"][i % 3]!], ["Which time suits you?", i % 2 ? "Morning" : "Evening"], ["How did you hear of us?", ["Instagram", "A friend", "Google"][i % 3]!]] },
         ...(i % 5 === 0 ? [{ form: "Open day, December", items: [["Will you come?", "Yes, with one friend"]] as [string, string][] }] : []),
@@ -523,7 +529,7 @@ export const mockStudents: S.StudentsSource = {
     const certs = given.filter((g) => g.studentId === id).length;
     return wait({ word: p.name, ended: !!p.x.endedOn, counts: [{ label: "certificates", n: certs }, { label: "attendance marks", n: p.sessionsCame + p.cases }, { label: "cases", n: p.cases }, { label: "PDFs", n: p.cases }, { label: "tasks", n: Math.ceil(p.lecturesDone / 2) }, { label: "doubts", n: 3 }].filter((c) => c.n), stay: 0, also: [], asked: deletionAsk?.studentId === id ? { id: deletionAsk.id, reason: deletionAsk.reason, day: deletionAsk.day } : null, certificates: certs }, 700);
   },
-  enquiries: () => wait({ items: enquiries.map(({ answers: _a, history: _h, ...e }) => e), emailsLeft: 180 }),
+  enquiries: () => wait({ items: enquiries.map(({ answers: _a, history: _h, crmReady: _r, ...e }) => e), emailsLeft: 180 }),
   enquiry(key) {
     const e = enquiries.find((x) => x.key === key);
     if (!e) throw lost("This enquiry is gone.");
@@ -757,6 +763,28 @@ export const mockStudents: S.StudentsSource = {
     if (b.stage || b.touch) e.lastTouch = TODAY;
     if (b.touch) e.history = [{ at: now, title: { call: "You called", whatsapp: "You wrote on WhatsApp", email: "You sent an email" }[b.touch], words: null }, ...e.history];
     if (b.note) e.history = [{ at: now, title: "Note", words: b.note }, ...e.history];
+    return wait(null);
+  },
+  crm(key, b) {
+    const e = enquiries.find((x) => x.key === key);
+    if (!e) throw lost("This enquiry is gone.");
+    const step = b.step ?? (b.call === "talked" && ["new", "lost"].includes(e.step) ? "talked" : undefined);
+    if (step) Object.assign(e, { step, stage: ({ new: "new", talked: "called", visit: "called", price: "fee", lost: "no" } as const)[step], lost: b.reason ?? null });
+    if (b.from) e.from = b.from;
+    if (b.next !== undefined || step === "lost") e.callBack = b.next ?? null;
+    e.fresh = false;
+    const words = [b.call === "no_answer" ? "No answer" : "", b.note ?? ""].filter(Boolean).join(". ") || null;
+    if (b.call || b.note) e.history = [{ at: new Date().toISOString(), title: b.call ? "Call" : "Note", words }, ...e.history];
+    if (b.call) e.lastTouch = TODAY;
+    return wait(null);
+  },
+  addPerson(b) {
+    const key = `q-${enquiries.length + 1}`;
+    enquiries = [{ ...enquiries[1]!, key, name: b.name, phone: b.phone || null, email: b.email ?? "", from: b.from, callBack: b.next ?? null, step: "new", stage: "new", fresh: false, lost: null, message: null, answers: [], source: crmWord(CAME_FROM, b.from), day: TODAY, lastTouch: null, history: b.note ? [{ at: new Date().toISOString(), title: "Note", words: b.note }] : [] }, ...enquiries];
+    return wait({ key });
+  },
+  deletePerson(key) {
+    enquiries = enquiries.filter((x) => x.key !== key);
     return wait(null);
   },
   addEmail(key, email) {

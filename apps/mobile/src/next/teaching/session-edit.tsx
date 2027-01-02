@@ -40,7 +40,10 @@ function Form({ was, cohort, day }: { was: AdminSession | null; cohort: string; 
   const [tried, setTried] = React.useState(false);
   const [clash, setClash] = React.useState<string | null>(null);
   const [which, setWhich] = React.useState(false);
+  const [pick, setPick] = React.useState(false);
   const batches = useTeachingBatches();
+  const list = batches.data?.list ?? [];
+  const forWhom = list.filter((b) => d.cohortIds.includes(b.id)).map((b) => b.name).join(", ");
   const before = useSessions(was ? null : cohort, addDays(today, -21), today);
   const last = [...(before.data ?? [])].reverse().find((s) => s.status !== "cancelled" && !d.topic);
   const set = (x: Partial<Draft>) => setD({ ...d, ...x });
@@ -86,7 +89,7 @@ function Form({ was, cohort, day }: { was: AdminSession | null; cohort: string; 
   const save = async () => {
     setTried(true);
     if (fault) {
-      if (fault.at === "cohortIds") setMore(true);
+      if (fault.at === "cohortIds") setPick(true);
       return;
     }
     if (!was) return add(false);
@@ -97,7 +100,8 @@ function Form({ was, cohort, day }: { was: AdminSession | null; cohort: string; 
   return (
     <Screen
       title={was ? sessionName(was) : name}
-      over={was ? "Change" : "New"}
+      over={forWhom || (d.cohortIds.length || !list.length ? (was ? "Change" : "New") : "Choose a batch")}
+      onOver={list.length > 1 || (list.length && !d.cohortIds.length) ? () => setPick(true) : undefined}
       back="/admin/sessions"
       testID="session-edit"
       dock={
@@ -136,22 +140,24 @@ function Form({ was, cohort, day }: { was: AdminSession | null; cohort: string; 
 
       {more ? (
         <Group title="More">
-          <Card pad={false} gap={0}>
-            {(batches.data?.list ?? []).map((b) => (
-              <Tick key={b.id} on={d.cohortIds.includes(b.id)} title={b.name} onPress={() => set({ cohortIds: d.cohortIds.includes(b.id) ? d.cohortIds.filter((x) => x !== b.id) : [...d.cohortIds, b.id] })} testID={`session-batch-${b.id}`} />
-            ))}
-          </Card>
-          {bad("cohortIds") ? <T tone="problem">{bad("cohortIds")!}</T> : null}
           <Row title="Counts for attendance" sub={d.counts ? "Who is missing uses one they can miss" : "Coming is free"} end={<Toggle label="Counts for attendance" on={d.counts} onChange={(counts) => set({ counts })} />} />
           <Row title="Tell students" sub={d.tell ? "They get a notice" : "Nobody is told"} end={<Toggle label="Tell students" on={d.tell} onChange={(tell) => set({ tell })} testID="session-tell" />} />
           <Field label="Note for students" value={d.note} onChange={(note) => set({ note })} lines={2} max={200} hint="Bring your case sheets" />
         </Group>
       ) : (
         <Quiet icon="down" onPress={() => setMore(true)} testID="session-more-fields">
-          Batches, attendance, note
+          Attendance, notice, note
         </Quiet>
       )}
 
+      <Panel open={pick} onClose={() => setPick(false)} title="Which batches?" testID="session-batches" foot={<Button onPress={() => setPick(false)}>Done</Button>}>
+        <Card pad={false} gap={0}>
+          {list.map((b) => (
+            <Tick key={b.id} on={d.cohortIds.includes(b.id)} title={b.name} onPress={() => set({ cohortIds: d.cohortIds.includes(b.id) ? d.cohortIds.filter((x) => x !== b.id) : [...d.cohortIds, b.id] })} testID={`session-batch-${b.id}`} />
+          ))}
+        </Card>
+        {bad("cohortIds") ? <T tone="problem">{bad("cohortIds")!}</T> : null}
+      </Panel>
       <Panel
         open={!!clash}
         onClose={() => setClash(null)}

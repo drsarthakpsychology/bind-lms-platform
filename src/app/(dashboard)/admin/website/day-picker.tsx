@@ -9,7 +9,7 @@ const HEAD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const two = (n: number) => String(n).padStart(2, "0");
 
 /** One month of days, Monday first. A day before `from` or after `to` cannot be pressed. */
-export function DayPicker({ label, value, from, to, onChange }: { label: string; value: string | null; from: string; /** The last day, for a day that is over: it opens on this month. */ to?: string; onChange: (day: string) => void }) {
+export function DayPicker({ label, value, from, to, onChange, className }: { className?: string;  label: string; value: string | null; from: string; /** The last day, for a day that is over: it opens on this month. */ to?: string; onChange: (day: string) => void }) {
   const [month, setMonth] = React.useState((value && value > from ? value : (to ?? from)).slice(0, 7));
   const [y, m] = month.split("-").map(Number) as [number, number];
   const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -19,7 +19,7 @@ export function DayPicker({ label, value, from, to, onChange }: { label: string;
     setMonth(`${d.getUTCFullYear()}-${two(d.getUTCMonth() + 1)}`);
   };
   return (
-    <div role="group" aria-label={label} className="flex w-full min-w-0 max-w-sm flex-col gap-2">
+    <div role="group" aria-label={label} className={cn("flex w-full min-w-0 max-w-sm flex-col gap-2", className)}>
       <span className="flex items-center justify-between gap-2">
         <button type="button" className={btn.ghost} aria-label="Month before" disabled={month <= from.slice(0, 7)} onClick={() => move(-1)}>
           ‹

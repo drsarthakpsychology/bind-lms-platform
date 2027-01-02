@@ -152,6 +152,12 @@ White, floating. `<Card>…</Card>`, `pad={false}` when rows are inside, `onPres
 ### `Group`
 `<Group title="Also today">…rows…</Group>` a small title and its things.
 
+### `Under` what is rarely needed
+- `<Under title="More" sub="Letters, Saved">…</Under>` one closed row; pressed, its children open below it. Important things stand above it. Nothing inside, no row.
+
+### `Dots` the three dots of a page
+- `side={<Dots items={[{ icon: "leave", title: "I can’t come", onPress }]} />}` everything rarer than the one main button. Nothing to offer, no dots.
+
 ### `Facts`
 `<Facts items={[{ icon: "clock", text: "Leave by 10:15" }, { icon: "late", text: "Late by 10 minutes", undo: fn }]} />`
 

@@ -3,6 +3,11 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { peopleList, startOf } from "@/lib/app-api/admin-extras";
 import { appRoute } from "@/lib/app-api/route";
 import { pageParams } from "@/lib/app-api/schemas";
+import { addPerson } from "@/app/(dashboard)/admin/people/actions";
+import { failFrom } from "@/lib/app-api/admin-extras";
+import type { PersonAddBody, PersonAdded } from "@/lib/app-api/contract-crm";
+import { ApiFail } from "@/lib/app-api/respond";
+import { z } from "zod";
 import type { AdminPeople } from "@/lib/app-api/contract-practise-admin";
 
 export const runtime = "nodejs";
@@ -30,4 +35,16 @@ export const GET = appRoute({ auth: "admin" }, async ({ user, query }): Promise<
     { limit, start: startOf(cursor) },
     isSuperAdmin(user.profile),
   );
+});
+
+const addShape = z.object({ name: z.string().max(200), phone: z.string().max(40).optional(), email: z.string().max(200).optional(), from: z.string().max(30), next: z.string().max(10).nullable().optional(), note: z.string().max(2000).optional() });
+
+/** POST /api/app/v1/admin/people: somebody who did not fill a form (the website's addPerson; super admin only). */
+export const POST = appRoute({ auth: "superAdmin", once: true }, async ({ user, body, limitWrite }): Promise<PersonAdded> => {
+  const b = await body(addShape, 16 * 1024);
+  await limitWrite(`app:people:${user.profile.id}`, 120);
+  const r = await addPerson(b as PersonAddBody);
+  if (r.taken) throw new ApiFail("conflict", r.error ?? undefined, { openKey: r.openKey ?? null });
+  if (r.error || !r.key) failFrom(r.error ?? "Could not save.");
+  return { key: r.key };
 });

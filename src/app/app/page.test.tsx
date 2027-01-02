@@ -24,7 +24,8 @@ describe("/app", () => {
     expect(h).toContain("Get the VIBHA app on Android");
     expect(h).toContain("The Android app will be here soon.");
     expect(h).not.toContain('href="/app/android"');
-    expect(h).toContain("Coming soon on the App Store.");
+    expect(h).toContain("Coming soon on the App Store. Until then, log in here in your browser.");
+    expect(h).toContain('href="/login"');
   });
 
   it("shows the download button, version and size when published", async () => {
@@ -42,6 +43,7 @@ describe("/app", () => {
     vi.unstubAllEnvs();
     expect(h).toContain('href="https://apps.apple.com/app/id6740000000"');
     expect(h).not.toContain("Coming soon on the App Store.");
+    expect(h).not.toContain('href="/login"');
   });
 
   it("uses no en or em dashes", async () => {

@@ -42,7 +42,7 @@ function places(o: { study: boolean; meds: boolean; practise: boolean; only: boo
   return [
     a("Doubts", "/doubts", "Ask, or help someone", ["question", "ask kavya", "help"]),
     a("Tasks", "/assignments", "What you have to send after a lecture", ["assignment", "homework", "hand in"]),
-    a("Help", "/help", "Write to Kavya, report a problem", ["problem", "contact", "support", "bug"]),
+    a("Help", "/help", "Message Kavya, report a problem", ["problem", "contact", "support", "bug"]),
     a("Settings", "/settings", "Night, vibration, PIN, text size", ["dark mode", "theme", "pin", "sound", "password", "log out", "sign out"]),
     a("Which notices I get", "/notification-settings", "Notices on this phone", ["notification", "sound", "reminder"]),
     a("Notices", "/notifications", "Everything VIBHA sent you", ["messages", "news"]),

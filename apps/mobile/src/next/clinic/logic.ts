@@ -53,7 +53,7 @@ export function standingWords(s: Standing): { title: string; sub: string } {
   if (s.left >= 2) return { title: `You can miss ${s.left} more sessions`, sub: been };
   if (s.left === 1) return { title: "You can miss 1 more session", sub: `${been} Keep it for a day you really need.` };
   if (s.left === 0) return { title: "You can’t miss another session", sub: `${been} One more, and you do not get the certificate.` };
-  return { title: s.left === -1 ? "You missed 1 session too many" : `You missed ${-s.left} sessions too many`, sub: `${been} With this you do not get the certificate. Write to Kavya today, he looks for a way with you.` };
+  return { title: s.left === -1 ? "You missed 1 session too many" : `You missed ${-s.left} sessions too many`, sub: `${been} With this you do not get the certificate. Message Kavya today, he looks for a way with you.` };
 }
 
 /** The word and tone of one past session. */

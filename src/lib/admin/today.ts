@@ -7,7 +7,8 @@ import { adminCalls } from "@/lib/calls/store";
 import { clinicDb } from "@/lib/clinic/db";
 import { localDate } from "@/lib/clinic/time";
 import { loadPipeline } from "@/lib/crm/people";
-import { followUpDue } from "@/lib/crm/views";
+import { collegesDue } from "@/lib/crm/colleges-store";
+import { waitsToday } from "@/lib/crm/stages";
 import { unansweredDoubtCount } from "@/lib/doubts/data";
 import { sendDueHeldSoon } from "@/lib/notify/hold";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -29,10 +30,12 @@ async function repliesWaiting(): Promise<number | null> {
   return error ? null : (n ?? 0);
 }
 
-/** The Enquiries page's own numbers: nobody has dealt with them yet, and follow-ups due within a day. */
-async function enquiriesWaiting(now: number): Promise<{ fresh: number; due: number }> {
-  const { people } = await loadPipeline(createAdminClient());
-  return { fresh: people.filter((p) => p.newEnquiry).length, due: people.filter((p) => followUpDue(p, now)).length };
+/** Who to call today, as the Enquiries and the Colleges page count it. */
+async function toCall(now: number): Promise<{ people: number; colleges: number }> {
+  const admin = createAdminClient();
+  const today = localDate(now);
+  const [pipe, colleges] = await Promise.all([loadPipeline(admin), collegesDue(admin, today)]);
+  return { people: pipe.people.filter((p) => waitsToday(p, today)).length, colleges };
 }
 
 /** Calls later today. The next half hour and the ones to write down are in the queue. */
@@ -56,6 +59,6 @@ async function queue(me: Profile, cohort: string | null, now: number): Promise<A
 }
 
 export async function loadAdminToday(me: Profile, now: number, cohort: string | null = null): Promise<AdminToday> {
-  const [data, doubts, replies, enquiries, calls] = await Promise.all([queue(me, cohort, now), orNull(unansweredDoubtCount()), orNull(repliesWaiting()), orNull(enquiriesWaiting(now)), orNull(callsLater(me, now))]);
-  return { data, also: alsoRows({ doubts, replies, newEnquiries: enquiries && enquiries.fresh, enquiries: enquiries && enquiries.due, calls }, isSuperAdmin(me)) };
+  const [data, doubts, replies, call, calls] = await Promise.all([queue(me, cohort, now), orNull(unansweredDoubtCount()), orNull(repliesWaiting()), orNull(toCall(now)), orNull(callsLater(me, now))]);
+  return { data, also: alsoRows({ doubts, replies, toCall: call, calls }, isSuperAdmin(me)) };
 }

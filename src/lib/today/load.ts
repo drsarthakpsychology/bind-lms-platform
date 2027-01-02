@@ -28,6 +28,7 @@ import type { SessionRow } from "@/lib/clinic/types";
 import { adminVisitCases } from "@/lib/clinic/visit-cases";
 import { adminRequests as courseRequests } from "@/lib/course-end/store";
 import { loadWaitingEnquiries } from "@/lib/crm/new-enquiries";
+import { collegesDue } from "@/lib/crm/colleges-store";
 import { readOnce } from "@/lib/db/read-once";
 import { openDeletionRequests, type RemovalDb } from "@/lib/people/removal";
 import { adminSight } from "@/lib/people/sight";
@@ -363,7 +364,7 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
     );
   };
 
-  const [live, , , later, done, enquiries] = await Promise.all([
+  const [live, , , later, done, enquiries, colleges] = await Promise.all([
     liveCards(),
     Promise.all([...read.flatMap((c) => [requestCards(c), paperCards(c), opdDayCards(c), batchPeople.then(() => leavingCards(c)), seatCards(c)]), oldPapers()]),
     Promise.all([
@@ -392,10 +393,11 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
       return doneToday(db, me.id, now, (u) => !cohort || batchOf(u) !== null);
     }),
     part(["enquiries"], null, async () => {
-      // New ones and follow-ups due: a person in both is one.
-      const r = await loadWaitingEnquiries(admin, now);
+      // New ones and those whose day has come (until the end of today in India): a person in both is one.
+      const r = await loadWaitingEnquiries(admin, Date.parse(`${today}T23:59:59+05:30`));
       return new Set([...r.fresh, ...r.due]).size;
     }),
+    part(["enquiries"], null, () => collegesDue(admin, today)),
   ]);
   if (done?.failed.length) missing.push({ part: "done", batch: null, slow: false });
 
@@ -430,7 +432,7 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
     cut: Math.max(0, ordered.length - MAX_CARDS),
     later: away,
     done: { count: done?.count ?? 0, items: done?.items ?? [] },
-    counts: { waiting: ordered.length, byKind, dueToday: dueToday(ordered, now), laterToday, laterTomorrow: away.length - laterToday, enquiries },
+    counts: { waiting: ordered.length, byKind, dueToday: dueToday(ordered, now), laterToday, laterTomorrow: away.length - laterToday, enquiries, colleges },
     missing: named,
     closed: [...closed],
     notYet: [],

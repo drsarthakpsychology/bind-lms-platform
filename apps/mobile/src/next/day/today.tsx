@@ -1,10 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
 import * as React from "react";
 import { View } from "react-native";
 
 import { useAssignments } from "@/api/learn";
 import { useHome, useMe } from "@/api/queries";
-import { api } from "@/auth";
 import { useMyCalls } from "@/calls/api";
 import { useMyAttendance } from "@/clinic/api";
 import type { ClinicToday } from "@/clinic/contract";
@@ -17,13 +15,12 @@ import { UpdateNotice, useUpdateNotice } from "@/next/frame/update";
 import { Blocks, BlueCard, Button, Card, Group, Load, Mark, Notice, open, Row, Screen, Skeleton, Soch, Stack, SwipeDeck, T } from "@/next/kit";
 import { WordsAsk } from "@/next/me/my-words";
 import { nextHref } from "@/next/nav/links";
-import type { PointsBoard } from "@/practise/contract";
 import { useActs, useRead } from "./acts";
-import { caseStarts, casesNow, dayLine, dayMonth, dueDay, dueTasks, dueWord, isDone, isFree, latestMiss, onWord, opdFace, placeWord, plural, reflectionHref, sessionFace, sessionHref, relWord, todayNews, weekday, type Thing, clock } from "./logic";
+import { caseStarts, casesNow, dayLine, dayMonth, dueDay, dueTasks, dueWord, isDone, isFree, latestMiss, onWord, opdFace, placeWord, reflectionHref, sessionFace, sessionHref, relWord, todayNews, weekday, type Thing, clock } from "./logic";
 import { Arrived } from "./papers-box";
 import { useDay, type Day } from "./use-day";
 
-/** The student's Today: the next three things, then cases, what is due, and one line of the board. */
+/** The student's Today: the next three things, then cases, and what is due. */
 export function StudentToday() {
   const me = useMe().data;
   if (me?.startsOn) return <WaitsForDay day={me.startsOn} />;
@@ -118,13 +115,14 @@ function Below({ d, front }: { d: Day; front: Thing | null }) {
   // Every one is asked for, each on its own line.
   const asks = usePartnerAsks().data?.asks ?? [];
   const allTasks = dueTasks(useAssignments().data?.items ?? [], now.ms);
-  const tasks = allTasks.slice(0, 2);
   const call = useMyCalls().data?.next;
   const callToday = call?.status === "booked" && todayIST(Date.parse(call.startsAt)) === now.today ? call : null;
   const miss = latestMiss(attendance?.rows ?? [], d.list, now);
   // What the front card asks for already is not said twice.
   const asked = front?.kind === "opd" && front.step === "write" ? new Set(front.write.map((r) => r.caseId)) : new Set<string>();
   const write = (d.reflections?.ready ? d.reflections.cases : []).filter((r) => (r.state === "late" || r.state === "todo") && !asked.has(r.caseId));
+  // A few lines on this page; the rest stands behind one of them.
+  const tasks = allTasks.slice(0, write.length ? 1 : 2);
   const starts = caseStarts(d.opd, d.visits?.visits ?? [], now.today);
   const numberOf = (r: (typeof write)[number]): string => {
     const from = r.assignmentId ? starts.get(r.assignmentId) : undefined;
@@ -145,7 +143,7 @@ function Below({ d, front }: { d: Day; front: Thing | null }) {
       ))}
       {d.question && !(front?.kind === "session" && front.s.id === d.question.sessionId) ? <Row icon="help" title="One question for you" sub={`${d.question.title}. Open until ${onWord(istParts(Date.parse(d.question.until)).date, now.today)}, ${clock(istParts(Date.parse(d.question.until)).time)}`} to={sessionHref(d.question.sessionId)} testID="open-question" /> : null}
       {pref && !pref.filled ? <Row icon="calendar" title="Choose your OPD days" sub={openUntil(pref.closesAt, now.today)} to="/clinic/choose" testID="choose-days" /> : null}
-      {miss && !(front?.kind === "session" && front.s.id === miss.id) ? <Row icon="play" title={`You missed ${miss.title}`} sub={`${relWord(miss.date, now.today)}. Catch up, or say that you were there`} to={sessionHref(miss.id)} testID="latest-miss" /> : null}
+      {miss && !(front?.kind === "session" && front.s.id === miss.id) ? <Row icon="play" title={`You missed ${miss.title}`} sub={relWord(miss.date, now.today)} to={sessionHref(miss.id)} testID="latest-miss" /> : null}
       {cases ? (
         <Card to="/clinic/cases" gap={10} label={`${cases.done} of ${cases.total} cases done. ${cases.line}`} testID="cases">
           <CaseHead done={cases.done} total={cases.total} line={cases.line} />
@@ -159,9 +157,10 @@ function Below({ d, front }: { d: Day; front: Thing | null }) {
       {tasks.map((a) => (
         <Row key={a.id} icon="paper" title={a.title === "Your task" ? a.lessonTitle : a.title} sub={a.back ? "Sent back, do it again" : a.dueAt ? (a.late ? "This task is late" : `Task due ${dueWord(new Date(Date.parse(a.dueAt) + 60_000).toISOString(), now.today)}`) : "Task, no last day"} tone={a.late || a.back ? "problem" : undefined} to={`/assignment/${encodeURIComponent(a.lessonId)}`} testID={`task-${a.id}`} />
       ))}
-      {allTasks.length > 2 ? <Row icon="list" title={`${allTasks.length - 2} more ${allTasks.length === 3 ? "task" : "tasks"} to send`} to="/assignments" testID="more-tasks" /> : null}
+      {allTasks.length > tasks.length ? <Row icon="list" title={`${allTasks.length - tasks.length} more ${allTasks.length - tasks.length === 1 ? "task" : "tasks"} to send`} to="/assignments" testID="more-tasks" /> : null}
       {callToday ? <Row icon="phone" title={`Call with Kavya at ${clock(istParts(Date.parse(callToday.startsAt)).time)}`} sub="He calls you" to="/calls" testID="call-today" /> : null}
-      {line && line.level !== "serious" ? <Row icon="people" title={line.title} sub={line.sub} tone={line.level === "careful" ? "careful" : undefined} to="/clinic/attendance" testID="miss" /> : null}
+      {/* While there is room it stands in Clinic and in Attendance. */}
+      {line?.level === "careful" ? <Row icon="people" title={line.title} sub={line.sub} tone="careful" to="/clinic/attendance" testID="miss" /> : null}
       <WordsAsk />
       <SpareTime />
     </Stack>
@@ -171,7 +170,8 @@ function CaseHead({ done, total, line }: { done: number; total: number; line: st
   return (
     <Stack gap={1}>
       <T v="bold">{`${done} of ${total} cases done`}</T>
-      <T v="small">{line}</T>
+      {/* The next block has its frame: that needs no words. */}
+      {/ is next$/.test(line) ? null : <T v="small">{line}</T>}
     </Stack>
   );
 }
@@ -189,19 +189,14 @@ function openUntil(at: string, today: string): string {
   return `Open until ${day.date === today ? "today" : weekday(day.date)}, ${clock(day.time)}`;
 }
 
-const nth = (n: number): string => `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
-/** The lecture they stopped in and one line of the board. Quiet: it never pushes a day. */
+/** The lecture they stopped in. Quiet: it never pushes a day. The board stands in Practise. */
 function SpareTime() {
   const step = useHome().data?.step;
-  const board = useQuery({ queryKey: ["next", "my-today", "points"], queryFn: () => api.get<PointsBoard>("/leaderboards/points"), staleTime: 5 * 60_000 }).data;
   const href = step ? hrefFor(step.target) : null;
-  const mine = board?.boards?.find((b) => b.id === "week");
-  const rank = mine?.rows.find((r) => r.me)?.rank;
-  if (!href && !board?.me) return null;
+  if (!step || !href) return null;
   return (
     <Group title="When you have time">
-      {step && href ? <Row icon="play" title={step.title} sub={stepLine(step)} to={nextHref(href)} testID="continue" /> : null}
-      {board?.me ? <Row icon="trophy" title={rank ? `You are ${nth(rank)} this week` : `${plural(Math.round(board.me.week), "point", "points")} this week`} sub={mine?.line ?? board.weekLine} to="/game/leaderboard" testID="board-line" /> : null}
+      <Row icon="play" title={step.title} sub={stepLine(step)} to={nextHref(href)} testID="continue" />
     </Group>
   );
 }
@@ -220,7 +215,7 @@ function WaitsForDay({ day }: { day: string }) {
         </Button>
       </BlueCard>
       <Row icon="book" title="Lectures, sessions and OPD" sub={`They open on ${dayMonth(day)}. Nothing counts before that day`} />
-      <Row icon="help" title="A question before you start?" sub="Write to Kavya, or find an answer" to="/help" />
+      <Row icon="help" title="A question before you start?" sub="Message Kavya, or find an answer" to="/help" />
     </Screen>
   );
 }
@@ -240,7 +235,7 @@ function BatchOver() {
         <WordsAsk />
       </Stack>
       <Row icon="map" title="My journey" sub="Cases, sessions and hours" to="/journey" />
-      <Row icon="mail" title="Letter for your college" sub="Ask for it here" to="/requests" />
+      <Row icon="mail" title="Letter for your college" to="/requests" />
       {step && href ? <Row icon="play" title={step.title} sub={stepLine(step)} to={nextHref(href)} /> : <Row icon="play" title="Lectures" sub="All of them stay open" to="/lectures" />}
       <Row icon="help" title="Help" sub="Ask Kavya or book a call" to="/help" />
     </Screen>

@@ -6,7 +6,9 @@
  * are left out.
  */
 
-export type AlsoWaiting = { doubts: number | null; replies: number | null; /** Asked, and nobody has dealt with it yet. */ newEnquiries: number | null; /** Follow-ups due. */ enquiries: number | null; /** Calls still to come today. */ calls: number | null };
+import { dueLine } from "@/lib/app-api/contract-crm";
+
+export type AlsoWaiting = { doubts: number | null; replies: number | null; /** People and colleges whose day has come, with new enquiries. One row for all of them. */ toCall: { people: number; colleges: number } | null; /** Calls still to come today. */ calls: number | null };
 export type AlsoRow = { key: string; label: string; detail: string; href: string; count: number | null };
 
 /** The day picker, open with this student already picked. */
@@ -15,8 +17,13 @@ export const giveDayHref = (cohortId: string | null, userId: string, on?: { date
 export function alsoRows(g: AlsoWaiting, canReply: boolean): AlsoRow[] {
   const rows: AlsoRow[] = [
     { key: "calls", label: "Calls today", detail: "Students you call later today", count: g.calls, href: "/admin/calls" },
-    { key: "newEnquiries", label: "New enquiries", detail: "Nobody has answered yet", count: g.newEnquiries, href: "/admin/people?view=new" },
-    { key: "enquiries", label: "Follow-ups", detail: "People to contact by tomorrow", count: g.enquiries, href: "/admin/people?view=follow-up" },
+    {
+      key: "toCall",
+      label: "To call today",
+      detail: g.toCall ? dueLine(g.toCall.people, g.toCall.colleges).replace(/ to call today$/, "") : "People and colleges",
+      count: g.toCall && g.toCall.people + g.toCall.colleges,
+      href: g.toCall && !g.toCall.people ? "/admin/people/colleges" : "/admin/people",
+    },
     { key: "doubts", label: "Doubts", detail: "No answer yet", count: g.doubts, href: "/admin/doubts?view=open&kind=doubt" },
     { key: "replies", label: "Email replies", detail: canReply ? "Not read yet" : "Not read yet. Only the Super Admin can reply", count: g.replies, href: "/admin/emails?folder=inbox" },
   ];

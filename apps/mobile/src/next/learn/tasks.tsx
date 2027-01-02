@@ -3,7 +3,7 @@ import * as React from "react";
 import type { AssignmentRow } from "@/api/contract";
 import { useAssignments } from "@/api/learn";
 import { dueText, marksText, rowState, STATE_WORDS } from "@/lecture/task-rules";
-import { Badge, Empty, Group, Load, Mark, Row, Screen, Stack } from "@/next/kit";
+import { Badge, Empty, Group, Load, Mark, Row, Screen, Stack, Under } from "@/next/kit";
 import { enc } from "./words";
 
 /** Every task, what is still to send first. A task lives on Today and on its lecture; this page is found by search. */
@@ -32,7 +32,7 @@ export function Tasks() {
         {(d) => (
           <Stack gap={14}>
             {todo.length ? <Group title="To send">{todo.map((r, i) => line(r, i === 0))}</Group> : null}
-            {d.items.some((r) => !open(r)) ? <Group title="Done and sent">{d.items.filter((r) => !open(r)).map((r) => line(r, false))}</Group> : null}
+            {d.items.some((r) => !open(r)) ? <Under title="Done and sent" sub={d.items.filter((r) => !open(r)).length === 1 ? "1 task" : `${d.items.filter((r) => !open(r)).length} tasks`} testID="tasks-done">{d.items.filter((r) => !open(r)).map((r) => line(r, false))}</Under> : null}
           </Stack>
         )}
       </Load>

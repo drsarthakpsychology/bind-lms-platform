@@ -262,7 +262,7 @@ export const useSections = () => useQuery({ queryKey: k("sections"), queryFn: as
 export const useStudentAccess = (id: string) => useQuery({ queryKey: k("student-access", id), queryFn: async () => studentAccessFrom(await get(`/admin/students/${enc(id)}/access`)), enabled: id.length > 0 });
 
 export type BulkAccessBody = { ids?: string[]; cohortId?: string; scope?: "full" | "lectures_only"; sections?: Record<string, boolean>; account?: "pause" | "resume" };
-export type AddRow = { email: string; outcome: "created" | "added" | "already" | "failed"; mailed: boolean; reason?: string };
+export type AddRow = { email: string; outcome: "created" | "added" | "already" | "failed"; mailed: boolean; reason?: string; /** Undefined from an older server. */ id?: string; /** The login email waits for tomorrow. */ waiting?: boolean };
 
 /* --------------------------------------------------------------- writes */
 
@@ -284,7 +284,7 @@ export const liveCalls = {
   addStudents: async (b: { emails: string[]; cohortId: string; scope: "full" | "lectures_only"; sendEmail: boolean; /** Their first day. */ joinsOn?: string; /** Also put them on the OPD list. */ opd?: boolean }) => {
     const r = obj(await api.post<unknown>("/admin/students/add", b, { timeoutMs: SLOW_JOB_TIMEOUT_MS }));
     const outcome = (v: unknown): AddRow["outcome"] => (v === "created" || v === "added" || v === "already" ? v : "failed");
-    return { rows: arr(r.rows).map((x): AddRow => ({ email: str(obj(x).email), outcome: outcome(obj(x).outcome), mailed: bool(obj(x).mailed), reason: strOr(obj(x).reason) ?? undefined })), invalid: arr(r.invalid).map((x) => str(x)), ...(r.opd === "on" || r.opd === "failed" ? { opd: r.opd as "on" | "failed" } : {}) };
+    return { rows: arr(r.rows).map((x): AddRow => ({ email: str(obj(x).email), outcome: outcome(obj(x).outcome), mailed: bool(obj(x).mailed), reason: strOr(obj(x).reason) ?? undefined, ...(strOr(obj(x).id) ? { id: str(obj(x).id) } : {}), ...(typeof obj(x).waiting === "boolean" ? { waiting: bool(obj(x).waiting) } : {}) })), invalid: arr(r.invalid).map((x) => str(x)), ...(r.opd === "on" || r.opd === "failed" ? { opd: r.opd as "on" | "failed" } : {}) };
   },
 };
 

@@ -2,7 +2,7 @@ import { File } from "expo-file-system";
 import * as React from "react";
 import { Platform, View } from "react-native";
 
-import { messageOf } from "@/api/errors";
+import { ApiFailure, messageOf } from "@/api/errors";
 import type * as S from "../api/students";
 import { has, studentsApi, useBatchList, useCanWrite, useEnquiry } from "../api/students";
 import { addDays, AskLeave, Badge, Beside, Button, changed, DateField, dayWords, Empty, Field, forgetField, goBack, Group, type IconName, Load, Notice, open, openTab, Quiet, Row, say, Screen, StepLine, T, Tabs, todayIn, Toggle } from "../kit";
@@ -39,7 +39,9 @@ export default function AddPage() {
   const [opd, setOpd] = React.useState(true);
   const [mail, setMail] = React.useState(true);
   const [result, setResult] = React.useState<S.AddResult | null>(null);
-  const [fault, setFault] = React.useState<string | null>(null);
+  const [fault, setFault] = React.useState<{ words: string; openKey?: string } | null>(null);
+  /** They gave only a phone number: with the email saved they have a new key, and it must not be saved twice. */
+  const [moved, setMoved] = React.useState<string | null>(null);
   const today = todayIn();
   const info = run.find((b) => b.id === batch) ?? null;
   const first = day ?? (info?.starts && info.starts > today ? info.starts : today);
@@ -71,9 +73,24 @@ export default function AddPage() {
   const going = lines.filter((l) => !l.out && l.problem !== "wrong" && l.problem !== "none" && known[l.email]?.is !== "here");
   const add = async (only?: string[]) => {
     const list = (only ? lines.filter((l) => only.includes(l.email)) : going).map((l) => ({ email: l.email, name: l.name, mobile: l.mobile }));
+    let who = moved ?? key;
     try {
-      const r = await studentsApi.add({ people: list, batchId: batch!, firstDay: first, lecturesOnly, opd: opd && !lecturesOnly, mail, enquiry: key });
-      setResult((old) => (only && old ? { ...r, added: old.added + r.added, mailed: old.mailed + r.mailed, tomorrow: old.tomorrow + r.tomorrow, ids: [...old.ids, ...r.ids] } : r));
+      // The email goes on the enquiry first, so the payment and the history stay with the student.
+      if (key && !moved && list[0]) {
+        const e = from.data ?? (await studentsApi.enquiry(key).catch(() => null));
+        if (e && !e.email) setMoved((who = (await studentsApi.addEmail(key, list[0].email)).key));
+      }
+    } catch (e) {
+      const other = e instanceof ApiFailure ? e.details.openKey : null;
+      // A student already, in another batch: the check said "will be added to this batch too", so that is what happens.
+      if (!(typeof other === "string" && list[0] && known[list[0].email]?.is === "elsewhere")) {
+        setFault({ words: messageOf(e), openKey: typeof other === "string" ? other : undefined });
+        return false;
+      }
+    }
+    try {
+      const r = await studentsApi.add({ people: list, batchId: batch!, firstDay: first, lecturesOnly, opd: opd && !lecturesOnly, mail, enquiry: who });
+      setResult((old) => (only && old ? { ...r, added: old.added + r.added - old.failed.filter((f) => f.in).length, mailed: old.mailed + r.mailed, tomorrow: old.tomorrow + r.tomorrow, ids: [...new Set([...old.ids, ...r.ids])] } : r));
       changed("student.add");
       // What was pasted is used: the next list starts empty.
       forgetField("students-add");
@@ -81,7 +98,7 @@ export default function AddPage() {
       setStep(2);
       return true;
     } catch (e) {
-      setFault(`${messageOf(e)} Press Add again. Nobody is added twice.`);
+      setFault({ words: `${messageOf(e)} Press Add again. Nobody is added twice.` });
       return false;
     }
   };
@@ -108,7 +125,7 @@ export default function AddPage() {
         {`Add ${many(going.length, "student")}`}
       </Button>
     ) : (
-      <Button icon="check" onPress={() => (key || (wishBatch && wishBatch === batch) ? goBack("/admin/students") : openTab(`/admin/students?batch=${batch ?? ""}`))} testID="add-done">
+      <Button icon="check" onPress={() => ((key && !moved) || (wishBatch && wishBatch === batch) ? goBack("/admin/students") : openTab(`/admin/students?batch=${batch ?? ""}`))} testID="add-done">
         Done
       </Button>
     );
@@ -124,7 +141,7 @@ export default function AddPage() {
     <Screen title={title} back="/admin/students" dock={dock} testID="add">
       <LookOnly />
       <StepLine words={["Who", "Check", "Done"]} on={step} onPress={step === 1 ? (i) => i === 0 && setStep(0) : undefined} />
-      {fault ? <Notice tone="problem">{fault}</Notice> : null}
+      {fault ? <Notice tone="problem" onPress={fault.openKey ? () => open(`/admin/enquiry/${encodeURIComponent(fault.openKey!)}`) : undefined} word="Open">{fault.words}</Notice> : null}
       {step === 0 ? (
         <>
           {key ? null : <Tabs items={[{ id: "one", title: "One" }, { id: "many", title: "Many emails" }, { id: "sheet", title: "Spreadsheet" }]} on={way} onChange={(w) => setWay(w as Way)} testID="way" />}

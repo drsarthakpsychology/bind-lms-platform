@@ -47,7 +47,6 @@ export function BeforePage() {
     <>
       <Screen
         title="Before the OPD"
-        under="What students read before they come"
         back="/admin/opd"
         onRefresh={() => q.refetch()}
         testID="page-before"

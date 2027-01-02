@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import type * as S from "../api/students";
 import { studentsApi, useCanWrite, useLetter } from "../api/students";
-import { AskLeave, Badge, Beside, Button, Card, confirmed, Counter, dayWords, Field, goBack, Group, Icon, Load, Notice, open, Panel, Press, Quiet, Round, Row, Screen, StepLine, T, useLook } from "../kit";
+import { AskLeave, Badge, Beside, Button, Card, confirmed, Counter, dayWords, Field, goBack, Group, Icon, Load, Notice, open, Panel, Press, Quiet, Round, Row, Screen, StepLine, T, useLook, Under } from "../kit";
 import { firstOf, many } from "./logic";
 import { openPdf } from "./certificates";
 import { act, LookOnly, MenuPanel, ReasonPanel, Some, studentAt, useId } from "./parts";
@@ -113,7 +113,11 @@ export default function LetterPage() {
               {x.hours && stage === "hours" ? (
                 <>
                   <Hours lines={x.hours} w={w} may={may} total={total} onChange={(k, n) => setW((o) => ({ ...o, [k]: n }))} onDays={setDays} />
-                  {x.dayHours !== null ? <Counter label="Hours of one OPD day" sub="For every letter from now on" value={x.dayHours} min={1} max={12} onChange={(n) => void save({ dayHours: n })} testID="day-hours" /> : null}
+                  {x.dayHours !== null ? (
+                    <Under title="Hours of one OPD day" sub={`${many(x.dayHours, "hour")}, for every letter`} testID="day-hours-open">
+                      <Counter label="Hours of one OPD day" sub="For every letter from now on" value={x.dayHours} min={1} max={12} onChange={(n) => void save({ dayHours: n })} testID="day-hours" />
+                    </Under>
+                  ) : null}
                 </>
               ) : null}
               <Card gap={6}>

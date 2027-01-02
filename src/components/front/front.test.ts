@@ -126,7 +126,7 @@ describe("the homepage", () => {
     vi.stubEnv("FRONT_PHOTOS", "/front/photos");
     const d = await draw();
     const part = d.querySelector(".h-patients")!;
-    expect([...part.querySelectorAll("li")].map((x) => x.textContent)).toEqual(["You ask the patient.", "A psychiatrist corrects you.", "You write the case."]);
+    expect([...part.querySelectorAll("li")].map((x) => x.textContent)).toEqual(["You ask the patient.", "A psychiatrist or a clinical psychologist corrects you.", "You write the case."]);
     expect(part.querySelector("h2")!.textContent).toBe("In person");
     expect([part.querySelectorAll("img").length, part.querySelector("a")!.getAttribute("href")]).toEqual([1, "/site/psychology-internship"]);
     expect(d.querySelector("main ol")).toBeNull();

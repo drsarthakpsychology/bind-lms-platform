@@ -253,6 +253,7 @@ export async function personDetail(admin: SupabaseClient, key: string, canWrite:
     facts: personFacts(p, pipe.paymentReady),
     timeline: timeline.map((t) => ({ at: t.at, kind: t.kind, title: t.title, body: t.body ?? null, tone: TONE[t.tone ?? "lime"] ?? "ok" })),
     paymentReady: pipe.paymentReady,
+    crmReady: pipe.crmReady,
     canWrite,
   };
 }

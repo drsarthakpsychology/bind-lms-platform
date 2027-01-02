@@ -1,3 +1,4 @@
+import type { CameFrom, LostReason, PersonAddBody, PersonAdded, PersonCrmBody, Step } from "@/api/contract-crm";
 /**
  * What the Students screens ask for, in the shape they show it. The live answers are put together from today's
  * server routes (./students-live.ts), the preview's from the invented people (../mock/students.ts).
@@ -179,7 +180,9 @@ export type BatchEdit = { name: string; state: "soon" | "running"; starts: strin
 
 export type NewPerson = { email: string; name: string; mobile: string };
 export type AddBody = { people: NewPerson[]; batchId: string; firstDay: string; lecturesOnly: boolean; opd: boolean; mail: boolean; enquiry?: string | null };
-export type AddResult = { added: number; failed: { email: string; reason: string }[]; mailed: number; tomorrow: number; ids: string[] };
+/** `in`: the place in the batch is saved, something after it did not work (the login email, mostly). */
+export type AddFault = { email: string; reason: string; in?: boolean };
+export type AddResult = { added: number; failed: AddFault[]; mailed: number; tomorrow: number; ids: string[] };
 export type EmailCheck = { email: string; is: "new" | "here" | "elsewhere"; words: string | null };
 
 export type AskKind = "letter" | "certificate" | "data";
@@ -216,15 +219,23 @@ export type Enquiry = {
   message: string | null;
   source: string;
   how: "form" | "website" | "other";
+  /** When they asked last. */
   day: string;
+  /** When they asked for the first time. Undefined: an older server does not say it. */
+  firstDay?: string;
   lastTouch: string | null;
   callBack: string | null;
   paid: { amount: number | null; day: string } | null;
   invited: boolean;
   studentId: string | null;
   batch: string | null;
+  /** What he sees: one of six steps, where they came from, why they were lost, and whether nobody has answered yet. */
+  step: Step;
+  from: CameFrom;
+  lost: LostReason | null;
+  fresh: boolean;
 };
-export type EnquiryPage = Enquiry & { answers: { form: string; items: [string, string][] }[]; history: { at: string; title: string; words: string | null }[] };
+export type EnquiryPage = Enquiry & { /** The source, Visit or trial and the reason can be saved. */ crmReady: boolean; answers: { form: string; items: [string, string][] }[]; history: { at: string; title: string; words: string | null }[] };
 export type EnquiryList = { items: Enquiry[]; emailsLeft: number | null };
 export type EnquiryChange = { stage?: Stage; callBack?: string | null; note?: string; touch?: "call" | "whatsapp" | "email" };
 
@@ -309,6 +320,10 @@ export interface StudentsSource {
   keepAccount(requestId: string, words: string): Promise<unknown>;
 
   change(key: string, b: EnquiryChange): Promise<unknown>;
+  /** The step, the next day, the source, a note, how a call went. */
+  crm(key: string, b: PersonCrmBody): Promise<unknown>;
+  addPerson(b: PersonAddBody): Promise<PersonAdded>;
+  deletePerson(key: string): Promise<unknown>;
   /** For somebody who gave only a phone number. Gives the key they have now. Fails with "conflict" and details.openKey when another person has it. */
   addEmail(key: string, email: string): Promise<{ key: string }>;
   paid(key: string, b: { amount: number | null; note: string } | null): Promise<unknown>;

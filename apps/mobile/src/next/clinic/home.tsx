@@ -4,7 +4,7 @@ import { addDays } from "@/clinic/logic";
 import { useMyRound } from "@/clinic/rounds";
 import { useTeamPage } from "@/clinic/team-page";
 import { usePartnerAsks } from "@/next/api/day";
-import { BlueCard, Blocks, Button, Card, dayWords, Group, Link, Load, Mark, Notice, open, Quiet, Beside, Row, Screen, Skeleton, Stack, T, Week, ErrorBox } from "@/next/kit";
+import { BlueCard, Blocks, Button, Card, dayWords, Group, Link, Load, Mark, Notice, open, Quiet, Row, Screen, Skeleton, Stack, T, Under, Week, ErrorBox } from "@/next/kit";
 import { useAsks, useCases, useDays, useEnded, useMustChoose, useNotSent, useStanding, useToday } from "./data";
 import { casesLine, marksOf, plural, reflectionWord, sayDay, type Case } from "./logic";
 import { StandingCard, ThingRow } from "./parts";
@@ -44,7 +44,13 @@ export function ClinicHome() {
       {st.standing?.level === "serious" && !ended ? <StandingCard s={st.standing} /> : null}
       {none && !choose ? null : (
         <Load q={my.q} skeleton="card" what="your cases">
-          {() => (c && c.total > 0 ? <CasesCard list={c.list} done={c.done} total={c.total} today={today} /> : null)}
+          {() =>
+            c && c.total > 0 ? (
+              <Group title="My cases" end={<Link onPress={() => open("/clinic/cases")} testID="all-cases">All my cases</Link>}>
+                <CasesCard list={c.list} done={c.done} total={c.total} today={today} />
+              </Group>
+            ) : null
+          }
         </Load>
       )}
       {ended ? null : <MyWeek today={today} />}
@@ -71,9 +77,6 @@ function CasesCard({ list, done, total, today }: { list: Case[]; done: number; t
           Write reflection
         </Button>
       ) : null}
-      <Quiet icon="list" onPress={() => open("/clinic/cases")} testID="all-cases">
-        All my cases
-      </Quiet>
     </Card>
   );
 }
@@ -105,7 +108,7 @@ function MyWeek({ today }: { today: string }) {
   );
 }
 
-/** The doors: what is needed now and then. */
+/** The doors: what is needed now and then. The rare ones stand under More. */
 function Doors({ ended }: { ended: boolean }) {
   const { asks } = useAsks();
   const team = useTeamPage();
@@ -115,18 +118,18 @@ function Doors({ ended }: { ended: boolean }) {
   return (
     <Stack gap={8}>
       {ended ? null : (
-        <Beside min={8}>
-          <Quiet icon="leave" onPress={() => open("/clinic/cant-come")} testID="go-cant-come">
-            I can’t come
-          </Quiet>
-          <Quiet icon="map" onPress={() => open("/clinic/travel")} testID="go-travel">
-            Going home
-          </Quiet>
-        </Beside>
+        <Quiet icon="leave" onPress={() => open("/clinic/cant-come")} testID="go-cant-come">
+          I can’t come
+        </Quiet>
       )}
-      <Row icon="paper" title="My requests" sub={waiting ? `${plural(waiting, "request")} waiting for Kavya` : "What you asked Kavya, and his answers"} to="/clinic/leave" testID="go-requests" />
+      <Row icon="paper" title="My requests" sub={waiting ? `${plural(waiting, "request")} waiting for Kavya` : undefined} to="/clinic/leave" testID="go-requests" />
       <Row icon="people" title={team.data?.team?.name ?? "My team"} sub={last ? `${last.authorName ?? "Your lead"}: ${short(last.text)}` : team.data?.team ? "Names, numbers and messages" : "You get a team with your OPD days"} to="/clinic/team" testID="go-team" />
-      {ended ? null : <Row icon="star" title="My OPD times" sub="Morning or evening, and days you can’t come" to="/clinic/choose" testID="go-answers" />}
+      {ended ? null : (
+        <Under sub="My OPD times, Going home" testID="clinic-more">
+          <Row icon="star" title="My OPD times" sub="Morning or evening, and days you can’t come" to="/clinic/choose" testID="go-answers" />
+          <Row icon="map" title="Going home" to="/clinic/travel" testID="go-travel" />
+        </Under>
+      )}
     </Stack>
   );
 }

@@ -1,4 +1,5 @@
 /** What the Students screens decide, without anything drawn: who is shown, which sentence wins, what a paste holds. */
+import { byNext, crmWord, isDueDay, STEPS, type CameFrom, type Step } from "@/api/contract-crm";
 import { addDays, dayWords, timeWords, todayIn } from "../kit/date";
 import type { IconName } from "../kit";
 import type * as S from "../api/students-types";
@@ -143,7 +144,8 @@ export function matters(p: S.StudentPage, today = todayIn()): Matter[] {
   if (p.waits.asked) add(`${p.waits.asked.words}.`, "hours", "Check the hours", "paper", "word");
   if (p.login === "invited") add(p.loginDay ? `Login link sent ${ago(p.loginDay, today)}, not opened yet.` : "Invited, not signed in yet.", "link", "Send login link", "key", "word");
   if (p.startsOn) add(`Starts on ${dayWords(p.startsOn)}.`, "message", "Message", "message", "word");
-  if (!out.length) add(`On track.${p.nextOpd ? ` OPD ${when(p.nextOpd.date, p.nextOpd.time, today)}.` : ""}`, "message", "Message", "message", "good");
+  // Who does OPD has the day in its own tile on the same page.
+  if (!out.length) add(`On track.${p.nextOpd && !p.opd ? ` OPD ${when(p.nextOpd.date, p.nextOpd.time, today)}.` : ""}`, "message", "Message", "message", "good");
   return out;
 }
 
@@ -234,31 +236,30 @@ export const MOST = 300;
 /* ------------------------------------------------------------- the rest */
 
 export const STAGE_WORD: Record<S.Stage, string> = { new: "New", contacted: "Contacted", called: "Call done", fee: "Fee shared", paid: "Paid", joined: "Joined", noReply: "No reply", no: "Not interested" };
-export type EnquiryShow = "contact" | "all" | "quiet" | "notPaid" | "notIn" | S.Stage;
-export const ENQUIRY_SHOW: [EnquiryShow, string][] = [["contact", "To contact"], ["new", "New"], ["contacted", "Contacted"], ["called", "Call done"], ["fee", "Fee shared"], ["notPaid", "Not paid yet"], ["joined", "Joined"], ["notIn", "Invited but not in"], ["quiet", "Went quiet"], ["no", "Not interested"], ["all", "Everyone"]];
-export const isDue = (e: S.Enquiry, today = todayIn()): boolean => !!e.callBack && e.callBack <= today && !["joined", "no"].includes(e.stage);
-export function shownEnquiries(list: S.Enquiry[], show: EnquiryShow, how: S.Enquiry["how"] | null, q: string, today = todayIn()): S.Enquiry[] {
-  const quiet = (e: S.Enquiry) => !["joined", "no", "paid"].includes(e.stage) && (e.lastTouch ?? e.day) <= addDays(today, -7);
+export type EnquiryShow = "contact" | "all" | "quiet" | "notIn" | Step;
+export const ENQUIRY_SHOW: [EnquiryShow, string][] = [["contact", "To call"], ...STEPS.map((s): [EnquiryShow, string] => [s.id, s.label]), ["notIn", "Invited but not in"], ["quiet", "Went quiet"], ["all", "Everyone"]];
+/** Waits today: the day has come, or they asked and nobody has answered. */
+export const isDue = (e: S.Enquiry, today = todayIn()): boolean => e.fresh || isDueDay(e.callBack, today);
+export function shownEnquiries(list: S.Enquiry[], show: EnquiryShow, from: CameFrom | null, q: string, today = todayIn()): S.Enquiry[] {
+  const over = (e: S.Enquiry) => e.step === "paid" || e.step === "lost";
   const out = list.filter((e) => {
-    if (q.trim() && !matches({ name: e.name, email: e.email, mobile: e.phone }, q)) return false;
-    if (how && e.how !== how) return false;
-    if (show === "contact") return q.trim() ? true : !["joined", "no"].includes(e.stage);
-    if (show === "all") return true;
-    if (show === "quiet") return quiet(e);
-    if (show === "notPaid") return !e.paid && !["joined", "no"].includes(e.stage);
+    if (from && e.from !== from) return false;
+    // A name is looked for in everybody.
+    if (q.trim()) return matches({ name: e.name, email: e.email, mobile: e.phone }, q);
+    if (show === "contact") return !over(e) || isDue(e, today);
+    if (show === "quiet") return !over(e) && (e.lastTouch ?? e.day) <= addDays(today, -7);
     if (show === "notIn") return e.invited && !e.studentId;
-    return e.stage === show;
+    return show === "all" || e.step === show;
   });
-  const rank = (e: S.Enquiry) => (isDue(e, today) ? 0 : e.stage === "new" ? 1 : 2);
-  return out.sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? (a.lastTouch ?? a.day).localeCompare(b.lastTouch ?? b.day) : a.day.localeCompare(b.day)));
+  const day = (e: S.Enquiry) => (e.fresh && !(e.callBack && e.callBack < today) ? today : e.callBack);
+  const since = (e: S.Enquiry) => e.lastTouch ?? e.day;
+  return out.sort((a, b) => byNext(day(a), day(b), today) || since(b).localeCompare(since(a)));
 }
-export const enquiryGroup = (e: S.Enquiry, today = todayIn()): string => (isDue(e, today) ? "Today and overdue" : e.stage === "new" ? "New" : ["joined", "no"].includes(e.stage) ? "Finished" : "The others, longest silent first");
-export function enquiryLine(e: S.Enquiry, today = todayIn()): string {
-  const since = ago(e.lastTouch ?? e.day, today);
-  if (e.stage === "new") return `Asked ${e.asked}, ${ago(e.day, today)}`;
-  if (e.stage === "joined") return `Student${e.batch ? ` in ${e.batch}` : ""}`;
-  return `${STAGE_WORD[e.stage]} ${since}`;
-}
+export const enquiryGroup = (e: S.Enquiry, today = todayIn()): string => (isDue(e, today) ? "Today and late" : e.callBack ? "Coming days" : "No day yet");
+/** "today", "yesterday", "29 Dec": short enough for one line. */
+export const askedOn = (day: string, today = todayIn()): string => (day === today ? "today" : day === addDays(today, -1) ? "yesterday" : dayWords(day, true).replace(/^\w+ /, ""));
+/** One short line: where they came from stands on their page and in the filter. */
+export const enquiryLine = (e: S.Enquiry): string => crmWord(STEPS, e.step);
 
 /** Words of a message he sends often, with the name filled in. */
 export const readyWords = {

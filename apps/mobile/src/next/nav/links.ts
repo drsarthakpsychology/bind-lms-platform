@@ -21,6 +21,7 @@ const SAME: Record<string, string> = {
   "/admin/clinic/trackers": "/admin/students",
   "/admin/clinic/settings": "/admin/opd/settings",
   "/admin/people": "/admin/enquiries",
+  "/admin/people/colleges": "/admin/colleges",
   "/admin/nudge": "/admin/message/new",
   "/compose": "/admin/message/new",
   "/admin/calls": "/admin/messages",
@@ -68,6 +69,7 @@ const PARTS: [RegExp, string][] = [
   [/^\/admin\/clinic\/team\/([^/]+)$/, "/admin/opd/team/$1"],
   [/^\/student\/([^/]+)$/, "/admin/student/$1"],
   [/^\/admin\/person\/([^/]+)$/, "/admin/enquiry/$1"],
+  [/^\/admin\/people\/colleges\/([^/]+)$/, "/admin/college/$1"],
   [/^\/admin\/(?:doubt|thread)\/([^/]+)$/, "/admin/conversation/$1"],
   [/^\/admin\/cohort\/([^/]+)$/, "/admin/batch/$1"],
   [/^\/admin\/course-letter\/([^/]+)$/, "/admin/certificates/letter/$1"],
@@ -76,7 +78,7 @@ const PARTS: [RegExp, string][] = [
 
 /** A notice of Kavya leads to the card itself. Papers open as the list: after each answer it is there again. A batch in the address stays picked. */
 const CARD: [RegExp, string][] = [
-  [/^\/admin\/clinic\/requests$/, "/admin/queue"],
+  [/^\/admin\/clinic\/requests$/, "/admin/queue?first=requests"],
   [/^\/admin\/clinic\/(opd-board\/)?papers$/, "/admin/waiting?kind=paper"],
   [/^\/admin\/(clinic\/)?calls$/, "/admin/queue?kind=call"],
   [/^\/admin\/(course-requests|credentials\/requests)$/, "/admin/queue?kind=letter"],
