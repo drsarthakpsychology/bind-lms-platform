@@ -7,7 +7,12 @@ export type Side<T> = { data: T | undefined; failed: boolean };
 export type Sides = { batches: Side<S.BatchInfo[]>; help: Side<S.HelpFact[]>; gone: Side<S.Student[]>; boards: Record<string, Side<S.OpdFact[]>> };
 
 export const ENDED_UNCHECKED = "who has ended";
-const wroteOn = (iso: string) => `You wrote ${dayWords(iso.length === 10 ? iso : todayIn(Date.parse(iso)), true)}`;
+/** The server says it in words ("Messaged yesterday"); an older copy on the phone may hold a moment. */
+const wroteOn = (said: string) => {
+  const day = said.length === 10 ? said : todayIn(Date.parse(said));
+  const words = dayWords(day, true);
+  return words ? `You wrote ${words}` : said;
+};
 
 /** In two batches: the one that runs now comes first. The server lists them in no order, and every number here is for the first. */
 const RANK = { running: 0, soon: 1, ended: 2 } as const;

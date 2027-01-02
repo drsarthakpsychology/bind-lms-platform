@@ -19,7 +19,8 @@ import { Press } from "./touch";
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const at = (d: string) => new Date(`${d}T00:00:00Z`);
-const iso = (t: Date) => t.toISOString().slice(0, 10);
+/** No page may fall over a date it cannot read: it says nothing instead. */
+const iso = (t: Date) => (Number.isNaN(t.getTime()) ? "" : t.toISOString().slice(0, 10));
 export const addDays = (d: string, n: number): string => iso(new Date(at(d).getTime() + n * 86_400_000));
 /** Today in India. */
 export const todayIn = (now = Date.now()): string => iso(new Date(now + 330 * 60_000));
