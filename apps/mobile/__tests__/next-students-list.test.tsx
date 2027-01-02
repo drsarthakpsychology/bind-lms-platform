@@ -93,6 +93,9 @@ it("facts are filled in beside the names, and an older server still tells about 
   const bare = joinSides(list, sides());
   expect(bare.batches).toEqual([expect.objectContaining({ id: "b1", size: 2, hidden: false })]);
   expect(bare.students[0]).toMatchObject({ nextOpd: undefined, cases: null });
+  // The server says it in words, and a date nobody can read must never take the page down.
+  for (const wrote of ["Messaged yesterday", "2026-12-20 09:10:00.123+00", ""]) expect(joinSides(list, sides({ help: side([{ id: "u1", reasons: [], wrote }]) })).students.length).toBe(list.students.length);
+  expect(joinSides(list, sides({ help: side([{ id: "u1", reasons: [], wrote: "Messaged yesterday" }]) })).students.find((x) => x.id === "u1")?.already).toBe("Messaged yesterday");
   const full = joinSides(list, sides({ batches: side(await liveStudents.sides!.batches()), help: side([{ id: "u1", reasons: [{ key: "quiet" as const, words: "Quiet" }], wrote: null }]), boards: { b1: side([{ id: "u1", onList: true, cases: { done: 1, asked: 8, extra: 0 }, left: 7, papersDue: 0, next: null }]) } }));
   expect(full.students[0]).toMatchObject({ opd: true, nextOpd: null, cases: { done: 1, asked: 8 }, reasons: [{ key: "quiet" }], fixes: ["opdDay"] });
   expect(full.hidden).toEqual({ batches: [{ id: "b2", name: "Batch B" }], students: 70, people: [] });
